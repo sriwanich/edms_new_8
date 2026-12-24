@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 02:38:34",
+  "updatedAt": "2026-12-24 20:44:02",
   "modules": [
     {
       "id": "saraban",
@@ -364,7 +364,7 @@
           }
         }
       ],
-      "packageSha256": "c28b1f2f2b602c9f2d68f594ca69d2e2749dec10a30ad4b33d7ca085eec3ac36",
+      "packageSha256": "0c448efb99422ef125c94890e0ff7698b733922827acfdd939459c8eb0d6ae64",
       "installedAt": "2026-12-24 12:50:49",
       "installedBy": "sriwanich",
       "updatedAt": "2026-12-24 12:50:49",
@@ -1207,7 +1207,7 @@
       "id": "qr",
       "name": "ระบบสร้างและตรวจสอบ QR Code",
       "shortName": "QR Generator",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "description": "สร้างและจัดการ QR เปลี่ยนปลายทางพร้อมสถิติ",
       "author": "EDMS Core",
       "icon": "bi-qr-code",
@@ -1357,10 +1357,10 @@
           }
         }
       ],
-      "packageSha256": "e053c226e719efaa36dedd61e2fd9948b51f10bdac45b65a0d6f707abf316782",
+      "packageSha256": "0170ae2e9993f6764eeea90695fdcfb4ada585d266111282b153a9ed7068c1a2",
       "installedAt": "2026-12-24 12:39:50",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-24 12:39:50",
+      "updatedAt": "2026-12-24 20:44:02",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,

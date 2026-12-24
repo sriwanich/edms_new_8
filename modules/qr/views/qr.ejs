@@ -38,204 +38,511 @@
     min-height: 100vh;
     background: var(--vc-bg);
     color: var(--vc-text);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
   }
   .qr-main {
     flex: 1 0 auto;
     width: 100%;
-    max-width: 1440px;
+    max-width: 1320px;
     margin: 0 auto;
-    padding: 1.25rem 1.25rem 2.5rem;
+    padding: 1.5rem 1.5rem 3rem;
   }
   @media (max-width: 768px) {
-    .qr-main { padding: 0.9rem 0.75rem 2rem; }
+    .qr-main { padding: 1rem 0.85rem 2.25rem; }
   }
+  .qr-mono {
+    font-family: var(--vc-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-variant-numeric: tabular-nums;
+  }
+  .qr-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Page Header ── */
   .qr-page-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
-    gap: 0.75rem;
-    margin-bottom: 1.1rem;
+    gap: 1rem;
+    padding-bottom: 1.15rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--vc-border);
   }
   .qr-page-title {
     margin: 0;
-    font-size: 1.22rem;
+    font-size: 1.32rem;
     font-weight: 700;
+    letter-spacing: -0.025em;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
     color: var(--vc-text);
+    line-height: 1.25;
+  }
+  .qr-page-title i {
+    color: var(--vc-text-muted);
+    font-size: 1.15rem;
   }
   .qr-page-sub {
-    margin: 0.15rem 0 0;
-    font-size: 0.82rem;
+    margin: 0.3rem 0 0;
+    font-size: 0.84rem;
     color: var(--vc-text-muted);
+    line-height: 1.5;
   }
-  .qr-mono { font-family: 'JetBrains Mono', monospace; }
-  .qr-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-    gap: 0.75rem;
-    margin-bottom: 1.1rem;
-  }
-  .qr-kpi-card {
-    background: var(--vc-surface);
-    border: 1px solid var(--vc-border);
-    border-radius: 12px;
-    padding: 0.95rem 1rem;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.65rem;
-  }
-  .qr-kpi-val {
-    font-size: 1.6rem;
-    font-weight: 700;
-    line-height: 1.1;
-    font-family: 'JetBrains Mono', 'Anuphan', monospace;
-    color: var(--vc-text);
-  }
-  .qr-kpi-label {
-    font-size: 0.78rem;
-    color: var(--vc-text-muted);
-    margin-top: 0.25rem;
-  }
-  .qr-kpi-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
+
+  /* ── Monochrome Vercel Buttons ── */
+  .qr-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.05rem;
-    background: var(--vc-bg);
-    border: 1px solid var(--vc-border);
-    color: var(--vc-text);
+    gap: 0.4rem;
+    min-height: 36px;
+    padding: 0 0.9rem;
+    border-radius: 7px;
+    font-size: 0.83rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
     flex-shrink: 0;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .qr-btn:focus-visible {
+    outline: 2px solid var(--vc-text);
+    outline-offset: 2px;
+  }
+  .qr-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .qr-btn-primary {
+    background: var(--vc-primary-bg);
+    color: var(--vc-primary-text);
+    border-color: var(--vc-primary-bg);
+    font-weight: 600;
+  }
+  .qr-btn-primary:hover:not(:disabled) {
+    background: var(--vc-primary-hover);
+    border-color: var(--vc-primary-hover);
+    color: var(--vc-primary-text);
+  }
+  .qr-btn-secondary {
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    border-color: var(--vc-border-strong);
+  }
+  .qr-btn-secondary:hover:not(:disabled) {
+    background: var(--vc-surface-hover);
+    border-color: var(--vc-border-hover);
+    color: var(--vc-text);
+  }
+  .qr-btn-ghost {
+    background: transparent;
+    color: var(--vc-text-muted);
+    border-color: transparent;
+    min-height: 32px;
+    padding: 0 0.55rem;
+  }
+  .qr-btn-ghost:hover:not(:disabled) {
+    background: var(--vc-surface-hover);
+    color: var(--vc-text);
+  }
+  .qr-btn-danger-outline {
+    background: var(--vc-surface);
+    color: var(--vc-danger);
+    border-color: var(--vc-danger-border);
+  }
+  .qr-btn-danger-outline:hover:not(:disabled) {
+    background: var(--vc-danger-bg);
+    border-color: var(--vc-danger-solid);
+    color: var(--vc-danger);
+  }
+  .qr-btn-sm {
+    min-height: 32px;
+    padding: 0 0.7rem;
+    font-size: 0.79rem;
+  }
+  .qr-btn-icon {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+  }
+
+  /* ── Unified Hairline KPI Strip (zero nested cards) ── */
+  .qr-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--vc-border);
+    border: 1px solid var(--vc-border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+  }
+  @media (max-width: 900px) {
+    .qr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .qr-kpi-card {
+    background: var(--vc-surface);
+    padding: 1.1rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+  .qr-kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--vc-text-muted);
+  }
+  .qr-kpi-head i {
+    font-size: 0.92rem;
+    color: var(--vc-text-subtle);
+  }
+  .qr-kpi-val {
+    font-size: 1.82rem;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    font-family: var(--vc-font-mono, 'JetBrains Mono', monospace);
+    font-variant-numeric: tabular-nums;
+    color: var(--vc-text);
+  }
+  .qr-kpi-label {
+    font-size: 0.76rem;
+    color: var(--vc-text-subtle);
+  }
+
+  /* ── Structural Hairline Panels ── */
   .qr-panel {
     background: var(--vc-surface);
     border: 1px solid var(--vc-border);
-    border-radius: 12px;
-    padding: 1rem;
-    margin-bottom: 1rem;
+    border-radius: 10px;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1.1rem;
+  }
+  .qr-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.85rem;
+    border-bottom: 1px solid var(--vc-border);
   }
   .qr-panel-title {
-    margin: 0 0 0.75rem;
-    font-size: 0.94rem;
-    font-weight: 700;
+    margin: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
     color: var(--vc-text);
     display: flex;
     align-items: center;
     gap: 0.45rem;
   }
-  .qr-toolbar {
-    background: var(--vc-surface);
+  .qr-panel-title i {
+    color: var(--vc-text-muted);
+    font-size: 0.95rem;
+  }
+
+  /* ── Notice Banner (Hairline, neutral/accent) ── */
+  .qr-notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding: 0.72rem 1rem;
+    border-radius: 10px;
     border: 1px solid var(--vc-border);
-    border-radius: 12px;
-    padding: 0.8rem 1rem;
+    background: var(--vc-surface);
+    font-size: 0.82rem;
+    color: var(--vc-text-secondary);
+    margin-bottom: 1rem;
+  }
+  .qr-notice.is-active {
+    border-color: var(--vc-success-border);
+    background: var(--vc-success-bg);
+    color: var(--vc-success);
+  }
+  .qr-notice.is-warn {
+    border-color: var(--vc-warning-border);
+    background: var(--vc-warning-bg);
+    color: var(--vc-warning);
+  }
+  .qr-code-inline {
+    font-family: var(--vc-font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.78rem;
+    padding: 0.12rem 0.38rem;
+    border-radius: 5px;
+    background: var(--vc-code-bg);
+    border: 1px solid var(--vc-code-border);
+    color: var(--vc-code-text);
+  }
+  .qr-code-block {
+    padding: 0.6rem 0.78rem;
+    border-radius: 7px;
+    background: var(--vc-surface-subtle);
+    border: 1px solid var(--vc-border);
+    font-family: var(--vc-font-mono, 'JetBrains Mono', monospace);
+    font-size: 0.78rem;
+    color: var(--vc-text);
+    word-break: break-all;
+  }
+
+  /* ── Toolbar & Inputs ── */
+  .qr-toolbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.65rem;
-    margin-bottom: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--vc-border);
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: var(--vc-surface);
+  }
+  .qr-toolbar-standalone {
+    border-bottom: 1px solid var(--vc-border);
+    border-radius: 10px;
+    margin-bottom: 0.85rem;
   }
   .qr-toolbar .form-control,
   .qr-toolbar .form-select,
   .qr-panel .form-control,
-  .qr-panel .form-select {
+  .qr-panel .form-select,
+  #qrFormModal .form-control,
+  #qrFormModal .form-select,
+  #qrPreviewModal .form-control {
     background: var(--vc-bg);
     color: var(--vc-text);
-    border-color: var(--vc-border-strong);
-    font-size: 0.85rem;
+    border: 1px solid var(--vc-border-strong);
+    border-radius: 7px;
+    font-size: 0.84rem;
+    box-shadow: none;
+    transition: border-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
   }
+  .qr-toolbar .form-control:focus,
+  .qr-toolbar .form-select:focus,
+  .qr-panel .form-control:focus,
+  .qr-panel .form-select:focus,
+  #qrFormModal .form-control:focus,
+  #qrFormModal .form-select:focus,
+  #qrPreviewModal .form-control:focus {
+    border-color: var(--vc-border-focus);
+    box-shadow: var(--vc-ring-input);
+    background: var(--vc-surface);
+    color: var(--vc-text);
+  }
+
+  /* ── Quiet Unboxed Status Text / Minimal Hairline Tag ── */
+  .qr-status-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--vc-text-secondary);
+  }
+  .qr-status-inline.st-active { color: var(--vc-success); }
+  .qr-status-inline.st-paused { color: var(--vc-warning); }
+  .qr-status-inline.st-expired,
+  .qr-status-inline.st-revoked { color: var(--vc-danger); }
+  .qr-status-inline.st-limit_reached { color: #c2410c; }
+  html[data-theme="dark"] .qr-status-inline.st-limit_reached { color: #fb923c; }
+
   .qr-badge {
     display: inline-flex;
     align-items: center;
     gap: 0.28rem;
-    padding: 0.16rem 0.5rem;
+    padding: 0.14rem 0.48rem;
     border-radius: 6px;
-    font-size: 0.73rem;
-    font-weight: 600;
-    border: 1px solid transparent;
+    font-size: 0.74rem;
+    font-weight: 500;
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface-subtle);
+    color: var(--vc-text-secondary);
     white-space: nowrap;
   }
-  .qr-badge.st-active { background: rgba(16, 185, 129, 0.13); color: #047857; border-color: rgba(16, 185, 129, 0.30); }
-  .qr-badge.st-paused { background: rgba(245, 158, 11, 0.15); color: #b45309; border-color: rgba(245, 158, 11, 0.35); }
-  .qr-badge.st-expired, .qr-badge.st-revoked { background: rgba(239, 68, 68, 0.13); color: #b91c1c; border-color: rgba(239, 68, 68, 0.30); }
-  .qr-badge.st-limit_reached { background: rgba(249, 115, 22, 0.14); color: #c2410c; border-color: rgba(249, 115, 22, 0.30); }
-  .qr-badge.st-mode { background: var(--vc-bg); color: var(--vc-text-muted); border-color: var(--vc-border-strong); }
-  html[data-theme="dark"] .qr-badge.st-active { color: #34d399; }
-  html[data-theme="dark"] .qr-badge.st-paused { color: #fbbf24; }
-  html[data-theme="dark"] .qr-badge.st-expired,
-  html[data-theme="dark"] .qr-badge.st-revoked { color: #f87171; }
-  html[data-theme="dark"] .qr-badge.st-limit_reached { color: #fb923c; }
+  .qr-badge.st-active {
+    background: var(--vc-success-bg);
+    color: var(--vc-success);
+    border-color: var(--vc-success-border);
+  }
+  .qr-badge.st-paused {
+    background: var(--vc-warning-bg);
+    color: var(--vc-warning);
+    border-color: var(--vc-warning-border);
+  }
+  .qr-badge.st-expired,
+  .qr-badge.st-revoked {
+    background: var(--vc-danger-bg);
+    color: var(--vc-danger);
+    border-color: var(--vc-danger-border);
+  }
+  .qr-badge.st-limit_reached {
+    background: rgba(234, 88, 12, 0.10);
+    color: #c2410c;
+    border-color: rgba(234, 88, 12, 0.26);
+  }
+  html[data-theme="dark"] .qr-badge.st-limit_reached {
+    color: #fb923c;
+  }
+  .qr-badge.st-mode {
+    background: var(--vc-surface-subtle);
+    color: var(--vc-text-muted);
+    border-color: var(--vc-border);
+  }
+
+  /* ── QR Thumbnail (always white quiet zone for scannability) ── */
   .qr-thumb {
-    width: 58px;
-    height: 58px;
-    background: #fff;
+    width: 48px;
+    height: 48px;
+    background: #ffffff;
     border: 1px solid var(--vc-border);
-    border-radius: 8px;
+    border-radius: 7px;
     padding: 3px;
     flex-shrink: 0;
     cursor: pointer;
-    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: border-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .qr-thumb:hover {
+    border-color: var(--vc-border-hover);
   }
   .qr-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+  /* ── Clean Data Tables ── */
+  .qr-table-shell {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
   .qr-table {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--vc-text);
+    width: 100%;
+    border-collapse: collapse;
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--vc-text);
+    --bs-table-border-color: var(--vc-border);
+    --bs-table-hover-bg: var(--vc-surface-hover);
   }
   .qr-table thead th {
-    background: var(--vc-bg);
+    background: var(--vc-surface-subtle);
     color: var(--vc-text-muted);
-    font-size: 0.76rem;
-    font-weight: 600;
+    font-size: 0.75rem;
+    font-weight: 500;
     border-bottom: 1px solid var(--vc-border);
     white-space: nowrap;
-    padding: 0.65rem 0.75rem;
+    padding: 0.62rem 1rem;
+    letter-spacing: 0.01em;
   }
   .qr-table tbody td {
     vertical-align: middle;
-    border-color: var(--vc-border);
-    padding: 0.7rem 0.75rem;
+    border-bottom: 1px solid var(--vc-border);
+    padding: 0.78rem 1rem;
+    background: transparent;
   }
+  .qr-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .qr-table tbody tr:hover td {
+    background: var(--vc-surface-hover);
+  }
+  .qr-row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .qr-row-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--vc-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.86rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .qr-row-btn:hover {
+    background: var(--vc-surface);
+    border-color: var(--vc-border-strong);
+    color: var(--vc-text);
+  }
+  .qr-row-btn.is-danger:hover {
+    background: var(--vc-danger-bg);
+    border-color: var(--vc-danger-border);
+    color: var(--vc-danger);
+  }
+
+  /* ── List Rows inside Overview panels ── */
+  .qr-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.72rem 0;
+    border-bottom: 1px solid var(--vc-border);
+  }
+  .qr-list-row:first-child { padding-top: 0; }
+  .qr-list-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
   .qr-overview-grid {
     display: grid;
     grid-template-columns: 1.15fr 0.85fr;
-    gap: 1rem;
+    gap: 1.1rem;
+    align-items: start;
   }
   @media (max-width: 992px) {
     .qr-overview-grid { grid-template-columns: 1fr; }
   }
   .qr-dev-row {
     display: grid;
-    grid-template-columns: 105px 1fr 48px;
-    gap: 0.65rem;
+    grid-template-columns: 112px 1fr 48px;
+    gap: 0.75rem;
     align-items: center;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.7rem;
     font-size: 0.82rem;
+    color: var(--vc-text-secondary);
   }
+  .qr-dev-row:last-child { margin-bottom: 0; }
   .qr-dev-bar-track {
-    height: 8px;
-    background: var(--vc-bg);
-    border-radius: 4px;
+    height: 6px;
+    background: var(--vc-track);
+    border-radius: 999px;
     overflow: hidden;
-    border: 1px solid var(--vc-border);
   }
   .qr-dev-bar-fill {
     height: 100%;
-    border-radius: 4px;
+    border-radius: 999px;
   }
+
+  /* ── Static QR Studio ── */
   .qr-static-grid {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 1rem;
+    grid-template-columns: 1.18fr 0.82fr;
+    gap: 1.1rem;
     align-items: start;
   }
   @media (max-width: 992px) {
@@ -244,38 +551,48 @@
   .qr-type-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.4rem;
-    margin-bottom: 1rem;
+    gap: 0.35rem;
+    padding: 0.25rem;
+    background: var(--vc-surface-subtle);
+    border: 1px solid var(--vc-border);
+    border-radius: 9px;
+    margin-bottom: 1.1rem;
   }
   .qr-type-btn {
-    border: 1px solid var(--vc-border-strong);
-    background: var(--vc-bg);
-    color: var(--vc-text);
-    border-radius: 8px;
-    padding: 0.38rem 0.72rem;
-    font-size: 0.8rem;
-    font-weight: 600;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--vc-text-muted);
+    border-radius: 6px;
+    padding: 0.36rem 0.72rem;
+    font-size: 0.79rem;
+    font-weight: 500;
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+    white-space: nowrap;
     cursor: pointer;
+    transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .qr-type-btn:hover {
+    color: var(--vc-text);
   }
   .qr-type-btn.active {
-    background: var(--vc-text);
-    color: var(--vc-surface);
-    border-color: var(--vc-text);
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    border-color: var(--vc-border);
+    font-weight: 600;
   }
   .qr-preview-stage {
     background: #ffffff;
     border: 1px solid var(--vc-border);
-    border-radius: 12px;
-    padding: 1.25rem;
+    border-radius: 10px;
+    padding: 1.35rem 1rem;
     text-align: center;
   }
   .qr-preview-box {
     position: relative;
-    width: 240px;
-    height: 240px;
+    width: 236px;
+    height: 236px;
     max-width: 100%;
     margin: 0 auto;
     display: flex;
@@ -295,42 +612,84 @@
     max-width: 52px;
     max-height: 52px;
     background: #ffffff;
-    border-radius: 8px;
+    border-radius: 7px;
     padding: 3px;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    border: 1px solid rgba(10, 10, 10, 0.08);
     object-fit: contain;
     pointer-events: none;
   }
   .qr-preview-caption {
-    margin-top: 0.55rem;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #0f172a;
+    margin-top: 0.6rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #0a0a0a;
     word-break: break-word;
   }
   .qr-swatch-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.4rem;
   }
   .qr-swatch {
     width: 24px;
     height: 24px;
     border-radius: 6px;
-    border: 1px solid rgba(15, 23, 42, 0.25);
+    border: 1px solid var(--vc-border-strong);
     cursor: pointer;
     padding: 0;
   }
+
+  /* ── Mobile Cards ── */
   .qr-card-list { display: none; }
   @media (max-width: 768px) {
+    .qr-toolbar {
+      border-bottom: 1px solid var(--vc-border);
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+    }
     .qr-table-wrap { display: none; }
-    .qr-card-list { display: grid; gap: 0.7rem; }
+    .qr-card-list { display: grid; gap: 0.65rem; }
   }
   .qr-m-card {
     background: var(--vc-surface);
     border: 1px solid var(--vc-border);
+    border-radius: 10px;
+    padding: 0.9rem;
+  }
+
+  /* ── Obsidian-Safe Modals ── */
+  #qrFormModal .modal-content,
+  #qrPreviewModal .modal-content {
+    background: var(--vc-surface-elevated);
+    color: var(--vc-text);
+    border: 1px solid var(--vc-border-strong);
     border-radius: 12px;
-    padding: 0.85rem;
+  }
+  #qrFormModal .modal-header,
+  #qrPreviewModal .modal-header {
+    border-bottom: 1px solid var(--vc-border);
+    padding: 1rem 1.25rem;
+  }
+  #qrFormModal .modal-footer,
+  #qrPreviewModal .modal-footer {
+    border-top: 1px solid var(--vc-border);
+    padding: 0.85rem 1.25rem;
+  }
+  #qrFormModal .modal-title,
+  #qrPreviewModal .modal-title {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  #qrFormModal .form-text,
+  #qrFormModal .form-label,
+  #qrPreviewModal .form-label {
+    color: var(--vc-text-secondary);
+  }
+  #qrFormModal hr,
+  .qr-panel hr {
+    border-color: var(--vc-border);
+    opacity: 1;
   }
   .qr-toast-host {
     position: fixed;
@@ -341,6 +700,30 @@
     flex-direction: column;
     gap: 0.5rem;
     max-width: 340px;
+  }
+  .qr-toast {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid var(--vc-border-strong);
+    background: var(--vc-surface-elevated);
+    color: var(--vc-text);
+    font-size: 0.82rem;
+    font-weight: 500;
+    box-shadow: var(--vc-shadow-md);
+  }
+  .qr-toast.is-danger {
+    border-color: var(--vc-danger-border);
+    color: var(--vc-danger);
+  }
+  .qr-toast.is-warning {
+    border-color: var(--vc-warning-border);
+    color: var(--vc-warning);
+  }
+  .qr-toast.is-success i {
+    color: var(--vc-success);
   }
   .qr-print-only { display: none; }
   @media print {
@@ -353,7 +736,7 @@
       min-height: 92vh;
       padding: 2rem;
       background: #ffffff;
-      color: #0f172a;
+      color: #0a0a0a;
       text-align: center;
     }
   }
@@ -518,8 +901,8 @@
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
-        <button type="submit" class="btn btn-dark btn-sm" id="qfSubmitBtn"><i class="bi bi-check2-circle me-1"></i>บันทึก Dynamic QR</button>
+        <button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="qr-btn qr-btn-primary qr-btn-sm" id="qfSubmitBtn"><i class="bi bi-check2-circle"></i>บันทึก Dynamic QR</button>
       </div>
     </form>
   </div>
@@ -537,29 +920,29 @@
         <div class="qr-preview-stage mb-3">
           <div class="qr-preview-box" id="qpBox"></div>
           <div class="qr-preview-caption" id="qpCaption"></div>
-          <div class="small text-muted qr-mono mt-1" id="qpCodeLabel"></div>
+          <div class="small qr-mono mt-1" style="color:#52525b" id="qpCodeLabel"></div>
         </div>
         <div class="text-start small mb-3">
           <div class="mb-2">
-            <label class="form-label mb-1 fw-semibold">ลิงก์ใช้งาน (Go URL)</label>
+            <label class="form-label mb-1 fw-medium">ลิงก์ใช้งาน (Go URL)</label>
             <div class="input-group input-group-sm">
               <input type="text" class="form-control qr-mono" id="qpGoUrl" readonly>
-              <button type="button" class="btn btn-outline-secondary" data-copy-target="qpGoUrl"><i class="bi bi-clipboard"></i></button>
+              <button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-copy-target="qpGoUrl" title="คัดลอก"><i class="bi bi-copy"></i></button>
             </div>
           </div>
           <div>
-            <label class="form-label mb-1 fw-semibold">ลิงก์หน้าตรวจสอบ (Verify URL)</label>
+            <label class="form-label mb-1 fw-medium">ลิงก์หน้าตรวจสอบ (Verify URL)</label>
             <div class="input-group input-group-sm">
               <input type="text" class="form-control qr-mono" id="qpVerifyUrl" readonly>
-              <button type="button" class="btn btn-outline-secondary" data-copy-target="qpVerifyUrl"><i class="bi bi-clipboard"></i></button>
+              <button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-copy-target="qpVerifyUrl" title="คัดลอก"><i class="bi bi-copy"></i></button>
             </div>
           </div>
         </div>
         <div class="d-flex flex-wrap justify-content-center gap-2">
-          <button type="button" class="btn btn-dark btn-sm" id="qpDlPng"><i class="bi bi-filetype-png me-1"></i>ดาวน์โหลด PNG</button>
-          <button type="button" class="btn btn-outline-dark btn-sm" id="qpDlSvg"><i class="bi bi-filetype-svg me-1"></i>ดาวน์โหลด SVG</button>
-          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm" id="qpOpenVerify"><i class="bi bi-patch-check me-1"></i>เปิดหน้า Verify</a>
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="qpPrint"><i class="bi bi-printer me-1"></i>พิมพ์การ์ด</button>
+          <button type="button" class="qr-btn qr-btn-primary qr-btn-sm" id="qpDlPng"><i class="bi bi-filetype-png"></i>ดาวน์โหลด PNG</button>
+          <button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" id="qpDlSvg"><i class="bi bi-filetype-svg"></i>ดาวน์โหลด SVG</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="qr-btn qr-btn-secondary qr-btn-sm" id="qpOpenVerify"><i class="bi bi-box-arrow-up-right"></i>เปิดหน้า Verify</a>
+          <button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" id="qpPrint"><i class="bi bi-printer"></i>พิมพ์การ์ด</button>
         </div>
       </div>
     </div>
@@ -706,9 +1089,9 @@
     var host = document.getElementById('qrToastHost');
     if (!host) return;
     var el = document.createElement('div');
-    var cls = type === 'danger' ? 'alert-danger' : (type === 'warning' ? 'alert-warning' : 'alert-success');
-    el.className = 'alert ' + cls + ' py-2 px-3 shadow-sm mb-0 small d-flex align-items-center gap-2';
-    el.innerHTML = '<i class="bi ' + (type === 'danger' ? 'bi-exclamation-triangle' : 'bi-check-circle') + '"></i><span>' + esc(msg) + '</span>';
+    var cls = type === 'danger' ? 'is-danger' : (type === 'warning' ? 'is-warning' : 'is-success');
+    el.className = 'qr-toast ' + cls;
+    el.innerHTML = '<i class="bi ' + (type === 'danger' ? 'bi-exclamation-triangle' : (type === 'warning' ? 'bi-exclamation-circle' : 'bi-check-circle')) + '"></i><span>' + esc(msg) + '</span>';
     host.appendChild(el);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
   }
@@ -1036,10 +1419,10 @@
     qrList.forEach(function (q) { qrMap[q.code] = q; });
 
     var devRows = [
-      { label: 'มือถือ (Mobile)', count: dev.mobile || 0, color: '#0ea5e9' },
-      { label: 'คอมพิวเตอร์', count: dev.desktop || 0, color: '#0f172a' },
-      { label: 'แท็บเล็ต', count: dev.tablet || 0, color: '#10b981' },
-      { label: 'บอท / พรีวิว', count: dev.bot || 0, color: '#94a3b8' }
+      { label: 'มือถือ (Mobile)', count: dev.mobile || 0, color: 'var(--vc-text)' },
+      { label: 'คอมพิวเตอร์', count: dev.desktop || 0, color: 'var(--vc-text-secondary)' },
+      { label: 'แท็บเล็ต', count: dev.tablet || 0, color: 'var(--vc-text-muted)' },
+      { label: 'บอท / พรีวิว', count: dev.bot || 0, color: 'var(--vc-border-hover)' }
     ].map(function (r) {
       var pct = Math.round((r.count / devTotal) * 100);
       return '<div class="qr-dev-row">'
@@ -1050,50 +1433,51 @@
     }).join('');
 
     var topHtml = topQrs.length ? topQrs.map(function (q) {
-      return '<div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom">'
+      return '<div class="qr-list-row">'
         + '<div class="d-flex align-items-center gap-2 min-w-0">'
-        + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '" style="width:42px;height:42px"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
+        + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '" style="width:40px;height:40px"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
         + '<div class="min-w-0">'
-        + '<div class="fw-semibold small text-truncate">' + esc(q.title) + '</div>'
-        + '<div class="text-muted qr-mono" style="font-size:0.74rem">' + esc(q.code) + ' · ' + esc(CATEGORY_LABELS[q.category] || q.category) + '</div>'
+        + '<div class="fw-medium small text-truncate" style="color:var(--vc-text)">' + esc(q.title) + '</div>'
+        + '<div class="qr-mono" style="font-size:0.74rem;color:var(--vc-text-muted)">' + esc(q.code) + ' · ' + esc(CATEGORY_LABELS[q.category] || q.category) + '</div>'
         + '</div></div>'
         + '<div class="text-end flex-shrink-0">'
-        + '<div class="fw-bold qr-mono small">' + (q.scanCount || 0) + ' สแกน</div>'
-        + '<div class="text-muted qr-mono" style="font-size:0.72rem">' + (q.verifyCount || 0) + ' Verify</div>'
+        + '<div class="fw-semibold qr-mono small" style="color:var(--vc-text)">' + (q.scanCount || 0) + ' สแกน</div>'
+        + '<div class="qr-mono" style="font-size:0.72rem;color:var(--vc-text-muted)">' + (q.verifyCount || 0) + ' Verify</div>'
         + '</div></div>';
-    }).join('') : '<div class="text-center text-muted py-4 small">ยังไม่มี Dynamic QR Code — กดปุ่มสร้างรายการแรกได้เลย</div>';
+    }).join('') : '<div class="text-center py-4 small" style="color:var(--vc-text-muted)">ยังไม่มี Dynamic QR Code — กดปุ่มสร้างรายการแรกได้เลย</div>';
 
     var logHtml = logs.length ? logs.map(function (l) {
       var q = qrMap[l.code];
-      return '<div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom small">'
+      return '<div class="qr-list-row small">'
         + '<div class="min-w-0">'
-        + '<span class="qr-badge ' + (l.action === 'verify' ? 'st-active' : 'st-mode') + ' me-1">' + (l.action === 'verify' ? 'Verify' : 'Redirect') + '</span>'
-        + '<span class="fw-semibold">' + esc(q ? q.title : l.code) + '</span>'
-        + '<div class="text-muted" style="font-size:0.74rem">' + esc(l.deviceType) + (l.browser ? (' · ' + esc(l.browser)) : '') + (l.refererHost ? (' · ' + esc(l.refererHost)) : '') + '</div>'
-        + '</div>'
-        + '<div class="text-muted text-end flex-shrink-0" style="font-size:0.74rem">' + esc(fmtDate(l.scannedAt)) + '</div>'
+        + '<span class="fw-medium" style="color:var(--vc-text)">' + esc(q ? q.title : l.code) + '</span>'
+        + '<div style="font-size:0.74rem;color:var(--vc-text-muted)">'
+        + '<span class="qr-status-inline ' + (l.action === 'verify' ? 'st-active' : '') + '">' + (l.action === 'verify' ? 'Verify' : 'Redirect') + '</span>'
+        + ' · ' + esc(l.deviceType) + (l.browser ? (' · ' + esc(l.browser)) : '') + (l.refererHost ? (' · ' + esc(l.refererHost)) : '')
+        + '</div></div>'
+        + '<div class="text-end flex-shrink-0 qr-mono" style="font-size:0.73rem;color:var(--vc-text-muted)">' + esc(fmtDate(l.scannedAt)) + '</div>'
         + '</div>';
-    }).join('') : '<div class="text-center text-muted py-4 small">ยังไม่มีประวัติการสแกนหรือตรวจสอบ</div>';
+    }).join('') : '<div class="text-center py-4 small" style="color:var(--vc-text-muted)">ยังไม่มีประวัติการสแกนหรือตรวจสอบ</div>';
 
     return ''
       + '<div class="qr-page-head">'
       + '<div><h1 class="qr-page-title"><i class="bi bi-qr-code"></i>ระบบสร้างและตรวจสอบ QR Code</h1>'
       + '<p class="qr-page-sub">จัดการ Dynamic QR Code, หน้าตรวจสอบความถูกต้อง (Verify Page) และ Static QR Code Studio</p></div>'
       + '<div class="d-flex flex-wrap gap-2">'
-      + '<button type="button" class="btn btn-outline-secondary btn-sm" data-nav-tab="static"><i class="bi bi-qr-code me-1"></i>สร้าง Static QR</button>'
-      + (PERMS.create ? '<button type="button" class="btn btn-dark btn-sm" data-action="create"><i class="bi bi-plus-lg me-1"></i>สร้าง Dynamic QR</button>' : '')
+      + '<button type="button" class="qr-btn qr-btn-secondary" data-nav-tab="static"><i class="bi bi-qr-code"></i>สร้าง Static QR</button>'
+      + (PERMS.create ? '<button type="button" class="qr-btn qr-btn-primary" data-action="create"><i class="bi bi-plus-lg"></i>สร้าง Dynamic QR</button>' : '')
       + '</div></div>'
       + '<div class="qr-kpi-grid">'
-      + '<div class="qr-kpi-card"><div><div class="qr-kpi-val">' + (sum.totalCount || 0) + '</div><div class="qr-kpi-label">Dynamic QR ทั้งหมด</div></div><div class="qr-kpi-icon"><i class="bi bi-qr-code-scan"></i></div></div>'
-      + '<div class="qr-kpi-card"><div><div class="qr-kpi-val">' + (sum.activeCount || 0) + '</div><div class="qr-kpi-label">กำลังเปิดใช้งาน</div></div><div class="qr-kpi-icon text-success"><i class="bi bi-check2-circle"></i></div></div>'
-      + '<div class="qr-kpi-card"><div><div class="qr-kpi-val">' + (sum.totalScans || 0) + '</div><div class="qr-kpi-label">ยอดสแกนปลายทางรวม</div></div><div class="qr-kpi-icon text-primary"><i class="bi bi-cursor"></i></div></div>'
-      + '<div class="qr-kpi-card"><div><div class="qr-kpi-val">' + (sum.totalVerifies || 0) + '</div><div class="qr-kpi-label">ยอดเปิดหน้า Verify รวม</div></div><div class="qr-kpi-icon text-warning"><i class="bi bi-patch-check"></i></div></div>'
+      + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>Dynamic QR ทั้งหมด</span><i class="bi bi-qr-code-scan"></i></div><div class="qr-kpi-val">' + (sum.totalCount || 0) + '</div><div class="qr-kpi-label">รายการในระบบ</div></div>'
+      + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>กำลังเปิดใช้งาน</span><i class="bi bi-check2-circle"></i></div><div class="qr-kpi-val">' + (sum.activeCount || 0) + '</div><div class="qr-kpi-label">สถานะพร้อมสแกน</div></div>'
+      + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>ยอดสแกนปลายทาง</span><i class="bi bi-cursor"></i></div><div class="qr-kpi-val">' + (sum.totalScans || 0) + '</div><div class="qr-kpi-label">ครั้งรวมทั้งหมด</div></div>'
+      + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>ยอดเปิดหน้า Verify</span><i class="bi bi-shield-check"></i></div><div class="qr-kpi-val">' + (sum.totalVerifies || 0) + '</div><div class="qr-kpi-label">การตรวจสอบทั้งหมด</div></div>'
       + '</div>'
       + '<div class="qr-overview-grid">'
-      + '<div class="qr-panel mb-0"><h2 class="qr-panel-title"><i class="bi bi-trophy"></i>Dynamic QR ยอดนิยม</h2>' + topHtml + '</div>'
+      + '<div class="qr-panel mb-0"><div class="qr-panel-head"><h2 class="qr-panel-title"><i class="bi bi-bar-chart"></i>Dynamic QR ยอดนิยม</h2></div>' + topHtml + '</div>'
       + '<div class="d-flex flex-column gap-3">'
-      + '<div class="qr-panel mb-0"><h2 class="qr-panel-title"><i class="bi bi-phone"></i>สัดส่วนอุปกรณ์ที่สแกน</h2>' + devRows + '</div>'
-      + '<div class="qr-panel mb-0"><div class="d-flex align-items-center justify-content-between mb-2"><h2 class="qr-panel-title mb-0"><i class="bi bi-activity"></i>กิจกรรมล่าสุด</h2><button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" data-nav-tab="logs">ดูทั้งหมด</button></div>' + logHtml + '</div>'
+      + '<div class="qr-panel mb-0"><div class="qr-panel-head"><h2 class="qr-panel-title"><i class="bi bi-phone"></i>สัดส่วนอุปกรณ์ที่สแกน</h2></div>' + devRows + '</div>'
+      + '<div class="qr-panel mb-0"><div class="qr-panel-head"><h2 class="qr-panel-title"><i class="bi bi-activity"></i>กิจกรรมล่าสุด</h2><button type="button" class="qr-btn qr-btn-ghost qr-btn-sm" data-nav-tab="logs">ดูทั้งหมด <i class="bi bi-arrow-right"></i></button></div>' + logHtml + '</div>'
       + '</div></div>';
   }
 
@@ -1115,78 +1499,79 @@
 
     var trHtml = rows.length ? rows.map(function (q) {
       var stCls = 'st-' + (q.effectiveStatus || 'active');
+      var stIcon = q.effectiveStatus === 'active' ? 'bi-check-circle' : (q.effectiveStatus === 'paused' ? 'bi-pause-circle' : 'bi-x-circle');
       var toggleIcon = q.status === 'active' ? 'bi-pause-circle' : 'bi-play-circle';
       var toggleTitle = q.status === 'active' ? 'ระงับชั่วคราว' : 'เปิดใช้งาน';
       return '<tr>'
-        + '<td><div class="d-flex align-items-center gap-2">'
+        + '<td><div class="d-flex align-items-center gap-3">'
         + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '" title="คลิกเพื่อพรีวิวและดาวน์โหลด"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
         + '<div class="min-w-0">'
-        + '<div class="fw-semibold">' + esc(q.title) + '</div>'
-        + '<div class="small text-muted">'
-        + '<span class="qr-mono fw-semibold">' + esc(q.code) + '</span>'
-        + (q.refNumber ? (' · อ้างอิง ' + esc(q.refNumber)) : '')
+        + '<div class="fw-medium" style="color:var(--vc-text)">' + esc(q.title) + '</div>'
+        + '<div style="font-size:0.75rem;color:var(--vc-text-muted)">'
+        + '<span class="qr-mono">' + esc(q.code) + '</span>'
+        + (q.refNumber ? (' · ' + esc(q.refNumber)) : '')
         + (q.issuer ? (' · ' + esc(q.issuer)) : '')
         + '</div>'
-        + (q.targetUrl ? '<div class="small text-muted text-truncate qr-mono" style="max-width:340px">' + esc(q.targetUrl) + '</div>' : '')
+        + (q.targetUrl ? '<div class="text-truncate qr-mono" style="max-width:340px;font-size:0.73rem;color:var(--vc-text-subtle)">' + esc(q.targetUrl) + '</div>' : '')
         + '</div></div></td>'
-        + '<td><span class="qr-badge st-mode">' + esc(MODE_LABELS[q.mode] || q.mode) + '</span><div class="small text-muted mt-1">' + esc(CATEGORY_LABELS[q.category] || q.category) + '</div></td>'
-        + '<td><span class="qr-badge ' + esc(stCls) + '">' + esc(q.effectiveLabel || q.status) + '</span>'
-        + (q.expiresAt ? '<div class="small text-muted mt-1">หมดอายุ ' + esc(fmtDate(q.expiresAt)) + '</div>' : '')
+        + '<td><div style="font-size:0.81rem;color:var(--vc-text)">' + esc(MODE_LABELS[q.mode] || q.mode) + '</div><div style="font-size:0.74rem;color:var(--vc-text-muted)">' + esc(CATEGORY_LABELS[q.category] || q.category) + '</div></td>'
+        + '<td><span class="qr-status-inline ' + esc(stCls) + '"><i class="bi ' + stIcon + '"></i>' + esc(q.effectiveLabel || q.status) + '</span>'
+        + (q.expiresAt ? '<div class="qr-mono" style="font-size:0.72rem;color:var(--vc-text-muted);margin-top:2px">' + esc(fmtDate(q.expiresAt)) + '</div>' : '')
         + '</td>'
         + '<td class="text-end qr-mono">'
-        + '<div class="fw-semibold">' + (q.scanCount || 0) + (q.maxScans > 0 ? ('/' + q.maxScans) : '') + '</div>'
-        + '<div class="small text-muted">Verify: ' + (q.verifyCount || 0) + '</div>'
+        + '<div class="fw-semibold" style="color:var(--vc-text)">' + (q.scanCount || 0) + (q.maxScans > 0 ? (' / ' + q.maxScans) : '') + '</div>'
+        + '<div style="font-size:0.73rem;color:var(--vc-text-muted)">Verify ' + (q.verifyCount || 0) + '</div>'
         + '</td>'
-        + '<td class="text-end">'
-        + '<div class="btn-group btn-group-sm">'
-        + '<button type="button" class="btn btn-outline-secondary" data-action="preview" data-id="' + esc(q.id) + '" title="พรีวิว / ดาวน์โหลด"><i class="bi bi-download"></i></button>'
-        + '<button type="button" class="btn btn-outline-secondary" data-action="copy-go" data-code="' + esc(q.code) + '" title="คัดลอก Go URL"><i class="bi bi-link-45deg"></i></button>'
-        + '<a class="btn btn-outline-secondary" href="' + esc(getVerifyUrl(q.code)) + '" target="_blank" rel="noopener noreferrer" title="เปิดหน้า Verify"><i class="bi bi-patch-check"></i></a>'
-        + (PERMS.edit ? '<button type="button" class="btn btn-outline-secondary" data-action="toggle-status" data-id="' + esc(q.id) + '" title="' + toggleTitle + '"><i class="bi ' + toggleIcon + '"></i></button>' : '')
-        + (PERMS.edit ? '<button type="button" class="btn btn-outline-primary" data-action="edit" data-id="' + esc(q.id) + '" title="แก้ไข"><i class="bi bi-pencil"></i></button>' : '')
-        + (PERMS.delete ? '<button type="button" class="btn btn-outline-danger" data-action="delete" data-id="' + esc(q.id) + '" title="ลบ"><i class="bi bi-trash"></i></button>' : '')
+        + '<td class="text-end"><div class="qr-row-actions">'
+        + '<button type="button" class="qr-row-btn" data-action="preview" data-id="' + esc(q.id) + '" title="พรีวิว / ดาวน์โหลด"><i class="bi bi-download"></i></button>'
+        + '<button type="button" class="qr-row-btn" data-action="copy-go" data-code="' + esc(q.code) + '" title="คัดลอก Go URL"><i class="bi bi-link-45deg"></i></button>'
+        + '<a class="qr-row-btn" href="' + esc(getVerifyUrl(q.code)) + '" target="_blank" rel="noopener noreferrer" title="เปิดหน้า Verify"><i class="bi bi-box-arrow-up-right"></i></a>'
+        + (PERMS.edit ? '<button type="button" class="qr-row-btn" data-action="toggle-status" data-id="' + esc(q.id) + '" title="' + toggleTitle + '"><i class="bi ' + toggleIcon + '"></i></button>' : '')
+        + (PERMS.edit ? '<button type="button" class="qr-row-btn" data-action="edit" data-id="' + esc(q.id) + '" title="แก้ไข"><i class="bi bi-pencil"></i></button>' : '')
+        + (PERMS.delete ? '<button type="button" class="qr-row-btn is-danger" data-action="delete" data-id="' + esc(q.id) + '" title="ลบ"><i class="bi bi-trash"></i></button>' : '')
         + '</div></td></tr>';
-    }).join('') : '<tr><td colspan="5" class="text-center text-muted py-5">ไม่พบรายการ Dynamic QR Code ที่ตรงเงื่อนไข</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="text-center py-5" style="color:var(--vc-text-muted)">ไม่พบรายการ Dynamic QR Code ที่ตรงเงื่อนไข</td></tr>';
 
     var cardsHtml = rows.length ? rows.map(function (q) {
       var stCls = 'st-' + (q.effectiveStatus || 'active');
+      var stIcon = q.effectiveStatus === 'active' ? 'bi-check-circle' : (q.effectiveStatus === 'paused' ? 'bi-pause-circle' : 'bi-x-circle');
       return '<div class="qr-m-card">'
-        + '<div class="d-flex gap-2 align-items-start">'
+        + '<div class="d-flex gap-3 align-items-start">'
         + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
         + '<div class="min-w-0 flex-grow-1">'
-        + '<div class="fw-semibold small">' + esc(q.title) + '</div>'
-        + '<div class="text-muted qr-mono" style="font-size:0.74rem">' + esc(q.code) + (q.refNumber ? (' · ' + esc(q.refNumber)) : '') + '</div>'
-        + '<div class="d-flex flex-wrap gap-1 mt-1">'
-        + '<span class="qr-badge ' + esc(stCls) + '">' + esc(q.effectiveLabel || q.status) + '</span>'
-        + '<span class="qr-badge st-mode">' + esc(MODE_LABELS[q.mode] || q.mode) + '</span>'
+        + '<div class="fw-medium small" style="color:var(--vc-text)">' + esc(q.title) + '</div>'
+        + '<div class="qr-mono" style="font-size:0.73rem;color:var(--vc-text-muted)">' + esc(q.code) + (q.refNumber ? (' · ' + esc(q.refNumber)) : '') + '</div>'
+        + '<div class="d-flex flex-wrap align-items-center gap-2 mt-1" style="font-size:0.75rem;color:var(--vc-text-muted)">'
+        + '<span class="qr-status-inline ' + esc(stCls) + '"><i class="bi ' + stIcon + '"></i>' + esc(q.effectiveLabel || q.status) + '</span>'
+        + '<span>·</span><span>' + esc(MODE_LABELS[q.mode] || q.mode) + '</span>'
         + '</div></div></div>'
-        + '<div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top small">'
-        + '<span class="qr-mono text-muted">สแกน ' + (q.scanCount || 0) + ' · Verify ' + (q.verifyCount || 0) + '</span>'
-        + '<div class="btn-group btn-group-sm">'
-        + '<button type="button" class="btn btn-outline-secondary" data-action="preview" data-id="' + esc(q.id) + '"><i class="bi bi-download"></i></button>'
-        + '<a class="btn btn-outline-secondary" href="' + esc(getVerifyUrl(q.code)) + '" target="_blank" rel="noopener noreferrer"><i class="bi bi-patch-check"></i></a>'
-        + (PERMS.edit ? '<button type="button" class="btn btn-outline-primary" data-action="edit" data-id="' + esc(q.id) + '"><i class="bi bi-pencil"></i></button>' : '')
-        + (PERMS.delete ? '<button type="button" class="btn btn-outline-danger" data-action="delete" data-id="' + esc(q.id) + '"><i class="bi bi-trash"></i></button>' : '')
+        + '<div class="d-flex justify-content-between align-items-center mt-2 pt-2" style="border-top:1px solid var(--vc-border);font-size:0.78rem">'
+        + '<span class="qr-mono" style="color:var(--vc-text-muted)">สแกน ' + (q.scanCount || 0) + ' · Verify ' + (q.verifyCount || 0) + '</span>'
+        + '<div class="qr-row-actions">'
+        + '<button type="button" class="qr-row-btn" data-action="preview" data-id="' + esc(q.id) + '" title="ดาวน์โหลด"><i class="bi bi-download"></i></button>'
+        + '<a class="qr-row-btn" href="' + esc(getVerifyUrl(q.code)) + '" target="_blank" rel="noopener noreferrer" title="หน้า Verify"><i class="bi bi-box-arrow-up-right"></i></a>'
+        + (PERMS.edit ? '<button type="button" class="qr-row-btn" data-action="edit" data-id="' + esc(q.id) + '" title="แก้ไข"><i class="bi bi-pencil"></i></button>' : '')
+        + (PERMS.delete ? '<button type="button" class="qr-row-btn is-danger" data-action="delete" data-id="' + esc(q.id) + '" title="ลบ"><i class="bi bi-trash"></i></button>' : '')
         + '</div></div></div>';
-    }).join('') : '<div class="qr-panel text-center text-muted py-4 small">ไม่พบรายการ Dynamic QR Code</div>';
+    }).join('') : '<div class="qr-panel text-center py-4 small" style="color:var(--vc-text-muted)">ไม่พบรายการ Dynamic QR Code</div>';
 
     var st = getQrSettings();
     var domainHint = (st.subdomainEnabled && st.publicBaseUrl)
-      ? ('<div class="alert alert-success py-2 px-3 small d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">'
-        + '<div><i class="bi bi-globe2 me-1"></i>ใช้งาน Subdomain อยู่: <strong class="qr-mono">' + esc(st.publicBaseUrl) + '/&lt;รหัส&gt;</strong> · รูปแบบรหัสเริ่มต้น: <strong>' + (st.defaultCodeFormat === 'short' ? 'Short Code' : 'Encrypted Token') + '</strong></div>'
-        + '<button type="button" class="btn btn-outline-success btn-sm py-0 px-2" data-nav-tab="settings">ตั้งค่า</button></div>')
-      : ('<div class="alert alert-secondary py-2 px-3 small d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">'
-        + '<div><i class="bi bi-link-45deg me-1"></i>ใช้งานโดเมนหลัก: <span class="qr-mono">' + esc(state.baseUrl) + '/qr/go/&lt;รหัส&gt;</span> (สามารถเปิดใช้ Subdomain เช่น <span class="qr-mono">https://qrcode.dpmpry.online/...</span> ได้ที่แท็บตั้งค่า)</div>'
-        + '<button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" data-nav-tab="settings">ตั้งค่า Subdomain</button></div>');
+      ? ('<div class="qr-notice is-active">'
+        + '<div><i class="bi bi-globe2 me-1"></i>ใช้งาน Subdomain: <strong class="qr-mono">' + esc(st.publicBaseUrl) + '/&lt;รหัส&gt;</strong> · รูปแบบเริ่มต้น: ' + (st.defaultCodeFormat === 'short' ? 'Short Code' : 'Encrypted Token') + '</div>'
+        + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-nav-tab="settings">ตั้งค่า</button></div>')
+      : ('<div class="qr-notice">'
+        + '<div><i class="bi bi-link-45deg me-1"></i>ใช้งานโดเมนหลัก: <span class="qr-code-inline">' + esc(state.baseUrl) + '/qr/go/&lt;รหัส&gt;</span> (เปิดใช้ Subdomain เช่น <span class="qr-mono">https://qrcode.dpmpry.online</span> ได้ที่ตั้งค่า)</div>'
+        + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-nav-tab="settings">ตั้งค่า Subdomain</button></div>');
 
     return ''
       + '<div class="qr-page-head">'
       + '<div><h1 class="qr-page-title"><i class="bi bi-qr-code-scan"></i>จัดการ Dynamic QR Code</h1>'
       + '<p class="qr-page-sub">เปลี่ยนลิงก์ปลายทางได้ตลอดเวลา พร้อมหน้า Verify Page, วันหมดอายุ, จำกัดจำนวนสแกน และสถิติ</p></div>'
       + '<div class="d-flex flex-wrap gap-2">'
-      + '<button type="button" class="btn btn-outline-secondary btn-sm" id="qrExportCsvBtn"><i class="bi bi-file-earmark-spreadsheet me-1"></i>ส่งออก CSV</button>'
-      + '<button type="button" class="btn btn-outline-secondary btn-sm" id="qrRefreshBtn"><i class="bi bi-arrow-clockwise"></i></button>'
-      + (PERMS.create ? '<button type="button" class="btn btn-dark btn-sm" data-action="create"><i class="bi bi-plus-lg me-1"></i>สร้าง Dynamic QR</button>' : '')
+      + '<button type="button" class="qr-btn qr-btn-secondary" id="qrExportCsvBtn"><i class="bi bi-file-earmark-spreadsheet"></i>ส่งออก CSV</button>'
+      + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-icon" id="qrRefreshBtn" title="รีเฟรช"><i class="bi bi-arrow-clockwise"></i></button>'
+      + (PERMS.create ? '<button type="button" class="qr-btn qr-btn-primary" data-action="create"><i class="bi bi-plus-lg"></i>สร้าง Dynamic QR</button>' : '')
       + '</div></div>'
       + domainHint
       + '<div class="qr-toolbar">'
@@ -1195,11 +1580,11 @@
       + '<select class="form-select form-select-sm" id="qrCatFilter" style="max-width:185px">' + catOpts + '</select>'
       + '<select class="form-select form-select-sm" id="qrStatusFilter" style="max-width:165px">' + statusOpts + '</select>'
       + '</div>'
-      + '<div class="small text-muted qr-mono">แสดง ' + rows.length + ' รายการ</div>'
+      + '<div class="small qr-mono" style="color:var(--vc-text-muted)">แสดง ' + rows.length + ' รายการ</div>'
       + '</div>'
-      + '<div class="qr-panel p-0 overflow-hidden qr-table-wrap">'
+      + '<div class="qr-table-shell qr-table-wrap">'
       + '<div class="table-responsive"><table class="table qr-table align-middle mb-0">'
-      + '<thead><tr><th>รายการ / รหัสย่อ</th><th>โหมด / หมวดหมู่</th><th>สถานะ</th><th class="text-end">สแกน / Verify</th><th class="text-end">จัดการ</th></tr></thead>'
+      + '<thead><tr><th>รายการ / รหัสอ้างอิง</th><th>โหมด / หมวดหมู่</th><th>สถานะ</th><th class="text-end">สแกน / Verify</th><th class="text-end">จัดการ</th></tr></thead>'
       + '<tbody>' + trHtml + '</tbody></table></div></div>'
       + '<div class="qr-card-list">' + cardsHtml + '</div>';
   }
@@ -1309,12 +1694,12 @@
       + '<div class="qr-preview-caption" id="qrStaticPreviewCaption">' + esc(st.caption) + '</div>'
       + '</div>'
       + '<div class="d-flex flex-wrap justify-content-center gap-2 mb-2">'
-      + '<button type="button" class="btn btn-dark btn-sm" id="stDlPng"><i class="bi bi-filetype-png me-1"></i>ดาวน์โหลด PNG</button>'
-      + '<button type="button" class="btn btn-outline-dark btn-sm" id="stDlSvg"><i class="bi bi-filetype-svg me-1"></i>ดาวน์โหลด SVG</button>'
-      + '<button type="button" class="btn btn-outline-secondary btn-sm" id="stPrint"><i class="bi bi-printer me-1"></i>พิมพ์</button>'
-      + (canPromote ? '<button type="button" class="btn btn-outline-primary btn-sm" id="stSaveDynamic"><i class="bi bi-arrow-repeat me-1"></i>บันทึกเป็น Dynamic QR</button>' : '')
+      + '<button type="button" class="qr-btn qr-btn-primary qr-btn-sm" id="stDlPng"><i class="bi bi-filetype-png"></i>ดาวน์โหลด PNG</button>'
+      + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" id="stDlSvg"><i class="bi bi-filetype-svg"></i>ดาวน์โหลด SVG</button>'
+      + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" id="stPrint"><i class="bi bi-printer"></i>พิมพ์</button>'
+      + (canPromote ? '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" id="stSaveDynamic"><i class="bi bi-arrow-repeat"></i>บันทึกเป็น Dynamic QR</button>' : '')
       + '</div>'
-      + '<div class="small text-muted qr-mono text-break mt-2 p-2 rounded border bg-body-tertiary" id="qrStaticPayloadPreview" style="max-height:110px;overflow:auto;"></div>'
+      + '<div class="qr-code-block mt-2" id="qrStaticPayloadPreview" style="max-height:110px;overflow:auto;"></div>'
       + '</div></div>';
   }
 
@@ -1346,33 +1731,33 @@
     var rowsHtml = filtered.length ? filtered.map(function (l) {
       var q = qrMap[l.code];
       return '<tr>'
-        + '<td class="small text-nowrap">' + esc(fmtDate(l.scannedAt)) + '</td>'
-        + '<td><div class="fw-semibold small">' + esc(q ? q.title : 'รายการที่ถูกลบ') + '</div><div class="qr-mono text-muted" style="font-size:0.74rem">' + esc(l.code) + '</div></td>'
-        + '<td><span class="qr-badge ' + (l.action === 'verify' ? 'st-active' : 'st-mode') + '">' + (l.action === 'verify' ? 'Verify' : 'Redirect') + '</span></td>'
-        + '<td class="small">' + esc(l.deviceType) + (l.browser ? (' · ' + esc(l.browser)) : '') + '</td>'
-        + '<td class="small qr-mono text-muted">' + esc(l.refererHost || '—') + '</td>'
-        + '<td class="small qr-mono text-muted">' + esc(l.ipHash || '—') + '</td>'
+        + '<td class="small text-nowrap qr-mono" style="color:var(--vc-text-muted)">' + esc(fmtDate(l.scannedAt)) + '</td>'
+        + '<td><div class="fw-medium small" style="color:var(--vc-text)">' + esc(q ? q.title : 'รายการที่ถูกลบ') + '</div><div class="qr-mono" style="font-size:0.73rem;color:var(--vc-text-muted)">' + esc(l.code) + '</div></td>'
+        + '<td><span class="qr-status-inline ' + (l.action === 'verify' ? 'st-active' : '') + '">' + (l.action === 'verify' ? 'Verify' : 'Redirect') + '</span></td>'
+        + '<td class="small" style="color:var(--vc-text-secondary)">' + esc(l.deviceType) + (l.browser ? (' · ' + esc(l.browser)) : '') + '</td>'
+        + '<td class="small qr-mono" style="color:var(--vc-text-muted)">' + esc(l.refererHost || '—') + '</td>'
+        + '<td class="small qr-mono text-end" style="color:var(--vc-text-muted)">' + esc(l.ipHash || '—') + '</td>'
         + '</tr>';
-    }).join('') : '<tr><td colspan="6" class="text-center text-muted py-5">ยังไม่มีประวัติการสแกนที่ตรงเงื่อนไข</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="text-center py-5" style="color:var(--vc-text-muted)">ยังไม่มีประวัติการสแกนที่ตรงเงื่อนไข</td></tr>';
 
     return ''
       + '<div class="qr-page-head">'
       + '<div><h1 class="qr-page-title"><i class="bi bi-activity"></i>ประวัติการสแกนและตรวจสอบ</h1>'
       + '<p class="qr-page-sub">บันทึกเฉพาะค่าแฮช IP แบบไม่ระบุตัวตนเพื่อความเป็นส่วนตัว (สูงสุด 200 รายการล่าสุด)</p></div>'
       + '<div class="d-flex gap-2">'
-      + '<button type="button" class="btn btn-outline-secondary btn-sm" id="qrLogsRefresh"><i class="bi bi-arrow-clockwise"></i></button>'
-      + (PERMS.delete ? '<button type="button" class="btn btn-outline-danger btn-sm" id="qrLogsClear"><i class="bi bi-trash me-1"></i>ล้างประวัติ</button>' : '')
+      + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-icon" id="qrLogsRefresh" title="รีเฟรช"><i class="bi bi-arrow-clockwise"></i></button>'
+      + (PERMS.delete ? '<button type="button" class="qr-btn qr-btn-danger-outline" id="qrLogsClear"><i class="bi bi-trash"></i>ล้างประวัติ</button>' : '')
       + '</div></div>'
       + '<div class="qr-toolbar">'
       + '<div class="d-flex flex-wrap gap-2">'
       + '<select class="form-select form-select-sm" id="qrLogCodeFilter" style="max-width:300px">' + codeOpts + '</select>'
       + '<select class="form-select form-select-sm" id="qrLogDeviceFilter" style="max-width:170px">' + devOpts + '</select>'
       + '</div>'
-      + '<div class="small text-muted qr-mono">แสดง ' + filtered.length + ' รายการ</div>'
+      + '<div class="small qr-mono" style="color:var(--vc-text-muted)">แสดง ' + filtered.length + ' รายการ</div>'
       + '</div>'
-      + '<div class="qr-panel p-0 overflow-hidden"><div class="table-responsive">'
+      + '<div class="qr-table-shell"><div class="table-responsive">'
       + '<table class="table qr-table align-middle mb-0">'
-      + '<thead><tr><th>วันเวลา</th><th>QR Code</th><th>ประเภท</th><th>อุปกรณ์ / เบราว์เซอร์</th><th>แหล่งที่มา</th><th>IP Hash</th></tr></thead>'
+      + '<thead><tr><th>วันเวลา</th><th>QR Code</th><th>ประเภท</th><th>อุปกรณ์ / เบราว์เซอร์</th><th>แหล่งที่มา</th><th class="text-end">IP Hash</th></tr></thead>'
       + '<tbody>' + rowsHtml + '</tbody></table></div></div>';
   }
 
@@ -1394,62 +1779,62 @@
       + '<div><h1 class="qr-page-title"><i class="bi bi-globe2"></i>ตั้งค่า Subdomain และรหัสเข้ารหัส QR</h1>'
       + '<p class="qr-page-sub">กำหนดโดเมนย่อยเฉพาะสำหรับลิงก์ QR สาธารณะ เช่น <span class="qr-mono">https://qrcode.dpmpry.online/&lt;รหัสเข้ารหัส&gt;</span></p></div>'
       + '</div>'
-      + (!canEdit ? '<div class="alert alert-warning small"><i class="bi bi-shield-lock me-1"></i>บัญชีของคุณดูการตั้งค่าได้อย่างเดียว (ต้องมีสิทธิ์ตั้งค่า Subdomain ของระบบ QR)</div>' : '')
+      + (!canEdit ? '<div class="qr-notice is-warn"><i class="bi bi-shield-lock me-1"></i>บัญชีของคุณดูการตั้งค่าได้อย่างเดียว (ต้องมีสิทธิ์ตั้งค่า Subdomain ของระบบ QR)</div>' : '')
       + '<div class="qr-overview-grid">'
       + '<form class="qr-panel mb-0" id="qrSettingsForm">'
-      + '<h2 class="qr-panel-title"><i class="bi bi-sliders"></i>การตั้งค่าโดเมนและการสร้างรหัส</h2>'
+      + '<div class="qr-panel-head"><h2 class="qr-panel-title"><i class="bi bi-sliders"></i>การตั้งค่าโดเมนและการสร้างรหัส</h2></div>'
       + '<div class="form-check form-switch mb-3">'
       + '<input class="form-check-input" type="checkbox" id="qsSubdomainEnabled"' + (st.subdomainEnabled ? ' checked' : '') + disabledAttr + '>'
-      + '<label class="form-check-label fw-semibold" for="qsSubdomainEnabled">เปิดใช้งาน Subdomain สำหรับลิงก์ Dynamic QR และหน้า Verify</label>'
-      + '<div class="form-text small">เมื่อเปิดใช้งาน ระบบจะสร้างลิงก์สั้นแบบ Subdomain ในตัว QR Code และปุ่มคัดลอกทันที (ลิงก์เดิม /qr/go/... ยังใช้งานได้ปกติ)</div>'
+      + '<label class="form-check-label fw-medium" for="qsSubdomainEnabled">เปิดใช้งาน Subdomain สำหรับลิงก์ Dynamic QR และหน้า Verify</label>'
+      + '<div class="form-text small" style="color:var(--vc-text-muted)">เมื่อเปิดใช้งาน ระบบจะสร้างลิงก์สั้นแบบ Subdomain ในตัว QR Code และปุ่มคัดลอกทันที (ลิงก์เดิม /qr/go/... ยังใช้งานได้ปกติ)</div>'
       + '</div>'
       + '<div class="mb-3">'
-      + '<label class="form-label small fw-semibold" for="qsPublicBaseUrl">Subdomain URL หลัก (Public QR Base URL)</label>'
+      + '<label class="form-label small fw-medium" for="qsPublicBaseUrl">Subdomain URL หลัก (Public QR Base URL)</label>'
       + '<input type="url" class="form-control form-control-sm qr-mono" id="qsPublicBaseUrl" value="' + esc(st.publicBaseUrl || '') + '" placeholder="https://qrcode.dpmpry.online"' + disabledAttr + '>'
-      + '<div class="form-text small">ระบุเฉพาะโปรโตคอลและโดเมน เช่น <span class="qr-mono">https://qrcode.dpmpry.online</span> ไม่ต้องใส่ / ท้าย URL</div>'
+      + '<div class="form-text small" style="color:var(--vc-text-muted)">ระบุเฉพาะโปรโตคอลและโดเมน เช่น <span class="qr-mono">https://qrcode.dpmpry.online</span> ไม่ต้องใส่ / ท้าย URL</div>'
       + '</div>'
       + '<div class="row g-3 mb-3">'
       + '<div class="col-md-7">'
-      + '<label class="form-label small fw-semibold" for="qsDefaultCodeFormat">รูปแบบรหัสเริ่มต้นเมื่อสร้าง QR ใหม่</label>'
+      + '<label class="form-label small fw-medium" for="qsDefaultCodeFormat">รูปแบบรหัสเริ่มต้นเมื่อสร้าง QR ใหม่</label>'
       + '<select class="form-select form-select-sm" id="qsDefaultCodeFormat"' + disabledAttr + '>'
       + '<option value="encrypted"' + (st.defaultCodeFormat !== 'short' ? ' selected' : '') + '>รหัสเข้ารหัสปลอดภัย (Encrypted URL-Safe Token)</option>'
       + '<option value="short"' + (st.defaultCodeFormat === 'short' ? ' selected' : '') + '>รหัสย่ออ่านง่าย (Short Code 8 ตัวอักษร)</option>'
       + '</select>'
       + '</div>'
       + '<div class="col-md-5">'
-      + '<label class="form-label small fw-semibold" for="qsTokenLength">ความยาวรหัสเข้ารหัส (ตัวอักษร)</label>'
+      + '<label class="form-label small fw-medium" for="qsTokenLength">ความยาวรหัสเข้ารหัส (ตัวอักษร)</label>'
       + '<input type="number" min="12" max="32" class="form-control form-control-sm qr-mono" id="qsTokenLength" value="' + esc(st.tokenLength || 18) + '"' + disabledAttr + '>'
       + '</div></div>'
       + '<div class="row g-3 mb-3">'
       + '<div class="col-md-6">'
-      + '<label class="form-label small fw-semibold" for="qsRootBehavior">เมื่อมีผู้เปิดเข้าหน้าแรก Subdomain (/)</label>'
+      + '<label class="form-label small fw-medium" for="qsRootBehavior">เมื่อมีผู้เปิดเข้าหน้าแรก Subdomain (/)</label>'
       + '<select class="form-select form-select-sm" id="qsRootBehavior"' + disabledAttr + '>'
       + '<option value="verify_portal"' + (st.subdomainRootBehavior !== 'redirect_main' ? ' selected' : '') + '>แสดงหน้าค้นหา/ตรวจสอบรหัส QR (Verify Portal)</option>'
       + '<option value="redirect_main"' + (st.subdomainRootBehavior === 'redirect_main' ? ' selected' : '') + '>ส่งต่อไปยัง URL หลักที่กำหนด</option>'
       + '</select>'
       + '</div>'
       + '<div class="col-md-6">'
-      + '<label class="form-label small fw-semibold" for="qsMainFallbackUrl">URL ปลายทางเมื่อเลือกส่งต่อ (Redirect)</label>'
+      + '<label class="form-label small fw-medium" for="qsMainFallbackUrl">URL ปลายทางเมื่อเลือกส่งต่อ (Redirect)</label>'
       + '<input type="text" class="form-control form-control-sm qr-mono" id="qsMainFallbackUrl" value="' + esc(st.mainFallbackUrl || '') + '" placeholder="https://edms.dpmpry.online"' + disabledAttr + '>'
       + '</div></div>'
-      + (canEdit ? '<div class="d-flex gap-2 justify-content-end"><button type="submit" class="btn btn-dark btn-sm" id="qsSaveBtn"><i class="bi bi-check2-circle me-1"></i>บันทึกการตั้งค่า Subdomain</button></div>' : '')
+      + (canEdit ? '<div class="d-flex gap-2 justify-content-end pt-2" style="border-top:1px solid var(--vc-border)"><button type="submit" class="qr-btn qr-btn-primary" id="qsSaveBtn"><i class="bi bi-check2-circle"></i>บันทึกการตั้งค่า Subdomain</button></div>' : '')
       + '</form>'
       + '<div class="d-flex flex-column gap-3">'
       + '<div class="qr-panel mb-0">'
-      + '<h2 class="qr-panel-title"><i class="bi bi-eye"></i>ตัวอย่างลิงก์ที่จะได้</h2>'
-      + '<div class="small text-muted mb-1">ลิงก์สแกน / Redirect (ฝังใน QR Code):</div>'
-      + '<div class="p-2 rounded border bg-body-tertiary qr-mono small text-break mb-2" id="qsPreviewGoUrl">' + esc(goSample) + '</div>'
-      + '<div class="small text-muted mb-1">ลิงก์หน้าตรวจสอบ (Verify Page):</div>'
-      + '<div class="p-2 rounded border bg-body-tertiary qr-mono small text-break mb-2" id="qsPreviewVerifyUrl">' + esc(verifySample) + '</div>'
-      + '<div class="small text-muted">Host ที่ระบบจะตรวจจับ: <strong class="qr-mono" id="qsPreviewHost">' + esc(st.subdomainHost || previewBase.replace(/^https?:\/\//i, '')) + '</strong></div>'
+      + '<div class="qr-panel-head"><h2 class="qr-panel-title"><i class="bi bi-eye"></i>ตัวอย่างลิงก์ที่จะได้</h2></div>'
+      + '<div class="small mb-1" style="color:var(--vc-text-muted)">ลิงก์สแกน / Redirect (ฝังใน QR Code):</div>'
+      + '<div class="qr-code-block mb-3" id="qsPreviewGoUrl">' + esc(goSample) + '</div>'
+      + '<div class="small mb-1" style="color:var(--vc-text-muted)">ลิงก์หน้าตรวจสอบ (Verify Page):</div>'
+      + '<div class="qr-code-block mb-3" id="qsPreviewVerifyUrl">' + esc(verifySample) + '</div>'
+      + '<div class="small" style="color:var(--vc-text-muted)">Host ที่ระบบจะตรวจจับ: <strong class="qr-mono" style="color:var(--vc-text)" id="qsPreviewHost">' + esc(st.subdomainHost || previewBase.replace(/^https?:\/\//i, '')) + '</strong></div>'
       + '</div>'
       + '<div class="qr-panel mb-0">'
-      + '<h2 class="qr-panel-title"><i class="bi bi-hdd-network"></i>คู่มือเตรียม DNS &amp; Plesk / Proxy ฝั่งเซิร์ฟเวอร์</h2>'
-      + '<ol class="small mb-0 ps-3 d-flex flex-column gap-1 text-muted">'
-      + '<li>เพิ่มระเบียน <strong>DNS (A Record หรือ CNAME)</strong> ของ Subdomain (เช่น <code>qrcode.dpmpry.online</code>) ชี้ไปยัง IP เซิร์ฟเวอร์เดียวกับระบบหลัก</li>'
-      + '<li>ใน <strong>Plesk / Nginx / Apache</strong> ให้เพิ่ม Domain Alias หรือ Subdomain ให้ชี้ Proxy มายังพอร์ต Node.js ของ EDMS Core และเปิดใช้งาน SSL (Let&#39;s Encrypt)</li>'
-      + '<li>ตรวจสอบให้ Reverse Proxy ส่ง Header <code>Host</code> หรือ <code>X-Forwarded-Host</code> และ <code>X-Forwarded-Proto</code> มายังแอปตามปกติ</li>'
-      + '<li>หน้าจัดการผู้ดูแลระบบยังคงเข้าใช้ที่โดเมนหลัก (<code>/qr</code>) ส่วน Subdomain จะให้บริการเฉพาะลิงก์สแกนและหน้า Verify สาธารณะ</li>'
+      + '<div class="qr-panel-head"><h2 class="qr-panel-title"><i class="bi bi-hdd-network"></i>คู่มือเตรียม DNS &amp; Plesk / Proxy ฝั่งเซิร์ฟเวอร์</h2></div>'
+      + '<ol class="small mb-0 ps-3 d-flex flex-column gap-2" style="color:var(--vc-text-muted)">'
+      + '<li>เพิ่มระเบียน <strong style="color:var(--vc-text)">DNS (A Record หรือ CNAME)</strong> ของ Subdomain (เช่น <span class="qr-code-inline">qrcode.dpmpry.online</span>) ชี้ไปยัง IP เซิร์ฟเวอร์เดียวกับระบบหลัก</li>'
+      + '<li>ใน <strong style="color:var(--vc-text)">Plesk / Nginx / Apache</strong> ให้เพิ่ม Domain Alias หรือ Subdomain ให้ชี้ Proxy มายังพอร์ต Node.js ของ EDMS Core และเปิดใช้งาน SSL (Let&#39;s Encrypt)</li>'
+      + '<li>ตรวจสอบให้ Reverse Proxy ส่ง Header <span class="qr-code-inline">Host</span> หรือ <span class="qr-code-inline">X-Forwarded-Host</span> และ <span class="qr-code-inline">X-Forwarded-Proto</span> มายังแอปตามปกติ</li>'
+      + '<li>หน้าจัดการผู้ดูแลระบบยังคงเข้าใช้ที่โดเมนหลัก (<span class="qr-code-inline">/qr</span>) ส่วน Subdomain จะให้บริการเฉพาะลิงก์สแกนและหน้า Verify สาธารณะ</li>'
       + '</ol></div></div></div>';
   }
 
