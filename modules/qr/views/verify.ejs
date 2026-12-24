@@ -10,7 +10,12 @@
   const _lookupMode = typeof lookupMode !== 'undefined' ? Boolean(lookupMode) : false;
   const _isSubdomain = typeof isSubdomain !== 'undefined' ? Boolean(isSubdomain) : false;
   const _avail = (typeof avail !== 'undefined' && avail) ? avail : { state: 'not_found', label: 'ไม่พบรหัส QR', usable: false };
-  const _brand = (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand : { title: 'EDMS Core', subtitle: '' };
+  const _brand = (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand : { title: 'EDMS Core', subtitle: '', logoUrl: '/images/logo.webp' };
+  const _rawBrandLogo = String((_brand && (_brand.logoUrl || _brand.splashLogoUrl)) || '/images/logo.webp').trim();
+  const _agencyLogoUrl = (/^https?:\/\//i.test(_rawBrandLogo) || (_rawBrandLogo.startsWith('/') && !_rawBrandLogo.startsWith('//')))
+    ? _rawBrandLogo
+    : '/images/logo.webp';
+  const _agencyLogoAlt = String((_brand && (_brand.subtitle || _brand.shortSubtitle || _brand.title)) || (_qr && _qr.issuer) || 'โลโก้หน่วยงาน').trim();
   const _verifyUrl = typeof verifyUrl !== 'undefined' ? String(verifyUrl || '') : '';
   const _pageTitle = _lookupMode
     ? 'ตรวจสอบรหัส QR Code'
@@ -286,6 +291,21 @@
     border: 1px solid var(--qrv-border);
     background: var(--qrv-subtle);
     color: var(--qrv-text);
+  }
+  .qrv-icon-box.has-agency-logo {
+    width: 64px;
+    height: 64px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--qrv-subtle) !important;
+    border-color: var(--qrv-border) !important;
+  }
+  .qrv-agency-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 8px;
   }
   .is-active .qrv-icon-box {
     background: var(--qrv-accent-bg);
@@ -717,9 +737,24 @@
 
     <section class="qrv-card <%= _sm.cls %>">
       <div class="qrv-hero">
-        <div class="qrv-icon-box" aria-hidden="true">
-          <i class="bi <%= _sm.icon %>"></i>
-        </div>
+        <% if (_agencyLogoUrl) { %>
+          <div class="qrv-icon-box has-agency-logo">
+            <img
+              src="<%= _agencyLogoUrl %>"
+              alt="<%= _agencyLogoAlt %>"
+              class="qrv-agency-logo"
+              id="qrvAgencyLogo"
+              width="52"
+              height="52"
+              decoding="async"
+            >
+            <i class="bi <%= _sm.icon %>" id="qrvAgencyLogoFallback" aria-hidden="true" hidden></i>
+          </div>
+        <% } else { %>
+          <div class="qrv-icon-box" aria-hidden="true">
+            <i class="bi <%= _sm.icon %>"></i>
+          </div>
+        <% } %>
         <h1 class="qrv-heading"><%= _sm.heading %></h1>
         <div class="qrv-status-meta">
           <i class="bi <%= _sm.statusIcon %>" aria-hidden="true"></i>
@@ -869,6 +904,20 @@
   <script>
     (function () {
       'use strict';
+
+      var agencyLogoImg = document.getElementById('qrvAgencyLogo');
+      var agencyLogoFallback = document.getElementById('qrvAgencyLogoFallback');
+      if (agencyLogoImg) {
+        agencyLogoImg.addEventListener('error', function () {
+          agencyLogoImg.hidden = true;
+          agencyLogoImg.style.display = 'none';
+          if (agencyLogoFallback) agencyLogoFallback.hidden = false;
+          if (agencyLogoImg.parentElement) {
+            agencyLogoImg.parentElement.classList.remove('has-agency-logo');
+            agencyLogoImg.parentElement.setAttribute('aria-hidden', 'true');
+          }
+        });
+      }
 
       var copyBtn = document.getElementById('qrvCopyBtn');
       var copyText = document.getElementById('qrvCopyBtnText');

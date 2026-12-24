@@ -2,7 +2,7 @@
   "id": "qr",
   "name": "ระบบสร้างและตรวจสอบ QR Code",
   "shortName": "QR Generator",
-  "version": "1.3.3",
+  "version": "1.3.4",
   "description": "สร้างและจัดการ QR เปลี่ยนปลายทางพร้อมสถิติ",
   "author": "EDMS Core",
   "icon": "bi-qr-code",
