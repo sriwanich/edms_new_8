@@ -620,7 +620,8 @@ body.mobile-drawer-open .mobile-drawer-panel {
         _mScheduleOn && (
           _canPage('page_home') || _can('view_dashboard') || _can('view_manage_events') ||
           _can('view_old_events') || _canPage('page_duty_status') || _can('manage_trash') ||
-          _canPage('page_shows') || _canPage('page_calendar') || _canPage('page_cards') || _canViewAnyReport
+          _canPage('page_shows') || _canPage('page_calendar') || _canPage('page_cards') || _canViewAnyReport ||
+          _can('schedule_manage_settings') || _can('manage_integrations')
         );
     %>
     <% if (_mHasScheduleGroup) { %>
@@ -703,6 +704,13 @@ body.mobile-drawer-open .mobile-drawer-panel {
       <a href="/trash" class="m-menu-item <%= _active === 'trash' ? 'active-menu' : '' %>">
         <span class="m-menu-icon rose"><i class="bi bi-trash3-fill"></i></span>
         <span class="m-menu-text">ถังขยะวาระงาน<% if (typeof trashedEventsCount !== 'undefined' && trashedEventsCount > 0) { %> <span class="badge bg-danger rounded-pill ms-1" style="font-size:.66rem"><%= trashedEventsCount %></span><% } %></span>
+        <i class="bi bi-chevron-right m-menu-arrow"></i>
+      </a>
+      <% } %>
+      <% if (_can('schedule_manage_settings') || _can('manage_integrations')) { %>
+      <a href="/m_schedule_settings" class="m-menu-item <%= _active === 'schedule_settings' ? 'active-menu' : '' %>">
+        <span class="m-menu-icon indigo"><i class="bi bi-gear-fill"></i></span>
+        <span class="m-menu-text">ตั้งค่าระบบปฏิทินและนัดหมาย</span>
         <i class="bi bi-chevron-right m-menu-arrow"></i>
       </a>
       <% } %>

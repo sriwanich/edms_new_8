@@ -237,6 +237,7 @@ async function bootstrapServer() {
     '/dress', '/dress.php',
     '/ceremonial-teams', '/ceremonial_teams', '/ceremonial-teams.php',
     '/categories', '/categories.php',
+    '/schedule-settings', '/m_schedule_settings',
   ].map((p) => p.toLowerCase()));
   const SCHEDULE_API_EXACT_OR_PREFIX = [
     '/api/events',
@@ -249,6 +250,9 @@ async function bootstrapServer() {
     '/api/calendar-feed.ics',
     '/api/export-events',
     '/api/export-csv',
+    '/api/schedule/',
+    '/api/google-calendar/',
+    '/api/line/',
   ];
 
   const SARABAN_SHARED_CORE_API_PREFIXES = [

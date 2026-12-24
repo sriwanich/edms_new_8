@@ -1878,32 +1878,33 @@ body.integrations-page .btn-outline-secondary:active {
         <% } %>
       </div>
 
-      <!-- TAB 1: Google Calendar -->
+      <!-- TAB 1: Google Calendar (Core OAuth + Handoff to Schedule Module Settings) -->
       <div class="hub-pane <%= _initialTab === 'calendar' ? 'active' : '' %>" id="pane-calendar">
+        <% const _schedInstalledCal = (typeof scheduleInstalled !== 'undefined') ? Boolean(scheduleInstalled) : true; %>
         <div class="d-flex flex-column gap-3">
-          <!-- OAuth & Sync Control Strip -->
           <div class="hub-section-card">
             <div class="hub-section-head">
               <div>
-                <h3 class="hub-section-title"><i class="bi bi-shield-lock-fill text-primary"></i> สถานะ Google OAuth 2.0 &amp; การซิงค์วาระงาน</h3>
-                <p class="hub-section-sub">เชื่อมต่อ Google Calendar API แบบสองทาง (Real-time Dual-Way Sync) ป้องกันวาระงานซ้ำซ้อน 100%</p>
+                <h3 class="hub-section-title"><i class="bi bi-shield-lock-fill text-primary"></i> สถานะ Google OAuth 2.0 (ใช้ร่วมกับ Calendar &amp; Drive)</h3>
+                <p class="hub-section-sub">ต่ออายุและบริหารสิทธิ์ OAuth 2.0 รวมศูนย์ที่ EDMS Core ส่วนการตั้งค่าซิงค์ปฏิทินวาระงานย้ายไปที่โมดูลระบบปฏิทินและนัดหมายงาน</p>
               </div>
               <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button type="button" class="tb-btn tb-btn-ghost tb-btn-sm" onclick="testGcalConnection(this)">
-                  <i class="bi bi-check2-circle"></i> ทดสอบการเชื่อมต่อ API
-                </button>
                 <a href="/auth/google" class="tb-btn tb-btn-warning tb-btn-sm" title="เริ่มขั้นตอน 1-Click Google OAuth Consent Screen">
                   <i class="bi bi-arrow-clockwise"></i> ต่ออายุ Google OAuth (1-Click)
                 </a>
+                <% if (_schedInstalledCal) { %>
+                <a href="/schedule-settings?tab=calendar" class="tb-btn tb-btn-primary tb-btn-sm">
+                  <i class="bi bi-gear-fill"></i> เปิดตั้งค่า Google Calendar
+                </a>
+                <% } %>
               </div>
             </div>
 
-            <!-- Key Info Grid -->
             <div class="kv-grid-3">
               <div class="kv-item">
                 <span class="kv-label">สถานะการเชื่อมต่อ Calendar</span>
-                <span class="kv-val text-success">
-                  <i class="bi bi-check-circle-fill"></i> <%= _gcal.configured ? 'Google API พร้อมใช้งาน' : 'รอการกำหนด Client Secrets' %>
+                <span class="kv-val <%= _gcal.configured ? 'text-success' : 'text-muted' %>">
+                  <i class="bi bi-<%= _gcal.configured ? 'check-circle-fill' : 'clock-history' %>"></i> <%= _gcal.configured ? 'Google API พร้อมใช้งาน' : 'รอการกำหนด Client Secrets' %>
                 </span>
               </div>
               <div class="kv-item">
@@ -1916,71 +1917,35 @@ body.integrations-page .btn-outline-secondary:active {
               </div>
             </div>
 
-            <!-- Big Sync Action Row -->
             <div class="hub-callout-row">
               <div>
-                <div class="hub-callout-title"><i class="bi bi-cloud-arrow-up-fill text-primary me-1"></i> ซิงค์วาระงานทั้งหมดขึ้น Google Calendar</div>
+                <div class="hub-callout-title"><i class="bi bi-box-arrow-up-right text-primary me-1"></i> การตั้งค่าซิงค์วาระงานถูกย้ายไปยังโมดูลปฏิทินและนัดหมายแล้ว</div>
                 <div class="hub-callout-sub">
-                  ตรวจสอบวาระงานทั้งหมดใน MySQL และส่งขึ้น Google Calendar แบบตัดรายการซ้ำอัตโนมัติ (Zero Duplicate)
+                  กำหนด Calendar ID, อีเมลผู้เข้าร่วมถาวร, Real-time Sync, ทดสอบการเชื่อมต่อ, ซิงค์ทั้งหมด และกู้คืนวาระที่หายไป ได้ครบจบในหน้าตั้งค่าระบบปฏิทินฯ
+                  <% if (!_schedInstalledCal) { %> (ปัจจุบันยังไม่ได้ติดตั้งโมดูลระบบปฏิทินและนัดหมาย)<% } %>
                 </div>
               </div>
               <div class="d-flex align-items-center gap-2 flex-wrap">
-                <button type="button" class="tb-btn tb-btn-primary" id="btnSyncAllGcal" onclick="syncAllEventsToGoogleCalendar(this)">
-                  <i class="bi bi-cloud-arrow-up-fill"></i> ซิงค์วาระงานทั้งหมดทันที
-                </button>
-                <button type="button" class="tb-btn tb-btn-ghost tb-btn-sm" onclick="restoreDeletedGcalEvents(this)" title="กู้คืนวาระที่อาจเผลอลบในปฏิทิน">
-                  <i class="bi bi-arrow-counterclockwise"></i> ตรวจสอบวาระที่หายไป
-                </button>
+                <% if (_schedInstalledCal) { %>
+                <a href="/schedule-settings?tab=calendar" class="tb-btn tb-btn-primary">
+                  <i class="bi bi-sliders"></i> ไปที่ตั้งค่าระบบปฏิทิน (แท็บ Calendar)
+                </a>
+                <% } else { %>
+                <a href="/modules" class="tb-btn tb-btn-ghost">
+                  <i class="bi bi-puzzle"></i> จัดการโมดูล
+                </a>
+                <% } %>
+                <a href="/setting" class="tb-btn tb-btn-ghost tb-btn-sm">
+                  <i class="bi bi-key"></i> ตั้งค่า OAuth Credentials (Core)
+                </a>
               </div>
             </div>
           </div>
 
-          <!-- Calendar Configuration Form -->
-          <div class="hub-section-card">
-            <div class="hub-section-head">
-              <div>
-                <h3 class="hub-section-title"><i class="bi bi-sliders text-primary"></i> ตั้งค่าพารามิเตอร์ Google Calendar</h3>
-                <p class="hub-section-sub">กำหนด Calendar ID, อีเมลผู้เข้าร่วมอัตโนมัติ และ iCal Feed URL สำหรับแอปปฏิทินมือถือ</p>
-              </div>
-            </div>
-
-            <form method="POST" action="/integrations/settings" onsubmit="saveIntegrationsForm(event, this)">
-              <input type="hidden" name="form_section" value="calendar">
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label small fw-bold">Calendar ID ปลายทาง</label>
-                  <input type="text" class="form-control form-control-sm font-monospace" name="gcal_calendar_id" value="<%= _settings.gcal_calendar_id || 'primary' %>" placeholder="เช่น primary หรือ xxx@group.calendar.google.com">
-                  <div class="text-muted" style="font-size:0.72rem;margin-top:2px;">ใส่ "primary" เพื่อลงในปฏิทินหลักของบัญชี Google</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label small fw-bold">อีเมลผู้เข้าร่วมถาวร (Mandatory Attendee)</label>
-                  <input type="email" class="form-control form-control-sm" name="gcal_mandatory_attendee" value="<%= _settings.gcal_mandatory_attendee || '' %>" placeholder="เช่น office@dpmpry.go.th (เว้นว่างได้)">
-                  <div class="text-muted" style="font-size:0.72rem;margin-top:2px;">จะถูกเชิญในทุกนัดหมายที่สร้างขึ้นบน Google Calendar</div>
-                </div>
-                <div class="col-12">
-                  <label class="switch-inline">
-                    <input type="checkbox" name="gcal_feed_enabled" value="true" <%= _settings.gcal_feed_enabled ? 'checked' : '' %>>
-                    <span>เปิดใช้งาน Real-time Sync ขึ้น Google Calendar อัตโนมัติเมื่อมีการ เพิ่ม/แก้ไข/ลบ วาระงาน</span>
-                  </label>
-                </div>
-                <div class="col-12 pt-2 border-top d-flex justify-content-between align-items-center">
-                  <div class="small text-muted">
-                    <i class="bi bi-info-circle me-1"></i> มีผลทันทีกับทุกการสร้างหรืออัปเดตนัดหมาย
-                  </div>
-                  <button type="submit" class="tb-btn tb-btn-primary tb-btn-sm">
-                    <i class="bi bi-save2"></i> บันทึกข้อมูล
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          <!-- iCal Subscription URL Box -->
           <div class="hub-section-card">
             <div class="hub-section-head">
               <h3 class="hub-section-title"><i class="bi bi-calendar-event text-primary"></i> ลิงก์สมัครรับข้อมูลปฏิทิน iCal Feed (.ics)</h3>
             </div>
-            <p class="small text-muted mb-2">สามารถนำ URL นี้ไป Subscribe ใน Apple Calendar (iPhone/iPad/Mac), Microsoft Outlook, หรือ Google Calendar ได้โดยตรง</p>
             <div class="copy-box">
               <span class="flex-grow-1"><%= icsFeedUrl %></span>
               <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyToClipboard('<%= icsFeedUrl %>', 'iCal Feed URL')">
@@ -1991,40 +1956,26 @@ body.integrations-page .btn-outline-secondary:active {
         </div>
       </div>
 
-      <!-- TAB 2: LINE Messaging & Bot OA -->
+      <!-- TAB 2: LINE Messaging & Bot OA (Handoff to Schedule Module Settings) -->
       <div class="hub-pane <%= _initialTab === 'line' ? 'active' : '' %>" id="pane-line">
+        <% const _schedInstalledLine = (typeof scheduleInstalled !== 'undefined') ? Boolean(scheduleInstalled) : true; %>
         <div class="d-flex flex-column gap-3">
-          <!-- Webhook URL Box -->
-          <div class="hub-section-card">
-            <div class="hub-section-head">
-              <div>
-                <h3 class="hub-section-title"><i class="bi bi-link-45deg text-success"></i> LINE Webhook URL (SSL Verified)</h3>
-                <p class="hub-section-sub">นำ URL นี้ไปใส่ใน LINE Developers Console &gt; Messaging API &gt; Webhook settings</p>
-              </div>
-              <span class="hub-badge-ok">
-                <i class="bi bi-shield-check"></i> Webhook Active
-              </span>
-            </div>
-            <div class="copy-box">
-              <span class="flex-grow-1 font-monospace"><%= webhookUrl %></span>
-              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyToClipboard('<%= webhookUrl %>', 'Webhook URL')">
-                <i class="bi bi-clipboard"></i> คัดลอก URL
-              </button>
-            </div>
-          </div>
-
-          <!-- Bot Profile & Quota Live Info -->
           <div class="hub-section-card" id="lineBotInfoCard">
             <div class="hub-section-head">
               <div>
-                <h3 class="hub-section-title"><i class="bi bi-robot text-success"></i> ข้อมูลบัญชี LINE Official Account &amp; โควตาข้อความ</h3>
-                <p class="hub-section-sub">ตรวจสอบโปรไฟล์บอทและปริมาณการส่งข้อความประจำเดือนอัตโนมัติ</p>
+                <h3 class="hub-section-title"><i class="bi bi-robot text-success"></i> สถานะบัญชี LINE Official Account &amp; โควตา</h3>
+                <p class="hub-section-sub">แสดงสถานะรวมในศูนย์เชื่อมต่อ Core — จัดการคิวแจ้งเตือน บอทตอบกลับอัตโนมัติ และ Flex Studio ได้ที่โมดูลปฏิทินและนัดหมาย</p>
               </div>
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="line-bot-checked-pill <%= _checkedAtLabel ? '' : 'd-none' %>" id="lineBotCheckedAt"><%= _checkedAtLabel %></span>
+                <% if (_schedInstalledLine) { %>
                 <button type="button" class="tb-btn tb-btn-ghost tb-btn-sm" id="btnFetchLineBotInfo" onclick="fetchLineBotInfo(this, { showSuccessToast: true })">
                   <i class="bi bi-arrow-repeat"></i> ตรวจสอบโควตาบอท
                 </button>
+                <a href="/schedule-settings?tab=line" class="tb-btn tb-btn-primary tb-btn-sm">
+                  <i class="bi bi-gear-fill"></i> เปิดตั้งค่า LINE OA &amp; Bot
+                </a>
+                <% } %>
               </div>
             </div>
             <div class="line-bot-status-banner <%= _lineBannerText ? _lineBannerType : 'is-info d-none' %>" id="lineBotStatusBanner" role="status">
@@ -2061,86 +2012,48 @@ body.integrations-page .btn-outline-secondary:active {
                 </div>
               </div>
             </div>
+
+            <div class="hub-callout-row">
+              <div>
+                <div class="hub-callout-title"><i class="bi bi-box-arrow-up-right text-success me-1"></i> การตั้งค่าแจ้งเตือน LINE, บอทตอบกลับ และ Flex Studio ถูกย้ายแล้ว</div>
+                <div class="hub-callout-sub">
+                  จัดการคิวส่งสรุปงานอัตโนมัติ 24 ชม., บอทตอบกลับอัตโนมัติ + เครื่องมือจำลองคำตอบ, Flex Template Studio และประวัติการส่งได้ที่หน้าตั้งค่าระบบปฏิทินและนัดหมายงาน
+                </div>
+              </div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <% if (_schedInstalledLine) { %>
+                <a href="/schedule-settings?tab=line" class="tb-btn tb-btn-primary">
+                  <i class="bi bi-sliders"></i> ไปที่ตั้งค่าระบบปฏิทิน (แท็บ LINE)
+                </a>
+                <% } else { %>
+                <a href="/modules" class="tb-btn tb-btn-ghost">
+                  <i class="bi bi-puzzle"></i> จัดการโมดูล
+                </a>
+                <% } %>
+                <a href="/setting" class="tb-btn tb-btn-ghost tb-btn-sm">
+                  <i class="bi bi-key"></i> ตั้งค่า LINE Token / Secret (Core)
+                </a>
+              </div>
+            </div>
           </div>
 
-          <!-- LINE Automated Notification Settings -->
           <div class="hub-section-card">
             <div class="hub-section-head">
               <div>
-                <h3 class="hub-section-title"><i class="bi bi-alarm-fill text-success"></i> ระบบแจ้งเตือนสรุปงาน 24 ชม. และกลุ่มเป้าหมาย</h3>
-                <p class="hub-section-sub">ตั้งเวลาส่งสรุปวาระงานประจำวันเข้ากลุ่มไลน์ หรือบุคลากรที่รับผิดชอบ</p>
+                <h3 class="hub-section-title"><i class="bi bi-link-45deg text-success"></i> LINE Webhook URL (SSL Verified)</h3>
+                <p class="hub-section-sub">นำ URL นี้ไปใส่ใน LINE Developers Console &gt; Messaging API &gt; Webhook settings</p>
               </div>
+              <span class="hub-badge-ok">
+                <i class="bi bi-shield-check"></i> HMAC Verified
+              </span>
             </div>
-
-            <form method="POST" action="/integrations/settings" onsubmit="saveIntegrationsForm(event, this)">
-              <input type="hidden" name="form_section" value="line">
-              <div class="row g-3">
-                <div class="col-md-6">
-                  <label class="form-label small fw-bold">เวลาส่งสรุปงานอัตโนมัติประจำวัน (24 ชม.)</label>
-                  <input type="time" class="form-control form-control-sm font-monospace" name="line_scheduled_time" value="<%= _settings.line_scheduled_time || '08:00' %>">
-                  <div class="text-muted" style="font-size:0.72rem;margin-top:2px;">เช่น 08:00 น. หรือ 07:30 น.</div>
-                </div>
-                <div class="col-md-6">
-                  <label class="form-label small fw-bold">รหัสปลายทางเริ่มต้น (Default Group ID / User ID)</label>
-                  <input type="text" class="form-control form-control-sm font-monospace" name="line_default_target" value="<%= _settings.line_default_target || '' %>" placeholder="เช่น Cxxxxxxxx หรือ Uxxxxxxxx">
-                  <div class="text-muted" style="font-size:0.72rem;margin-top:2px;">รหัสกลุ่ม LINE หรือแชทที่ต้องการให้ส่งสรุปงานเข้า</div>
-                </div>
-                <div class="col-12">
-                  <div class="d-flex align-items-center gap-4 flex-wrap">
-                    <label class="switch-inline">
-                      <input type="checkbox" name="line_scheduled_notify_enabled" value="true" <%= _settings.line_scheduled_notify_enabled ? 'checked' : '' %>>
-                      <span>เปิดระบบส่งสรุปงานประจำวันอัตโนมัติ</span>
-                    </label>
-                    <label class="switch-inline">
-                      <input type="checkbox" name="line_notify_today" value="true" <%= _settings.line_notify_today ? 'checked' : '' %>>
-                      <span>ส่งสรุปวาระงาน "วันนี้"</span>
-                    </label>
-                    <label class="switch-inline">
-                      <input type="checkbox" name="line_notify_tomorrow" value="true" <%= _settings.line_notify_tomorrow ? 'checked' : '' %>>
-                      <span>ส่งสรุปวาระงาน "พรุ่งนี้"</span>
-                    </label>
-                  </div>
-                </div>
-                <div class="col-12 pt-2 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
-                  <div class="d-flex align-items-center gap-2 flex-wrap">
-                    <button type="button" class="tb-btn tb-btn-ghost tb-btn-sm" onclick="fetchLineBotInfo(this, { showSuccessToast: true })">
-                      <i class="bi bi-shield-check"></i> ตรวจสอบบอท &amp; โควตา
-                    </button>
-                    <button type="button" class="tb-btn tb-btn-ghost tb-btn-sm" onclick="previewTodayLineDigest(this)">
-                      <i class="bi bi-eye"></i> จำลองข้อความสรุปวันนี้
-                    </button>
-                  </div>
-                  <button type="submit" class="tb-btn tb-btn-primary tb-btn-sm">
-                    <i class="bi bi-save2"></i> บันทึกข้อมูล
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-
-          <!-- Discovered Targets from Webhook -->
-          <% if (typeof discoveredTargets !== 'undefined' && discoveredTargets.length > 0) { %>
-          <div class="hub-section-card">
-            <div class="hub-section-head">
-              <h3 class="hub-section-title"><i class="bi bi-upc-scan text-primary"></i> รหัสกลุ่ม / ผู้ใช้ที่ตรวจพบจาก Webhook ล่าสุด</h3>
-              <span class="small text-muted">คลิกเพื่อใช้เป็นรหัสเป้าหมายหลัก</span>
-            </div>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-              <% discoveredTargets.forEach(function(tgt) {
-                const tId = tgt.target_id || tgt.targetId || '';
-                const tType = tgt.source_type || tgt.targetType || 'user';
-                const tName = tgt.display_name || tgt.displayName || tType;
-              %>
-                <div class="target-chip">
-                  <i class="bi bi-<%= tType === 'group' ? 'people-fill' : 'person-fill' %> text-success"></i>
-                  <span class="font-monospace fw-bold"><%= tId %></span>
-                  <span class="text-muted">(<%= tName %>)</span>
-                  <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-primary text-decoration-none" data-target-id="<%= tId %>" onclick="useAsDefaultTarget(this.getAttribute('data-target-id'))">ใช้รหัสนี้</button>
-                </div>
-              <% }); %>
+            <div class="copy-box">
+              <span class="flex-grow-1 font-monospace"><%= webhookUrl %></span>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyToClipboard('<%= webhookUrl %>', 'Webhook URL')">
+                <i class="bi bi-clipboard"></i> คัดลอก URL
+              </button>
             </div>
           </div>
-          <% } %>
         </div>
       </div>
 
@@ -2339,7 +2252,7 @@ body.integrations-page .btn-outline-secondary:active {
 
     if (tabId === 'sync') {
       loadSyncActivity();
-    } else if (tabId === 'line' && !lineBotInfoLoaded && !lineBotInfoLoading) {
+    } else if (tabId === 'line' && !lineBotInfoLoaded && !lineBotInfoLoading && document.getElementById('btnFetchLineBotInfo')) {
       fetchLineBotInfo(document.getElementById('btnFetchLineBotInfo'), { silent: true });
     }
   };
@@ -2374,7 +2287,7 @@ body.integrations-page .btn-outline-secondary:active {
           }
           window.showToast('อัปเดตสถานะการเชื่อมต่อล่าสุดเรียบร้อย', 'success');
           loadSyncActivity();
-          if (hasLineAccessToken) {
+          if (hasLineAccessToken && document.getElementById('btnFetchLineBotInfo')) {
             fetchLineBotInfo(document.getElementById('btnFetchLineBotInfo'), { silent: true });
           }
         }
@@ -2972,7 +2885,7 @@ body.integrations-page .btn-outline-secondary:active {
       });
   };
 
-  if (!lineBotInfoLoaded && ('<%= _initialTab %>' === 'line' || hasLineAccessToken)) {
+  if (!lineBotInfoLoaded && document.getElementById('btnFetchLineBotInfo') && ('<%= _initialTab %>' === 'line' || hasLineAccessToken)) {
     fetchLineBotInfo(document.getElementById('btnFetchLineBotInfo'), { silent: true });
   }
 })();

@@ -59,7 +59,7 @@
 
   const _scheduleSubsystemPages = [
     'home', 'dashboard', 'manage', 'calendar', 'cards', 'shows', 'report',
-    'old_events', 'duty_status', 'chairman', 'dress', 'ceremonial_teams', 'categories', 'trash'
+    'old_events', 'duty_status', 'chairman', 'dress', 'ceremonial_teams', 'categories', 'trash', 'schedule_settings'
   ];
   const _coreAdminMenuPages = [
     'persons', 'positions', 'setting', 'permissions', 'online_users', 'departments',
@@ -628,6 +628,9 @@
     <% } %>
     <% if (_canPage('page_duty_status')) { %>
     <a href="/duty-status" class="subsystem-subnav-link <%= _activeNav === 'duty_status' ? 'active' : '' %>"><i class="bi bi-calendar2-check"></i> สถานะปฏิบัติราชการ</a>
+    <% } %>
+    <% if (_can('schedule_manage_settings') || _can('manage_integrations')) { %>
+    <a href="<%= _isMob ? '/m_schedule_settings' : '/schedule-settings' %>" class="subsystem-subnav-link <%= _activeNav === 'schedule_settings' ? 'active' : '' %>"><i class="bi bi-gear-fill"></i> ตั้งค่าระบบปฏิทิน</a>
     <% } %>
   </div>
 </div>

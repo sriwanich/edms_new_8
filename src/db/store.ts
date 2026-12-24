@@ -3557,6 +3557,7 @@ export class ScheduleStore {
       user_notification_states: clone(this.data.user_notification_states || {}),
       compact_custom_tasks: clone(this.data.compact_custom_tasks || []),
       compact_event_additions: clone(this.data.compact_event_additions || {}),
+      schedule_settings: clone(((this.data as unknown as Record<string, unknown>).schedule_settings as Record<string, unknown>) || {}),
     };
     const stats: Record<string, number> = {
       events: Array.isArray(this.data.events) ? this.data.events.length : 0,
@@ -3595,6 +3596,7 @@ export class ScheduleStore {
     this.data.user_notification_states = {};
     this.data.compact_custom_tasks = [];
     this.data.compact_event_additions = {};
+    (this.data as unknown as Record<string, unknown>).schedule_settings = {};
     if (this.data.nextIds) {
       this.data.nextIds.events = 1;
       this.data.nextIds.chairmans = 1;
@@ -3653,6 +3655,9 @@ export class ScheduleStore {
     }
     if (payload.compact_event_additions && typeof payload.compact_event_additions === 'object' && !Array.isArray(payload.compact_event_additions)) {
       this.data.compact_event_additions = clone(payload.compact_event_additions) as Record<string, CompactEventAddition>;
+    }
+    if (payload.schedule_settings && typeof payload.schedule_settings === 'object' && !Array.isArray(payload.schedule_settings)) {
+      (this.data as unknown as Record<string, unknown>).schedule_settings = clone(payload.schedule_settings);
     }
 
     this.repairConsistency();

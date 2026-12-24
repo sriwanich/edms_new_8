@@ -7,6 +7,8 @@
     "build": "esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "build:design": "vite build --config design-studio/vite.config.ts",
     "package:design": "node scripts/repackage-design-module.cjs",
+    "package:schedule": "tsx scripts/repackage-schedule-module.ts",
+    "package:saraban": "tsx scripts/repackage-saraban-module.ts",
     "build:office": "vite build --config office-studio/vite.config.ts && esbuild office-studio/backend/generators.src.mjs --bundle --platform=node --format=esm --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=modules/office/generators.mjs",
     "package:office": "node scripts/repackage-office-module.cjs",
     "lint": "tsc --noEmit",

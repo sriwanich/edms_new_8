@@ -1,5 +1,5 @@
 // Service Worker สำหรับ Web Push Notifications และระบบปฏิทินงาน สนง.ปภ.จ.ระยอง
-const CACHE_NAME = 'dpmpry-schedule-v9';
+const CACHE_NAME = 'dpmpry-schedule-v10';
 const STATIC_ASSETS = [
   '/apple-touch-icon.png',
   '/images/icon-192x192.png',
@@ -132,7 +132,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static images/assets: stale-while-revalidate
+  // Static images/assets: stale-while-revalidate (always resolve to a valid Response)
   if (url.pathname.startsWith('/images/') || url.pathname.endsWith('.js') || url.pathname.endsWith('.mjs') || url.pathname.endsWith('.css')) {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -140,11 +140,11 @@ self.addEventListener('fetch', (event) => {
           .then((res) => {
             if (res && res.status === 200 && (res.type === 'basic' || res.type === 'cors')) {
               const copy = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
             }
             return res;
           })
-          .catch(() => cached);
+          .catch(() => cached || new Response('', { status: 503, statusText: 'Service Unavailable' }));
         return cached || networkFetch;
       })
     );

@@ -518,98 +518,125 @@
     text-overflow: ellipsis;
   }
 
-  /* ── 5. Interactive Workspace Explorer (Enterprise Data Table) ── */
+  /* ── 5. Interactive Workspace Explorer (Enterprise Data Table + Mobile List) ── */
   .core-workspace-card {
     background: var(--vc-surface);
     border: 1px solid var(--vc-border);
     border-radius: var(--vc-radius-xl);
     overflow: hidden;
   }
-  .core-ws-header {
-    padding: 0.82rem 1.25rem;
+  .core-ws-top {
+    padding: 0 1.25rem;
+    border-bottom: 1px solid var(--vc-border);
+    background: var(--vc-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 52px;
+  }
+  .core-ws-tabs {
+    display: flex;
+    align-items: stretch;
+    gap: 1.25rem;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .core-ws-tabs::-webkit-scrollbar { display: none; }
+  .core-ws-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.9rem 0.1rem;
+    min-height: 48px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--vc-text-muted);
+    font-family: var(--vc-font-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: color var(--vc-dur-fast) var(--vc-ease), border-color var(--vc-dur-fast) var(--vc-ease);
+  }
+  .core-ws-tab:hover { color: var(--vc-text); }
+  .core-ws-tab:focus-visible { outline: 2px solid var(--vc-border-focus); outline-offset: -3px; border-radius: var(--vc-radius-xs); }
+  .core-ws-tab.active {
+    color: var(--vc-text);
+    font-weight: 600;
+    border-bottom-color: var(--vc-text);
+  }
+  .core-ws-tab-num {
+    font-family: var(--vc-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--vc-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .core-ws-tab.active .core-ws-tab-num {
+    color: var(--vc-text-secondary);
+  }
+  .core-ws-subbar {
+    padding: 0.65rem 1.25rem;
     border-bottom: 1px solid var(--vc-border);
     background: var(--vc-surface-subtle);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1rem;
-    flex-wrap: wrap;
   }
-  .core-ws-tabs {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    background: var(--vc-surface);
-    border: 1px solid var(--vc-border);
-    border-radius: var(--vc-radius-sm);
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  .core-ws-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-    min-height: 30px;
-    border: 1px solid transparent;
-    border-radius: var(--vc-radius-xs);
-    background: transparent;
-    color: var(--vc-text-muted);
-    font-family: var(--vc-font-sans);
-    font-size: 0.79rem;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    font-variant-numeric: tabular-nums;
-    transition: background-color var(--vc-dur-fast), color var(--vc-dur-fast), border-color var(--vc-dur-fast);
-  }
-  .core-ws-tab:hover { color: var(--vc-text); }
-  .core-ws-tab:focus-visible { outline: 2px solid var(--vc-border-focus); outline-offset: -1px; }
-  .core-ws-tab.active {
-    background: var(--vc-primary-bg);
-    color: var(--vc-primary-text);
-    border-color: var(--vc-primary-border);
-    font-weight: 600;
-  }
-  .core-ws-tab-num {
-    font-family: var(--vc-font-mono);
-    font-size: 0.7rem;
-    opacity: 0.8;
-    font-variant-numeric: tabular-nums;
-  }
-  .core-ws-controls {
+  .core-ws-subbar[hidden] { display: none !important; }
+  .core-ws-filter-slot {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-    flex: 1 1 280px;
-    justify-content: flex-end;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .core-ws-filter-slot::-webkit-scrollbar { display: none; }
+  .core-ws-submeta {
+    font-size: 0.76rem;
+    color: var(--vc-text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
   .core-seg {
     display: inline-flex;
     align-items: center;
     gap: 2px;
-    padding: 2px;
+    padding: 3px;
     border: 1px solid var(--vc-border);
     border-radius: var(--vc-radius-sm);
     background: var(--vc-surface);
+    flex-shrink: 0;
   }
+  .core-seg[hidden] { display: none !important; }
   .core-seg-btn {
     border: none;
     background: transparent;
     color: var(--vc-text-muted);
     font-family: var(--vc-font-sans);
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     font-weight: 500;
-    padding: 4px 10px;
-    min-height: 28px;
+    padding: 5px 11px;
+    min-height: 30px;
     border-radius: var(--vc-radius-xs);
     white-space: nowrap;
+    flex-shrink: 0;
     cursor: pointer;
-    transition: background-color var(--vc-dur-fast), color var(--vc-dur-fast);
+    transition: background-color var(--vc-dur-fast) var(--vc-ease), color var(--vc-dur-fast) var(--vc-ease);
   }
   .core-seg-btn:hover { color: var(--vc-text); }
+  .core-seg-btn:focus-visible { outline: 2px solid var(--vc-border-focus); outline-offset: -1px; }
   .core-seg-btn.active {
     background: var(--vc-surface-hover);
     color: var(--vc-text);
@@ -617,8 +644,8 @@
   }
   .core-search-wrap {
     position: relative;
-    flex: 0 1 260px;
-    min-width: 190px;
+    flex: 0 1 268px;
+    min-width: 210px;
   }
   .core-search-wrap > .bi-search {
     position: absolute;
@@ -626,21 +653,21 @@
     top: 50%;
     transform: translateY(-50%);
     color: var(--vc-text-subtle);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     pointer-events: none;
   }
   .core-search-input {
     width: 100%;
-    height: 34px;
-    padding: 0 2.1rem 0 2.05rem;
+    height: 36px;
+    padding: 0 2.15rem 0 2.1rem;
     border-radius: var(--vc-radius-sm);
     border: 1px solid var(--vc-border-strong);
     background: var(--vc-surface);
     color: var(--vc-text);
     font-family: var(--vc-font-sans);
-    font-size: 0.8rem;
+    font-size: 0.82rem;
     outline: none;
-    transition: border-color var(--vc-dur-fast), box-shadow var(--vc-dur-fast);
+    transition: border-color var(--vc-dur-fast) var(--vc-ease), box-shadow var(--vc-dur-fast) var(--vc-ease);
   }
   .core-search-input::placeholder { color: var(--vc-text-subtle); }
   .core-search-input:focus {
@@ -649,7 +676,7 @@
   }
   .core-search-kbd {
     position: absolute;
-    right: 0.48rem;
+    right: 0.5rem;
     top: 50%;
     transform: translateY(-50%);
     padding: 1px 5px;
@@ -665,11 +692,11 @@
   .core-search-wrap.has-value .core-search-kbd { display: none; }
   .core-search-clear {
     position: absolute;
-    right: 0.32rem;
+    right: 0.35rem;
     top: 50%;
     transform: translateY(-50%);
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     border: none;
     border-radius: var(--vc-radius-xs);
     background: transparent;
@@ -682,6 +709,7 @@
   .core-search-wrap.has-value .core-search-clear { display: inline-flex; }
   .core-search-clear:hover { background: var(--vc-surface-hover); color: var(--vc-text); }
 
+  /* Desktop Data Table */
   .core-table-wrap {
     width: 100%;
     overflow-x: auto;
@@ -689,6 +717,7 @@
   .core-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
   }
@@ -696,8 +725,8 @@
     background: var(--vc-surface);
   }
   .core-table th {
-    padding: 0.6rem 1rem;
-    font-size: 0.72rem;
+    padding: 0.72rem 1.15rem;
+    font-size: 0.74rem;
     font-weight: 600;
     color: var(--vc-text-muted);
     text-align: left;
@@ -705,16 +734,22 @@
     white-space: nowrap;
     border-bottom: 1px solid var(--vc-border);
   }
+  .core-table th:first-child,
+  .core-table td:first-child { padding-left: 1.25rem; }
+  .core-table th:last-child,
+  .core-table td:last-child { padding-right: 1.25rem; }
   .core-table th.is-right,
   .core-table td.is-right { text-align: right; }
   .core-table td {
-    padding: 0.68rem 1rem;
-    font-size: 0.82rem;
+    padding: 0.85rem 1.15rem;
+    font-size: 0.83rem;
     color: var(--vc-text);
     border-bottom: 1px solid var(--vc-border);
     vertical-align: middle;
+    overflow-wrap: break-word;
   }
   .core-table tbody tr:last-child td { border-bottom: none; }
+  .core-table tbody tr[hidden] { display: none !important; }
   .core-table tbody tr[data-href] {
     cursor: pointer;
     transition: background-color var(--vc-dur-fast) var(--vc-ease);
@@ -725,14 +760,66 @@
     outline-offset: -2px;
   }
   .core-table-title {
-    font-weight: 500;
+    font-size: 0.86rem;
+    font-weight: 600;
     color: var(--vc-text);
-    line-height: 1.38;
+    line-height: 1.42;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .core-table-sub {
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     color: var(--vc-text-muted);
-    margin-top: 1px;
+    margin-top: 0.18rem;
+    line-height: 1.38;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .core-table-sec {
+    font-size: 0.81rem;
+    color: var(--vc-text-secondary);
+    line-height: 1.38;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .core-table-type {
+    font-size: 0.8rem;
+    color: var(--vc-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .core-state-text {
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--vc-text-secondary);
+  }
+  .core-state-text.is-today { color: var(--vc-success); }
+  .core-state-text.is-upcoming { color: var(--vc-info); }
+  .core-state-text.is-warn { color: var(--vc-warning); }
+  .core-mono-cell {
+    font-family: var(--vc-font-mono);
+    font-size: 0.77rem;
+    color: var(--vc-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+  .core-mono-primary {
+    font-family: var(--vc-font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--vc-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
   }
   .core-status-inline {
     display: inline-flex;
@@ -754,28 +841,104 @@
   .core-status-dot.is-info    { background: var(--vc-info-solid); }
   .core-status-dot.is-warn    { background: var(--vc-warning-solid); }
   .core-status-dot.is-danger  { background: var(--vc-danger-solid); }
-  .core-mono-cell {
-    font-family: var(--vc-font-mono);
-    font-size: 0.76rem;
-    color: var(--vc-text-secondary);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
   .core-row-arrow {
     color: var(--vc-text-subtle);
-    font-size: 0.78rem;
-    transition: transform var(--vc-dur-fast) var(--vc-ease), color var(--vc-dur-fast);
+    font-size: 0.82rem;
+    transition: transform var(--vc-dur-fast) var(--vc-ease), color var(--vc-dur-fast) var(--vc-ease);
     display: inline-block;
   }
   .core-table tbody tr[data-href]:hover .core-row-arrow {
     color: var(--vc-text);
     transform: translateX(2px);
   }
+
+  /* Mobile Native List View (shown <= 768px, zero horizontal scroll) */
+  .core-mob-list {
+    display: none;
+    flex-direction: column;
+  }
+  .core-mob-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+    padding: 0.92rem 1.05rem;
+    min-height: 68px;
+    border-bottom: 1px solid var(--vc-border);
+    text-decoration: none;
+    color: var(--vc-text);
+    background: var(--vc-surface);
+    transition: background-color var(--vc-dur-fast) var(--vc-ease);
+  }
+  .core-mob-item:last-child { border-bottom: none; }
+  .core-mob-item[hidden] { display: none !important; }
+  .core-mob-item:hover,
+  .core-mob-item:active {
+    background: var(--vc-surface-hover);
+    color: var(--vc-text);
+  }
+  .core-mob-item:focus-visible {
+    outline: 2px solid var(--vc-border-focus);
+    outline-offset: -2px;
+  }
+  .core-mob-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .core-mob-kicker {
+    font-family: var(--vc-font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--vc-text-secondary);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .core-mob-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--vc-text);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .core-mob-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-top: 0.08rem;
+  }
+  .core-mob-meta {
+    font-size: 0.77rem;
+    color: var(--vc-text-muted);
+    line-height: 1.4;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .core-mob-sep {
+    margin: 0 0.32rem;
+    color: var(--vc-border-hover);
+  }
+  .core-mob-arrow {
+    color: var(--vc-text-subtle);
+    font-size: 0.78rem;
+    flex-shrink: 0;
+  }
+
   .core-ws-empty {
-    padding: 2.5rem 1.5rem;
+    padding: 2.75rem 1.5rem;
     text-align: center;
     color: var(--vc-text-muted);
   }
+  .core-ws-empty[hidden] { display: none !important; }
   .core-ws-empty i {
     font-size: 1.65rem;
     display: block;
@@ -783,32 +946,33 @@
     color: var(--vc-text-subtle);
   }
   .core-ws-empty p {
-    margin: 0 0 0.85rem;
+    margin: 0 0 0.9rem;
     font-size: 0.84rem;
   }
   .core-ws-footer {
-    padding: 0.68rem 1.25rem;
+    padding: 0.78rem 1.25rem;
     border-top: 1px solid var(--vc-border);
     background: var(--vc-surface-subtle);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: 0.6rem 1rem;
     flex-wrap: wrap;
-    font-size: 0.76rem;
+    font-size: 0.78rem;
     color: var(--vc-text-muted);
     font-variant-numeric: tabular-nums;
   }
   .core-ws-footer-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    color: var(--vc-text-secondary);
+    gap: 0.32rem;
+    color: var(--vc-text);
     font-weight: 500;
     text-decoration: none;
-    transition: color var(--vc-dur-fast);
+    white-space: nowrap;
+    transition: opacity var(--vc-dur-fast) var(--vc-ease);
   }
-  .core-ws-footer-link:hover { color: var(--vc-text); }
+  .core-ws-footer-link:hover { opacity: 0.75; color: var(--vc-text); }
 
   /* ── 6. Quiet Platform Foundation Strip ── */
   .core-foundation-strip {
@@ -892,6 +1056,31 @@
     .subsystems-grid.is-count-4 {
       grid-template-columns: 1fr;
     }
+    .core-ws-top {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+    }
+    .core-ws-tabs {
+      padding: 0 1rem;
+      border-bottom: 1px solid var(--vc-border);
+    }
+    .core-search-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0.65rem 1rem;
+    }
+  }
+  @media (max-width: 768px) {
+    .core-table-wrap { display: none; }
+    .core-mob-list { display: flex; }
+    .core-ws-submeta { display: none; }
+    .core-ws-subbar { padding: 0.6rem 0.95rem; }
+    .core-seg-btn { min-height: 34px; padding: 6px 12px; font-size: 0.8rem; }
+    .core-search-input { height: 40px; font-size: 0.88rem; }
+    .core-search-kbd { display: none !important; }
+    .core-ws-shortcut-hint { display: none; }
   }
   @media (max-width: 640px) {
     .edms-core-wrap { gap: 1.15rem; }
@@ -904,10 +1093,20 @@
     .subsystem-progress-row { padding: 0.65rem 1.05rem; }
     .subsystem-link-list { grid-template-columns: 1fr; }
     .subsystem-card-foot { padding: 0.78rem 1.05rem; flex-wrap: wrap; }
-    .core-ws-header { padding: 0.75rem 0.95rem; }
-    .core-ws-controls { flex: 1 1 100%; justify-content: stretch; }
-    .core-search-wrap { flex: 1 1 100%; min-width: 0; }
+    .core-ws-tabs { padding: 0 0.85rem; gap: 1rem; }
+    .core-ws-tab { padding: 0.8rem 0.05rem; min-height: 46px; font-size: 0.84rem; }
+    .core-search-wrap { margin: 0.6rem 0.85rem; }
+    .core-ws-subbar { padding: 0.55rem 0.85rem; }
+    .core-ws-footer { padding: 0.78rem 1rem; }
     .core-foundation-item { padding: 0.8rem 0.95rem; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  }
+  @media (max-width: 480px) {
+    .core-ws-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.45rem;
+    }
+    .core-ws-footer-link { min-height: 36px; }
   }
 </style>
 </head>
@@ -1490,11 +1689,12 @@
     <section aria-labelledby="workspaceHeading">
       <div class="core-section-head">
         <h3 class="core-section-title" id="workspaceHeading">รายการปฏิบัติงานล่าสุด</h3>
-        <p class="core-section-sub">กด / เพื่อค้นหาด่วน</p>
+        <p class="core-section-sub core-ws-shortcut-hint">กด / เพื่อค้นหาด่วน</p>
       </div>
 
       <div class="core-workspace-card">
-        <div class="core-ws-header">
+        <!-- Row 1: Clean Underline Tabs + Search Input -->
+        <div class="core-ws-top">
           <div class="core-ws-tabs" role="tablist" aria-label="มุมมองตารางข้อมูลล่าสุด">
             <% if (_scheduleOn) { %>
             <button type="button" class="core-ws-tab <%= _defaultWsTab === 'schedule' ? 'active' : '' %>" role="tab" aria-selected="<%= _defaultWsTab === 'schedule' ? 'true' : 'false' %>" data-ws-tab="schedule" data-footer-href="<%= _schedHomeHrefCore %>" data-footer-label="ดูตารางวาระงานทั้งหมด">
@@ -1514,16 +1714,27 @@
             </button>
           </div>
 
-          <div class="core-ws-controls">
+          <div class="core-search-wrap" id="wsSearchWrap">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" id="wsSearchInput" class="core-search-input" placeholder="ค้นหาในรายการล่าสุด..." aria-label="ค้นหาในรายการล่าสุด">
+            <span class="core-search-kbd" aria-hidden="true">/</span>
+            <button type="button" id="wsSearchClear" class="core-search-clear" aria-label="ล้างคำค้นหา"><i class="bi bi-x"></i></button>
+          </div>
+        </div>
+
+        <!-- Row 2: Contextual Sub-filters (only on tabs with filters) -->
+        <% if (_scheduleOn || _sarabanVisibleCore) { %>
+        <div class="core-ws-subbar" id="wsFilterBar" <%= _defaultWsTab === 'changelog' ? 'hidden' : '' %>>
+          <div class="core-ws-filter-slot">
             <% if (_scheduleOn) { %>
-            <div class="core-seg" id="wsScheduleFilters" aria-label="ตัวกรองช่วงเวลาวาระงาน" <%= _defaultWsTab === 'schedule' ? '' : 'hidden' %>>
+            <div class="core-seg" id="wsScheduleFilters" role="group" aria-label="ตัวกรองช่วงเวลาวาระงาน" <%= _defaultWsTab === 'schedule' ? '' : 'hidden' %>>
               <button type="button" class="core-seg-btn active" data-ws-filter="all">ทั้งหมด</button>
               <button type="button" class="core-seg-btn" data-ws-filter="today">วันนี้</button>
               <button type="button" class="core-seg-btn" data-ws-filter="upcoming">ล่วงหน้า</button>
             </div>
             <% } %>
             <% if (_sarabanVisibleCore) { %>
-            <div class="core-seg" id="wsSarabanFilters" aria-label="ตัวกรองประเภทเอกสาร" <%= _defaultWsTab === 'saraban' ? '' : 'hidden' %>>
+            <div class="core-seg" id="wsSarabanFilters" role="group" aria-label="ตัวกรองประเภทเอกสาร" <%= _defaultWsTab === 'saraban' ? '' : 'hidden' %>>
               <button type="button" class="core-seg-btn active" data-ws-filter="all">ทั้งหมด</button>
               <button type="button" class="core-seg-btn" data-ws-filter="inbox">รับ</button>
               <button type="button" class="core-seg-btn" data-ws-filter="outbox">ส่ง</button>
@@ -1532,14 +1743,10 @@
               <button type="button" class="core-seg-btn" data-ws-filter="certificates">รับรอง</button>
             </div>
             <% } %>
-            <div class="core-search-wrap" id="wsSearchWrap">
-              <i class="bi bi-search" aria-hidden="true"></i>
-              <input type="search" id="wsSearchInput" class="core-search-input" placeholder="กรองรายการในตาราง..." aria-label="กรองรายการในตาราง">
-              <span class="core-search-kbd" aria-hidden="true">/</span>
-              <button type="button" id="wsSearchClear" class="core-search-clear" aria-label="ล้างคำค้นหา"><i class="bi bi-x"></i></button>
-            </div>
           </div>
+          <span class="core-ws-submeta" id="wsSubCount"></span>
         </div>
+        <% } %>
 
         <% if (_scheduleOn) { %>
         <!-- Panel A: Schedule Upcoming Events -->
@@ -1547,14 +1754,22 @@
           <% if (_upcomingEvents.length > 0) { %>
           <div class="core-table-wrap">
             <table class="core-table">
+              <colgroup>
+                <col style="width:128px;">
+                <col style="width:112px;">
+                <col>
+                <col style="width:240px;">
+                <col style="width:108px;">
+                <col style="width:44px;">
+              </colgroup>
               <thead>
                 <tr>
-                  <th style="width:128px;">วันที่</th>
-                  <th style="width:116px;">เวลา</th>
+                  <th>วันที่</th>
+                  <th>เวลา</th>
                   <th>เรื่อง / ภารกิจ</th>
-                  <th style="width:220px;">สถานที่ / ประธาน</th>
-                  <th style="width:115px;">สถานะ</th>
-                  <th style="width:40px;" aria-label="เปิดดู"></th>
+                  <th>สถานที่ / ประธาน</th>
+                  <th>สถานะ</th>
+                  <th aria-label="เปิดดู"></th>
                 </tr>
               </thead>
               <tbody id="wsScheduleBody">
@@ -1563,27 +1778,45 @@
                       data-filter-key="<%= ev.isToday ? 'today' : 'upcoming' %>"
                       data-search="<%= (ev.title + ' ' + ev.location + ' ' + ev.chairman + ' ' + ev.categoryName + ' ' + ev.dateThai).toLowerCase() %>"
                       tabindex="0">
-                    <td class="core-mono-cell"><%= ev.dateThai %></td>
+                    <td class="core-mono-primary"><%= ev.dateThai %></td>
                     <td class="core-mono-cell"><%= ev.timeStr %></td>
                     <td>
                       <div class="core-table-title"><%= ev.title %></div>
-                      <div class="core-table-sub"><%= ev.categoryName %></div>
+                      <% if (ev.categoryName) { %><div class="core-table-sub"><%= ev.categoryName %></div><% } %>
                     </td>
                     <td>
-                      <div style="font-size:0.8rem;color:var(--vc-text-secondary);"><%= ev.location %></div>
-                      <div class="core-table-sub"><%= ev.chairman %></div>
+                      <div class="core-table-sec"><%= ev.location || '—' %></div>
+                      <% if (ev.chairman) { %><div class="core-table-sub"><%= ev.chairman %></div><% } %>
                     </td>
                     <td>
-                      <span class="core-status-inline">
-                        <span class="core-status-dot <%= ev.isToday ? 'is-success' : 'is-info' %>" aria-hidden="true"></span>
-                        <span><%= ev.isToday ? 'วันนี้' : 'กำหนดการ' %></span>
-                      </span>
+                      <span class="core-state-text <%= ev.isToday ? 'is-today' : 'is-upcoming' %>"><%= ev.isToday ? 'วันนี้' : 'กำหนดการ' %></span>
                     </td>
                     <td class="is-right"><i class="bi bi-chevron-right core-row-arrow" aria-hidden="true"></i></td>
                   </tr>
                 <% }); %>
               </tbody>
             </table>
+          </div>
+
+          <div class="core-mob-list" aria-label="รายการวาระงานล่าสุด">
+            <% _upcomingEvents.forEach(function(ev) { %>
+              <a href="<%= _schedHomeHrefCore %>?date=<%= encodeURIComponent(ev.date) %>"
+                 class="core-mob-item"
+                 data-filter-key="<%= ev.isToday ? 'today' : 'upcoming' %>"
+                 data-search="<%= (ev.title + ' ' + ev.location + ' ' + ev.chairman + ' ' + ev.categoryName + ' ' + ev.dateThai).toLowerCase() %>">
+                <div class="core-mob-top">
+                  <span class="core-mob-kicker"><%= ev.dateThai %> · <%= ev.timeStr %></span>
+                  <span class="core-state-text <%= ev.isToday ? 'is-today' : 'is-upcoming' %>"><%= ev.isToday ? 'วันนี้' : 'กำหนดการ' %></span>
+                </div>
+                <div class="core-mob-title"><%= ev.title %></div>
+                <div class="core-mob-meta-row">
+                  <div class="core-mob-meta">
+                    <%= ev.categoryName %><% if (ev.location) { %><span class="core-mob-sep" aria-hidden="true">·</span><%= ev.location %><% } %><% if (ev.chairman) { %><span class="core-mob-sep" aria-hidden="true">·</span><%= ev.chairman %><% } %>
+                  </div>
+                  <i class="bi bi-chevron-right core-mob-arrow" aria-hidden="true"></i>
+                </div>
+              </a>
+            <% }); %>
           </div>
           <% } else { %>
             <div class="core-ws-empty">
@@ -1620,14 +1853,22 @@
           <% } else if (_recentDocs.length > 0) { %>
             <div class="core-table-wrap">
               <table class="core-table">
+                <colgroup>
+                  <col style="width:156px;">
+                  <col style="width:120px;">
+                  <col>
+                  <col style="width:190px;">
+                  <col style="width:122px;">
+                  <col style="width:44px;">
+                </colgroup>
                 <thead>
                   <tr>
-                    <th style="width:148px;">เลขที่หนังสือ</th>
-                    <th style="width:116px;">ทะเบียน</th>
+                    <th>เลขที่หนังสือ</th>
+                    <th>ทะเบียน</th>
                     <th>เรื่อง</th>
-                    <th style="width:190px;">ฝ่ายงาน</th>
-                    <th style="width:128px;">สถานะ</th>
-                    <th style="width:40px;" aria-label="เปิดดู"></th>
+                    <th>ฝ่ายงาน</th>
+                    <th>สถานะ</th>
+                    <th aria-label="เปิดดู"></th>
                   </tr>
                 </thead>
                 <tbody id="wsSarabanBody">
@@ -1636,24 +1877,42 @@
                         data-filter-key="<%= doc.tab %>"
                         data-search="<%= (doc.docNumber + ' ' + doc.title + ' ' + doc.department + ' ' + doc.tabLabel + ' ' + doc.status).toLowerCase() %>"
                         tabindex="0">
-                      <td class="core-mono-cell"><%= doc.docNumber || '—' %></td>
-                      <td style="font-size:0.78rem;color:var(--vc-text-secondary);white-space:nowrap;"><%= doc.tabLabel %></td>
+                      <td class="core-mono-primary"><%= doc.docNumber || '—' %></td>
+                      <td class="core-table-type"><%= doc.tabLabel %></td>
                       <td>
                         <div class="core-table-title"><%= doc.title %></div>
                         <% if (doc.date) { %><div class="core-table-sub core-mono-cell"><%= doc.date %></div><% } %>
                       </td>
-                      <td style="font-size:0.79rem;color:var(--vc-text-secondary);"><%= doc.department || '—' %></td>
+                      <td class="core-table-sec"><%= doc.department || '—' %></td>
                       <td>
-                        <span class="core-status-inline">
-                          <span class="core-status-dot is-info" aria-hidden="true"></span>
-                          <span><%= doc.status %></span>
-                        </span>
+                        <span class="core-state-text is-upcoming"><%= doc.status %></span>
                       </td>
                       <td class="is-right"><i class="bi bi-chevron-right core-row-arrow" aria-hidden="true"></i></td>
                     </tr>
                   <% }); %>
                 </tbody>
               </table>
+            </div>
+
+            <div class="core-mob-list" aria-label="รายการเอกสารสารบรรณล่าสุด">
+              <% _recentDocs.forEach(function(doc) { %>
+                <a href="<%= _edmsHrefCore %>?tab=<%= encodeURIComponent(doc.tab) %>"
+                   class="core-mob-item"
+                   data-filter-key="<%= doc.tab %>"
+                   data-search="<%= (doc.docNumber + ' ' + doc.title + ' ' + doc.department + ' ' + doc.tabLabel + ' ' + doc.status).toLowerCase() %>">
+                  <div class="core-mob-top">
+                    <span class="core-mob-kicker"><%= doc.docNumber || 'ไม่ระบุเลขที่' %></span>
+                    <span class="core-state-text is-upcoming"><%= doc.status %></span>
+                  </div>
+                  <div class="core-mob-title"><%= doc.title %></div>
+                  <div class="core-mob-meta-row">
+                    <div class="core-mob-meta">
+                      <%= doc.tabLabel %><% if (doc.department) { %><span class="core-mob-sep" aria-hidden="true">·</span><%= doc.department %><% } %><% if (doc.date) { %><span class="core-mob-sep" aria-hidden="true">·</span><%= doc.date %><% } %>
+                    </div>
+                    <i class="bi bi-chevron-right core-mob-arrow" aria-hidden="true"></i>
+                  </div>
+                </a>
+              <% }); %>
             </div>
           <% } else { %>
             <div class="core-ws-empty">
@@ -1672,13 +1931,20 @@
           <% if (_recentChangelogs.length > 0) { %>
             <div class="core-table-wrap">
               <table class="core-table">
+                <colgroup>
+                  <col style="width:116px;">
+                  <col style="width:136px;">
+                  <col>
+                  <col style="width:148px;">
+                  <col style="width:44px;">
+                </colgroup>
                 <thead>
                   <tr>
-                    <th style="width:110px;">เวอร์ชัน</th>
-                    <th style="width:130px;">วันที่</th>
+                    <th>เวอร์ชัน</th>
+                    <th>วันที่</th>
                     <th>รายการอัปเดต</th>
-                    <th style="width:140px;">หมวดหมู่</th>
-                    <th style="width:40px;" aria-label="เปิดดู"></th>
+                    <th>หมวดหมู่</th>
+                    <th aria-label="เปิดดู"></th>
                   </tr>
                 </thead>
                 <tbody id="wsChangelogBody">
@@ -1687,20 +1953,34 @@
                         data-filter-key="all"
                         data-search="<%= (log.version + ' ' + log.title + ' ' + log.category + ' ' + log.dateThai).toLowerCase() %>"
                         tabindex="0">
-                      <td class="core-mono-cell">v<%= log.version %></td>
+                      <td class="core-mono-primary">v<%= log.version %></td>
                       <td class="core-mono-cell"><%= log.dateThai %></td>
                       <td><div class="core-table-title"><%= log.title %></div></td>
-                      <td>
-                        <span class="core-status-inline">
-                          <span class="core-status-dot is-success" aria-hidden="true"></span>
-                          <span><%= log.category %></span>
-                        </span>
-                      </td>
+                      <td><span class="core-state-text is-today"><%= log.category %></span></td>
                       <td class="is-right"><i class="bi bi-chevron-right core-row-arrow" aria-hidden="true"></i></td>
                     </tr>
                   <% }); %>
                 </tbody>
               </table>
+            </div>
+
+            <div class="core-mob-list" aria-label="รายการอัปเดตระบบล่าสุด">
+              <% _recentChangelogs.forEach(function(log) { %>
+                <a href="/changelogs"
+                   class="core-mob-item"
+                   data-filter-key="all"
+                   data-search="<%= (log.version + ' ' + log.title + ' ' + log.category + ' ' + log.dateThai).toLowerCase() %>">
+                  <div class="core-mob-top">
+                    <span class="core-mob-kicker">v<%= log.version %> · <%= log.dateThai %></span>
+                    <span class="core-state-text is-today"><%= log.category %></span>
+                  </div>
+                  <div class="core-mob-title"><%= log.title %></div>
+                  <div class="core-mob-meta-row">
+                    <div class="core-mob-meta">บันทึกการเปลี่ยนแปลงระบบ</div>
+                    <i class="bi bi-chevron-right core-mob-arrow" aria-hidden="true"></i>
+                  </div>
+                </a>
+              <% }); %>
             </div>
           <% } else { %>
             <div class="core-ws-empty">
@@ -1766,6 +2046,8 @@
 
   var tabs = document.querySelectorAll('[data-ws-tab]');
   var panels = document.querySelectorAll('[data-ws-panel]');
+  var wsFilterBar = document.getElementById('wsFilterBar');
+  var wsSubCount = document.getElementById('wsSubCount');
   var schedFilterGroup = document.getElementById('wsScheduleFilters');
   var sarabanFilterGroup = document.getElementById('wsSarabanFilters');
   var wsSearchInput = document.getElementById('wsSearchInput');
@@ -1793,8 +2075,11 @@
       }
     });
 
-    if (schedFilterGroup) schedFilterGroup.hidden = activeTab !== 'schedule';
-    if (sarabanFilterGroup) sarabanFilterGroup.hidden = activeTab !== 'saraban';
+    var hasSchedFilter = activeTab === 'schedule' && Boolean(schedFilterGroup);
+    var hasSarabanFilter = activeTab === 'saraban' && Boolean(sarabanFilterGroup);
+    if (schedFilterGroup) schedFilterGroup.hidden = !hasSchedFilter;
+    if (sarabanFilterGroup) sarabanFilterGroup.hidden = !hasSarabanFilter;
+    if (wsFilterBar) wsFilterBar.hidden = !(hasSchedFilter || hasSarabanFilter);
 
     var currentTabBtn = document.querySelector('[data-ws-tab="' + activeTab + '"]');
     if (currentTabBtn && wsFooterLink && wsFooterLinkLabel) {
@@ -1806,6 +2091,7 @@
 
     var currentPanel = document.querySelector('[data-ws-panel="' + activeTab + '"]');
     var rows = currentPanel ? currentPanel.querySelectorAll('tbody tr') : [];
+    var mobItems = currentPanel ? currentPanel.querySelectorAll('.core-mob-item') : [];
     var visibleCount = 0;
 
     rows.forEach(function(row) {
@@ -1818,15 +2104,28 @@
       if (show) visibleCount++;
     });
 
+    mobItems.forEach(function(item) {
+      var fKey = item.getAttribute('data-filter-key') || 'all';
+      var text = item.getAttribute('data-search') || '';
+      var matchFilter = activeFilter === 'all' || fKey === activeFilter;
+      var matchQuery = !wsQuery || text.indexOf(wsQuery) !== -1;
+      item.hidden = !(matchFilter && matchQuery);
+    });
+
+    var totalRows = rows.length || mobItems.length;
     if (wsNoMatch) {
-      wsNoMatch.hidden = !(rows.length > 0 && visibleCount === 0);
+      wsNoMatch.hidden = !(totalRows > 0 && visibleCount === 0);
+    }
+
+    if (wsSubCount) {
+      wsSubCount.textContent = totalRows > 0 ? ('พบ ' + visibleCount + ' รายการ') : '';
     }
 
     if (wsSummary) {
-      if (rows.length === 0) {
+      if (totalRows === 0) {
         wsSummary.textContent = 'ยังไม่มีข้อมูลในมุมมองนี้';
       } else {
-        wsSummary.textContent = 'แสดง ' + visibleCount + ' จาก ' + rows.length + ' รายการล่าสุด';
+        wsSummary.textContent = 'แสดง ' + visibleCount + ' จาก ' + totalRows + ' รายการล่าสุด';
       }
     }
   }

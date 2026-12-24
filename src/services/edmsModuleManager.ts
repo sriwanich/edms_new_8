@@ -27,14 +27,34 @@ import { createAssigneeTagResolver } from '../utils/assigneeTags.ts';
 import * as personProfileUtils from '../utils/personProfile.ts';
 import * as adminHelpersUtils from '../utils/adminHelpers.ts';
 import { isOutOfRayongLocation } from '../utils/locationProvince.ts';
-import { computeEventFieldChanges } from '../utils/syncActivityMeta.ts';
+import { computeEventFieldChanges, enrichSyncActivityLogs } from '../utils/syncActivityMeta.ts';
+import { emitSyncStatusChange, subscribeSyncRealtime } from '../utils/syncRealtimeBus.ts';
 import {
+  clearGoogleCalendarCaches,
   deleteEventFromGoogleCalendar,
   getGoogleCalendarSyncStatus,
+  restoreDeletedGoogleCalendarEvents,
+  runGoogleOAuthAutoRenew,
+  syncAllEventsToGoogleCalendar,
   syncEventToGoogleCalendar,
+  testGoogleCalendarApiConnection,
 } from '../services/googleCalendarService.ts';
 import { buildNotificationsFeed, notifyEventViaWebPush } from '../services/notificationService.ts';
-import { buildGoogleCalendarTemplateUrl } from '../services/lineService.ts';
+import {
+  buildFlexPreviewByKey,
+  buildGoogleCalendarTemplateUrl,
+  buildLineReplyForText,
+  classifyLineTargetType,
+  fetchLineBotProfileAndQuota,
+  fetchLineSourceDisplayName,
+  getAppBaseUrl,
+  getLineConfigStatus,
+  getLineReplyConfig,
+  previewScheduledLineQueue,
+  replyLineMessage,
+  verifyLineSignature,
+} from '../services/lineService.ts';
+import { createDefaultFlexConfig, createDefaultReplyConfig, mergeLineFlexConfig } from '../db/store.ts';
 import { clearSystemCaches, formatBytesLabel } from '../utils/systemCache.ts';
 import { getSystemResourceMetrics } from '../utils/systemMetrics.ts';
 import {
@@ -521,8 +541,8 @@ const DETACHABLE_SUBSYSTEM_SPECS: Record<
     id: 'schedule',
     name: 'ระบบปฏิทินและนัดหมายงาน',
     shortName: 'ปฏิทินนัดหมาย',
-    version: '3.0.1',
-    description: 'ตารางวาระงานผู้บริหาร (เปิดเป็น Public ที่ /schedule และ /m_schedule) การ์ดภารกิจ จอ Live Board สถานะปฏิบัติราชการ วันหยุด และแจ้งเตือน LINE พร้อมฐานข้อมูล',
+    version: '3.2.0',
+    description: 'ตารางวาระงานผู้บริหาร (เปิดเป็น Public ที่ /schedule และ /m_schedule) การ์ดภารกิจ จอ Live Board รายงานราชการ สถานะปฏิบัติราชการ วันหยุด ตั้งค่าโมดูลแบบแบ่งแท็บหมวดหมู่ Google Calendar และแจ้งเตือน LINE พร้อมฐานข้อมูลและ RBAC ในโมดูล',
     author: 'EDMS Core',
     icon: 'bi-calendar3',
     category: 'ปฏิทินและนัดหมาย',
@@ -537,6 +557,7 @@ const DETACHABLE_SUBSYSTEM_SPECS: Record<
       { label: 'ปฏิทินรายเดือน', path: '/calendar', icon: 'bi-calendar3' },
       { label: 'การ์ดภารกิจ', path: '/cards', icon: 'bi-grid-3x3-gap' },
       { label: 'จอ Live Board', path: '/shows', icon: 'bi-tv' },
+      { label: 'ตั้งค่าระบบปฏิทิน', path: '/schedule-settings', icon: 'bi-gear-fill' },
     ],
     mysqlTables: [
       'event_categories',
@@ -556,6 +577,7 @@ const DETACHABLE_SUBSYSTEM_SPECS: Record<
       'compact_custom_tasks',
       'compact_event_additions',
       'user_notification_states',
+      'schedule_settings',
     ],
   },
   surveys: {
@@ -1178,12 +1200,34 @@ function buildModuleRuntimeContext(moduleId: string, moduleDir: string) {
     services: {
       isOutOfRayongLocation,
       computeEventFieldChanges,
+      enrichSyncActivityLogs,
+      emitSyncStatusChange,
+      subscribeSyncRealtime,
       syncEventToGoogleCalendar,
+      syncAllEventsToGoogleCalendar,
+      restoreDeletedGoogleCalendarEvents,
       deleteEventFromGoogleCalendar,
       getGoogleCalendarSyncStatus,
+      testGoogleCalendarApiConnection,
+      clearGoogleCalendarCaches,
+      runGoogleOAuthAutoRenew,
       buildNotificationsFeed,
       notifyEventViaWebPush,
       buildGoogleCalendarTemplateUrl,
+      getLineConfigStatus,
+      getLineReplyConfig,
+      verifyLineSignature,
+      replyLineMessage,
+      buildLineReplyForText,
+      fetchLineSourceDisplayName,
+      fetchLineBotProfileAndQuota,
+      previewScheduledLineQueue,
+      buildFlexPreviewByKey,
+      classifyLineTargetType,
+      getAppBaseUrl,
+      createDefaultFlexConfig,
+      createDefaultReplyConfig,
+      mergeLineFlexConfig,
       getSystemResourceMetrics,
       clearSystemCaches,
       formatBytesLabel,
@@ -1562,6 +1606,13 @@ function extractCreateTablesFromUnifiedSql(targetTables: string[]): string {
   \`created_at\` VARCHAR(50),
   \`updated_at\` VARCHAR(50)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    schedule_settings: `CREATE TABLE IF NOT EXISTS \`schedule_settings\` (
+  \`setting_key\` VARCHAR(100) NOT NULL,
+  \`setting_value\` LONGTEXT NULL,
+  \`updated_by\` VARCHAR(150) NULL DEFAULT NULL,
+  \`updated_at\` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (\`setting_key\`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
   };
   for (const tbl of targetTables) {
     if (!found.has(tbl.toLowerCase()) && extraDdl[tbl]) {
@@ -1784,6 +1835,13 @@ function buildSeedSqlForSubsystem(subsystem: EdmsSubsystemType, snapshotData: Re
         prefs_json: st?.prefs ? JSON.stringify(st.prefs) : null,
       }));
       appendRowsInsert('user_notification_states', stateRows);
+    }
+    if (snapshotData.schedule_settings && typeof snapshotData.schedule_settings === 'object') {
+      const settingRows = Object.entries(snapshotData.schedule_settings as Record<string, unknown>).map(([k, v]) => ({
+        setting_key: k,
+        setting_value: typeof v === 'string' ? v : JSON.stringify(v),
+      })).filter((r) => Boolean(r.setting_key));
+      appendRowsInsert('schedule_settings', settingRows);
     }
   }
 
