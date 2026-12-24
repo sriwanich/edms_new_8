@@ -1599,6 +1599,186 @@ html.csd-grads-ready:not([data-theme="dark"]) .csd-shell.csd-sys .csd-card.is-br
     break-inside: avoid;
   }
 }
+
+/* ── AI Connected Hub Styles ── */
+.ai-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+@media (max-width: 991.98px) {
+  .ai-hub-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ai-provider-card {
+  position: relative;
+  border: 1px solid var(--sys-border);
+  border-radius: 12px;
+  background: var(--sys-card);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+.ai-provider-card.is-enabled {
+  border-color: var(--sys-border-strong);
+}
+.ai-provider-card.is-default {
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.35);
+  border-color: rgba(37, 99, 235, 0.55);
+}
+.ai-provider-card.is-disabled {
+  opacity: 0.78;
+}
+.ai-provider-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+.ai-provider-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+.ai-provider-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  flex-shrink: 0;
+  border: 1px solid var(--sys-border);
+  background: var(--sys-subtle);
+}
+.ai-provider-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--sys-text);
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.ai-provider-desc {
+  font-size: 0.74rem;
+  color: var(--sys-muted);
+  line-height: 1.4;
+  margin-top: 0.15rem;
+}
+.ai-provider-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.ai-status-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  border: 1px solid transparent;
+}
+.ai-status-pill.is-ready {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+  border-color: rgba(16, 185, 129, 0.28);
+}
+.ai-status-pill.is-missing {
+  background: rgba(245, 158, 11, 0.12);
+  color: #b45309;
+  border-color: rgba(245, 158, 11, 0.28);
+}
+.ai-status-pill.is-off {
+  background: rgba(100, 116, 139, 0.12);
+  color: #475569;
+  border-color: rgba(100, 116, 139, 0.25);
+}
+[data-theme="dark"] .ai-status-pill.is-ready {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+[data-theme="dark"] .ai-status-pill.is-missing {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+}
+[data-theme="dark"] .ai-status-pill.is-off {
+  background: rgba(148, 163, 184, 0.14);
+  color: #94a3b8;
+}
+.ai-key-input-group {
+  display: flex;
+  gap: 0.35rem;
+}
+.ai-key-input-group .form-control {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+}
+.ai-provider-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--sys-border);
+  margin-top: auto;
+}
+.ai-test-result {
+  font-size: 0.72rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid var(--sys-border);
+  background: var(--sys-subtle);
+  color: var(--sys-text-2);
+  display: none;
+  word-break: break-word;
+}
+.ai-test-result.is-show { display: block; }
+.ai-test-result.is-ok {
+  border-color: rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.08);
+  color: #047857;
+}
+.ai-test-result.is-err {
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  color: #b91c1c;
+}
+[data-theme="dark"] .ai-test-result.is-ok { color: #6ee7b7; }
+[data-theme="dark"] .ai-test-result.is-err { color: #fca5a5; }
+.ai-hub-master-bar {
+  border: 1px solid var(--sys-border);
+  border-radius: 12px;
+  background: var(--sys-subtle);
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+}
+.ai-hub-stat-chip {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--sys-border);
+  background: var(--sys-card);
+  color: var(--sys-text-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
 </style>
 </head>
 <body class="system-settings-page">
@@ -1627,6 +1807,19 @@ html.csd-grads-ready:not([data-theme="dark"]) .csd-shell.csd-sys .csd-card.is-br
   const _totp = typeof totpPayload !== 'undefined' && totpPayload ? totpPayload : {
     config: { enabled: true, enforceMode: 'optional', issuerName: '', customIssuerName: '', allowBackupCodes: true, windowSteps: 1 },
     stats: { totalUsers: 0, enabledUsers: 0, adminTotal: 0, adminEnabled: 0, editorTotal: 0, editorEnabled: 0, userTotal: 0, userEnabled: 0 },
+  };
+  const _aiHub = typeof aiHubPayload !== 'undefined' && aiHubPayload ? aiHubPayload : {
+    enabled: true,
+    defaultProvider: 'gemini',
+    fallbackEnabled: true,
+    activeCount: 0,
+    readyCount: 0,
+    totalCount: 0,
+    activeReadyProvider: null,
+    activeReadyProviderName: '',
+    activeReadyModel: '',
+    updatedAt: '',
+    providers: [],
   };
 
   const _actionUrl = (typeof isMobile !== 'undefined' && isMobile) ? '/m_system_settings' : '/system-settings';
@@ -2127,6 +2320,12 @@ html.csd-grads-ready:not([data-theme="dark"]) .csd-shell.csd-sys .csd-card.is-br
     <% if (_canServerSys) { %>
     <button type="button" class="sys-tab-btn" id="btn-tab-server" onclick="switchSysTab('tab-server')">
       <i class="bi bi-cpu-fill"></i> 8. สถานะเซิร์ฟเวอร์ &amp; แคช
+    </button>
+    <% } %>
+    <% if (_canMainSys) { %>
+    <button type="button" class="sys-tab-btn" id="btn-tab-ai" onclick="switchSysTab('tab-ai')">
+      <i class="bi bi-stars"></i> 9. AI Connected
+      <span class="badge rounded-pill ms-1 <%= (_aiHub.enabled && _aiHub.readyCount > 0) ? 'bg-success' : 'bg-secondary' %>" id="aiHubTabBadge"><%= _aiHub.readyCount %>/<%= _aiHub.totalCount %></span>
     </button>
     <% } %>
   </nav>
@@ -3553,6 +3752,199 @@ html.csd-grads-ready:not([data-theme="dark"]) .csd-shell.csd-sys .csd-card.is-br
   <% } %>
 
   <% if (_canMainSys) { %>
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- TAB 9: AI CONNECTED HUB                                     -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="sys-tab-panel" id="tab-ai">
+    <div class="sys-card mb-3">
+      <div class="sys-card-head">
+        <h2 class="sys-card-title">
+          <i class="bi bi-stars text-primary"></i> AI Connected Hub — ศูนย์กลางเชื่อมต่อ AI ของระบบ EDMS Core
+        </h2>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="ai-hub-stat-chip" id="aiHubReadyChip">
+            <i class="bi bi-check-circle-fill text-success"></i>
+            พร้อมใช้งาน <strong id="aiHubReadyCount"><%= _aiHub.readyCount %></strong>/<span id="aiHubTotalCount"><%= _aiHub.totalCount %></span>
+          </span>
+          <span class="ai-hub-stat-chip" id="aiHubActiveChip">
+            <i class="bi bi-toggle-on text-primary"></i>
+            เปิดอยู่ <strong id="aiHubActiveCount"><%= _aiHub.activeCount %></strong>
+          </span>
+        </div>
+      </div>
+      <div class="sys-card-body">
+        <p class="text-muted small mb-3">
+          จัดการ API Key และโมเดล AI ทั้งหมดจากจุดเดียวสำหรับทุกโมดูลในระบบ (เช่น <strong>Graphic Studio</strong>) — API Key จะถูกเข้ารหัสด้วย AES-256-GCM และเก็บไว้เฉพาะบนเซิร์ฟเวอร์เท่านั้น ไม่ส่งกลับไปยังเบราว์เซอร์
+        </p>
+
+        <div class="ai-hub-master-bar mb-3">
+          <div class="d-flex flex-column gap-1">
+            <div class="form-check form-switch m-0">
+              <input class="form-check-input" type="checkbox" role="switch" id="aiHubMasterSwitch" <%= _aiHub.enabled ? 'checked' : '' %>>
+              <label class="form-check-label fw-bold" for="aiHubMasterSwitch">
+                เปิดใช้งาน AI Hub กลางทั้งระบบ
+              </label>
+            </div>
+            <div class="text-muted small" style="padding-left:2.4rem;">
+              เมื่อปิดสวิตช์หลัก ทุกโมดูลจะหยุดเรียกใช้งาน AI ชั่วคราวโดยไม่ลบ API Key ที่บันทึกไว้
+            </div>
+          </div>
+
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <div>
+              <label class="form-label small fw-semibold mb-1 d-block" for="aiHubDefaultProvider">AI หลัก (Default Provider)</label>
+              <select class="form-select form-select-sm" id="aiHubDefaultProvider" style="min-width:190px;">
+                <% (_aiHub.providers || []).forEach(function(p) { %>
+                <option value="<%= p.id %>" <%= _aiHub.defaultProvider === p.id ? 'selected' : '' %>><%= p.name %></option>
+                <% }); %>
+              </select>
+            </div>
+            <div class="pt-3">
+              <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="aiHubFallbackSwitch" <%= _aiHub.fallbackEnabled ? 'checked' : '' %>>
+                <label class="form-check-label small fw-semibold" for="aiHubFallbackSwitch" title="สลับไปยัง AI ยี่ห้ออื่นที่เปิดใช้งานและมี Key อัตโนมัติหากยี่ห้อหลักขัดข้อง">
+                  Auto-Fallback
+                </label>
+              </div>
+            </div>
+            <div class="pt-3">
+              <button type="button" class="btn-sys-primary btn-sm" id="aiHubSaveAllBtn">
+                <i class="bi bi-save2-fill"></i> บันทึกการตั้งค่าทั้งหมด
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ai-hub-grid" id="aiHubProvidersGrid">
+          <% (_aiHub.providers || []).forEach(function(p) {
+            const _pStatusCls = !p.enabled ? 'is-off' : (p.ready ? 'is-ready' : 'is-missing');
+            const _pStatusText = !p.enabled ? 'ปิดใช้งาน' : (p.ready ? 'พร้อมใช้งาน' : 'เปิดอยู่ · รอ Key/URL');
+            const _pSourceText = p.source === 'db' ? 'บันทึกใน DB (เข้ารหัส)' : (p.source === 'env' ? 'จากไฟล์ .env' : 'ยังไม่ตั้งค่า');
+            const _pSourceCls = p.source === 'db' ? 'badge-source-mysql' : (p.source === 'env' ? 'badge-source-env' : 'bg-secondary-subtle text-secondary');
+          %>
+          <section
+            class="ai-provider-card <%= p.enabled ? 'is-enabled' : 'is-disabled' %> <%= p.isDefault ? 'is-default' : '' %>"
+            data-ai-card="<%= p.id %>"
+          >
+            <div class="ai-provider-head">
+              <div class="ai-provider-brand">
+                <span class="ai-provider-icon" style="color:<%= p.accentColor %>;" aria-hidden="true">
+                  <i class="bi <%= p.icon %>"></i>
+                </span>
+                <div class="min-w-0">
+                  <div class="ai-provider-name">
+                    <span><%= p.name %></span>
+                    <span class="badge bg-primary rounded-pill <%= p.isDefault ? '' : 'd-none' %>" data-ai-default-badge="<%= p.id %>" style="font-size:0.62rem;">หลัก</span>
+                  </div>
+                  <div class="ai-provider-desc"><%= p.description %></div>
+                </div>
+              </div>
+              <div class="form-check form-switch m-0 shrink-0" title="เปิด/ปิด <%= p.name %>">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  data-ai-toggle="<%= p.id %>"
+                  aria-label="เปิดปิด <%= p.name %>"
+                  <%= p.enabled ? 'checked' : '' %>
+                >
+              </div>
+            </div>
+
+            <div class="ai-provider-meta">
+              <span class="ai-status-pill <%= _pStatusCls %>" data-ai-status="<%= p.id %>">
+                <i class="bi <%= !p.enabled ? 'bi-dash-circle' : (p.ready ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill') %>"></i>
+                <span data-ai-status-text="<%= p.id %>"><%= _pStatusText %></span>
+              </span>
+              <span class="badge <%= _pSourceCls %>" data-ai-source="<%= p.id %>" style="font-size:0.65rem;"><%= _pSourceText %></span>
+              <code class="small text-muted ms-auto" style="font-size:0.66rem;"><%= p.envVar %></code>
+            </div>
+
+            <div>
+              <label class="sys-form-label d-flex align-items-center justify-content-between mb-1" for="aiKey_<%= p.id %>">
+                <span>API Key</span>
+                <span class="small text-muted fw-normal font-monospace" data-ai-masked="<%= p.id %>"><%= p.hasKey ? ('ปัจจุบัน: ' + p.maskedKey) : 'ยังไม่มีคีย์' %></span>
+              </label>
+              <div class="ai-key-input-group">
+                <input
+                  type="password"
+                  class="form-control form-control-sm"
+                  id="aiKey_<%= p.id %>"
+                  data-ai-key="<%= p.id %>"
+                  autocomplete="new-password"
+                  placeholder="<%= p.hasKey ? 'เว้นว่างไว้เพื่อใช้คีย์เดิม หรือพิมพ์คีย์ใหม่' : p.keyPlaceholder %>"
+                >
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-ai-eye="<%= p.id %>" title="แสดง/ซ่อนคีย์">
+                  <i class="bi bi-eye"></i>
+                </button>
+              </div>
+              <div class="form-check mt-1 <%= p.source === 'db' ? '' : 'd-none' %>" data-ai-clear-wrap="<%= p.id %>">
+                <input class="form-check-input" type="checkbox" id="aiClear_<%= p.id %>" data-ai-clear="<%= p.id %>">
+                <label class="form-check-label small text-danger" for="aiClear_<%= p.id %>">
+                  ลบ API Key ที่บันทึกในฐานข้อมูล
+                </label>
+              </div>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="sys-form-label mb-1" for="aiModel_<%= p.id %>">โมเดล (Model)</label>
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  id="aiModel_<%= p.id %>"
+                  data-ai-model="<%= p.id %>"
+                  list="aiModelsList_<%= p.id %>"
+                  value="<%= p.model %>"
+                  placeholder="<%= p.defaultModel || 'เช่น gpt-4o-mini' %>"
+                >
+                <% if (p.recommendedModels && p.recommendedModels.length > 0) { %>
+                <datalist id="aiModelsList_<%= p.id %>">
+                  <% p.recommendedModels.forEach(function(m) { %>
+                  <option value="<%= m %>"></option>
+                  <% }); %>
+                </datalist>
+                <% } %>
+              </div>
+              <div class="col-md-6">
+                <label class="sys-form-label mb-1" for="aiUrl_<%= p.id %>">
+                  Base URL <%= p.requiresBaseUrl ? '(จำเป็น)' : '(เว้นว่างใช้ค่าเริ่มต้น)' %>
+                </label>
+                <input
+                  type="url"
+                  class="form-control form-control-sm"
+                  id="aiUrl_<%= p.id %>"
+                  data-ai-url="<%= p.id %>"
+                  value="<%= p.baseUrl %>"
+                  placeholder="<%= p.defaultBaseUrl || 'https://your-ai-endpoint/v1' %>"
+                >
+              </div>
+            </div>
+
+            <div class="ai-test-result" data-ai-test-result="<%= p.id %>"></div>
+
+            <div class="ai-provider-foot">
+              <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-outline-primary btn-sm" data-ai-test="<%= p.id %>">
+                  <i class="bi bi-wifi"></i> ทดสอบการเชื่อมต่อ
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-ai-set-default="<%= p.id %>">
+                  <i class="bi bi-star"></i> ตั้งเป็นหลัก
+                </button>
+              </div>
+              <% if (p.docsUrl) { %>
+              <a href="<%= p.docsUrl %>" target="_blank" rel="noopener noreferrer" class="small text-decoration-none text-muted">
+                รับ API Key <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+              <% } %>
+            </div>
+          </section>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Hidden form for importing .env defaults -->
   <form method="POST" action="<%= _actionUrl %>" id="importEnvForm" class="d-none">
     <input type="hidden" name="action" value="import_env">
@@ -3588,7 +3980,7 @@ function switchSysTab(tabId, opts) {
   }
 
   var mainSaveDock = document.getElementById('sysMainSaveDock');
-  var showDock = Boolean(mainSaveDock) && !(tabId === 'tab-fail2ban' || tabId === 'tab-legal' || tabId === 'tab-totp' || tabId === 'tab-server');
+  var showDock = Boolean(mainSaveDock) && !(tabId === 'tab-fail2ban' || tabId === 'tab-legal' || tabId === 'tab-totp' || tabId === 'tab-server' || tabId === 'tab-ai');
   if (mainSaveDock) {
     mainSaveDock.style.display = showDock ? '' : 'none';
   }
@@ -3656,6 +4048,8 @@ function switchSysTab(tabId, opts) {
   var hash = rawHash;
   if (rawHashLower === 'sec-legal' || rawHashLower === 'legal' || hashLegalDoc) {
     hash = 'tab-legal';
+  } else if (rawHashLower === 'ai' || rawHashLower === 'ai-connected' || rawHashLower === 'tab-ai-connected' || rawHashLower === 'aiconnected') {
+    hash = 'tab-ai';
   } else if (!hash && resolvedDocType) {
     hash = 'tab-legal';
   }
@@ -4891,6 +5285,289 @@ window.confirmResetCacheConsentStats = async function(btnEl) {
 
   if (panel.classList.contains('active')) {
     refreshCoreServerStatus();
+  }
+})();
+
+// ── AI Connected Hub Controller ──
+(function() {
+  var panel = document.getElementById('tab-ai');
+  if (!panel) return;
+
+  var masterSwitch = document.getElementById('aiHubMasterSwitch');
+  var defaultSelect = document.getElementById('aiHubDefaultProvider');
+  var fallbackSwitch = document.getElementById('aiHubFallbackSwitch');
+  var saveAllBtn = document.getElementById('aiHubSaveAllBtn');
+  var tabBadge = document.getElementById('aiHubTabBadge');
+  var readyCountEl = document.getElementById('aiHubReadyCount');
+  var totalCountEl = document.getElementById('aiHubTotalCount');
+  var activeCountEl = document.getElementById('aiHubActiveCount');
+
+  function toast(msg, type) {
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, type || 'info');
+    }
+  }
+
+  function renderAiHubState(aiHub) {
+    if (!aiHub) return;
+    if (masterSwitch) masterSwitch.checked = Boolean(aiHub.enabled);
+    if (defaultSelect && aiHub.defaultProvider) defaultSelect.value = aiHub.defaultProvider;
+    if (fallbackSwitch) fallbackSwitch.checked = Boolean(aiHub.fallbackEnabled);
+    if (readyCountEl) readyCountEl.textContent = String(aiHub.readyCount || 0);
+    if (totalCountEl) totalCountEl.textContent = String(aiHub.totalCount || 0);
+    if (activeCountEl) activeCountEl.textContent = String(aiHub.activeCount || 0);
+    if (tabBadge) {
+      tabBadge.textContent = String(aiHub.readyCount || 0) + '/' + String(aiHub.totalCount || 0);
+      tabBadge.className = 'badge rounded-pill ms-1 ' + (aiHub.enabled && aiHub.readyCount > 0 ? 'bg-success' : 'bg-secondary');
+    }
+
+    (aiHub.providers || []).forEach(function(p) {
+      var card = panel.querySelector('[data-ai-card="' + p.id + '"]');
+      if (card) {
+        card.classList.toggle('is-enabled', Boolean(p.enabled));
+        card.classList.toggle('is-disabled', !p.enabled);
+        card.classList.toggle('is-default', Boolean(p.isDefault));
+      }
+      var toggle = panel.querySelector('[data-ai-toggle="' + p.id + '"]');
+      if (toggle) toggle.checked = Boolean(p.enabled);
+
+      var defBadge = panel.querySelector('[data-ai-default-badge="' + p.id + '"]');
+      if (defBadge) defBadge.classList.toggle('d-none', !p.isDefault);
+
+      var statusEl = panel.querySelector('[data-ai-status="' + p.id + '"]');
+      var statusText = panel.querySelector('[data-ai-status-text="' + p.id + '"]');
+      if (statusEl && statusText) {
+        var iconEl = statusEl.querySelector('i');
+        if (!p.enabled) {
+          statusEl.className = 'ai-status-pill is-off';
+          statusText.textContent = 'ปิดใช้งาน';
+          if (iconEl) iconEl.className = 'bi bi-dash-circle';
+        } else if (p.ready) {
+          statusEl.className = 'ai-status-pill is-ready';
+          statusText.textContent = 'พร้อมใช้งาน';
+          if (iconEl) iconEl.className = 'bi bi-check-circle-fill';
+        } else {
+          statusEl.className = 'ai-status-pill is-missing';
+          statusText.textContent = 'เปิดอยู่ · รอ Key/URL';
+          if (iconEl) iconEl.className = 'bi bi-exclamation-circle-fill';
+        }
+      }
+
+      var srcEl = panel.querySelector('[data-ai-source="' + p.id + '"]');
+      if (srcEl) {
+        if (p.source === 'db') {
+          srcEl.className = 'badge badge-source-mysql';
+          srcEl.textContent = 'บันทึกใน DB (เข้ารหัส)';
+        } else if (p.source === 'env') {
+          srcEl.className = 'badge badge-source-env';
+          srcEl.textContent = 'จากไฟล์ .env';
+        } else {
+          srcEl.className = 'badge bg-secondary-subtle text-secondary';
+          srcEl.textContent = 'ยังไม่ตั้งค่า';
+        }
+      }
+
+      var maskedEl = panel.querySelector('[data-ai-masked="' + p.id + '"]');
+      if (maskedEl) {
+        maskedEl.textContent = p.hasKey ? ('ปัจจุบัน: ' + p.maskedKey) : 'ยังไม่มีคีย์';
+      }
+
+      var keyInput = panel.querySelector('[data-ai-key="' + p.id + '"]');
+      if (keyInput) {
+        keyInput.placeholder = p.hasKey ? 'เว้นว่างไว้เพื่อใช้คีย์เดิม หรือพิมพ์คีย์ใหม่' : (p.keyPlaceholder || '');
+      }
+
+      var clearWrap = panel.querySelector('[data-ai-clear-wrap="' + p.id + '"]');
+      var clearCheck = panel.querySelector('[data-ai-clear="' + p.id + '"]');
+      if (clearWrap) clearWrap.classList.toggle('d-none', p.source !== 'db');
+      if (clearCheck) clearCheck.checked = false;
+    });
+  }
+
+  // Eye show/hide key
+  panel.querySelectorAll('[data-ai-eye]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id = btn.getAttribute('data-ai-eye');
+      var input = panel.querySelector('[data-ai-key="' + id + '"]');
+      var icon = btn.querySelector('i');
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      if (icon) icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+    });
+  });
+
+  // Set as default provider quick button
+  panel.querySelectorAll('[data-ai-set-default]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var id = btn.getAttribute('data-ai-set-default');
+      if (defaultSelect && id) {
+        defaultSelect.value = id;
+        panel.querySelectorAll('[data-ai-card]').forEach(function(c) {
+          c.classList.toggle('is-default', c.getAttribute('data-ai-card') === id);
+        });
+        panel.querySelectorAll('[data-ai-default-badge]').forEach(function(b) {
+          b.classList.toggle('d-none', b.getAttribute('data-ai-default-badge') !== id);
+        });
+        toast('เลือกเป็น AI หลักแล้ว กด "บันทึกการตั้งค่าทั้งหมด" เพื่อยืนยัน', 'info');
+      }
+    });
+  });
+
+  // Instant Master toggle
+  if (masterSwitch) {
+    masterSwitch.addEventListener('change', async function() {
+      var nextVal = Boolean(masterSwitch.checked);
+      masterSwitch.disabled = true;
+      try {
+        var res = await fetch('/api/settings/ai-hub/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ provider: 'master', enabled: nextVal })
+        });
+        var data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || 'ไม่สามารถสลับสถานะได้');
+        renderAiHubState(data.aiHub);
+        toast(data.message || 'อัปเดตสถานะแล้ว', 'success');
+      } catch (err) {
+        masterSwitch.checked = !nextVal;
+        toast((err && err.message) || 'เกิดข้อผิดพลาด', 'danger');
+      } finally {
+        masterSwitch.disabled = false;
+      }
+    });
+  }
+
+  // Instant per-brand toggle
+  panel.querySelectorAll('[data-ai-toggle]').forEach(function(sw) {
+    sw.addEventListener('change', async function() {
+      var id = sw.getAttribute('data-ai-toggle');
+      var nextVal = Boolean(sw.checked);
+      sw.disabled = true;
+      try {
+        var res = await fetch('/api/settings/ai-hub/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ provider: id, enabled: nextVal })
+        });
+        var data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.message || 'ไม่สามารถสลับสถานะได้');
+        renderAiHubState(data.aiHub);
+        toast(data.message || 'อัปเดตสถานะแล้ว', 'success');
+      } catch (err) {
+        sw.checked = !nextVal;
+        toast((err && err.message) || 'เกิดข้อผิดพลาด', 'danger');
+      } finally {
+        sw.disabled = false;
+      }
+    });
+  });
+
+  // Live connection test per provider
+  panel.querySelectorAll('[data-ai-test]').forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      var id = btn.getAttribute('data-ai-test');
+      var resultBox = panel.querySelector('[data-ai-test-result="' + id + '"]');
+      var keyInput = panel.querySelector('[data-ai-key="' + id + '"]');
+      var modelInput = panel.querySelector('[data-ai-model="' + id + '"]');
+      var urlInput = panel.querySelector('[data-ai-url="' + id + '"]');
+      var origNodes = Array.prototype.slice.call(btn.childNodes);
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังทดสอบ...';
+      if (resultBox) {
+        resultBox.className = 'ai-test-result is-show';
+        resultBox.textContent = 'กำลังตรวจสอบการเชื่อมต่อกับผู้ให้บริการ...';
+      }
+      try {
+        var res = await fetch('/api/settings/ai-hub/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            provider: id,
+            api_key: keyInput ? keyInput.value.trim() : '',
+            model: modelInput ? modelInput.value.trim() : '',
+            base_url: urlInput ? urlInput.value.trim() : ''
+          })
+        });
+        var data = await res.json();
+        if (resultBox) {
+          resultBox.className = 'ai-test-result is-show ' + (data.ok ? 'is-ok' : 'is-err');
+          resultBox.textContent = data.message || (data.ok ? 'เชื่อมต่อสำเร็จ' : 'เชื่อมต่อไม่สำเร็จ');
+        }
+        toast(data.message || (data.ok ? 'เชื่อมต่อสำเร็จ' : 'เชื่อมต่อไม่สำเร็จ'), data.ok ? 'success' : 'danger');
+      } catch (err) {
+        var errMsg = (err && err.message) || 'เกิดข้อผิดพลาดระหว่างทดสอบการเชื่อมต่อ';
+        if (resultBox) {
+          resultBox.className = 'ai-test-result is-show is-err';
+          resultBox.textContent = errMsg;
+        }
+        toast(errMsg, 'danger');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '';
+        origNodes.forEach(function(n) { btn.appendChild(n); });
+      }
+    });
+  });
+
+  // Save All button
+  if (saveAllBtn) {
+    saveAllBtn.addEventListener('click', async function() {
+      var origNodes = Array.prototype.slice.call(saveAllBtn.childNodes);
+      saveAllBtn.disabled = true;
+      saveAllBtn.textContent = 'กำลังบันทึก...';
+      try {
+        var providersPayload = {};
+        panel.querySelectorAll('[data-ai-card]').forEach(function(card) {
+          var id = card.getAttribute('data-ai-card');
+          if (!id) return;
+          var toggle = panel.querySelector('[data-ai-toggle="' + id + '"]');
+          var keyInput = panel.querySelector('[data-ai-key="' + id + '"]');
+          var clearCheck = panel.querySelector('[data-ai-clear="' + id + '"]');
+          var modelInput = panel.querySelector('[data-ai-model="' + id + '"]');
+          var urlInput = panel.querySelector('[data-ai-url="' + id + '"]');
+          providersPayload[id] = {
+            enabled: Boolean(toggle && toggle.checked),
+            api_key: keyInput ? keyInput.value.trim() : '',
+            clear_api_key: Boolean(clearCheck && clearCheck.checked),
+            model: modelInput ? modelInput.value.trim() : '',
+            base_url: urlInput ? urlInput.value.trim() : ''
+          };
+        });
+
+        var res = await fetch('/api/settings/ai-hub', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            enabled: Boolean(masterSwitch && masterSwitch.checked),
+            default_provider: defaultSelect ? defaultSelect.value : 'gemini',
+            fallback_enabled: Boolean(fallbackSwitch && fallbackSwitch.checked),
+            providers: providersPayload
+          })
+        });
+        var data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.message || 'ไม่สามารถบันทึกการตั้งค่า AI Connected ได้');
+        }
+        // Clear raw password inputs immediately after save
+        panel.querySelectorAll('[data-ai-key]').forEach(function(inp) {
+          inp.value = '';
+          inp.type = 'password';
+        });
+        panel.querySelectorAll('[data-ai-eye] i').forEach(function(ic) {
+          ic.className = 'bi bi-eye';
+        });
+        renderAiHubState(data.aiHub);
+        toast(data.message || 'บันทึกการตั้งค่า AI Connected เรียบร้อยแล้ว', 'success');
+      } catch (err) {
+        toast((err && err.message) || 'เกิดข้อผิดพลาดในการบันทึก', 'danger');
+      } finally {
+        saveAllBtn.disabled = false;
+        saveAllBtn.textContent = '';
+        origNodes.forEach(function(n) { saveAllBtn.appendChild(n); });
+      }
+    });
   }
 })();
 </script>

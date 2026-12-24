@@ -134,7 +134,7 @@ export function listEditableWorkspaceFiles(): WorkspaceFileEntry[] {
   const root = process.cwd();
   const out: WorkspaceFileEntry[] = [];
   const allowedDirs = ['views', 'public', 'plugins', 'src', 'data/holidays', 'docs'];
-  const allowedRootFiles = ['server.ts', 'package.json', 'tsconfig.json'];
+  const allowedRootFiles = ['server.ts', 'package.json', 'package-lock.json', 'tsconfig.json'];
 
   const addFile = (rel: string, abs: string) => {
     const norm = normalizeUnixRelPath(rel);

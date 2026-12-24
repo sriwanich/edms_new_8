@@ -43,6 +43,12 @@ import {
   setModuleInstalledState,
 } from './moduleState.ts';
 import {
+  generateStructuredJson as aiHubGenerateStructuredJson,
+  generateTextWithAiHub as aiHubGenerateText,
+  getAiHubPublicState,
+  isAiHubReady,
+} from './aiHubService.ts';
+import {
   ModulePermissionDefinition,
   registerModulePermissions,
   unregisterModulePermissions,
@@ -1181,6 +1187,12 @@ function buildModuleRuntimeContext(moduleId: string, moduleDir: string) {
       getSystemResourceMetrics,
       clearSystemCaches,
       formatBytesLabel,
+    },
+    aiHub: {
+      isReady: isAiHubReady,
+      getPublicState: getAiHubPublicState,
+      generateText: aiHubGenerateText,
+      generateStructuredJson: aiHubGenerateStructuredJson,
     },
     adminHelpers: adminHelpersUtils,
   };

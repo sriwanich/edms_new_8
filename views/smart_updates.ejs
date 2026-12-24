@@ -3911,7 +3911,7 @@ body {
         <div class="small text-danger d-none px-1" id="ghLastErrorText"></div>
 
         <!-- Action Buttons & Full-Width Diff CTA -->
-        <div class="gh2-action-pair">
+        <div class="gh2-action-pair mb-2">
           <button type="button" class="btn gh2-action-btn-secondary btn-sm" id="btnGhCheck">
             <i class="bi bi-arrow-repeat"></i> ตรวจ Commit ใหม่
           </button>
@@ -3919,7 +3919,10 @@ body {
             <i class="bi bi-cloud-download"></i> ซิงค์และอัปเดตทันที
           </button>
         </div>
-        <button type="button" class="btn btn-warning btn-sm fw-semibold d-none w-100" id="btnGhCommitStaged" style="min-height:40px;">
+        <button type="button" class="btn btn-outline-success btn-sm fw-semibold w-100 mb-2" id="btnGhPushModal" style="min-height:38px;">
+          <i class="bi bi-cloud-upload"></i> Push การเปลี่ยนแปลงขึ้น GitHub (Direct Push)
+        </button>
+        <button type="button" class="btn btn-warning btn-sm fw-semibold d-none w-100 mb-2" id="btnGhCommitStaged" style="min-height:40px;">
           <i class="bi bi-check2-circle"></i> ยืนยันปรับใช้ Diff ที่ตรวจแล้ว
         </button>
         <button type="button" class="gh2-diff-cta" id="btnGhStagePreview">
@@ -4622,6 +4625,43 @@ body {
         <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
         <button type="button" class="btn btn-warning btn-sm fw-semibold" id="btnSubmitPluginEdit">
           <i class="bi bi-lightning-fill"></i> Validate &amp; Atomic Hot-Reload
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Push to GitHub Modal -->
+<div class="modal fade" id="ghPushModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fs-6"><i class="bi bi-cloud-upload-fill text-success me-2"></i>Push การเปลี่ยนแปลงขึ้น GitHub</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body py-3">
+        <div class="mb-3 p-2 rounded bg-light border su-mono small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Repository:</span>
+            <strong id="ghPushRepoLabel">-</strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Branch:</span>
+            <strong id="ghPushBranchLabel">main</strong>
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold" for="ghPushCommitMsg">Commit Message</label>
+          <textarea class="form-control form-control-sm" id="ghPushCommitMsg" rows="3" placeholder="ระบุข้อความ Commit (เช่น: Update latest changes from Smart Update Engine)"></textarea>
+        </div>
+        <div class="alert alert-info py-2 px-3 small mb-0">
+          <i class="bi bi-info-circle me-1"></i> ระบบจะนำไฟล์ทั้งหมดในโปรเจกต์ (รวมทั้ง <code>package-lock.json</code>, <code>server.ts</code> และซอร์สโค้ดล่าสุด) ส่งขึ้น GitHub โดยตรงผ่าน GitHub Git Data API
+        </div>
+      </div>
+      <div class="modal-footer border-top py-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="button" class="btn btn-success btn-sm fw-semibold" id="btnConfirmGhPush">
+          <i class="bi bi-cloud-upload"></i> ยืนยัน Push ขึ้น GitHub
         </button>
       </div>
     </div>
@@ -8175,6 +8215,67 @@ body {
       btnClass: 'btn-warning'
     }).then(function (ok) {
       if (ok) runGithubSync(lastGhStagingId, selectedList);
+    });
+  });
+
+  // Direct Push to GitHub Modal & Action
+  document.getElementById('btnGhPushModal').addEventListener('click', function () {
+    var gh = state.github || {};
+    var repoVal = gh.repo || document.getElementById('ghRepoInput').value.trim() || '';
+    var branchVal = gh.branch || 'main';
+    if (!gh.enabled || !repoVal) {
+      window.showToast('กรุณาตั้งค่าเชื่อมต่อ GitHub Repository และใส่ Token ให้เรียบร้อยก่อน', 'warning');
+      document.getElementById('btnToggleGhSettings').click();
+      return;
+    }
+    if (!gh.hasToken) {
+      window.showToast('กรุณาระบุ Personal Access Token (ที่มีสิทธิ์ Contents: Write) ในการตั้งค่าเชื่อมต่อ', 'warning');
+      document.getElementById('btnToggleGhSettings').click();
+      return;
+    }
+    document.getElementById('ghPushRepoLabel').textContent = repoVal;
+    document.getElementById('ghPushBranchLabel').textContent = branchVal;
+    document.getElementById('ghPushCommitMsg').value = 'Update latest changes from Smart Update Engine (' + new Date().toLocaleString('th-TH') + ')';
+    var modalEl = document.getElementById('ghPushModal');
+    if (window.bootstrap && window.bootstrap.Modal) {
+      var modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+      modal.show();
+    }
+  });
+
+  document.getElementById('btnConfirmGhPush').addEventListener('click', function () {
+    var btn = this;
+    var commitMsg = document.getElementById('ghPushCommitMsg').value.trim();
+    setBtnBusy(btn, true, 'กำลัง Push...');
+    startGhProgressClient(
+      'github-sync',
+      'กำลังส่งไฟล์การเปลี่ยนแปลงขึ้น GitHub...',
+      'กำลังสร้าง Git Blobs & Commits',
+      'btnGhPushModal'
+    );
+
+    apiFetch('/api/smart-update/github/push', {
+      method: 'POST',
+      body: JSON.stringify({ commitMessage: commitMsg }),
+    }).then(function (res) {
+      var data = res.data || {};
+      var ok = Boolean(data.ok);
+      var msg = data.message || (ok ? 'Push ขึ้น GitHub สำเร็จ' : 'Push ไม่สำเร็จ');
+      finishGhProgressClient('github-sync', ok, msg, ok ? ('Commit ' + String(data.commitSha || '').slice(0, 7) + ' · ส่ง ' + (data.pushedFilesCount || 0) + ' ไฟล์') : msg);
+      window.showToast(msg, ok ? 'success' : 'danger');
+      var modalEl = document.getElementById('ghPushModal');
+      if (window.bootstrap && window.bootstrap.Modal) {
+        var modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+      }
+      return refreshStatus();
+    }).catch(function (err) {
+      var errMsg = (err && err.message) ? err.message : 'เกิดข้อผิดพลาดในการ Push ขึ้น GitHub';
+      finishGhProgressClient('github-sync', false, errMsg, 'การ Push ขัดข้อง');
+      window.showToast(errMsg, 'danger');
+    }).finally(function () {
+      setBtnBusy(btn, false);
+      setGhActionButtonsDisabled(false);
     });
   });
 

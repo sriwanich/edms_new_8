@@ -373,6 +373,16 @@ router.get('/modules/:moduleId', (req: Request, res: Response) => {
     return;
   }
 
+  if (modId === 'design') {
+    res.redirect(302, appendDeviceQuery(req, mobile ? '/m_design' : '/design'));
+    return;
+  }
+
+  if (modId === 'office') {
+    res.redirect(302, appendDeviceQuery(req, mobile ? '/m_office' : '/office'));
+    return;
+  }
+
   const targetNativeEntry = mobile ? (rec.mobileEntryUrl || rec.entryUrl) : rec.entryUrl;
   if (targetNativeEntry && targetNativeEntry !== `/modules/${modId}` && !targetNativeEntry.startsWith(`/modules/${modId}/`)) {
     res.redirect(302, appendDeviceQuery(req, targetNativeEntry));

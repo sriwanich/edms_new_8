@@ -31,7 +31,7 @@ import {
 } from './frontendEngine.ts';
 import { reloadRuntimePlugin } from './pluginManager.ts';
 import { deployBackendCoreZeroDowntime } from './workerManager.ts';
-import { writeAtomicConfinedFile } from './workspaceEditorAndUpload.ts';
+import { listEditableWorkspaceFiles, writeAtomicConfinedFile } from './workspaceEditorAndUpload.ts';
 import { buildFileDiffFromBuffers, FileDiffResult, readFileBufferSafe } from './diffEngine.ts';
 import {
   GitHubAccessibleRepoItem,
@@ -2928,6 +2928,227 @@ export async function disconnectGithubRepo(clearToken = true, actor = 'admin'): 
     storageSource: saveRes.mysqlSaved ? 'mysql' : 'local',
     mysqlSaved: saveRes.mysqlSaved,
     mysqlError: saveRes.mysqlError ?? null,
+  };
+}
+
+async function githubApiRequest<T>(
+  apiPath: string,
+  token: string | null,
+  options?: {
+    method?: 'GET' | 'POST' | 'PATCH';
+    body?: Record<string, unknown>;
+  }
+): Promise<{ status: number; data: T }> {
+  const targetUrl = new URL(apiPath.startsWith('/') ? apiPath : `/${apiPath}`, GITHUB_API_BASE);
+  if (targetUrl.origin !== GITHUB_API_BASE) {
+    throw new Error('Disallowed GitHub API target');
+  }
+
+  const method = options?.method || 'GET';
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'DPMPRY-SmartUpdateEngine/1.0',
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  if (method === 'POST' || method === 'PATCH') {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const resp = await fetch(targetUrl.toString(), {
+    method,
+    headers,
+    body: options?.body ? JSON.stringify(options.body) : undefined,
+    redirect: 'manual',
+    signal: AbortSignal.timeout(30_000),
+  });
+
+  const text = await resp.text();
+  let parsed: Record<string, unknown> = {};
+  try {
+    parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  } catch {
+    parsed = {};
+  }
+
+  if (!resp.ok) {
+    setAutoBackoffFromHeaders(resp.headers, resp.status);
+    const apiMsg = String(parsed.message || '').trim();
+    if (resp.status === 401) {
+      throw new Error('GitHub Token ไม่ถูกต้องหรือหมดอายุ กรุณาตรวจสอบ Token ใหม่อีกครั้ง');
+    }
+    if (resp.status === 403) {
+      throw new Error(`ไม่มีสิทธิ์เข้าถึงหรือแก้ไข Repository (${apiMsg || '403 Forbidden'}) — ตรวจสอบสิทธิ์ Contents: Write บน Token`);
+    }
+    if (resp.status === 422) {
+      throw new Error(`ข้อมูลคำขอไปยัง GitHub ไม่ถูกต้อง (HTTP 422): ${apiMsg || JSON.stringify(parsed)}`);
+    }
+    throw new Error(`GitHub API Error (HTTP ${resp.status}): ${apiMsg || 'ไม่สามารถเชื่อมต่อ GitHub ได้'}`);
+  }
+
+  return { status: resp.status, data: parsed as T };
+}
+
+export async function pushChangesToGithub(options: {
+  actor: string;
+  commitMessage: string;
+  filePaths?: string[];
+}): Promise<{
+  ok: boolean;
+  message: string;
+  commitSha: string;
+  pushedFilesCount: number;
+}> {
+  await syncGithubStateFromMysqlSafe(1500);
+  const cfg = loadGithubRepoConfig();
+  if (!cfg.enabled || !cfg.owner || !cfg.name || !cfg.branch) {
+    throw new Error('ยังไม่ได้เชื่อมต่อ GitHub Repository หรือยังไม่ได้ตั้งค่า Branch');
+  }
+
+  const effective = resolveEffectiveToken();
+  if (!effective.token) {
+    throw new Error('กรุณาระบุ Personal Access Token (PAT) ที่มีสิทธิ์ Contents: Write เพื่อ Push โค้ดไปยัง GitHub');
+  }
+
+  const commitMsg = String(options.commitMessage || '').trim() || `Update from EDMS Core Smart Update Engine (${formatDateTimeSQL(getBangkokNow())})`;
+  const appRoot = process.cwd();
+
+  let pathsToPush: string[] = [];
+  if (Array.isArray(options.filePaths) && options.filePaths.length > 0) {
+    pathsToPush = options.filePaths.map((p) => normalizeUnixRelPath(String(p || ''))).filter(Boolean);
+  } else {
+    const allFiles = listEditableWorkspaceFiles?.() || [];
+    pathsToPush = allFiles.map((f) => normalizeUnixRelPath(f.path)).filter((p) => !isProtectedPath(p));
+  }
+
+  if (pathsToPush.length === 0) {
+    throw new Error('ไม่พบไฟล์ที่ต้องการ Push ไปยัง GitHub');
+  }
+
+  const owner = cfg.owner;
+  const repo = cfg.name;
+  const branch = cfg.branch;
+
+  // 1. Get latest commit SHA of branch
+  const refRes = await githubApiRequest<{ object?: { sha?: string } }>(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/ref/heads/${encodeURIComponent(branch)}`,
+    effective.token
+  );
+  const parentSha = refRes.data?.object?.sha;
+  if (!parentSha) {
+    throw new Error(`ไม่พบ Commit ล่าสุดของ Branch "${branch}" บน GitHub`);
+  }
+
+  // 2. Get commit tree SHA
+  const commitRes = await githubApiRequest<{ tree?: { sha?: string } }>(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/commits/${encodeURIComponent(parentSha)}`,
+    effective.token
+  );
+  const baseTreeSha = commitRes.data?.tree?.sha;
+  if (!baseTreeSha) {
+    throw new Error('ไม่พบ Tree SHA ของ Commit ล่าสุดบน GitHub');
+  }
+
+  // 3. Create blobs for each file
+  const treeEntries: Array<{ path: string; mode: string; type: string; sha: string }> = [];
+  let pushedCount = 0;
+
+  for (const relPath of pathsToPush) {
+    const norm = normalizeUnixRelPath(relPath);
+    if (isProtectedPath(norm)) continue;
+    const absPath = resolveConfinedPath(appRoot, norm);
+    if (!fs.existsSync(absPath) || !fs.statSync(absPath).isFile()) continue;
+
+    const fileBuf = fs.readFileSync(absPath);
+    const contentBase64 = fileBuf.toString('base64');
+
+    const blobRes = await githubApiRequest<{ sha?: string }>(
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/blobs`,
+      effective.token,
+      {
+        method: 'POST',
+        body: { content: contentBase64, encoding: 'base64' },
+      }
+    );
+
+    if (blobRes.data?.sha) {
+      treeEntries.push({
+        path: norm,
+        mode: '100644',
+        type: 'blob',
+        sha: blobRes.data.sha,
+      });
+      pushedCount++;
+    }
+  }
+
+  if (treeEntries.length === 0) {
+    throw new Error('ไม่มีไฟล์ที่สามารถสร้าง Blob บน GitHub ได้');
+  }
+
+  // 4. Create new tree
+  const treeRes = await githubApiRequest<{ sha?: string }>(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/trees`,
+    effective.token,
+    {
+      method: 'POST',
+      body: {
+        base_tree: baseTreeSha,
+        tree: treeEntries,
+      },
+    }
+  );
+  const newTreeSha = treeRes.data?.sha;
+  if (!newTreeSha) {
+    throw new Error('สร้าง Git Tree บน GitHub ไม่สำเร็จ');
+  }
+
+  // 5. Create new commit
+  const newCommitRes = await githubApiRequest<{ sha?: string }>(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/commits`,
+    effective.token,
+    {
+      method: 'POST',
+      body: {
+        message: commitMsg,
+        tree: newTreeSha,
+        parents: [parentSha],
+      },
+    }
+  );
+  const newCommitSha = newCommitRes.data?.sha;
+  if (!newCommitSha) {
+    throw new Error('สร้าง Git Commit บน GitHub ไม่สำเร็จ');
+  }
+
+  // 6. Update branch ref
+  await githubApiRequest(
+    `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs/heads/${encodeURIComponent(branch)}`,
+    effective.token,
+    {
+      method: 'PATCH',
+      body: {
+        sha: newCommitSha,
+        force: false,
+      },
+    }
+  );
+
+  appendUpdateLog({
+    category: 'update',
+    level: 'success',
+    action: 'GITHUB_PUSH_SUCCESS',
+    actor: options.actor,
+    detail: `Push ${pushedCount} ไฟล์ไปยัง GitHub (${cfg.repo}@${branch}) สำเร็จ (Commit: ${newCommitSha.slice(0, 7)})`,
+  });
+
+  return {
+    ok: true,
+    message: `Push ${pushedCount} ไฟล์ไปยัง GitHub (${cfg.repo}@${branch}) สำเร็จ`,
+    commitSha: newCommitSha,
+    pushedFilesCount: pushedCount,
   };
 }
 

@@ -13,6 +13,15 @@ import {
 } from '../middleware/session.ts';
 import { getSocialOAuthAdminStatus } from '../services/socialOAuthService.ts';
 import {
+  AI_PROVIDERS,
+  getAiHubPublicState,
+  isValidAiProviderId,
+  saveAiHubConfig,
+  testAiProviderConnection,
+  toggleAiProvider,
+  type AiHubSaveInput,
+} from '../services/aiHubService.ts';
+import {
   requireAuth,
   requirePermission,
   requireAnyPermission,
@@ -1108,6 +1117,7 @@ function buildSystemSettingsViewModel(req: Request) {
       config: getTotpSystemConfig(),
       stats: getTotpAdoptionStats(),
     },
+    aiHubPayload: getAiHubPublicState(),
   };
 }
 
@@ -3298,6 +3308,121 @@ router.post('/api/settings/totp', requirePermission('manage_system_totp'), async
     res.status(500).json({
       ok: false,
       message: err instanceof Error ? err.message : 'ไม่สามารถบันทึกการตั้งค่า Google Authenticator ได้',
+    });
+  }
+});
+
+// ════════════════════════════════════════════════════════════════
+// AI Connected Hub API (Centralized Multi-Provider AI Settings)
+// ════════════════════════════════════════════════════════════════
+router.get('/api/settings/ai-hub', requirePermission('manage_system_settings'), (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({
+    ok: true,
+    aiHub: getAiHubPublicState(),
+  });
+});
+
+router.post('/api/settings/ai-hub', requirePermission('manage_system_settings'), async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const actor = res.locals.currentUser;
+    const actorName = actor ? `${actor.first_name || ''} ${actor.last_name || ''}`.trim() || actor.username : 'admin';
+    const body = (req.body || {}) as AiHubSaveInput;
+
+    const result = await saveAiHubConfig({
+      enabled: typeof body.enabled === 'boolean' ? body.enabled : undefined,
+      default_provider: typeof body.default_provider === 'string' ? body.default_provider : undefined,
+      fallback_enabled: typeof body.fallback_enabled === 'boolean' ? body.fallback_enabled : undefined,
+      providers: body.providers && typeof body.providers === 'object' ? body.providers : undefined,
+    });
+
+    if (!result.ok || !result.state) {
+      res.status(400).json({ ok: false, message: result.error || 'ข้อมูลไม่ถูกต้อง' });
+      return;
+    }
+
+    const changedNames = result.changedProviders.map((id) => AI_PROVIDERS[id].shortName).join(', ');
+    store.logAudit(
+      actor?.username || 'admin',
+      actorName,
+      'UPDATE_AI_HUB_SETTINGS',
+      'system',
+      null,
+      `อัปเดตการตั้งค่า AI Connected Hub · Master: ${result.state.enabled ? 'เปิด' : 'ปิด'} · หลัก: ${AI_PROVIDERS[result.state.defaultProvider].shortName} · พร้อมใช้: ${result.state.readyCount}/${result.state.totalCount}${changedNames ? ` · เปลี่ยนแปลง: ${changedNames}` : ''}`
+    );
+
+    res.json({
+      ok: true,
+      mysqlSaved: result.mysqlSaved,
+      aiHub: result.state,
+      message: `บันทึกการตั้งค่า AI Connected Hub เรียบร้อยแล้ว (พร้อมใช้งาน ${result.state.readyCount}/${result.state.totalCount} ยี่ห้อ)`,
+    });
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      message: err instanceof Error ? err.message : 'ไม่สามารถบันทึกการตั้งค่า AI Hub ได้',
+    });
+  }
+});
+
+router.post('/api/settings/ai-hub/toggle', requirePermission('manage_system_settings'), async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const actor = res.locals.currentUser;
+    const actorName = actor ? `${actor.first_name || ''} ${actor.last_name || ''}`.trim() || actor.username : 'admin';
+    const rawTarget = String(req.body?.provider || req.body?.target || '').trim().toLowerCase();
+    const enabled = Boolean(req.body?.enabled);
+
+    if (rawTarget !== 'master' && !isValidAiProviderId(rawTarget)) {
+      res.status(400).json({ ok: false, message: 'ไม่พบผู้ให้บริการ AI ที่ระบุ' });
+      return;
+    }
+
+    const result = await toggleAiProvider(rawTarget === 'master' ? 'master' : rawTarget, enabled);
+    const label = rawTarget === 'master' ? 'ระบบ AI Hub หลัก' : AI_PROVIDERS[rawTarget as keyof typeof AI_PROVIDERS].name;
+
+    store.logAudit(
+      actor?.username || 'admin',
+      actorName,
+      'TOGGLE_AI_PROVIDER',
+      'system',
+      null,
+      `${enabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน'} ${label}`
+    );
+
+    res.json({
+      ok: true,
+      mysqlSaved: result.mysqlSaved,
+      aiHub: result.state,
+      message: `${enabled ? 'เปิดใช้งาน' : 'ปิดใช้งาน'} ${label} เรียบร้อยแล้ว`,
+    });
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      message: err instanceof Error ? err.message : 'ไม่สามารถเปลี่ยนสถานะผู้ให้บริการ AI ได้',
+    });
+  }
+});
+
+router.post('/api/settings/ai-hub/test', requirePermission('manage_system_settings'), async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    const provider = String(req.body?.provider || '').trim().toLowerCase();
+    if (!isValidAiProviderId(provider)) {
+      res.status(400).json({ ok: false, message: 'ไม่พบผู้ให้บริการ AI ที่ระบุ' });
+      return;
+    }
+    const result = await testAiProviderConnection(provider, {
+      apiKey: typeof req.body?.api_key === 'string' && req.body.api_key.trim() ? req.body.api_key.trim() : undefined,
+      model: typeof req.body?.model === 'string' && req.body.model.trim() ? req.body.model.trim() : undefined,
+      baseUrl: typeof req.body?.base_url === 'string' && req.body.base_url.trim() ? req.body.base_url.trim() : undefined,
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({
+      ok: false,
+      message: err instanceof Error ? err.message : 'ไม่สามารถทดสอบการเชื่อมต่อ AI ได้',
     });
   }
 });

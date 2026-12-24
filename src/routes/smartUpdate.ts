@@ -72,6 +72,7 @@ import {
   getLatestGithubStagedPreview,
   githubUpdateEmitter,
   listAccessibleGithubRepositories,
+  pushChangesToGithub,
   reconcileGithubStatusBeforeRender,
   stageGithubRepositoryPreview,
   syncAndDeployFromGithub,
@@ -1466,6 +1467,44 @@ router.post(
       res.status(400).json({
         ok: false,
         message: err instanceof Error ? err.message : 'อัปเดตจาก GitHub ไม่สำเร็จ',
+        github: getGithubPublicStatus(),
+      });
+    }
+  }
+);
+
+router.post(
+  '/api/smart-update/github/push',
+  requireAdmin,
+  requirePermission('manage_smart_updates'),
+  smartUpdateRateLimit(15, 60_000),
+  verifyUpdateCsrf,
+  async (req: Request, res: Response) => {
+    const actor = getActor(req, res);
+    try {
+      const commitMessage = String(req.body?.commitMessage || '').trim();
+      const filePaths = Array.isArray(req.body?.filePaths) ? req.body.filePaths : undefined;
+      const result = await pushChangesToGithub({
+        actor: actor.username,
+        commitMessage,
+        filePaths,
+      });
+      store.logAudit(
+        actor.username,
+        actor.name,
+        'SMART_GITHUB_PUSH',
+        'system',
+        result.commitSha.slice(0, 12),
+        result.message
+      );
+      res.json({
+        ...result,
+        github: getGithubPublicStatus(),
+      });
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        message: err instanceof Error ? err.message : 'Push ไปยัง GitHub ไม่สำเร็จ',
         github: getGithubPublicStatus(),
       });
     }

@@ -662,6 +662,32 @@ export interface SystemSettings {
   social_login_google_client_secret_enc?: string;
   social_login_auto_register?: boolean;
   social_login_callback_url?: string;
+  ai_hub_config?: AiHubConfig;
+  updated_at?: string;
+}
+
+export type AiProviderId =
+  | 'gemini'
+  | 'openai'
+  | 'anthropic'
+  | 'deepseek'
+  | 'groq'
+  | 'openrouter'
+  | 'custom';
+
+export interface AiProviderConfig {
+  enabled: boolean;
+  api_key_enc?: string;
+  model?: string;
+  base_url?: string;
+  updated_at?: string;
+}
+
+export interface AiHubConfig {
+  enabled: boolean;
+  default_provider: AiProviderId;
+  fallback_enabled: boolean;
+  providers: Partial<Record<AiProviderId, AiProviderConfig>>;
   updated_at?: string;
 }
 
