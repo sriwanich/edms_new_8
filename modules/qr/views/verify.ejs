@@ -295,17 +295,18 @@
   .qrv-icon-box.has-agency-logo {
     width: 64px;
     height: 64px;
-    padding: 6px;
+    padding: 0;
     border-radius: 14px;
-    background: var(--qrv-subtle) !important;
+    overflow: hidden;
+    background: transparent !important;
     border-color: var(--qrv-border) !important;
   }
   .qrv-agency-logo {
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     display: block;
-    border-radius: 8px;
+    border-radius: 0;
   }
   .is-active .qrv-icon-box {
     background: var(--qrv-accent-bg);
@@ -744,8 +745,8 @@
               alt="<%= _agencyLogoAlt %>"
               class="qrv-agency-logo"
               id="qrvAgencyLogo"
-              width="52"
-              height="52"
+              width="64"
+              height="64"
               decoding="async"
             >
             <i class="bi <%= _sm.icon %>" id="qrvAgencyLogoFallback" aria-hidden="true" hidden></i>
