@@ -1696,16 +1696,6 @@
         + '</div></div></div>';
     }).join('') : '<div class="qr-panel text-center py-4 small" style="color:var(--vc-text-muted)">ไม่พบรายการ Dynamic QR Code</div>';
 
-    var st = getQrSettings();
-    var domainHint = (st.subdomainEnabled && st.publicBaseUrl)
-      ? ('<div class="qr-notice is-active">'
-        + '<div><i class="bi bi-globe2 me-1"></i>ใช้งาน Subdomain: <strong class="qr-mono">' + esc(st.publicBaseUrl) + '/&lt;รหัส&gt;</strong> · รูปแบบเริ่มต้น: ' + (st.defaultCodeFormat === 'short' ? 'Short Code' : 'Encrypted Token') + '</div>'
-        + (CAN_MANAGE_SETTINGS ? '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-nav-tab="settings">ตั้งค่า</button>' : '') + '</div>')
-      : ('<div class="qr-notice">'
-        + '<div><i class="bi bi-link-45deg me-1"></i>ใช้งานโดเมนหลัก: <span class="qr-code-inline">' + esc(state.baseUrl) + '/qr/go/&lt;รหัส&gt;</span>'
-        + (CAN_MANAGE_SETTINGS ? ' (เปิดใช้ Subdomain เช่น <span class="qr-mono">https://qrcode.dpmpry.online</span> ได้ที่ตั้งค่า)' : '') + '</div>'
-        + (CAN_MANAGE_SETTINGS ? '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-nav-tab="settings">ตั้งค่า Subdomain</button>' : '') + '</div>');
-
     return ''
       + '<div class="qr-page-head">'
       + '<div><h1 class="qr-page-title"><i class="bi bi-qr-code-scan"></i>จัดการ Dynamic QR Code</h1>'
@@ -1715,7 +1705,6 @@
       + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-icon" id="qrRefreshBtn" title="รีเฟรช"><i class="bi bi-arrow-clockwise"></i></button>'
       + (PERMS.create ? '<button type="button" class="qr-btn qr-btn-primary" data-action="create"><i class="bi bi-plus-lg"></i>สร้าง Dynamic QR</button>' : '')
       + '</div></div>'
-      + domainHint
       + '<div class="qr-toolbar">'
       + '<div class="d-flex flex-wrap gap-2 flex-grow-1">'
       + '<input type="search" class="form-control form-control-sm" id="qrSearchInput" style="max-width:250px" placeholder="ค้นหาชื่อ, รหัสย่อ, เลขที่อ้างอิง..." value="' + esc(state.search) + '">'

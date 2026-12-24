@@ -505,7 +505,7 @@ export function createModule(ctx, { Router }) {
   // Module proxy router (/api/modules/ext/qr/*)
   router.get('/health', (_req, res) => {
     const st = db.getDbStatus();
-    res.json({ ok: true, moduleId: 'qr', version: '1.3.4', mode: st.mode });
+    res.json({ ok: true, moduleId: 'qr', version: '1.3.5', mode: st.mode });
   });
 
   // ── Subdomain Short-URL Dispatchers (only active when Host matches configured subdomainHost) ──
@@ -967,6 +967,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreDatabase,
       purgeDatabase: db.purgeDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'QR Generator v1.3.4 (Dynamic QR + Subdomain + Verify Page + Static QR) active (/qr)' }),
+    healthCheck: () => ({ ok: true, detail: 'QR Generator v1.3.5 (Dynamic QR + Subdomain + Verify Page + Static QR) active (/qr)' }),
   };
 }
