@@ -52,6 +52,16 @@ function serializeInlineJson(value) {
     .replace(/\u2029/g, '\\u2029');
 }
 
+function formatGenerationTime(startNs) {
+  try {
+    const elapsedSec = Number(process.hrtime.bigint() - startNs) / 1_000_000_000;
+    if (!Number.isFinite(elapsedSec) || elapsedSec <= 0) return '0.001';
+    return Math.max(0.001, elapsedSec).toFixed(3);
+  } catch {
+    return '0.001';
+  }
+}
+
 function getRequestHostWithPort(req) {
   return String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost:3000')
     .split(',')[0]
@@ -185,6 +195,23 @@ export function createModule(ctx, { Router }) {
     } catch {}
   };
 
+  const resolveCoreFooterLocals = (res) => {
+    const bangkokNow = typeof ctx.getBangkokNow === 'function' ? ctx.getBangkokNow() : new Date();
+    const computedYearBE = bangkokNow.getFullYear() + 543;
+    const rawVersion =
+      (typeof ctx.getAppVersion === 'function' ? ctx.getAppVersion() : '') ||
+      res.locals?.currentVersion ||
+      (typeof ctx.store?.getLatestVersion === 'function' ? ctx.store.getLatestVersion() : '') ||
+      '1.0';
+    const currentVersion = String(rawVersion || '1.0').trim() || '1.0';
+    const rawYear = Number(res.locals?.currentYearBE || computedYearBE);
+    const currentYearBE = Number.isFinite(rawYear) && rawYear > 2400 ? rawYear : computedYearBE;
+    const siteBrand =
+      res.locals?.siteBrand ||
+      (typeof ctx.store?.getResolvedBranding === 'function' ? ctx.store.getResolvedBranding(currentYearBE) : undefined);
+    return { currentVersion, currentYearBE, siteBrand };
+  };
+
   // Shared public handlers (used by both /qr/* and subdomain short paths)
   async function handleQrImage(req, res) {
     try {
@@ -230,14 +257,14 @@ export function createModule(ctx, { Router }) {
   }
 
   async function handleVerifyPage(req, res) {
-    const startMs = Date.now();
+    const startNs = process.hrtime.bigint();
     try {
       const code = sanitizeShortCode(req.params.code);
       const settings = await db.getSettings();
       const isSub = isQrSubdomainRequest(req, settings);
       const baseUrl = getBaseUrl(req);
       const qr = code ? await db.getQrByCode(code) : null;
-      const resolvedBrand = res.locals?.siteBrand || ctx.store?.getResolvedBranding?.();
+      const footerLocals = resolveCoreFooterLocals(res);
       if (!qr) {
         const notFoundUrl = isSub
           ? `${baseUrl}/v/${encodeURIComponent(String(req.params.code || ''))}`
@@ -252,8 +279,8 @@ export function createModule(ctx, { Router }) {
           verifyUrl: notFoundUrl,
           goUrl: '',
           logoUrl: '',
-          siteBrand: resolvedBrand,
-          generationTime: ((Date.now() - startMs) / 1000).toFixed(3),
+          ...footerLocals,
+          generationTime: formatGenerationTime(startNs),
         }, 404);
         return;
       }
@@ -282,8 +309,8 @@ export function createModule(ctx, { Router }) {
         verifyUrl: urls.verifyUrl,
         goUrl: urls.goUrl,
         logoUrl: (LOGO_PRESETS[style.logoPreset] && LOGO_PRESETS[style.logoPreset].url) || '',
-        siteBrand: resolvedBrand,
-        generationTime: ((Date.now() - startMs) / 1000).toFixed(3),
+        ...footerLocals,
+        generationTime: formatGenerationTime(startNs),
       });
     } catch {
       renderQrError(res, 500, 'เกิดข้อผิดพลาดในการเปิดหน้าตรวจสอบ QR Code');
@@ -328,12 +355,12 @@ export function createModule(ctx, { Router }) {
   // Module proxy router (/api/modules/ext/qr/*)
   router.get('/health', (_req, res) => {
     const st = db.getDbStatus();
-    res.json({ ok: true, moduleId: 'qr', version: '1.3.0', mode: st.mode });
+    res.json({ ok: true, moduleId: 'qr', version: '1.3.1', mode: st.mode });
   });
 
   // ── Subdomain Short-URL Dispatchers (only active when Host matches configured subdomainHost) ──
   rootRouter.get('/', async (req, res, next) => {
-    const startMs = Date.now();
+    const startNs = process.hrtime.bigint();
     try {
       const settings = await db.getSettings();
       if (!isQrSubdomainRequest(req, settings)) {
@@ -354,8 +381,8 @@ export function createModule(ctx, { Router }) {
         verifyUrl: getBaseUrl(req),
         goUrl: '',
         logoUrl: '',
-        siteBrand: res.locals?.siteBrand || ctx.store?.getResolvedBranding?.(),
-        generationTime: ((Date.now() - startMs) / 1000).toFixed(3),
+        ...resolveCoreFooterLocals(res),
+        generationTime: formatGenerationTime(startNs),
       });
     } catch {
       next();
@@ -583,7 +610,7 @@ export function createModule(ctx, { Router }) {
 
   // ── Management Workspace Pages (/qr & /m_qr) ──
   const renderQrWorkspace = (expectedDevice) => async (req, res) => {
-    const startMs = Date.now();
+    const startNs = process.hrtime.bigint();
     try {
       const role = res.locals.currentUser?.role;
       const qrPerms = buildQrPerms(role);
@@ -604,8 +631,9 @@ export function createModule(ctx, { Router }) {
         .map((g) => String(g?.name || g?.group_name || '').trim())
         .filter(Boolean);
       const sysSettings = ctx.store?.getSystemSettings?.() || {};
+      const footerLocals = resolveCoreFooterLocals(res);
       const agencyName = String(
-        sysSettings.site_subtitle || sysSettings.org_name || res.locals?.siteBrand?.subtitle || ''
+        sysSettings.site_subtitle || sysSettings.org_name || footerLocals.siteBrand?.subtitle || ''
       ).trim();
 
       const rawTab = String(req.query?.tab || 'overview').toLowerCase();
@@ -623,7 +651,8 @@ export function createModule(ctx, { Router }) {
         qrPerms,
         qrPermsJson: serializeInlineJson(qrPerms),
         workspaceJson: serializeInlineJson(snap),
-        generationTime: ((Date.now() - startMs) / 1000).toFixed(3),
+        ...footerLocals,
+        generationTime: formatGenerationTime(startNs),
       });
     } catch (err) {
       renderQrError(res, 500, err instanceof Error ? err.message : 'ไม่สามารถเปิดหน้า QR Generator ได้');
@@ -643,6 +672,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreDatabase,
       purgeDatabase: db.purgeDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'QR Generator v1.3.0 (Dynamic QR + Subdomain + Verify Page + Static QR) active (/qr)' }),
+    healthCheck: () => ({ ok: true, detail: 'QR Generator v1.3.1 (Dynamic QR + Subdomain + Verify Page + Static QR) active (/qr)' }),
   };
 }

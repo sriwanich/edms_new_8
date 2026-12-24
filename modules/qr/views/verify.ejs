@@ -12,7 +12,6 @@
   const _avail = (typeof avail !== 'undefined' && avail) ? avail : { state: 'not_found', label: 'ไม่พบรหัส QR', usable: false };
   const _brand = (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand : { title: 'EDMS Core', subtitle: '' };
   const _verifyUrl = typeof verifyUrl !== 'undefined' ? String(verifyUrl || '') : '';
-  const _agencyLabel = String((_qr && _qr.issuer) || _brand.subtitle || _brand.title || 'EDMS').trim();
   const _pageTitle = _lookupMode
     ? 'ตรวจสอบรหัส QR Code'
     : (_qr ? ('ตรวจสอบความถูกต้อง: ' + _qr.title) : 'ไม่พบรหัส QR Code');
@@ -177,16 +176,24 @@
     min-height: 100vh;
     min-height: 100dvh;
     margin: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: max(1rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
     background: var(--qrv-bg);
     color: var(--qrv-text);
     font-family: var(--vc-font-sans, 'Anuphan', 'Sarabun', system-ui, -apple-system, sans-serif);
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
+  }
+
+  .qrv-main-wrap {
+    flex: 1 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(2rem, env(safe-area-inset-bottom));
   }
 
   .qrv-shell {
@@ -643,20 +650,10 @@
     opacity: 0.7;
   }
 
-  /* Footer */
-  .qrv-footer-brand {
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    font-size: 0.76rem;
-    font-weight: 500;
-    color: var(--qrv-muted);
-    padding: 0.25rem 0.5rem 0;
-  }
-
   @media (max-width: 480px) {
+    .qrv-main-wrap {
+      padding: max(1rem, env(safe-area-inset-top)) 0.85rem 1.5rem;
+    }
     .qrv-hero {
       padding: 1.75rem 1.15rem 1.45rem;
     }
@@ -687,9 +684,16 @@
       color: #000000 !important;
       padding: 0;
     }
+    .qrv-main-wrap {
+      padding: 0;
+    }
     .qrv-topbar,
     .qrv-redirect-zone,
-    .qrv-copy-btn {
+    .qrv-copy-btn,
+    .app-footer,
+    .cache-consent-banner,
+    .cache-modal-backdrop,
+    .cache-manage-modal {
       display: none !important;
     }
     .qrv-card {
@@ -699,7 +703,8 @@
 </style>
 </head>
 <body class="qrv-page">
-  <main class="qrv-shell" aria-label="ผลการตรวจสอบ QR Code">
+  <main class="qrv-main-wrap" aria-label="ผลการตรวจสอบ QR Code">
+  <div class="qrv-shell">
     <div class="qrv-topbar">
       <span class="qrv-brand-mark">
         <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
@@ -764,12 +769,18 @@
             <p class="qrv-content-sub"><%= _qr.description %></p>
           <% } %>
 
-          <% if (_qr.refNumber || _qr.expiresAt || (!_safeTargetUrl && _qr.code)) { %>
+          <% if (_qr.refNumber || _qr.issuer || _qr.expiresAt || (!_safeTargetUrl && _qr.code)) { %>
             <dl class="qrv-meta-list">
               <% if (_qr.refNumber) { %>
                 <div class="qrv-meta-item">
                   <dt>เลขที่อ้างอิง</dt>
                   <dd><%= _qr.refNumber %></dd>
+                </div>
+              <% } %>
+              <% if (_qr.issuer) { %>
+                <div class="qrv-meta-item">
+                  <dt>หน่วยงานผู้ออก</dt>
+                  <dd><%= _qr.issuer %></dd>
                 </div>
               <% } %>
               <% if (!_safeTargetUrl && _qr.code) { %>
@@ -838,14 +849,22 @@
         <% } %>
       <% } %>
     </section>
-
-    <footer class="qrv-footer-brand">
-      <i class="bi bi-bank" aria-hidden="true"></i>
-      <span><%= _agencyLabel %></span>
-      <span aria-hidden="true">·</span>
-      <span>EDMS Verify</span>
-    </footer>
+  </div>
   </main>
+
+  <%
+    const _verifyFooterVersion = typeof currentVersion !== 'undefined' && currentVersion ? currentVersion : '1.0';
+    const _verifyYearBE = typeof currentYearBE !== 'undefined'
+      ? currentYearBE
+      : ((typeof currentYear !== 'undefined' ? Number(currentYear) : new Date().getFullYear()) + 543);
+    const _verifyGenTime = typeof generationTime !== 'undefined' && generationTime ? generationTime : '0.001';
+  %>
+  <%- include('partials/dashboard_footer', {
+    currentVersion: _verifyFooterVersion,
+    currentYearBE: _verifyYearBE,
+    generationTime: _verifyGenTime,
+    hideGlobalDutyDock: true
+  }) %>
 
   <script>
     (function () {
