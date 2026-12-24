@@ -63,6 +63,10 @@ let previousSlot: 'A' | 'B' | null = null;
 let supervisorUrl = '';
 
 function resolveEntry(dir: string): { cmd: string; args: string[] } {
+  const distServerCjs = path.join(dir, 'dist', 'server.cjs');
+  if (fs.existsSync(distServerCjs)) {
+    return { cmd: process.execPath, args: [distServerCjs] };
+  }
   const distServer = path.join(dir, 'dist', 'server.js');
   if (fs.existsSync(distServer)) {
     return { cmd: process.execPath, args: [distServer] };
@@ -98,8 +102,11 @@ async function waitForWorkerReady(port: number): Promise<boolean> {
   const base = `http://127.0.0.1:${port}`;
   for (let i = 0; i < 30; i++) {
     try {
-      const hz = await httpGetJson(`${base}/healthz`, 1200);
-      if (hz.status === 200 && hz.json?.status === 'ok') {
+      let hz = await httpGetJson(`${base}/healthz`, 1200);
+      if (hz.status === 404) {
+        hz = await httpGetJson(`${base}/api/health`, 1200);
+      }
+      if (hz.status === 200 && (hz.json?.status === 'ok' || hz.json?.ok === true)) {
         const probe = await httpGetJson(`${base}/api/smart-update/worker-probe`, 2500);
         if (probe.status === 200 && probe.json?.ok && probe.json.dbReady && probe.json.authReady) {
           return true;

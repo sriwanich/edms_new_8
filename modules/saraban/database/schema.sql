@@ -210,16 +210,23 @@ CREATE TABLE IF NOT EXISTS reserved_numbers (
 CREATE TABLE IF NOT EXISTS scheduled_reservations (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
+  ruleId INT NULL,
   department VARCHAR(255),
   docType VARCHAR(100),
   prefix VARCHAR(100),
   count INT DEFAULT 1,
+  isCircular TINYINT(1) DEFAULT 0,
   scheduleType VARCHAR(50) DEFAULT 'daily',
+  weekday TINYINT NULL,
   scheduledTime VARCHAR(20) DEFAULT '18:00',
+  expiresInDays INT NULL,
+  description TEXT NULL,
   reservedFor TEXT,
   reservedBy VARCHAR(255),
   isActive TINYINT(1) DEFAULT 1,
   lastRunAt VARCHAR(50),
+  lastRunStatus VARCHAR(255) NULL,
+  lastRunSlot VARCHAR(32) NULL,
   nextRunAt VARCHAR(50),
   createdAt VARCHAR(50)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

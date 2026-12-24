@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-24 08:30:17",
+  "updatedAt": "2026-12-25 02:38:34",
   "modules": [
     {
       "id": "saraban",
       "name": "ระบบสารบรรณอิเล็กทรอนิกส์",
       "shortName": "สารบรรณ",
-      "version": "3.6.0",
-      "description": "รับ-ส่งหนังสือราชการ คำสั่ง/ประกาศ หนังสือเวียน บันทึกภายใน แนบไฟล์หลายรายการ ชั้นความลับ กฎรันเลขหนังสืออัตโนมัติ แฟ้มดิจิทัล ผูกสิทธิ์ RBAC และใช้การเข้าสู่ระบบรวมศูนย์ผ่าน EDMS Core (SSO)",
+      "version": "3.7.0",
+      "description": "รับ-ส่งหนังสือราชการ คำสั่ง/ประกาศ หนังสือเวียน บันทึกภายใน แนบไฟล์หลายรายการ ชั้นความลับ กฎรันเลขหนังสืออัตโนมัติ การจองเลขและตั้งเวลาจองเลขอัตโนมัติ แฟ้มดิจิทัล ผูกสิทธิ์ RBAC และใช้การเข้าสู่ระบบรวมศูนย์ผ่าน EDMS Core (SSO)",
       "author": "EDMS Core",
       "icon": "bi-journal-text",
       "category": "สารบรรณและเอกสาร",
@@ -364,7 +364,7 @@
           }
         }
       ],
-      "packageSha256": "0c448efb99422ef125c94890e0ff7698b733922827acfdd939459c8eb0d6ae64",
+      "packageSha256": "c28b1f2f2b602c9f2d68f594ca69d2e2749dec10a30ad4b33d7ca085eec3ac36",
       "installedAt": "2026-12-24 12:50:49",
       "installedBy": "sriwanich",
       "updatedAt": "2026-12-24 12:50:49",
@@ -402,8 +402,8 @@
       "id": "schedule",
       "name": "ระบบปฏิทินและนัดหมายงาน",
       "shortName": "ปฏิทินนัดหมาย",
-      "version": "3.1.0",
-      "description": "ตารางวาระงานผู้บริหาร (เปิดเป็น Public ที่ /schedule และ /m_schedule) การ์ดภารกิจ จอ Live Board รายงานราชการ สถานะปฏิบัติราชการ วันหยุด และแจ้งเตือน LINE พร้อมฐานข้อมูลและ RBAC ในโมดูล",
+      "version": "3.2.0",
+      "description": "ตารางวาระงานผู้บริหาร (เปิดเป็น Public ที่ /schedule และ /m_schedule) การ์ดภารกิจ จอ Live Board รายงานราชการ สถานะปฏิบัติราชการ วันหยุด ตั้งค่าโมดูลแบบแบ่งแท็บหมวดหมู่ Google Calendar และแจ้งเตือน LINE พร้อมฐานข้อมูลและ RBAC ในโมดูล",
       "author": "EDMS Core",
       "icon": "bi-calendar3",
       "category": "ปฏิทินและนัดหมาย",
@@ -447,6 +447,11 @@
           "label": "จอ Live Board",
           "path": "/shows",
           "icon": "bi-tv"
+        },
+        {
+          "label": "ตั้งค่าระบบปฏิทิน",
+          "path": "/schedule-settings",
+          "icon": "bi-gear-fill"
         }
       ],
       "permissions": [
@@ -1099,6 +1104,29 @@
             "editor": false,
             "user": false
           }
+        },
+        {
+          "key": "schedule_manage_settings",
+          "type": "page",
+          "moduleId": "schedule_settings",
+          "category": "การตั้งค่าระบบปฏิทินและนัดหมายงาน",
+          "categoryIcon": "bi-sliders",
+          "label": "ตั้งค่าระบบปฏิทินและนัดหมายงาน (ทั่วไป, Calendar, LINE, วันหยุด)",
+          "description": "เข้าใช้งานหน้าตั้งค่าเฉพาะโมดูลปฏิทินและนัดหมายงาน ปรับค่าทั่วไป รายงาน Google Calendar LINE OA/Bot Flex Template วันหยุดราชการ และข้อมูลพื้นฐาน",
+          "routes": [
+            "/schedule-settings",
+            "/m_schedule_settings"
+          ],
+          "scope": "/schedule-settings, /m_schedule_settings, /api/schedule/settings/*, /api/schedule/holidays/*",
+          "riskLevel": "critical",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
         }
       ],
       "packageSha256": "b35fbc3c1ef482877bd0ce5dbd8b04ff33db8b245ed748c5c8d5c6f836508bef",
@@ -1518,10 +1546,10 @@
           }
         }
       ],
-      "packageSha256": "9231dfd0ea7059f176f1e87c7996211f4aa47b68db1f6d0a045ba444d355044f",
-      "installedAt": "2026-12-24 14:53:51",
+      "packageSha256": "4b06b39ffc2573196f845ef49f72a580fdb9f97aa7b504630b248ca2cf54bb2f",
+      "installedAt": "2026-12-24 23:21:10",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-24 08:30:17",
+      "updatedAt": "2026-12-24 23:21:10",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,

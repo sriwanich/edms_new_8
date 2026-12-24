@@ -288,7 +288,10 @@ async function callSupervisorControl(
   });
 }
 
-async function runFourGateWorkerProbe(baseUrl: string): Promise<{
+async function runFourGateWorkerProbe(
+  baseUrl: string,
+  childRef?: { exited: boolean; code: number | null; stderr: string }
+): Promise<{
   ok: boolean;
   checks: WorkerSlotStatus['checks'];
   detail: string;
@@ -300,19 +303,40 @@ async function runFourGateWorkerProbe(baseUrl: string): Promise<{
     authSystem: false,
   };
 
-  for (let attempt = 0; attempt < 18; attempt++) {
+  let lastStatus = 0;
+  let lastError = '';
+  for (let attempt = 0; attempt < 30; attempt++) {
+    if (childRef?.exited) {
+      const errTail = childRef.stderr.trim().replace(/\s+/g, ' ').slice(-240);
+      return {
+        ok: false,
+        checks,
+        detail: `Worker B exited early (code=${childRef.code ?? 'null'})${errTail ? `: ${errTail}` : ''}`,
+      };
+    }
     try {
-      const hz = await httpGetJson(`${baseUrl}/healthz`, 1500);
-      if (hz.status === 200 && hz.json?.status === 'ok') {
+      let hz = await httpGetJson(`${baseUrl}/healthz`, 1500);
+      if (hz.status === 404) {
+        hz = await httpGetJson(`${baseUrl}/api/health`, 1500);
+      }
+      lastStatus = hz.status;
+      if (hz.status === 200 && (hz.json?.status === 'ok' || hz.json?.ok === true)) {
         checks.httpHealth = true;
         break;
       }
-    } catch {
-      await new Promise((r) => setTimeout(r, 350));
+    } catch (err) {
+      lastError = err instanceof Error ? err.message : String(err);
     }
+    await new Promise((r) => setTimeout(r, 400));
   }
   if (!checks.httpHealth) {
-    return { ok: false, checks, detail: 'Worker B failed /healthz check' };
+    const errTail = childRef?.stderr ? childRef.stderr.trim().replace(/\s+/g, ' ').slice(-200) : '';
+    const extra = lastStatus ? `HTTP ${lastStatus}` : (lastError || '');
+    return {
+      ok: false,
+      checks,
+      detail: `Worker B failed /healthz check${extra ? ` (${extra})` : ''}${errTail ? ` — ${errTail}` : ''}`,
+    };
   }
 
   try {
@@ -341,9 +365,13 @@ async function runFourGateWorkerProbe(baseUrl: string): Promise<{
 }
 
 function resolveWorkerEntryForRelease(releaseDir: string): { cmd: string; args: string[] } {
-  const distServer = path.join(releaseDir, 'dist', 'server.js');
-  if (fs.existsSync(distServer)) {
-    return { cmd: process.execPath, args: [distServer] };
+  const distServerCjs = path.join(releaseDir, 'dist', 'server.cjs');
+  if (fs.existsSync(distServerCjs)) {
+    return { cmd: process.execPath, args: [distServerCjs] };
+  }
+  const distServerJs = path.join(releaseDir, 'dist', 'server.js');
+  if (fs.existsSync(distServerJs)) {
+    return { cmd: process.execPath, args: [distServerJs] };
   }
   const tsxBin = path.join(releaseDir, 'node_modules', '.bin', 'tsx');
   const tsServer = path.join(releaseDir, 'server.ts');
@@ -533,9 +561,24 @@ async function rebuildBackendBundleInRelease(
 ): Promise<{ rebuilt: boolean; detail: string }> {
   const serverTs = path.join(releaseDir, 'server.ts');
   const distDir = path.join(releaseDir, 'dist');
-  const distServer = path.join(distDir, 'server.js');
-  // Only rebuild if server.ts exists and dist/server.js is the active runtime or exists in workspace
-  if (!fs.existsSync(serverTs) || (!fs.existsSync(distServer) && !fs.existsSync(path.join(process.cwd(), 'dist', 'server.js')))) {
+  const distServerCjs = path.join(distDir, 'server.cjs');
+  const distServerJs = path.join(distDir, 'server.js');
+  const useCjsBundle =
+    fs.existsSync(distServerCjs) ||
+    fs.existsSync(path.join(process.cwd(), 'dist', 'server.cjs')) ||
+    !fs.existsSync(distServerJs);
+  const targetRelOut = useCjsBundle ? 'dist/server.cjs' : 'dist/server.js';
+  const targetFormat = useCjsBundle ? 'cjs' : 'esm';
+  const targetAbsOut = useCjsBundle ? distServerCjs : distServerJs;
+
+  // Only rebuild if server.ts exists and a dist bundle exists or is expected
+  if (
+    !fs.existsSync(serverTs) ||
+    (!fs.existsSync(distServerCjs) &&
+      !fs.existsSync(distServerJs) &&
+      !fs.existsSync(path.join(process.cwd(), 'dist', 'server.cjs')) &&
+      !fs.existsSync(path.join(process.cwd(), 'dist', 'server.js')))
+  ) {
     return { rebuilt: false, detail: 'skip-no-dist-bundle' };
   }
   const esbuildBin = path.join(process.cwd(), 'node_modules', '.bin', process.platform === 'win32' ? 'esbuild.cmd' : 'esbuild');
@@ -546,11 +589,14 @@ async function rebuildBackendBundleInRelease(
           const rel = normalizeUnixRelPath(f.path);
           return f.action !== 'unchanged' && (rel === 'server.ts' || rel.startsWith('src/'));
         }) &&
-        !manifest.files.some((f) => normalizeUnixRelPath(f.path) === 'dist/server.js' && f.action !== 'unchanged');
+        !manifest.files.some((f) => {
+          const rel = normalizeUnixRelPath(f.path);
+          return (rel === 'dist/server.cjs' || rel === 'dist/server.js') && f.action !== 'unchanged';
+        });
 
-      if (modifiedSourceWithoutDist && fs.existsSync(distServer)) {
+      if (modifiedSourceWithoutDist && fs.existsSync(targetAbsOut)) {
         throw new Error(
-          'พบการแก้ไขไฟล์ TypeScript (server.ts/src/) โดยไม่มี dist/server.js ใหม่ และเครื่องนี้ไม่มี esbuild สำหรับคอมไพล์ — กรุณาแนบไฟล์ dist/server.js หรือติดตั้ง devDependencies'
+          `พบการแก้ไขไฟล์ TypeScript (server.ts/src/) โดยไม่มี ${targetRelOut} ใหม่ และเครื่องนี้ไม่มี esbuild สำหรับคอมไพล์ — กรุณาแนบไฟล์ ${targetRelOut} หรือติดตั้ง devDependencies`
         );
       }
     }
@@ -558,11 +604,16 @@ async function rebuildBackendBundleInRelease(
   }
 
   fs.mkdirSync(distDir, { recursive: true });
-  await execFileAsync(
-    esbuildBin,
-    ['server.ts', '--bundle', '--platform=node', '--format=esm', '--packages=external', '--outfile=dist/server.js'],
-    { cwd: releaseDir, timeout: 45_000, maxBuffer: 8 * 1024 * 1024 }
-  );
+  const esbuildArgs = [
+    'server.ts',
+    '--bundle',
+    '--platform=node',
+    `--format=${targetFormat}`,
+    '--packages=external',
+    '--sourcemap',
+    `--outfile=${targetRelOut}`,
+  ];
+  await execFileAsync(esbuildBin, esbuildArgs, { cwd: releaseDir, timeout: 45_000, maxBuffer: 8 * 1024 * 1024 });
 
   const supTs = path.join(releaseDir, 'src', 'smartUpdate', 'clusterSupervisor.ts');
   if (fs.existsSync(supTs)) {
@@ -572,7 +623,7 @@ async function rebuildBackendBundleInRelease(
       { cwd: releaseDir, timeout: 45_000, maxBuffer: 8 * 1024 * 1024 }
     );
   }
-  return { rebuilt: true, detail: 'dist/server.js rebuilt with esbuild' };
+  return { rebuilt: true, detail: `${targetRelOut} rebuilt with esbuild` };
 }
 
 function syncVerifiedDistBundleToAppRoot(releaseDir: string): void {
@@ -581,7 +632,7 @@ function syncVerifiedDistBundleToAppRoot(releaseDir: string): void {
     return;
   }
   const rootDist = path.join(appRoot, 'dist');
-  for (const fname of ['server.js', 'clusterSupervisor.js']) {
+  for (const fname of ['server.cjs', 'server.cjs.map', 'server.js', 'clusterSupervisor.js']) {
     const src = path.join(releaseDir, 'dist', fname);
     if (!fs.existsSync(src)) continue;
     const dst = path.join(rootDist, fname);
@@ -737,12 +788,12 @@ export async function deployBackendCoreZeroDowntime(options: {
           stage: 'deploying',
           percent: 55,
           deploymentProgress: 45,
-          message: 'คอมไพล์ Backend Bundle (dist/server.js) ใน Worker B สำเร็จ — กำลังตรวจ 4 Readiness Gates...',
+          message: `คอมไพล์ Backend Bundle (${rebuildRes.detail}) ใน Worker B สำเร็จ — กำลังตรวจ 4 Readiness Gates...`,
         });
       }
     } catch (buildErr) {
       throw new Error(
-        `คอมไพล์ Backend Bundle (dist/server.js) ไม่สำเร็จ: ${buildErr instanceof Error ? buildErr.message : String(buildErr)}`
+        `คอมไพล์ Backend Bundle ไม่สำเร็จ: ${buildErr instanceof Error ? buildErr.message : String(buildErr)}`
       );
     }
 
@@ -803,6 +854,7 @@ export async function deployBackendCoreZeroDowntime(options: {
 
     const probePort = await findFreeLoopbackPort();
     const entry = resolveWorkerEntryForRelease(releaseDir);
+    const childRef = { exited: false, code: null as number | null, stderr: '' };
     probeChild = spawn(entry.cmd, entry.args, {
       cwd: releaseDir,
       env: {
@@ -811,10 +863,19 @@ export async function deployBackendCoreZeroDowntime(options: {
         SMART_UPDATE_PROBE: '1',
         SMART_UPDATE_SLOT: 'B',
       },
-      stdio: 'ignore',
+      stdio: ['ignore', 'ignore', 'pipe'],
+    });
+    probeChild.stderr?.on('data', (chunk: Buffer) => {
+      if (childRef.stderr.length < 4096) {
+        childRef.stderr += chunk.toString('utf8');
+      }
+    });
+    probeChild.once('exit', (code) => {
+      childRef.exited = true;
+      childRef.code = code;
     });
 
-    const probeResult = await runFourGateWorkerProbe(`http://127.0.0.1:${probePort}`);
+    const probeResult = await runFourGateWorkerProbe(`http://127.0.0.1:${probePort}`, childRef);
 
     // Cleanly stop ephemeral probe worker
     if (probeChild && !probeChild.killed) {
@@ -856,11 +917,11 @@ export async function deployBackendCoreZeroDowntime(options: {
     if (envInfo.isPassenger) {
       const passengerRestart = triggerPassengerRollingRestart();
       modeMsg = passengerRestart.ok
-        ? 'คอมไพล์ dist/server.js ใหม่, ตรวจสอบ Worker B ผ่านทั้ง 4 ด่านและส่งสัญญาณ Rolling Restart (tmp/restart.txt) ให้ Plesk Passenger แล้ว'
-        : 'คอมไพล์ dist/server.js ใหม่และตรวจสอบ Worker B ผ่านทั้ง 4 ด่าน (ไม่สามารถเขียน tmp/restart.txt ได้อัตโนมัติ)';
+        ? 'คอมไพล์ Backend Bundle ใหม่, ตรวจสอบ Worker B ผ่านทั้ง 4 ด่านและส่งสัญญาณ Rolling Restart (tmp/restart.txt) ให้ Plesk Passenger แล้ว'
+        : 'คอมไพล์ Backend Bundle ใหม่และตรวจสอบ Worker B ผ่านทั้ง 4 ด่าน (ไม่สามารถเขียน tmp/restart.txt ได้อัตโนมัติ)';
     } else {
       modeMsg =
-        'คอมไพล์ dist/server.js ใหม่และตรวจสอบ Worker B (Isolated Process) ผ่านครบทั้ง 4 ด่าน (Health, DB, API, Auth) พร้อมใช้งานแล้ว';
+        'คอมไพล์ Backend Bundle ใหม่และตรวจสอบ Worker B (Isolated Process) ผ่านครบทั้ง 4 ด่าน (Health, DB, API, Auth) พร้อมใช้งานแล้ว';
     }
 
     appendUpdateLog({
@@ -949,7 +1010,10 @@ export async function rollbackBackendWorker(actor: string): Promise<{ ok: boolea
     return { ok: false, message: 'ไม่มี Release ก่อนหน้าของ Worker สำหรับ Rollback' };
   }
   const prevDir = state.previousReleaseDir;
-  if (fs.existsSync(path.join(prevDir, 'dist', 'server.js'))) {
+  if (
+    fs.existsSync(path.join(prevDir, 'dist', 'server.cjs')) ||
+    fs.existsSync(path.join(prevDir, 'dist', 'server.js'))
+  ) {
     syncVerifiedDistBundleToAppRoot(prevDir);
   }
   state.previousReleaseDir = state.currentReleaseDir;

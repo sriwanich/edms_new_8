@@ -953,6 +953,160 @@ export function normalizeReservedNumber(row, nowMs = Date.now()) {
   };
 }
 
+export const MAX_RESERVATION_COUNT = 500;
+export const RESERVATION_SCHEDULE_TYPES = ['daily', 'weekdays', 'weekends', 'weekly'];
+const WEEKDAY_SHORT_TO_NUM = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+
+export function normalizeReservationScheduleType(val) {
+  const s = String(val || 'daily').trim().toLowerCase();
+  return RESERVATION_SCHEDULE_TYPES.includes(s) ? s : 'daily';
+}
+
+export function normalizeReservationScheduleTime(val) {
+  const m = String(val || '').trim().match(/^(\d{1,2}):(\d{1,2})$/);
+  if (!m) return '18:00';
+  const hh = Math.max(0, Math.min(23, Number(m[1])));
+  const mm = Math.max(0, Math.min(59, Number(m[2])));
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+export function normalizeReservationScheduleWeekday(val, scheduleType = 'daily') {
+  if (normalizeReservationScheduleType(scheduleType) !== 'weekly') return null;
+  const n = Number(val);
+  if (!Number.isFinite(n)) return 1;
+  return Math.max(0, Math.min(6, Math.floor(n)));
+}
+
+export function getBangkokDateParts(dateInput = new Date()) {
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  const safeDate = Number.isNaN(d.getTime()) ? new Date() : d;
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    weekday: 'short',
+  }).formatToParts(safeDate);
+  const map = {};
+  for (const p of parts) {
+    if (p.type !== 'literal') map[p.type] = p.value;
+  }
+  const hourRaw = Number(map.hour || '0');
+  const hour = hourRaw === 24 ? 0 : Math.max(0, Math.min(23, hourRaw));
+  const minute = Math.max(0, Math.min(59, Number(map.minute || '0')));
+  const year = String(map.year || '2026').padStart(4, '0');
+  const month = String(map.month || '01').padStart(2, '0');
+  const day = String(map.day || '01').padStart(2, '0');
+  const hh = String(hour).padStart(2, '0');
+  const mm = String(minute).padStart(2, '0');
+  return {
+    year: Number(year),
+    month: Number(month),
+    day: Number(day),
+    hour,
+    minute,
+    dow: WEEKDAY_SHORT_TO_NUM[map.weekday] ?? 0,
+    dateStr: `${year}-${month}-${day}`,
+    timeStr: `${hh}:${mm}`,
+    slot: `${year}-${month}-${day} ${hh}:${mm}`,
+  };
+}
+
+export function doesWeekdayMatchSchedule(dow, scheduleType, weekday) {
+  const freq = normalizeReservationScheduleType(scheduleType);
+  if (freq === 'weekdays') return dow >= 1 && dow <= 5;
+  if (freq === 'weekends') return dow === 0 || dow === 6;
+  if (freq === 'weekly') return dow === normalizeReservationScheduleWeekday(weekday, 'weekly');
+  return true;
+}
+
+export function computeNextReservationRunIso(sched, nowDate = new Date()) {
+  if (!sched || !sched.isActive) return '';
+  const freq = normalizeReservationScheduleType(sched.scheduleType);
+  const timeStr = normalizeReservationScheduleTime(sched.scheduledTime);
+  const weekday = normalizeReservationScheduleWeekday(sched.weekday, freq);
+  const [targetH, targetM] = timeStr.split(':').map(Number);
+  const nowMs = (nowDate instanceof Date ? nowDate : new Date(nowDate)).getTime();
+  const base = getBangkokDateParts(nowDate);
+  // Start from Bangkok local calendar midnight as UTC epoch math (+07:00 offset)
+  const baseMidnightUtc = Date.UTC(base.year, base.month - 1, base.day) - 7 * 3600 * 1000;
+  for (let dayOffset = 0; dayOffset <= 14; dayOffset++) {
+    const candidateMs = baseMidnightUtc + dayOffset * 86400 * 1000 + (targetH * 60 + targetM) * 60 * 1000;
+    if (candidateMs <= nowMs) continue;
+    const candParts = getBangkokDateParts(new Date(candidateMs));
+    if (doesWeekdayMatchSchedule(candParts.dow, freq, weekday)) {
+      return new Date(candidateMs).toISOString();
+    }
+  }
+  return '';
+}
+
+export function isReservationScheduleDue(sched, nowDate = new Date()) {
+  const nowParts = getBangkokDateParts(nowDate);
+  if (!sched || !sched.isActive) return { due: false, slot: nowParts.slot };
+  const freq = normalizeReservationScheduleType(sched.scheduleType);
+  const timeStr = normalizeReservationScheduleTime(sched.scheduledTime);
+  const weekday = normalizeReservationScheduleWeekday(sched.weekday, freq);
+  if (!doesWeekdayMatchSchedule(nowParts.dow, freq, weekday)) {
+    return { due: false, slot: nowParts.slot };
+  }
+  if (nowParts.timeStr !== timeStr) {
+    return { due: false, slot: nowParts.slot };
+  }
+  if (String(sched.lastRunSlot || '').trim() === nowParts.slot) {
+    return { due: false, slot: nowParts.slot };
+  }
+  return { due: true, slot: nowParts.slot };
+}
+
+export function normalizeScheduledReservation(row) {
+  const scheduleType = normalizeReservationScheduleType(row?.scheduleType);
+  const scheduledTime = normalizeReservationScheduleTime(row?.scheduledTime);
+  const weekday = normalizeReservationScheduleWeekday(row?.weekday, scheduleType);
+  const isActive = Boolean(
+    row?.isActive === undefined || row?.isActive === null
+      ? true
+      : row.isActive === true || row.isActive === 1 || row.isActive === '1' || row.isActive === 'true'
+  );
+  const rawCount = Number(row?.count ?? 1);
+  const count = Math.max(1, Math.min(MAX_RESERVATION_COUNT, Number.isFinite(rawCount) ? Math.floor(rawCount) : 1));
+  const rawExpDays = row?.expiresInDays;
+  const expiresInDays =
+    rawExpDays !== null && rawExpDays !== undefined && rawExpDays !== '' && Number.isFinite(Number(rawExpDays)) && Number(rawExpDays) > 0
+      ? Math.min(3650, Math.floor(Number(rawExpDays)))
+      : null;
+  const norm = {
+    id: Number(row?.id || 0),
+    name: String(row?.name || '').trim(),
+    ruleId: row?.ruleId != null && row?.ruleId !== '' ? Number(row.ruleId) : null,
+    department: String(row?.department || '').trim(),
+    docType: String(row?.docType || '').trim(),
+    prefix: String(row?.prefix || '').trim(),
+    count,
+    isCircular: Boolean(row?.isCircular === true || row?.isCircular === 1 || row?.isCircular === '1' || row?.isCircular === 'true'),
+    scheduleType,
+    weekday,
+    scheduledTime,
+    expiresInDays,
+    description: String(row?.description || '').trim(),
+    reservedFor: String(row?.reservedFor || '').trim(),
+    reservedBy: String(row?.reservedBy || '').trim(),
+    isActive,
+    lastRunAt: String(row?.lastRunAt || '').trim(),
+    lastRunStatus: String(row?.lastRunStatus || '').trim(),
+    lastRunSlot: String(row?.lastRunSlot || '').trim(),
+    nextRunAt: String(row?.nextRunAt || '').trim(),
+    createdAt: String(row?.createdAt || '').trim(),
+  };
+  if (norm.isActive && !norm.nextRunAt) {
+    norm.nextRunAt = computeNextReservationRunIso(norm);
+  }
+  return norm;
+}
+
 export function reservationMatchesRule(resv, rule) {
   if (!resv || !rule) return false;
   if (resv.ruleId != null && Number(resv.ruleId) > 0 && Number(rule.id) > 0) {
@@ -1952,6 +2106,7 @@ export function createSarabanDb(ctx) {
     let workflowTemplates = [];
     let numberingRules = [];
     let reservedNumbers = [];
+    let scheduledReservations = [];
     let fileCodes = [];
     let recycleBin = [];
     let favorites = [];
@@ -2001,6 +2156,11 @@ export function createSarabanDb(ctx) {
         const resvRows = await safeSelect('SELECT * FROM reserved_numbers ORDER BY id DESC LIMIT 500');
         reservedNumbers = (resvRows !== null ? resvRows : (Array.isArray(localDb.reserved_numbers) ? localDb.reserved_numbers : []))
           .map((r) => normalizeReservedNumber(r));
+
+        await ensureScheduledReservationsSchemaMysql(conn);
+        const srRows = await safeSelect('SELECT * FROM scheduled_reservations ORDER BY id DESC LIMIT 200');
+        scheduledReservations = (srRows !== null ? srRows : (Array.isArray(localDb.scheduled_reservations) ? localDb.scheduled_reservations : []))
+          .map((r) => normalizeScheduledReservation(r));
 
         const fcRows = await safeSelect('SELECT * FROM file_codes ORDER BY id ASC');
         fileCodes = fcRows !== null ? fcRows : (Array.isArray(localDb.file_codes) ? localDb.file_codes : []);
@@ -2054,6 +2214,9 @@ export function createSarabanDb(ctx) {
       }
       reservedNumbers = (Array.isArray(localDb.reserved_numbers) ? localDb.reserved_numbers : [])
         .map((r) => normalizeReservedNumber(r))
+        .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+      scheduledReservations = (Array.isArray(localDb.scheduled_reservations) ? localDb.scheduled_reservations : [])
+        .map((r) => normalizeScheduledReservation(r))
         .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
       fileCodes = Array.isArray(localDb.file_codes) ? localDb.file_codes : [];
       recycleBin = Array.isArray(localDb.recycle_bin) ? localDb.recycle_bin : [];
@@ -2125,6 +2288,7 @@ export function createSarabanDb(ctx) {
 
     const activeReservedCount = reservedNumbers.filter((r) => r.status === 'reserved').length;
     const usedReservedCount = reservedNumbers.filter((r) => r.status === 'used').length;
+    const activeScheduledResvCount = scheduledReservations.filter((s) => s.isActive).length;
 
     const ordersCount = visibleDocs.admin_docs.filter((d) => !d.category || d.category === 'order').length;
     const announcementsCount = visibleDocs.admin_docs.filter((d) => d.category === 'announcement').length;
@@ -2164,6 +2328,8 @@ export function createSarabanDb(ctx) {
         activeReservedCount,
         usedReservedCount,
         totalReservedCount: reservedNumbers.length,
+        scheduledResvCount: scheduledReservations.length,
+        activeScheduledResvCount,
         activeYear: activeThaiYear,
       },
       settings,
@@ -2178,6 +2344,7 @@ export function createSarabanDb(ctx) {
       workflowTemplates,
       numberingRules: enrichedNumberingRules,
       reservedNumbers,
+      scheduledReservations,
       fileCodes,
       recycleBin: visibleRecycleBin,
       favorites: visibleFavorites,
@@ -3867,7 +4034,7 @@ export function createSarabanDb(ctx) {
       throw new Error('กรุณาเลือกกฎการรันเลขหนังสือที่ต้องการจอง');
     }
     const rawCount = Number(input.count ?? 1);
-    const count = Math.max(1, Math.min(50, Number.isFinite(rawCount) ? Math.floor(rawCount) : 1));
+    const count = Math.max(1, Math.min(MAX_RESERVATION_COUNT, Number.isFinite(rawCount) ? Math.floor(rawCount) : 1));
     const department = String(input.department || '').trim().slice(0, 250);
     const reservedFor = String(input.reservedFor || '').trim().slice(0, 1000);
     const reservedBy = String(input.reservedBy || '').trim().slice(0, 250) || 'system';
@@ -4148,6 +4315,433 @@ export function createSarabanDb(ctx) {
     return true;
   }
 
+  let _schedResvSchemaEnsured = false;
+  async function ensureScheduledReservationsSchemaMysql(conn) {
+    if (_schedResvSchemaEnsured) return;
+    try {
+      await conn.query(`
+        CREATE TABLE IF NOT EXISTS scheduled_reservations (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          name VARCHAR(255) NOT NULL,
+          ruleId INT NULL,
+          department VARCHAR(255),
+          docType VARCHAR(100),
+          prefix VARCHAR(100),
+          count INT DEFAULT 1,
+          isCircular TINYINT(1) DEFAULT 0,
+          scheduleType VARCHAR(50) DEFAULT 'daily',
+          weekday TINYINT NULL,
+          scheduledTime VARCHAR(20) DEFAULT '18:00',
+          expiresInDays INT NULL,
+          description TEXT NULL,
+          reservedFor TEXT,
+          reservedBy VARCHAR(255),
+          isActive TINYINT(1) DEFAULT 1,
+          lastRunAt VARCHAR(50),
+          lastRunStatus VARCHAR(255) NULL,
+          lastRunSlot VARCHAR(32) NULL,
+          nextRunAt VARCHAR(50),
+          createdAt VARCHAR(50)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
+      const cols = [
+        'ALTER TABLE scheduled_reservations ADD COLUMN ruleId INT NULL',
+        'ALTER TABLE scheduled_reservations ADD COLUMN isCircular TINYINT(1) DEFAULT 0',
+        'ALTER TABLE scheduled_reservations ADD COLUMN weekday TINYINT NULL',
+        'ALTER TABLE scheduled_reservations ADD COLUMN expiresInDays INT NULL',
+        'ALTER TABLE scheduled_reservations ADD COLUMN description TEXT NULL',
+        'ALTER TABLE scheduled_reservations ADD COLUMN lastRunStatus VARCHAR(255) NULL',
+        'ALTER TABLE scheduled_reservations ADD COLUMN lastRunSlot VARCHAR(32) NULL',
+      ];
+      for (const ddl of cols) {
+        try { await conn.query(ddl); } catch {}
+      }
+      _schedResvSchemaEnsured = true;
+    } catch {}
+  }
+
+  async function listScheduledReservations() {
+    if (ctx.db.isMysqlConfigured() && getSarabanDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await ensureScheduledReservationsSchemaMysql(conn);
+        const [rows] = await conn.query('SELECT * FROM scheduled_reservations ORDER BY id DESC');
+        return (Array.isArray(rows) ? rows : []).map((r) => normalizeScheduledReservation(r));
+      } catch (err) {
+        console.warn('[SarabanDb] MySQL scheduled_reservations read fallback to JSON:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const localDb = readLocalDbStore();
+    return (Array.isArray(localDb.scheduled_reservations) ? localDb.scheduled_reservations : [])
+      .map((r) => normalizeScheduledReservation(r))
+      .sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+  }
+
+  async function saveScheduledReservation(input = {}, opts = {}) {
+    const cleanId = input.id != null && input.id !== '' ? Number(input.id) : 0;
+    const isUpdate = Number.isFinite(cleanId) && cleanId > 0;
+    const actor = String(opts.actor || '').trim() || 'system';
+    const isAdmin = Boolean(opts.isAdmin);
+    const name = String(input.name || '').trim().slice(0, 250);
+    if (!name) throw new Error('กรุณาระบุชื่อกำหนดการจองเลขหนังสือ');
+    const ruleId = Number(input.ruleId || 0);
+    if (!Number.isFinite(ruleId) || ruleId <= 0) {
+      throw new Error('กรุณาเลือกกฎการรันเลขหนังสือ');
+    }
+    const rawCount = Number(input.count ?? 1);
+    if (!Number.isFinite(rawCount) || rawCount < 1 || rawCount > MAX_RESERVATION_COUNT) {
+      throw new Error(`จำนวนเลขที่ต้องการจองต้องอยู่ระหว่าง 1 ถึง ${MAX_RESERVATION_COUNT} เลข`);
+    }
+    const count = Math.floor(rawCount);
+    const scheduleType = normalizeReservationScheduleType(input.scheduleType || input.frequency);
+    const scheduledTime = normalizeReservationScheduleTime(input.scheduledTime || input.time);
+    const weekday = normalizeReservationScheduleWeekday(input.weekday, scheduleType);
+    const isCircular = Boolean(input.isCircular === true || input.isCircular === 1 || input.isCircular === '1' || input.isCircular === 'true');
+    const isActive = input.isActive === undefined ? true : Boolean(input.isActive === true || input.isActive === 1 || input.isActive === '1' || input.isActive === 'true');
+    const department = String(input.department || '').trim().slice(0, 250);
+    const reservedFor = String(input.reservedFor || '').trim().slice(0, 1000);
+    const description = String(input.description || '').trim().slice(0, 1000);
+    const rawExpDays = input.expiresInDays;
+    const expiresInDays =
+      rawExpDays !== null && rawExpDays !== undefined && rawExpDays !== '' && Number.isFinite(Number(rawExpDays)) && Number(rawExpDays) > 0
+        ? Math.min(3650, Math.floor(Number(rawExpDays)))
+        : null;
+    const nowIso = new Date().toISOString();
+    const nextRunAt = isActive ? computeNextReservationRunIso({ isActive, scheduleType, scheduledTime, weekday }) : '';
+
+    if (ctx.db.isMysqlConfigured() && getSarabanDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await ensureScheduledReservationsSchemaMysql(conn);
+        const [rRows] = await conn.query('SELECT * FROM numbering_rules WHERE id = ? LIMIT 1', [ruleId]);
+        const ruleRow = Array.isArray(rRows) && rRows.length > 0 ? rRows[0] : null;
+        if (!ruleRow || !isNumberingRuleActive(ruleRow)) {
+          throw new Error('ไม่พบกฎการรันเลขหนังสือที่เปิดใช้งาน');
+        }
+        const docType = String(ruleRow.docType || '').trim();
+        const prefix = String(ruleRow.prefix || '').trim();
+        const effDept = department || String(ruleRow.department || '').trim();
+
+        if (isUpdate) {
+          const [exRows] = await conn.query('SELECT * FROM scheduled_reservations WHERE id = ? LIMIT 1', [cleanId]);
+          const ex = Array.isArray(exRows) && exRows.length > 0 ? normalizeScheduledReservation(exRows[0]) : null;
+          if (!ex) return null;
+          if (!isAdmin && ex.reservedBy && actor && ex.reservedBy !== actor) {
+            const err = new Error('คุณสามารถแก้ไขเฉพาะกำหนดการของคุณเองได้');
+            err.statusCode = 403;
+            throw err;
+          }
+          await conn.query(
+            `UPDATE scheduled_reservations
+             SET name = ?, ruleId = ?, department = ?, docType = ?, prefix = ?, count = ?, isCircular = ?,
+                 scheduleType = ?, weekday = ?, scheduledTime = ?, expiresInDays = ?, description = ?,
+                 reservedFor = ?, isActive = ?, nextRunAt = ?
+             WHERE id = ?`,
+            [name, ruleId, effDept, docType, prefix, count, isCircular ? 1 : 0, scheduleType, weekday, scheduledTime, expiresInDays, description, reservedFor, isActive ? 1 : 0, nextRunAt, cleanId]
+          );
+          const [updatedRows] = await conn.query('SELECT * FROM scheduled_reservations WHERE id = ? LIMIT 1', [cleanId]);
+          return updatedRows?.[0] ? normalizeScheduledReservation(updatedRows[0]) : null;
+        }
+
+        const [ins] = await conn.query(
+          `INSERT INTO scheduled_reservations
+             (name, ruleId, department, docType, prefix, count, isCircular, scheduleType, weekday, scheduledTime, expiresInDays, description, reservedFor, reservedBy, isActive, lastRunAt, lastRunStatus, lastRunSlot, nextRunAt, createdAt)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', '', '', ?, ?)`,
+          [name, ruleId, effDept, docType, prefix, count, isCircular ? 1 : 0, scheduleType, weekday, scheduledTime, expiresInDays, description, reservedFor, actor, isActive ? 1 : 0, nextRunAt, nowIso]
+        );
+        const [newRows] = await conn.query('SELECT * FROM scheduled_reservations WHERE id = ? LIMIT 1', [Number(ins?.insertId || 0)]);
+        return newRows?.[0] ? normalizeScheduledReservation(newRows[0]) : null;
+      } catch (err) {
+        if (err && typeof err.statusCode === 'number') throw err;
+        if (err instanceof Error && /กฎการรันเลข/.test(err.message)) throw err;
+        console.warn('[SarabanDb] MySQL scheduled_reservations save fallback to JSON:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+
+    const localDb = readLocalDbStore();
+    if (!Array.isArray(localDb.numbering_rules)) throw new Error('ไม่พบกฎการรันเลขหนังสือ');
+    const ruleObj = localDb.numbering_rules.find((r) => Number(r?.id) === ruleId && isNumberingRuleActive(r));
+    if (!ruleObj) throw new Error('ไม่พบกฎการรันเลขหนังสือที่เปิดใช้งาน');
+    if (!Array.isArray(localDb.scheduled_reservations)) localDb.scheduled_reservations = [];
+    const docType = String(ruleObj.docType || '').trim();
+    const prefix = String(ruleObj.prefix || '').trim();
+    const effDept = department || String(ruleObj.department || '').trim();
+
+    if (isUpdate) {
+      const idx = localDb.scheduled_reservations.findIndex((r) => Number(r?.id) === cleanId);
+      if (idx < 0) return null;
+      const ex = normalizeScheduledReservation(localDb.scheduled_reservations[idx]);
+      if (!isAdmin && ex.reservedBy && actor && ex.reservedBy !== actor) {
+        const err = new Error('คุณสามารถแก้ไขเฉพาะกำหนดการของคุณเองได้');
+        err.statusCode = 403;
+        throw err;
+      }
+      const updated = {
+        ...ex,
+        name,
+        ruleId,
+        department: effDept,
+        docType,
+        prefix,
+        count,
+        isCircular,
+        scheduleType,
+        weekday,
+        scheduledTime,
+        expiresInDays,
+        description,
+        reservedFor,
+        isActive,
+        nextRunAt,
+      };
+      localDb.scheduled_reservations[idx] = updated;
+      writeLocalDbStore(localDb);
+      return normalizeScheduledReservation(updated);
+    }
+
+    const nextId = localDb.scheduled_reservations.reduce((m, r) => Math.max(m, Number(r?.id || 0)), 0) + 1;
+    const rec = {
+      id: nextId,
+      name,
+      ruleId,
+      department: effDept,
+      docType,
+      prefix,
+      count,
+      isCircular,
+      scheduleType,
+      weekday,
+      scheduledTime,
+      expiresInDays,
+      description,
+      reservedFor,
+      reservedBy: actor,
+      isActive,
+      lastRunAt: '',
+      lastRunStatus: '',
+      lastRunSlot: '',
+      nextRunAt,
+      createdAt: nowIso,
+    };
+    localDb.scheduled_reservations.unshift(rec);
+    writeLocalDbStore(localDb);
+    return normalizeScheduledReservation(rec);
+  }
+
+  async function toggleScheduledReservation(id, enabled, opts = {}) {
+    const cleanId = Number(id || 0);
+    if (!Number.isFinite(cleanId) || cleanId <= 0) return null;
+    const actor = String(opts.actor || '').trim();
+    const isAdmin = Boolean(opts.isAdmin);
+    const isActive = Boolean(enabled);
+
+    if (ctx.db.isMysqlConfigured() && getSarabanDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await ensureScheduledReservationsSchemaMysql(conn);
+        const [rows] = await conn.query('SELECT * FROM scheduled_reservations WHERE id = ? LIMIT 1', [cleanId]);
+        const ex = Array.isArray(rows) && rows.length > 0 ? normalizeScheduledReservation(rows[0]) : null;
+        if (!ex) return null;
+        if (!isAdmin && ex.reservedBy && actor && ex.reservedBy !== actor) {
+          const err = new Error('คุณสามารถเปลี่ยนสถานะเฉพาะกำหนดการของคุณเองได้');
+          err.statusCode = 403;
+          throw err;
+        }
+        const nextRunAt = isActive ? computeNextReservationRunIso({ ...ex, isActive: true }) : '';
+        await conn.query('UPDATE scheduled_reservations SET isActive = ?, nextRunAt = ? WHERE id = ?', [isActive ? 1 : 0, nextRunAt, cleanId]);
+        return { ...ex, isActive, nextRunAt };
+      } catch (err) {
+        if (err && typeof err.statusCode === 'number') throw err;
+        console.warn('[SarabanDb] MySQL scheduled_reservations toggle fallback to JSON:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+
+    const localDb = readLocalDbStore();
+    if (!Array.isArray(localDb.scheduled_reservations)) return null;
+    const idx = localDb.scheduled_reservations.findIndex((r) => Number(r?.id) === cleanId);
+    if (idx < 0) return null;
+    const ex = normalizeScheduledReservation(localDb.scheduled_reservations[idx]);
+    if (!isAdmin && ex.reservedBy && actor && ex.reservedBy !== actor) {
+      const err = new Error('คุณสามารถเปลี่ยนสถานะเฉพาะกำหนดการของคุณเองได้');
+      err.statusCode = 403;
+      throw err;
+    }
+    const nextRunAt = isActive ? computeNextReservationRunIso({ ...ex, isActive: true }) : '';
+    const updated = { ...ex, isActive, nextRunAt };
+    localDb.scheduled_reservations[idx] = updated;
+    writeLocalDbStore(localDb);
+    return normalizeScheduledReservation(updated);
+  }
+
+  async function deleteScheduledReservation(id, opts = {}) {
+    const cleanId = Number(id || 0);
+    if (!Number.isFinite(cleanId) || cleanId <= 0) return false;
+    const actor = String(opts.actor || '').trim();
+    const isAdmin = Boolean(opts.isAdmin);
+
+    if (ctx.db.isMysqlConfigured() && getSarabanDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await ensureScheduledReservationsSchemaMysql(conn);
+        const [rows] = await conn.query('SELECT * FROM scheduled_reservations WHERE id = ? LIMIT 1', [cleanId]);
+        const ex = Array.isArray(rows) && rows.length > 0 ? normalizeScheduledReservation(rows[0]) : null;
+        if (!ex) return false;
+        if (!isAdmin && ex.reservedBy && actor && ex.reservedBy !== actor) {
+          const err = new Error('คุณสามารถลบเฉพาะกำหนดการของคุณเองได้');
+          err.statusCode = 403;
+          throw err;
+        }
+        await conn.query('DELETE FROM scheduled_reservations WHERE id = ?', [cleanId]);
+        return true;
+      } catch (err) {
+        if (err && typeof err.statusCode === 'number') throw err;
+        console.warn('[SarabanDb] MySQL scheduled_reservations delete fallback to JSON:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+
+    const localDb = readLocalDbStore();
+    if (!Array.isArray(localDb.scheduled_reservations)) return false;
+    const exRaw = localDb.scheduled_reservations.find((r) => Number(r?.id) === cleanId);
+    if (!exRaw) return false;
+    const ex = normalizeScheduledReservation(exRaw);
+    if (!isAdmin && ex.reservedBy && actor && ex.reservedBy !== actor) {
+      const err = new Error('คุณสามารถลบเฉพาะกำหนดการของคุณเองได้');
+      err.statusCode = 403;
+      throw err;
+    }
+    localDb.scheduled_reservations = localDb.scheduled_reservations.filter((r) => Number(r?.id) !== cleanId);
+    writeLocalDbStore(localDb);
+    return true;
+  }
+
+  async function recordScheduledReservationRunResult(cleanId, { lastRunAt, lastRunStatus, lastRunSlot, nextRunAt }) {
+    if (ctx.db.isMysqlConfigured() && getSarabanDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await ensureScheduledReservationsSchemaMysql(conn);
+        await conn.query(
+          'UPDATE scheduled_reservations SET lastRunAt = ?, lastRunStatus = ?, lastRunSlot = ?, nextRunAt = ? WHERE id = ?',
+          [lastRunAt, String(lastRunStatus || '').slice(0, 250), lastRunSlot || '', nextRunAt || '', cleanId]
+        );
+        return;
+      } catch (err) {
+        console.warn('[SarabanDb] MySQL scheduled_reservations update run status fallback to JSON:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const localDb = readLocalDbStore();
+    if (!Array.isArray(localDb.scheduled_reservations)) return;
+    const idx = localDb.scheduled_reservations.findIndex((r) => Number(r?.id) === cleanId);
+    if (idx < 0) return;
+    localDb.scheduled_reservations[idx] = {
+      ...localDb.scheduled_reservations[idx],
+      lastRunAt,
+      lastRunStatus: String(lastRunStatus || '').slice(0, 250),
+      lastRunSlot: lastRunSlot || '',
+      nextRunAt: nextRunAt || '',
+    };
+    writeLocalDbStore(localDb);
+  }
+
+  async function runScheduledReservation(id, opts = {}) {
+    const cleanId = Number(id || 0);
+    if (!Number.isFinite(cleanId) || cleanId <= 0) return null;
+    const isAuto = Boolean(opts.isAuto);
+    const actor = String(opts.actor || '').trim();
+    const isAdmin = Boolean(opts.isAdmin) || isAuto;
+    const all = await listScheduledReservations();
+    const sched = all.find((s) => Number(s.id) === cleanId);
+    if (!sched) return null;
+    if (!isAdmin && sched.reservedBy && actor && sched.reservedBy !== actor) {
+      const err = new Error('คุณสามารถสั่งทำงานเฉพาะกำหนดการของคุณเองได้');
+      err.statusCode = 403;
+      throw err;
+    }
+    const nowDate = opts.nowDate instanceof Date ? opts.nowDate : new Date();
+    const slot = String(opts.slot || getBangkokDateParts(nowDate).slot).trim();
+    if (isAuto && sched.lastRunSlot === slot) {
+      return { skipped: true, schedule: sched, created: [] };
+    }
+    const nowIso = nowDate.toISOString();
+    const nextRunAt = sched.isActive ? computeNextReservationRunIso(sched, nowDate) : '';
+    const expiresAt =
+      sched.expiresInDays && sched.expiresInDays > 0
+        ? new Date(nowDate.getTime() + sched.expiresInDays * 86400 * 1000).toISOString()
+        : '';
+    try {
+      const purpose = sched.reservedFor || `[จองอัตโนมัติ] ${sched.name}`;
+      const created = await createReservedNumbers({
+        ruleId: sched.ruleId,
+        count: sched.count,
+        department: sched.department,
+        reservedFor: purpose,
+        isCircular: sched.isCircular,
+        reservedBy: sched.reservedBy || actor || 'scheduler',
+        expiresAt,
+      });
+      const firstNum = created[0]?.numberString || '';
+      const lastNum = created[created.length - 1]?.numberString || '';
+      const rangeText = created.length > 1 ? `${firstNum} – ${lastNum}` : firstNum;
+      const statusText = `สำเร็จ (${created.length} เลข${rangeText ? `: ${rangeText}` : ''})`;
+      await recordScheduledReservationRunResult(cleanId, {
+        lastRunAt: nowIso,
+        lastRunStatus: statusText,
+        lastRunSlot: isAuto ? slot : (sched.lastRunSlot || ''),
+        nextRunAt,
+      });
+      return {
+        skipped: false,
+        schedule: {
+          ...sched,
+          lastRunAt: nowIso,
+          lastRunStatus: statusText,
+          lastRunSlot: isAuto ? slot : (sched.lastRunSlot || ''),
+          nextRunAt,
+        },
+        created,
+      };
+    } catch (err) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      await recordScheduledReservationRunResult(cleanId, {
+        lastRunAt: nowIso,
+        lastRunStatus: `ล้มเหลว: ${errMsg}`,
+        lastRunSlot: isAuto ? slot : (sched.lastRunSlot || ''),
+        nextRunAt,
+      });
+      throw err;
+    }
+  }
+
+  async function runDueScheduledReservations(nowDate = new Date()) {
+    const schedules = await listScheduledReservations();
+    const results = [];
+    for (const sched of schedules) {
+      const check = isReservationScheduleDue(sched, nowDate);
+      if (!check.due) continue;
+      try {
+        const res = await runScheduledReservation(sched.id, { isAuto: true, slot: check.slot, nowDate });
+        if (res && !res.skipped) results.push(res);
+      } catch (err) {
+        console.warn(`[SarabanScheduler] Failed schedule #${sched.id} (${sched.name}):`, err instanceof Error ? err.message : String(err));
+      }
+    }
+    return results;
+  }
+
   async function getSarabanDocSecrecy(docType, id) {
     const cleanType = String(docType || '').trim().toLowerCase();
     const cleanId = String(id || '').trim();
@@ -4265,6 +4859,12 @@ export function createSarabanDb(ctx) {
     updateReservedNumber,
     cancelReservedNumber,
     deleteReservedNumber,
+    listScheduledReservations,
+    saveScheduledReservation,
+    toggleScheduledReservation,
+    deleteScheduledReservation,
+    runScheduledReservation,
+    runDueScheduledReservations,
     createWorkflowTemplate,
     updateWorkflowTemplate,
     deleteWorkflowTemplate,

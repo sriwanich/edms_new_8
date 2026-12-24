@@ -43,6 +43,7 @@ export function registerSchedulePublicRoutes(rootRouter, ctx, helpers) {
     formatLeaveDateRange,
     hmsToSeconds,
     getActiveLeaves,
+    getScheduleSettings,
     isPublicEventPrivate,
     getActiveUpcomingEvents,
     getCompletedTodayCount,
@@ -259,14 +260,17 @@ export function registerSchedulePublicRoutes(rootRouter, ctx, helpers) {
     const today = formatYMD(now);
     const nowTime = formatHMS(now);
     const range = String(req.query.range || 'upcoming');
-    const requestedCompact = String(req.query.format || 'standard').toLowerCase() === 'compact';
+    const schedCfg = typeof getScheduleSettings === 'function' ? getScheduleSettings() : {};
+    const defaultReportFmt = schedCfg.default_report_format === 'compact' ? 'compact' : 'standard';
+    const requestedCompact = String(req.query.format || defaultReportFmt).toLowerCase() === 'compact';
     const reportFormat =
       canViewStandardReport && canViewCompactReport
         ? (requestedCompact ? 'compact' : 'standard')
         : canViewCompactReport
           ? 'compact'
           : 'standard';
-    const executiveName = String(req.query.executive || 'นายวิชิต สุทธโส').trim() || 'นายวิชิต สุทธโส';
+    const defaultExec = String(schedCfg.default_executive_name || 'นายวิชิต สุทธโส').trim() || 'นายวิชิต สุทธโส';
+    const executiveName = String(req.query.executive || defaultExec).trim() || defaultExec;
     const fromQuery = String(req.query.from || '').trim();
     const toQuery = String(req.query.to || '').trim();
     const deptFilter = String(req.query.department || '').trim();
@@ -296,8 +300,9 @@ export function registerSchedulePublicRoutes(rootRouter, ctx, helpers) {
     let compactDayCount = 7;
 
     if (reportFormat === 'compact') {
+      const defCompactDays = Math.min(30, Math.max(1, Number(schedCfg.default_compact_days) || 7));
       fromDate = /^\d{4}-\d{2}-\d{2}$/.test(fromQuery) ? fromQuery : today;
-      const defaultCompactTo = addDaysYmd(fromDate, 6);
+      const defaultCompactTo = addDaysYmd(fromDate, defCompactDays - 1);
       const rawTo = /^\d{4}-\d{2}-\d{2}$/.test(toQuery) ? toQuery : defaultCompactTo;
       const parseUtcMs = (ymd) => {
         const m = ymd.match(/^(\d{4})-(\d{2})-(\d{2})$/);

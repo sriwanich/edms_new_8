@@ -107,11 +107,12 @@ async function bootstrapServer() {
   // ── Initialize Modular Registry & Built-in/ZIP Modules ──
   await initEdmsModuleManager();
 
-  // Core health check endpoint (used by Plesk/PM2/CI probes; exposes zero secrets)
-  app.get('/api/health', (_req: Request, res: Response) => {
+  // Core health check endpoints (used by Plesk/PM2/CI/Smart Update Worker B probes; exposes zero secrets)
+  const coreHealthHandler = (_req: Request, res: Response) => {
     const scheduleMysql = store.getMysqlStatus();
     const coreDb = getCoreMysqlStatus();
     const online = Boolean(scheduleMysql.connected || coreDb.online);
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     res.json({
       ok: true,
       status: 'ok',
@@ -123,7 +124,9 @@ async function bootstrapServer() {
       },
       installedModules: listAllModules().filter((m) => m.installed).map((m) => m.id),
     });
-  });
+  };
+  app.get('/api/health', coreHealthHandler);
+  app.get('/healthz', coreHealthHandler);
 
   // Health & unified database + module status endpoint (exposes zero secrets/passwords)
   app.get('/api/platform/status', (_req: Request, res: Response) => {

@@ -85,6 +85,7 @@ export function createScheduleDb(ctx) {
       'line_logs',
       'line_discovered_targets',
       'user_notification_states',
+      'schedule_settings',
     ];
     let conn = null;
     try {

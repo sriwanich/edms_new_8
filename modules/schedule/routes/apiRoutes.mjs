@@ -349,8 +349,15 @@ export function registerScheduleApiRoutes(rootRouter, ctx, helpers) {
         (canSeePrivate || !isPrivateOrRestrictedEvent(e))
     );
 
+    const schedCfg = typeof helpers.getScheduleSettings === 'function' ? helpers.getScheduleSettings() : {};
+    if (schedCfg.conflict_check_enabled === false) {
+      res.json({ holiday: (store.getData().thai_holidays || {})[date] || null, overlaps: [], conflict_check_disabled: true });
+      return;
+    }
+
     const reqStartMin = timeToMinutes(timeFrom);
-    const reqEndMin = timeToMinutes(timeTo) ?? (reqStartMin !== null ? reqStartMin + 60 : null);
+    const defaultDur = Math.min(480, Math.max(15, Number(schedCfg.default_event_duration_minutes) || 60));
+    const reqEndMin = timeToMinutes(timeTo) ?? (reqStartMin !== null ? reqStartMin + defaultDur : null);
 
     const checkDay = (dayYmd) => {
       const holiday = holidays[dayYmd] || null;
@@ -409,14 +416,17 @@ export function registerScheduleApiRoutes(rootRouter, ctx, helpers) {
         (canSeePrivate || !isPrivateOrRestrictedEvent(e))
     );
 
+    const schedCfg = typeof helpers.getScheduleSettings === 'function' ? helpers.getScheduleSettings() : {};
+    const calName = String(schedCfg.ics_calendar_title || brand.title || 'ปฏิทินวาระงานผู้บริหาร').trim();
+    const calTz = String(schedCfg.timezone || 'Asia/Bangkok').trim() || 'Asia/Bangkok';
     const lines = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
       'PRODID:-//DPMPRY//Schedule System//TH',
       'CALSCALE:GREGORIAN',
       'METHOD:PUBLISH',
-      `X-WR-CALNAME:${escapeIcsText(brand.title)}`,
-      'X-WR-TIMEZONE:Asia/Bangkok',
+      `X-WR-CALNAME:${escapeIcsText(calName)}`,
+      `X-WR-TIMEZONE:${escapeIcsText(calTz)}`,
     ];
 
     for (const ev of events) {
@@ -452,6 +462,11 @@ export function registerScheduleApiRoutes(rootRouter, ctx, helpers) {
   }
 
   rootRouter.get('/api/calendar-feed.ics', (req, res) => {
+    const schedCfg = typeof helpers.getScheduleSettings === 'function' ? helpers.getScheduleSettings() : {};
+    if (schedCfg.ics_feed_enabled === false) {
+      res.status(403).json({ success: false, message: 'ผู้ดูแลระบบปิดการเปิดเผย iCal Feed (.ics) ชั่วคราว' });
+      return;
+    }
     if (res.locals.currentUser && !hasPermission(res.locals.currentUser.role, 'export_calendar')) {
       res.status(403).json({ success: false, message: 'บทบาทของคุณไม่มีสิทธิ์ส่งออกปฏิทิน (.ics)' });
       return;

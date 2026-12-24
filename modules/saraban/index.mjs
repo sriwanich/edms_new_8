@@ -682,8 +682,8 @@ export function createModule(ctx, { Router }) {
         return;
       }
       const countNum = Number(req.body?.count ?? 1);
-      if (!Number.isFinite(countNum) || countNum < 1 || countNum > 50) {
-        res.status(400).json({ ok: false, success: false, error: 'จำนวนเลขที่จองต้องอยู่ระหว่าง 1 ถึง 50 เลขต่อครั้ง' });
+      if (!Number.isFinite(countNum) || countNum < 1 || countNum > 500) {
+        res.status(400).json({ ok: false, success: false, error: 'จำนวนเลขที่จองต้องอยู่ระหว่าง 1 ถึง 500 เลขต่อครั้ง' });
         return;
       }
       const reservedBy = String(res.locals.currentUser?.username || 'system');
@@ -780,6 +780,160 @@ export function createModule(ctx, { Router }) {
     await db.deleteReservedNumber(id);
     logSarabanAudit(res, 'SARABAN_DELETE_RESERVATION', id, `ลบประวัติรายการจองเลขหนังสือ #${id}`);
     res.json({ ok: true, success: true });
+  });
+
+  // Scheduled Document Number Reservations (24h Backup-style Scheduler)
+  rootRouter.get('/saraban/api/scheduled-reservations', requireApiAuth, requireSarabanPerm('page_saraban', 'ไม่มีสิทธิ์ดูรายการตั้งเวลาจองเลขหนังสือ'), async (_req, res) => {
+    try {
+      if (typeof db.listScheduledReservations !== 'function') {
+        res.status(503).json({ ok: false, success: false, error: 'กรุณารีสตาร์ตเซิร์ฟเวอร์เพื่อให้ฐานข้อมูลโมดูลอัปเดตล่าสุด' });
+        return;
+      }
+      const list = await db.listScheduledReservations();
+      res.json({ ok: true, success: true, data: list });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถโหลดกำหนดการจองเลขอัตโนมัติได้' });
+    }
+  });
+
+  rootRouter.post('/saraban/api/scheduled-reservations', requireApiAuth, requireSarabanPerm('saraban_reserve_numbers', 'ไม่มีสิทธิ์สร้างกำหนดการจองเลขหนังสือ'), async (req, res) => {
+    try {
+      if (typeof db.saveScheduledReservation !== 'function') {
+        res.status(503).json({ ok: false, success: false, error: 'กรุณารีสตาร์ตเซิร์ฟเวอร์เพื่อให้ฐานข้อมูลโมดูลอัปเดตล่าสุด' });
+        return;
+      }
+      const actor = String(res.locals.currentUser?.username || 'system');
+      const isAdmin = auth.hasPermission(res.locals.currentUser?.role, 'saraban_manage_reservations');
+      const body = req.body || {};
+      const created = await db.saveScheduledReservation({
+        name: body.name,
+        ruleId: body.ruleId,
+        count: body.count,
+        isCircular: body.isCircular,
+        scheduleType: body.scheduleType || body.frequency,
+        weekday: body.weekday,
+        scheduledTime: body.scheduledTime || body.time,
+        department: body.department,
+        reservedFor: body.reservedFor,
+        expiresInDays: body.expiresInDays,
+        description: body.description,
+        isActive: body.isActive !== undefined ? body.isActive : (body.enabled !== undefined ? body.enabled : true),
+      }, { actor, isAdmin });
+      logSarabanAudit(res, 'SARABAN_CREATE_SCHED_RESV', created?.id ?? null, `สร้างกำหนดการจองเลขอัตโนมัติ: ${created?.name || ''} (${created?.count || 1} เลข @ ${created?.scheduledTime || ''})`);
+      res.status(201).json({ ok: true, success: true, data: created });
+    } catch (err) {
+      const status = err && typeof err.statusCode === 'number' ? err.statusCode : 400;
+      res.status(status).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถสร้างกำหนดการจองเลขได้' });
+    }
+  });
+
+  rootRouter.put('/saraban/api/scheduled-reservations/:id', requireApiAuth, requireAnySarabanPerm(['saraban_reserve_numbers', 'saraban_manage_reservations'], 'ไม่มีสิทธิ์แก้ไขกำหนดการจองเลขหนังสือ'), async (req, res) => {
+    try {
+      const id = Number(req.params.id || 0);
+      if (!Number.isFinite(id) || id <= 0) {
+        res.status(400).json({ ok: false, success: false, error: 'รหัสกำหนดการไม่ถูกต้อง' });
+        return;
+      }
+      if (typeof db.saveScheduledReservation !== 'function') {
+        res.status(503).json({ ok: false, success: false, error: 'กรุณารีสตาร์ตเซิร์ฟเวอร์เพื่อให้ฐานข้อมูลโมดูลอัปเดตล่าสุด' });
+        return;
+      }
+      const actor = String(res.locals.currentUser?.username || '');
+      const isAdmin = auth.hasPermission(res.locals.currentUser?.role, 'saraban_manage_reservations');
+      const body = req.body || {};
+      const updated = await db.saveScheduledReservation({
+        id,
+        name: body.name,
+        ruleId: body.ruleId,
+        count: body.count,
+        isCircular: body.isCircular,
+        scheduleType: body.scheduleType || body.frequency,
+        weekday: body.weekday,
+        scheduledTime: body.scheduledTime || body.time,
+        department: body.department,
+        reservedFor: body.reservedFor,
+        expiresInDays: body.expiresInDays,
+        description: body.description,
+        isActive: body.isActive !== undefined ? body.isActive : body.enabled,
+      }, { actor, isAdmin });
+      if (!updated) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบกำหนดการที่ต้องการแก้ไข' });
+        return;
+      }
+      logSarabanAudit(res, 'SARABAN_UPDATE_SCHED_RESV', id, `แก้ไขกำหนดการจองเลขอัตโนมัติ: ${updated?.name || `#${id}`} (${updated?.count || 1} เลข @ ${updated?.scheduledTime || ''})`);
+      res.json({ ok: true, success: true, data: updated });
+    } catch (err) {
+      const status = err && typeof err.statusCode === 'number' ? err.statusCode : 400;
+      res.status(status).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถแก้ไขกำหนดการจองเลขได้' });
+    }
+  });
+
+  rootRouter.post('/saraban/api/scheduled-reservations/:id/toggle', requireApiAuth, requireAnySarabanPerm(['saraban_reserve_numbers', 'saraban_manage_reservations'], 'ไม่มีสิทธิ์เปลี่ยนสถานะกำหนดการจองเลขหนังสือ'), async (req, res) => {
+    try {
+      const id = Number(req.params.id || 0);
+      if (!Number.isFinite(id) || id <= 0) {
+        res.status(400).json({ ok: false, success: false, error: 'รหัสกำหนดการไม่ถูกต้อง' });
+        return;
+      }
+      const actor = String(res.locals.currentUser?.username || '');
+      const isAdmin = auth.hasPermission(res.locals.currentUser?.role, 'saraban_manage_reservations');
+      const enabled = Boolean(req.body?.isActive === true || req.body?.isActive === 1 || req.body?.isActive === '1' || req.body?.isActive === 'true' || req.body?.enabled === true || req.body?.enabled === 1 || req.body?.enabled === '1' || req.body?.enabled === 'true');
+      const updated = await db.toggleScheduledReservation(id, enabled, { actor, isAdmin });
+      if (!updated) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบกำหนดการที่ต้องการเปลี่ยนสถานะ' });
+        return;
+      }
+      logSarabanAudit(res, 'SARABAN_TOGGLE_SCHED_RESV', id, `${enabled ? 'เปิด' : 'ปิด'}กำหนดการจองเลขอัตโนมัติ: ${updated?.name || `#${id}`}`);
+      res.json({ ok: true, success: true, data: updated });
+    } catch (err) {
+      const status = err && typeof err.statusCode === 'number' ? err.statusCode : 400;
+      res.status(status).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถเปลี่ยนสถานะกำหนดการได้' });
+    }
+  });
+
+  rootRouter.post('/saraban/api/scheduled-reservations/:id/run', requireApiAuth, requireAnySarabanPerm(['saraban_reserve_numbers', 'saraban_manage_reservations'], 'ไม่มีสิทธิ์สั่งทำงานกำหนดการจองเลขหนังสือ'), async (req, res) => {
+    try {
+      const id = Number(req.params.id || 0);
+      if (!Number.isFinite(id) || id <= 0) {
+        res.status(400).json({ ok: false, success: false, error: 'รหัสกำหนดการไม่ถูกต้อง' });
+        return;
+      }
+      const actor = String(res.locals.currentUser?.username || '');
+      const isAdmin = auth.hasPermission(res.locals.currentUser?.role, 'saraban_manage_reservations');
+      const result = await db.runScheduledReservation(id, { actor, isAdmin, isAuto: false });
+      if (!result) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบกำหนดการที่ต้องการสั่งทำงาน' });
+        return;
+      }
+      const created = Array.isArray(result.created) ? result.created : [];
+      logSarabanAudit(res, 'SARABAN_RUN_SCHED_RESV', id, `สั่งจองเลขตามกำหนดการ "${result.schedule?.name || `#${id}`}" สำเร็จ ${created.length} เลข`);
+      res.json({ ok: true, success: true, data: result });
+    } catch (err) {
+      const status = err && typeof err.statusCode === 'number' ? err.statusCode : 400;
+      res.status(status).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถสั่งทำงานกำหนดการจองเลขได้' });
+    }
+  });
+
+  rootRouter.delete('/saraban/api/scheduled-reservations/:id', requireApiAuth, requireAnySarabanPerm(['saraban_reserve_numbers', 'saraban_manage_reservations'], 'ไม่มีสิทธิ์ลบกำหนดการจองเลขหนังสือ'), async (req, res) => {
+    try {
+      const id = Number(req.params.id || 0);
+      if (!Number.isFinite(id) || id <= 0) {
+        res.status(400).json({ ok: false, success: false, error: 'รหัสกำหนดการไม่ถูกต้อง' });
+        return;
+      }
+      const actor = String(res.locals.currentUser?.username || '');
+      const isAdmin = auth.hasPermission(res.locals.currentUser?.role, 'saraban_manage_reservations');
+      const ok = await db.deleteScheduledReservation(id, { actor, isAdmin });
+      if (!ok) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบกำหนดการที่ต้องการลบ' });
+        return;
+      }
+      logSarabanAudit(res, 'SARABAN_DELETE_SCHED_RESV', id, `ลบกำหนดการจองเลขอัตโนมัติ #${id}`);
+      res.json({ ok: true, success: true });
+    } catch (err) {
+      const status = err && typeof err.statusCode === 'number' ? err.statusCode : 400;
+      res.status(status).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถลบกำหนดการได้' });
+    }
   });
 
   // Workflow & SLA Template Rules CRUD
@@ -1100,9 +1254,36 @@ export function createModule(ctx, { Router }) {
     });
   }
 
+  // Background 24h scheduler for automated document number reservations (Asia/Bangkok)
+  let _schedTickRunning = false;
+  const _schedTimer = typeof db.runDueScheduledReservations === 'function'
+    ? setInterval(async () => {
+        if (_schedTickRunning) return;
+        _schedTickRunning = true;
+        try {
+          const ran = await db.runDueScheduledReservations(new Date());
+          if (Array.isArray(ran) && ran.length > 0) {
+            ran.forEach((r) => {
+              console.log(`[SarabanScheduler] Executed #${r.schedule?.id} "${r.schedule?.name}" -> reserved ${r.created?.length || 0} number(s)`);
+            });
+          }
+        } catch (err) {
+          console.warn('[SarabanScheduler] tick error:', err instanceof Error ? err.message : String(err));
+        } finally {
+          _schedTickRunning = false;
+        }
+      }, 30 * 1000)
+    : null;
+  if (_schedTimer && typeof _schedTimer.unref === 'function') {
+    _schedTimer.unref();
+  }
+
   return {
     router,
     rootRouter,
+    dispose: () => {
+      if (_schedTimer) clearInterval(_schedTimer);
+    },
     getCoreSummary: db.getSarabanCoreSummary,
     databaseHooks: {
       ensureSchema: db.ensureSarabanSchemaAfterInstall,
@@ -1110,6 +1291,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreSarabanDatabase,
       purgeDatabase: db.purgeSarabanDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'ระบบสารบรรณอิเล็กทรอนิกส์ v3.6.0 (Self-Contained) active (/edms)' }),
+    healthCheck: () => ({ ok: true, detail: 'ระบบสารบรรณอิเล็กทรอนิกส์ v3.7.0 (Self-Contained) active (/edms)' }),
   };
 }

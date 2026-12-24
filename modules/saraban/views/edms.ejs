@@ -1093,18 +1093,88 @@
   }
   .srb-resv-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.7rem;
     margin-bottom: 1rem;
   }
+  .srb-sched-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+  .srb-sched-card {
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface);
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    min-width: 0;
+    transition: border-color .15s ease;
+  }
+  .srb-sched-card:hover { border-color: var(--vc-border-hover); }
+  .srb-sched-card.is-paused { opacity: 0.76; background: var(--vc-surface-subtle); }
+  .srb-sched-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .srb-sched-title {
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: var(--vc-text-primary);
+    line-height: 1.35;
+    word-break: break-word;
+  }
+  .srb-sched-meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem 0.75rem;
+    font-size: 0.78rem;
+    color: var(--vc-text-secondary);
+    background: var(--vc-surface-subtle);
+    border: 1px solid var(--vc-border);
+    border-radius: 8px;
+    padding: 0.6rem 0.72rem;
+  }
+  .srb-sched-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-width: 0;
+  }
+  .srb-sched-meta-lbl {
+    font-size: 0.7rem;
+    color: var(--vc-text-muted);
+  }
+  .srb-sched-meta-val {
+    font-weight: 600;
+    color: var(--vc-text-primary);
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+  }
+  .srb-sched-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    padding-top: 0.35rem;
+    border-top: 1px dashed var(--vc-border);
+  }
   @media (max-width: 1120px) {
     .srb-wf-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .srb-resv-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .srb-resv-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .srb-sched-grid { grid-template-columns: 1fr; }
   }
   @media (max-width: 576px) {
     .srb-wf-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
     .srb-wf-kpi-grid > .srb-kpi-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .srb-resv-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.55rem; }
+    .srb-resv-kpi-grid > .srb-kpi-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .srb-sched-meta { grid-template-columns: 1fr; }
   }
   .srb-wf-card {
     border: 1px solid var(--vc-border);
@@ -1994,8 +2064,8 @@
           </div>
           <div class="col-6">
             <label class="form-label small fw-semibold" for="srbResvCount">จำนวนที่ต้องการจอง <span class="text-danger">*</span></label>
-            <input type="number" class="form-control form-control-sm" id="srbResvCount" min="1" max="50" value="1" required>
-            <div class="srb-field-note">จองได้ครั้งละ 1–50 เลข</div>
+            <input type="number" class="form-control form-control-sm" id="srbResvCount" min="1" max="500" value="1" required>
+            <div class="srb-field-note">จองได้ครั้งละ 1–500 เลข</div>
           </div>
           <div class="col-6 d-flex align-items-end">
             <label class="srb-circ-check w-100 justify-content-center" id="srbResvCircLabel" for="srbResvIsCircular">
@@ -2072,6 +2142,112 @@
   </div>
 </div>
 
+<!-- Scheduled Reservation Modal (Backup-style 24h Scheduler) -->
+<div class="modal fade" id="srbResvSchedModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="srbResvSchedForm">
+      <div class="modal-header align-items-start">
+        <div>
+          <h5 class="modal-title mb-0" id="srbResvSchedModalTitle"><i class="bi bi-clock-history me-1"></i>ตั้งเวลาจองเลขหนังสืออัตโนมัติ</h5>
+          <div class="srb-modal-sub">ระบบจะตรวจสอบและจองเลขให้อัตโนมัติตามวันและเวลา (เวลาประเทศไทย GMT+7)</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="srbSchedId" value="">
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label small fw-semibold" for="srbSchedName">ชื่อกำหนดการ <span class="text-danger">*</span></label>
+            <input type="text" class="form-control form-control-sm" id="srbSchedName" required maxlength="250" placeholder="เช่น จองเลขหนังสือส่งล่วงหน้าทุกเช้าวันทำการ">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold" for="srbSchedRuleSelect">กฎการรันเลขหนังสือ <span class="text-danger">*</span></label>
+            <select class="form-select form-select-sm" id="srbSchedRuleSelect" required></select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="srbSchedCount">จำนวนเลขที่ต้องการจองต่อรอบ <span class="text-danger">*</span></label>
+            <input type="number" class="form-control form-control-sm" id="srbSchedCount" min="1" max="500" value="5" required>
+            <div class="srb-field-note">กำหนดได้ 1–500 เลขต่อรอบ</div>
+          </div>
+          <div class="col-sm-6 d-flex align-items-end">
+            <label class="srb-circ-check w-100 justify-content-center" id="srbSchedCircLabel" for="srbSchedIsCircular">
+              <input type="checkbox" id="srbSchedIsCircular">
+              <span class="srb-circ-label">(ว.) หนังสือเวียน</span>
+            </label>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="srbSchedFreq">ความถี่</label>
+            <select class="form-select form-select-sm" id="srbSchedFreq">
+              <option value="daily">ทุกวัน (Daily)</option>
+              <option value="weekdays">วันทำการ (จันทร์-ศุกร์)</option>
+              <option value="weekends">วันหยุด (เสาร์-อาทิตย์)</option>
+              <option value="weekly">รายสัปดาห์ (เลือกวัน)</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="srbSchedHour">เวลาที่ทำงาน (24 ชม.)</label>
+            <div class="input-group input-group-sm">
+              <select class="form-select" id="srbSchedHour" aria-label="ชั่วโมง">
+                <% for (let h = 0; h < 24; h++) { const hh = String(h).padStart(2, '0'); %>
+                  <option value="<%= hh %>"><%= hh %></option>
+                <% } %>
+              </select>
+              <span class="input-group-text">:</span>
+              <select class="form-select" id="srbSchedMinute" aria-label="นาที">
+                <% for (let m = 0; m < 60; m++) { const mm = String(m).padStart(2, '0'); %>
+                  <option value="<%= mm %>"><%= mm %></option>
+                <% } %>
+              </select>
+              <span class="input-group-text">น.</span>
+            </div>
+          </div>
+          <div class="col-sm-6" id="srbSchedWeekdayWrap" style="display:none;">
+            <label class="form-label small fw-semibold" for="srbSchedWeekday">วันประจำสัปดาห์</label>
+            <select class="form-select form-select-sm" id="srbSchedWeekday">
+              <option value="0">วันอาทิตย์</option>
+              <option value="1">วันจันทร์</option>
+              <option value="2">วันอังคาร</option>
+              <option value="3">วันพุธ</option>
+              <option value="4">วันพฤหัสบดี</option>
+              <option value="5">วันศุกร์</option>
+              <option value="6">วันเสาร์</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="srbSchedExpiresInDays">อายุการจอง (วัน)</label>
+            <input type="number" class="form-control form-control-sm" id="srbSchedExpiresInDays" min="1" max="3650" placeholder="เว้นว่าง = ไม่หมดอายุ">
+            <div class="srb-field-note">นับจากวันที่ระบบจองให้</div>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="srbSchedDept">กลุ่มงาน / ฝ่าย</label>
+            <select class="form-select form-select-sm" id="srbSchedDept">
+              <option value="">— เลือกกลุ่มงาน / ฝ่าย —</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold" for="srbSchedFor">วัตถุประสงค์ / เรื่องที่จะใช้กับเลขที่จอง</label>
+            <input type="text" class="form-control form-control-sm" id="srbSchedFor" maxlength="1000" placeholder="เว้นว่างจะใช้ชื่อกำหนดการเป็นค่าเริ่มต้น">
+          </div>
+          <div class="col-12">
+            <label class="form-label small fw-semibold" for="srbSchedDesc">คำอธิบายเพิ่มเติม</label>
+            <input type="text" class="form-control form-control-sm" id="srbSchedDesc" maxlength="1000" placeholder="รายละเอียดของรอบการจองนี้...">
+          </div>
+          <div class="col-12">
+            <div class="form-check form-switch p-0 d-flex align-items-center justify-content-between">
+              <label class="form-check-label small fw-semibold" for="srbSchedEnabled">เปิดใช้งานกำหนดการนี้ทันที</label>
+              <input class="form-check-input ms-0" type="checkbox" id="srbSchedEnabled" checked style="width:40px;height:20px;">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="srb-btn-ghost" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="srb-btn-primary" id="srbSchedSubmitBtn"><i class="bi bi-check2-circle"></i> บันทึกกำหนดการ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <%- include('partials/dashboard_footer') %>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer crossorigin="anonymous"></script>
 <script>
@@ -2095,6 +2271,12 @@
     resvSearch: '',
     resvStatusFilter: '',
     resvRuleFilter: '',
+    resvSubTab: (function() {
+      try {
+        var sub = new URLSearchParams(window.location.search || '').get('sub');
+        return sub === 'schedules' ? 'schedules' : 'list';
+      } catch (e) { return 'list'; }
+    })(),
     settingsSubTab: (function() {
       try {
         var sub = new URLSearchParams(window.location.search || '').get('sub');
@@ -3798,9 +3980,22 @@
     return html + tblHtml + mobHtml + '</div>';
   }
 
+  function formatSchedFrequencyText(sched) {
+    var freq = String((sched && sched.scheduleType) || 'daily').toLowerCase();
+    var days = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+    if (freq === 'weekdays') return 'วันทำการ (จันทร์-ศุกร์)';
+    if (freq === 'weekends') return 'วันหยุด (เสาร์-อาทิตย์)';
+    if (freq === 'weekly') {
+      var wd = Number(sched && sched.weekday);
+      return 'รายสัปดาห์ (' + (days[Number.isFinite(wd) && wd >= 0 && wd <= 6 ? wd : 1]) + ')';
+    }
+    return 'ทุกวัน (Daily)';
+  }
+
   function renderReservations() {
     var perms = getPerms();
     var allResv = (state.workspace && state.workspace.reservedNumbers) || [];
+    var allScheds = (state.workspace && state.workspace.scheduledReservations) || [];
     var rules = (state.workspace && state.workspace.numberingRules) || [];
     var ruleMap = {};
     rules.forEach(function(r) { ruleMap[Number(r.id)] = r; });
@@ -3809,6 +4004,100 @@
     var usedCnt = allResv.filter(function(r) { return r.status === 'used'; }).length;
     var expiredCnt = allResv.filter(function(r) { return r.status === 'expired'; }).length;
     var cancelledCnt = allResv.filter(function(r) { return r.status === 'cancelled'; }).length;
+    var activeSchedCnt = allScheds.filter(function(s) { return Boolean(s.isActive); }).length;
+
+    var kpiHtml = '<div class="srb-resv-kpi-grid">' +
+      staticKpiCard(activeCnt, 'กำลังจอง (ข้ามตอนรันเลข)', 'bi-bookmark-check', 'is-info', activeCnt > 0 ? 'is-info' : '') +
+      staticKpiCard(usedCnt, 'ใช้งานออกหนังสือแล้ว', 'bi-check2-circle', 'is-success', usedCnt > 0 ? 'is-success' : '') +
+      staticKpiCard(expiredCnt, 'หมดอายุ', 'bi-hourglass-bottom', 'is-warning', expiredCnt > 0 ? 'is-warning' : '') +
+      staticKpiCard(cancelledCnt, 'ยกเลิก / คืนเลข', 'bi-arrow-counterclockwise', '', '') +
+      staticKpiCard(activeSchedCnt + '/' + allScheds.length, 'คิวจองอัตโนมัติ (เปิด/ทั้งหมด)', 'bi-clock-history', 'is-info', activeSchedCnt > 0 ? 'is-info' : '') +
+    '</div>';
+
+    var subTab = state.resvSubTab === 'schedules' ? 'schedules' : 'list';
+    var subtabsHtml = '<div class="srb-subtabs" role="tablist" aria-label="หมวดการจองเลขหนังสือ">' +
+      '<button type="button" role="tab" aria-selected="' + (subTab === 'list' ? 'true' : 'false') + '" class="srb-subtab-btn' + (subTab === 'list' ? ' active' : '') + '" data-act="resvSubTab" data-sub="list">' +
+        '<i class="bi bi-bookmark-check"></i> รายการจองเลขหนังสือ <span class="srb-subtab-count">' + allResv.length + '</span>' +
+      '</button>' +
+      '<button type="button" role="tab" aria-selected="' + (subTab === 'schedules' ? 'true' : 'false') + '" class="srb-subtab-btn' + (subTab === 'schedules' ? ' active' : '') + '" data-act="resvSubTab" data-sub="schedules">' +
+        '<i class="bi bi-clock-history"></i> ตั้งเวลาจองอัตโนมัติ (24 ชม.) <span class="srb-subtab-count">' + allScheds.length + '</span>' +
+      '</button>' +
+    '</div>';
+
+    if (subTab === 'schedules') {
+      var mySchedUser = String(state.currentUsername || '').trim();
+      var schedHtml = kpiHtml + subtabsHtml +
+        '<div class="srb-panel">' +
+          '<div class="srb-panel-head">' +
+            '<div>' +
+              '<h2 class="srb-panel-title"><i class="bi bi-clock-history"></i> ตั้งเวลาจองเลขหนังสืออัตโนมัติ 24 ชม. (' + allScheds.length + ')</h2>' +
+              '<p class="srb-panel-sub">กำหนดวัน เวลา และจำนวนเลขที่ต้องการจองต่อรอบเหมือนการตั้งเวลา Backup (ตรวจสอบอัตโนมัติทุกนาทีตามเวลาประเทศไทย)</p>' +
+            '</div>' +
+            (perms.reserveNumbers ? '<div class="srb-panel-head-actions"><button type="button" class="srb-btn-primary" data-act="newResvSched"><i class="bi bi-plus-lg"></i> เพิ่มกำหนดการจองอัตโนมัติ</button></div>' : '') +
+          '</div>';
+
+      if (allScheds.length === 0) {
+        schedHtml += '<div class="srb-empty"><i class="bi bi-clock"></i>ยังไม่มีกำหนดการจองเลขหนังสืออัตโนมัติ' +
+          (perms.reserveNumbers ? '<div class="mt-2"><button type="button" class="srb-btn-primary" data-act="newResvSched"><i class="bi bi-plus-lg"></i> สร้างกำหนดการแรก</button></div>' : '') +
+        '</div></div>';
+        return schedHtml;
+      }
+
+      schedHtml += '<div class="srb-sched-grid">';
+      allScheds.forEach(function(sc) {
+        var rule = ruleMap[Number(sc.ruleId)] || null;
+        var isOwner = mySchedUser && String(sc.reservedBy || '') === mySchedUser;
+        var canModify = perms.manageReservations || (perms.reserveNumbers && isOwner);
+        var freqText = formatSchedFrequencyText(sc);
+        var timeText = (sc.scheduledTime || '18:00') + ' น.';
+        var nextText = sc.isActive && sc.nextRunAt ? formatThaiDateTimeShort(sc.nextRunAt) : 'หยุดชั่วคราว';
+        var lastText = sc.lastRunAt ? formatThaiDateTimeShort(sc.lastRunAt) : 'ยังไม่เคยทำงาน';
+        var ruleLabel = rule ? (rule.ruleName || rule.docType) : (sc.docType || ('กฎ #' + (sc.ruleId || '—')));
+        var statusIsFail = String(sc.lastRunStatus || '').indexOf('ล้มเหลว') === 0;
+        var statusCls = !sc.lastRunStatus ? 'is-muted' : (statusIsFail ? 'is-danger' : 'is-success');
+
+        schedHtml += '<article class="srb-sched-card' + (sc.isActive ? '' : ' is-paused') + '">' +
+          '<div class="srb-sched-head">' +
+            '<div style="min-width:0;">' +
+              '<div class="srb-sched-title">' + esc(sc.name || '—') + '</div>' +
+              '<div class="d-flex flex-wrap gap-1 mt-1">' +
+                '<span class="srb-tag ' + (sc.isActive ? 'is-success' : 'is-muted') + '">' + (sc.isActive ? 'เปิดใช้งาน' : 'ปิดชั่วคราว') + '</span>' +
+                '<span class="srb-tag is-info">จองครั้งละ ' + esc(sc.count || 1) + ' เลข</span>' +
+                (sc.isCircular ? '<span class="srb-tag is-warning">(ว.) เวียน</span>' : '') +
+              '</div>' +
+            '</div>' +
+            (canModify ? '<div class="form-check form-switch m-0 flex-shrink-0" title="เปิด/ปิดกำหนดการ"><input class="form-check-input" type="checkbox" role="switch" data-act="toggleResvSched" data-id="' + esc(sc.id) + '"' + (sc.isActive ? ' checked' : '') + ' aria-label="เปิดหรือปิดกำหนดการ"></div>' : '') +
+          '</div>' +
+          '<div class="srb-sched-meta">' +
+            '<div class="srb-sched-meta-item"><span class="srb-sched-meta-lbl">กฎการรันเลข</span><span class="srb-sched-meta-val">' + esc(ruleLabel) + '</span></div>' +
+            '<div class="srb-sched-meta-item"><span class="srb-sched-meta-lbl">กำหนดเวลา</span><span class="srb-sched-meta-val">' + esc(freqText + ' · ' + timeText) + '</span></div>' +
+            '<div class="srb-sched-meta-item"><span class="srb-sched-meta-lbl">รอบถัดไป</span><span class="srb-sched-meta-val">' + esc(nextText) + '</span></div>' +
+            '<div class="srb-sched-meta-item"><span class="srb-sched-meta-lbl">ทำงานล่าสุด</span><span class="srb-sched-meta-val">' + esc(lastText) + '</span></div>' +
+          '</div>' +
+          (sc.reservedFor || sc.department || sc.description || sc.expiresInDays
+            ? '<div class="small text-secondary" style="line-height:1.45;">' +
+                (sc.department ? '<div><i class="bi bi-building me-1"></i>' + esc(sc.department) + '</div>' : '') +
+                (sc.reservedFor ? '<div><i class="bi bi-card-text me-1"></i>' + esc(sc.reservedFor) + '</div>' : '') +
+                (sc.expiresInDays ? '<div><i class="bi bi-hourglass-split me-1"></i>หมดอายุหลังจอง ' + esc(sc.expiresInDays) + ' วัน</div>' : '') +
+                (sc.description ? '<div class="text-muted">' + esc(sc.description) + '</div>' : '') +
+              '</div>'
+            : '') +
+          (sc.lastRunStatus ? '<div><span class="srb-tag ' + statusCls + '" style="white-space:normal;text-align:left;">' + esc(sc.lastRunStatus) + '</span></div>' : '') +
+          '<div class="srb-sched-foot">' +
+            '<span class="srb-doc-subnum" style="margin-top:0;">โดย ' + esc(sc.reservedBy || '—') + '</span>' +
+            (canModify
+              ? '<div class="d-flex align-items-center gap-1">' +
+                  '<button type="button" class="srb-btn-ghost py-1 px-2" style="font-size:0.75rem;" data-act="runResvSched" data-id="' + esc(sc.id) + '" title="สั่งจองเลขตามกำหนดการนี้ทันที"><i class="bi bi-play-fill"></i> จองตอนนี้</button>' +
+                  '<button type="button" class="srb-icon-btn" data-act="editResvSched" data-id="' + esc(sc.id) + '" title="แก้ไขกำหนดการ" aria-label="แก้ไขกำหนดการ"><i class="bi bi-pencil"></i></button>' +
+                  '<button type="button" class="srb-icon-btn is-danger" data-act="delResvSched" data-id="' + esc(sc.id) + '" title="ลบกำหนดการ" aria-label="ลบกำหนดการ"><i class="bi bi-trash3"></i></button>' +
+                '</div>'
+              : '') +
+          '</div>' +
+        '</article>';
+      });
+      schedHtml += '</div></div>';
+      return schedHtml;
+    }
 
     var q = String(state.resvSearch || '').trim().toLowerCase();
     var stFilter = String(state.resvStatusFilter || '').trim();
@@ -3824,25 +4113,23 @@
       return true;
     });
 
-    var kpiHtml = '<div class="srb-resv-kpi-grid">' +
-      staticKpiCard(activeCnt, 'กำลังจอง (ข้ามตอนรันเลข)', 'bi-bookmark-check', 'is-info', activeCnt > 0 ? 'is-info' : '') +
-      staticKpiCard(usedCnt, 'ใช้งานออกหนังสือแล้ว', 'bi-check2-circle', 'is-success', usedCnt > 0 ? 'is-success' : '') +
-      staticKpiCard(expiredCnt, 'หมดอายุ', 'bi-hourglass-bottom', 'is-warning', expiredCnt > 0 ? 'is-warning' : '') +
-      staticKpiCard(cancelledCnt, 'ยกเลิก / คืนเลข', 'bi-arrow-counterclockwise', '', '') +
-    '</div>';
-
     var ruleOpts = '<option value="">ทุกกฎการรันเลข</option>' + rules.map(function(r) {
       return '<option value="' + esc(r.id) + '"' + (String(r.id) === rFilter ? ' selected' : '') + '>' + esc(r.ruleName || r.docType) + '</option>';
     }).join('');
 
-    var html = kpiHtml +
+    var html = kpiHtml + subtabsHtml +
       '<div class="srb-panel">' +
         '<div class="srb-panel-head">' +
           '<div>' +
             '<h2 class="srb-panel-title"><i class="bi bi-bookmark-check"></i> รายการจองเลขหนังสือ (' + filtered.length + ')</h2>' +
             '<p class="srb-panel-sub">ระบบจะข้ามเลขที่มีสถานะกำลังจองอัตโนมัติ และนำเลขกลับมาใช้ใหม่ทันทีหากยกเลิกหรือหมดอายุ</p>' +
           '</div>' +
-          (perms.reserveNumbers ? '<div class="srb-panel-head-actions"><button type="button" class="srb-btn-primary" data-act="newResv"><i class="bi bi-plus-lg"></i> จองเลขหนังสือ</button></div>' : '') +
+          (perms.reserveNumbers
+            ? '<div class="srb-panel-head-actions d-flex gap-2 flex-wrap">' +
+                '<button type="button" class="srb-btn-ghost" data-act="newResvSched"><i class="bi bi-clock-history"></i> ตั้งเวลาจองอัตโนมัติ</button>' +
+                '<button type="button" class="srb-btn-primary" data-act="newResv"><i class="bi bi-plus-lg"></i> จองเลขหนังสือ</button>' +
+              '</div>'
+            : '') +
         '</div>' +
         '<div class="srb-toolbar">' +
           '<input type="search" class="form-control form-control-sm srb-search-input" id="srbResvSearchInput" placeholder="ค้นหาเลขที่, ผู้จอง, เรื่อง..." value="' + esc(state.resvSearch) + '">' +
@@ -5283,6 +5570,96 @@
         if (drs.ok) { await refreshWorkspace(); toast('ลบประวัติการจองแล้ว', 'success'); }
         else toast(drsj.error || 'ไม่สามารถลบประวัติได้', 'danger');
       });
+    } else if (act === 'resvSubTab') {
+      var nextResvSub = btn.getAttribute('data-sub') === 'schedules' ? 'schedules' : 'list';
+      state.resvSubTab = nextResvSub;
+      try {
+        var ru = new URL(window.location.href);
+        ru.searchParams.set('tab', 'reservations');
+        ru.searchParams.set('sub', nextResvSub);
+        window.history.replaceState({}, '', ru.pathname + ru.search);
+      } catch (err) {}
+      render();
+    } else if (act === 'newResvSched') {
+      if (!perms.reserveNumbers) { toast('คุณไม่มีสิทธิ์ตั้งเวลาจองเลขหนังสือ', 'danger'); return; }
+      openResvSchedModal(null);
+    } else if (act === 'editResvSched') {
+      if (!perms.reserveNumbers && !perms.manageReservations) { toast('คุณไม่มีสิทธิ์แก้ไขกำหนดการจองเลข', 'danger'); return; }
+      var editSid = Number(btn.getAttribute('data-id'));
+      var scEdit = ((state.workspace && state.workspace.scheduledReservations) || []).find(function(x) { return Number(x.id) === editSid; });
+      if (!scEdit) return;
+      if (!perms.manageReservations && scEdit.reservedBy && state.currentUsername && scEdit.reservedBy !== state.currentUsername) {
+        toast('คุณสามารถแก้ไขเฉพาะกำหนดการของคุณเองได้', 'danger'); return;
+      }
+      openResvSchedModal(scEdit);
+    } else if (act === 'runResvSched') {
+      if (!perms.reserveNumbers && !perms.manageReservations) { toast('คุณไม่มีสิทธิ์สั่งจองเลขตามกำหนดการ', 'danger'); return; }
+      var runSid = Number(btn.getAttribute('data-id'));
+      var scRun = ((state.workspace && state.workspace.scheduledReservations) || []).find(function(x) { return Number(x.id) === runSid; });
+      if (!scRun) return;
+      if (!perms.manageReservations && scRun.reservedBy && state.currentUsername && scRun.reservedBy !== state.currentUsername) {
+        toast('คุณสามารถสั่งทำงานเฉพาะกำหนดการของคุณเองได้', 'danger'); return;
+      }
+      askConfirm('สั่งจองเลขตามกำหนดการทันที', 'ต้องการจองเลขหนังสือจำนวน ' + (scRun.count || 1) + ' เลขตามกำหนดการ "' + (scRun.name || '') + '" ตอนนี้หรือไม่?', async function() {
+        var rr = await fetch('/saraban/api/scheduled-reservations/' + encodeURIComponent(runSid) + '/run', { method: 'POST', credentials: 'same-origin' });
+        var rj = await rr.json().catch(function() { return {}; });
+        if (!rr.ok) { toast(rj.error || 'สั่งทำงานกำหนดการไม่สำเร็จ', 'danger'); return; }
+        await refreshWorkspace();
+        var createdItems = (rj.data && Array.isArray(rj.data.created)) ? rj.data.created : [];
+        if (createdItems.length > 1) {
+          toast('จองเลขตามกำหนดการเรียบร้อย ' + createdItems.length + ' เลข (' + createdItems[0].numberString + ' – ' + createdItems[createdItems.length - 1].numberString + ')', 'success');
+        } else if (createdItems.length === 1) {
+          toast('จองเลขเรียบร้อย: ' + createdItems[0].numberString, 'success');
+        } else {
+          toast('ดำเนินการตามกำหนดการเรียบร้อย', 'success');
+        }
+      });
+    } else if (act === 'delResvSched') {
+      if (!perms.reserveNumbers && !perms.manageReservations) { toast('คุณไม่มีสิทธิ์ลบกำหนดการจองเลข', 'danger'); return; }
+      var delSid = Number(btn.getAttribute('data-id'));
+      var scDel = ((state.workspace && state.workspace.scheduledReservations) || []).find(function(x) { return Number(x.id) === delSid; });
+      if (!scDel) return;
+      if (!perms.manageReservations && scDel.reservedBy && state.currentUsername && scDel.reservedBy !== state.currentUsername) {
+        toast('คุณสามารถลบเฉพาะกำหนดการของคุณเองได้', 'danger'); return;
+      }
+      askConfirm('ลบกำหนดการจองอัตโนมัติ', 'ต้องการลบกำหนดการ "' + (scDel.name || '') + '" หรือไม่?', async function() {
+        var dr = await fetch('/saraban/api/scheduled-reservations/' + encodeURIComponent(delSid), { method: 'DELETE', credentials: 'same-origin' });
+        var dj = await dr.json().catch(function() { return {}; });
+        if (dr.ok) { await refreshWorkspace(); toast('ลบกำหนดการแล้ว', 'success'); }
+        else toast(dj.error || 'ไม่สามารถลบกำหนดการได้', 'danger');
+      });
+    }
+  });
+
+  document.addEventListener('change', async function(e) {
+    var tgt = e.target && e.target.closest ? e.target.closest('[data-act="toggleResvSched"]') : null;
+    if (!tgt) return;
+    var perms = getPerms();
+    if (!perms.reserveNumbers && !perms.manageReservations) {
+      tgt.checked = !tgt.checked;
+      toast('คุณไม่มีสิทธิ์เปลี่ยนสถานะกำหนดการ', 'danger');
+      return;
+    }
+    var sid = Number(tgt.getAttribute('data-id'));
+    var enabled = Boolean(tgt.checked);
+    try {
+      var tr = await fetch('/saraban/api/scheduled-reservations/' + encodeURIComponent(sid) + '/toggle', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isActive: enabled })
+      });
+      var tj = await tr.json().catch(function() { return {}; });
+      if (!tr.ok) {
+        tgt.checked = !enabled;
+        toast(tj.error || 'เปลี่ยนสถานะไม่สำเร็จ', 'danger');
+        return;
+      }
+      await refreshWorkspace();
+      toast(enabled ? 'เปิดใช้งานกำหนดการแล้ว' : 'ปิดใช้งานกำหนดการชั่วคราวแล้ว', 'success');
+    } catch (err) {
+      tgt.checked = !enabled;
+      toast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'danger');
     }
   });
 
@@ -5827,7 +6204,7 @@
     var rule = rules.find(function(r) { return String(r.id) === String(ruleSel.value); }) || null;
     if (circLbl) circLbl.classList.toggle('is-checked', Boolean(circChk && circChk.checked));
     if (!rule) { pvEl.textContent = '—'; if (skipEl) skipEl.classList.add('d-none'); return; }
-    var cnt = Math.max(1, Math.min(50, Math.floor(Number((countEl && countEl.value) || 1))));
+    var cnt = Math.max(1, Math.min(500, Math.floor(Number((countEl && countEl.value) || 1))));
     var extra = {};
     var previews = [];
     var skippedSet = {};
@@ -5961,6 +6338,118 @@
     await refreshWorkspace();
     toast('อัปเดตข้อมูลการจองเลขแล้ว', 'success');
   });
+
+  function toggleResvSchedWeekday() {
+    var freqEl = document.getElementById('srbSchedFreq');
+    var wrapEl = document.getElementById('srbSchedWeekdayWrap');
+    if (wrapEl && freqEl) {
+      wrapEl.style.display = freqEl.value === 'weekly' ? '' : 'none';
+    }
+  }
+
+  function openResvSchedModal(sched) {
+    var rules = ((state.workspace && state.workspace.numberingRules) || []).filter(isRuleActive);
+    if (rules.length === 0) {
+      toast('ยังไม่มีกฎการรันเลขหนังสือที่เปิดใช้งาน', 'warning');
+      return;
+    }
+    var ruleSel = document.getElementById('srbSchedRuleSelect');
+    ruleSel.innerHTML = rules.map(function(r) {
+      return '<option value="' + esc(r.id) + '">' + esc(r.ruleName || r.docType) + ' (' + esc(r.docType) + ')</option>';
+    }).join('');
+    var isEdit = Boolean(sched && sched.id);
+    document.getElementById('srbResvSchedModalTitle').innerHTML = isEdit
+      ? '<i class="bi bi-pencil-square me-1"></i>แก้ไขกำหนดการจองเลขอัตโนมัติ'
+      : '<i class="bi bi-clock-history me-1"></i>ตั้งเวลาจองเลขหนังสืออัตโนมัติ';
+    document.getElementById('srbSchedId').value = isEdit ? String(sched.id) : '';
+    document.getElementById('srbSchedName').value = isEdit ? (sched.name || '') : '';
+    if (isEdit && sched.ruleId) {
+      ruleSel.value = String(sched.ruleId);
+    }
+    document.getElementById('srbSchedCount').value = String(isEdit ? (sched.count || 1) : 5);
+    var circChk = document.getElementById('srbSchedIsCircular');
+    circChk.checked = Boolean(isEdit && sched.isCircular);
+    var circLbl = document.getElementById('srbSchedCircLabel');
+    if (circLbl) circLbl.classList.toggle('is-checked', circChk.checked);
+    document.getElementById('srbSchedFreq').value = isEdit ? (sched.scheduleType || 'daily') : 'weekdays';
+    var timeParts = String((isEdit && sched.scheduledTime) ? sched.scheduledTime : '08:30').split(':');
+    document.getElementById('srbSchedHour').value = String(timeParts[0] || '08').padStart(2, '0');
+    document.getElementById('srbSchedMinute').value = String(timeParts[1] || '30').padStart(2, '0');
+    document.getElementById('srbSchedWeekday').value = String(isEdit && sched.weekday != null ? sched.weekday : 1);
+    document.getElementById('srbSchedExpiresInDays').value = isEdit && sched.expiresInDays ? String(sched.expiresInDays) : '';
+    populateResvDeptSelect('srbSchedDept', isEdit ? (sched.department || '') : '');
+    document.getElementById('srbSchedFor').value = isEdit ? (sched.reservedFor || '') : '';
+    document.getElementById('srbSchedDesc').value = isEdit ? (sched.description || '') : '';
+    document.getElementById('srbSchedEnabled').checked = isEdit ? Boolean(sched.isActive) : true;
+    toggleResvSchedWeekday();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('srbResvSchedModal')).show();
+  }
+
+  var _schedFreqEl = document.getElementById('srbSchedFreq');
+  if (_schedFreqEl) _schedFreqEl.addEventListener('change', toggleResvSchedWeekday);
+  var _schedCircEl = document.getElementById('srbSchedIsCircular');
+  if (_schedCircEl) {
+    _schedCircEl.addEventListener('change', function() {
+      var lbl = document.getElementById('srbSchedCircLabel');
+      if (lbl) lbl.classList.toggle('is-checked', Boolean(_schedCircEl.checked));
+    });
+  }
+
+  var _schedForm = document.getElementById('srbResvSchedForm');
+  if (_schedForm) {
+    _schedForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var perms = getPerms();
+      if (!perms.reserveNumbers && !perms.manageReservations) {
+        toast('คุณไม่มีสิทธิ์บันทึกกำหนดการจองเลขหนังสือ', 'danger');
+        return;
+      }
+      var sid = String(document.getElementById('srbSchedId').value || '').trim();
+      var isEdit = Boolean(sid);
+      var countNum = Number(document.getElementById('srbSchedCount').value || 1);
+      if (!Number.isFinite(countNum) || countNum < 1 || countNum > 500) {
+        toast('จำนวนเลขที่ต้องการจองต้องอยู่ระหว่าง 1 ถึง 500 เลข', 'warning');
+        return;
+      }
+      var freq = document.getElementById('srbSchedFreq').value || 'daily';
+      var hh = document.getElementById('srbSchedHour').value || '08';
+      var mm = document.getElementById('srbSchedMinute').value || '30';
+      var expDaysRaw = String(document.getElementById('srbSchedExpiresInDays').value || '').trim();
+      var payload = {
+        name: String(document.getElementById('srbSchedName').value || '').trim(),
+        ruleId: Number(document.getElementById('srbSchedRuleSelect').value || 0),
+        count: Math.floor(countNum),
+        isCircular: Boolean(document.getElementById('srbSchedIsCircular').checked),
+        scheduleType: freq,
+        weekday: freq === 'weekly' ? Number(document.getElementById('srbSchedWeekday').value || 1) : null,
+        scheduledTime: hh + ':' + mm,
+        expiresInDays: expDaysRaw ? Number(expDaysRaw) : null,
+        department: document.getElementById('srbSchedDept').value || '',
+        reservedFor: String(document.getElementById('srbSchedFor').value || '').trim(),
+        description: String(document.getElementById('srbSchedDesc').value || '').trim(),
+        isActive: Boolean(document.getElementById('srbSchedEnabled').checked)
+      };
+      var url = isEdit ? ('/saraban/api/scheduled-reservations/' + encodeURIComponent(sid)) : '/saraban/api/scheduled-reservations';
+      var method = isEdit ? 'PUT' : 'POST';
+      try {
+        var res = await fetch(url, {
+          method: method,
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        var j = await res.json().catch(function() { return {}; });
+        if (!res.ok) { toast(j.error || 'บันทึกกำหนดการไม่สำเร็จ', 'danger'); return; }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('srbResvSchedModal')).hide();
+        state.tab = 'reservations';
+        state.resvSubTab = 'schedules';
+        await refreshWorkspace();
+        toast(isEdit ? 'อัปเดตกำหนดการจองอัตโนมัติแล้ว' : 'สร้างกำหนดการจองอัตโนมัติแล้ว', 'success');
+      } catch (err) {
+        toast('เกิดข้อผิดพลาดในการเชื่อมต่อ', 'danger');
+      }
+    });
+  }
 
   window.addEventListener('saraban:setTab', function(e) {
     if (e && e.detail && e.detail.tab) {

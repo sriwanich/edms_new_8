@@ -2,8 +2,8 @@
   "id": "schedule",
   "name": "ระบบปฏิทินและนัดหมายงาน",
   "shortName": "ปฏิทินนัดหมาย",
-  "version": "3.1.0",
-  "description": "ตารางวาระงานผู้บริหาร (เปิดเป็น Public ที่ /schedule และ /m_schedule) การ์ดภารกิจ จอ Live Board รายงานราชการ สถานะปฏิบัติราชการ วันหยุด และแจ้งเตือน LINE พร้อมฐานข้อมูลและ RBAC ในโมดูล",
+  "version": "3.2.0",
+  "description": "ตารางวาระงานผู้บริหาร (เปิดเป็น Public ที่ /schedule และ /m_schedule) การ์ดภารกิจ จอ Live Board รายงานราชการ สถานะปฏิบัติราชการ วันหยุด ตั้งค่าโมดูลแบบแบ่งแท็บหมวดหมู่ Google Calendar และแจ้งเตือน LINE พร้อมฐานข้อมูลและ RBAC ในโมดูล",
   "author": "EDMS Core",
   "icon": "bi-calendar3",
   "category": "ปฏิทินและนัดหมาย",
@@ -44,6 +44,11 @@
       "label": "จอ Live Board",
       "path": "/shows",
       "icon": "bi-tv"
+    },
+    {
+      "label": "ตั้งค่าระบบปฏิทิน",
+      "path": "/schedule-settings",
+      "icon": "bi-gear-fill"
     }
   ],
   "permissions": [
@@ -425,6 +430,20 @@
       "scope": "/categories",
       "riskLevel": "standard",
       "defaults": { "admin": true, "editor": false, "user": false }
+    },
+    {
+      "key": "schedule_manage_settings",
+      "type": "page",
+      "moduleId": "schedule_settings",
+      "category": "การตั้งค่าระบบปฏิทินและนัดหมายงาน",
+      "categoryIcon": "bi-sliders",
+      "label": "ตั้งค่าระบบปฏิทินและนัดหมายงาน (ทั่วไป, Calendar, LINE, วันหยุด)",
+      "description": "เข้าใช้งานหน้าตั้งค่าเฉพาะโมดูลปฏิทินและนัดหมายงาน ปรับค่าทั่วไป รายงาน Google Calendar LINE OA/Bot Flex Template วันหยุดราชการ และข้อมูลพื้นฐาน",
+      "routes": ["/schedule-settings", "/m_schedule_settings"],
+      "scope": "/schedule-settings, /m_schedule_settings, /api/schedule/settings/*, /api/schedule/holidays/*",
+      "riskLevel": "critical",
+      "sensitive": true,
+      "defaults": { "admin": true, "editor": false, "user": false }
     }
   ],
   "database": {
@@ -452,7 +471,8 @@
       "line_discovered_targets",
       "compact_custom_tasks",
       "compact_event_additions",
-      "user_notification_states"
+      "user_notification_states",
+      "schedule_settings"
     ],
     "attachmentsDir": "uploads/events"
   }

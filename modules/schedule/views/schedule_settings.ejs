@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตั้งค่าระบบปฏิทินและนัดหมายงาน — <%= typeof siteBrand !== 'undefined' ? siteBrand.title : 'EDMS' %></title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="/theme.js"></script>
+<script type="module" src="/device-switch.js?v=20261218" data-page-mode="<%= (typeof isMobile !== 'undefined' && isMobile) ? 'mobile' : 'desktop' %>" crossorigin="anonymous"></script>
+<%- include('partials/dashboard_styles') %>
+<style>
+  body.sched-settings-page {
+    --ss-bg: #f5f7fb;
+    --ss-card: #ffffff;
+    --ss-elevated: #f8fafc;
+    --ss-subtle: #f1f5f9;
+    --ss-border: #e2e8f0;
+    --ss-border-strong: #cbd5e1;
+    --ss-text: #0f172a;
+    --ss-text-2: #334155;
+    --ss-muted: #64748b;
+    --ss-accent: #2563eb;
+    --ss-accent-soft: #eff6ff;
+    --ss-accent-border: #bfdbfe;
+    --ss-ok: #059669;
+    --ss-ok-soft: #ecfdf5;
+    --ss-warn: #d97706;
+    --ss-warn-soft: #fffbeb;
+    --ss-danger: #dc2626;
+    --ss-danger-soft: #fef2f2;
+    --ss-radius: 14px;
+    background: var(--ss-bg);
+    color: var(--ss-text);
+  }
+  [data-theme="dark"] body.sched-settings-page {
+    --ss-bg: #0b1120;
+    --ss-card: #111827;
+    --ss-elevated: #1e293b;
+    --ss-subtle: #1e293b;
+    --ss-border: #1f2937;
+    --ss-border-strong: #334155;
+    --ss-text: #f1f5f9;
+    --ss-text-2: #cbd5e1;
+    --ss-muted: #94a3b8;
+    --ss-accent: #3b82f6;
+    --ss-accent-soft: rgba(59, 130, 246, 0.14);
+    --ss-accent-border: rgba(59, 130, 246, 0.35);
+    --ss-ok: #10b981;
+    --ss-ok-soft: rgba(16, 185, 129, 0.14);
+    --ss-warn: #f59e0b;
+    --ss-warn-soft: rgba(245, 158, 11, 0.14);
+    --ss-danger: #ef4444;
+    --ss-danger-soft: rgba(239, 68, 68, 0.14);
+  }
+
+  .ss-shell {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ss-hero {
+    background: var(--ss-card);
+    border: 1px solid var(--ss-border);
+    border-radius: var(--ss-radius);
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .ss-hero-title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--ss-text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ss-hero-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--ss-accent-soft);
+    border: 1px solid var(--ss-accent-border);
+    color: var(--ss-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+  }
+  .ss-hero-sub {
+    margin: 4px 0 0;
+    font-size: 0.86rem;
+    color: var(--ss-muted);
+  }
+  .ss-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+  }
+  .ss-kpi {
+    background: var(--ss-card);
+    border: 1px solid var(--ss-border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: border-color .15s ease, transform .15s ease;
+    text-align: left;
+  }
+  .ss-kpi:hover {
+    border-color: var(--ss-accent);
+    transform: translateY(-1px);
+  }
+  .ss-kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .ss-kpi-label {
+    font-size: 0.74rem;
+    color: var(--ss-muted);
+    font-weight: 500;
+  }
+  .ss-kpi-val {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ss-text);
+    line-height: 1.25;
+  }
+  .ss-workspace {
+    background: var(--ss-card);
+    border: 1px solid var(--ss-border);
+    border-radius: var(--ss-radius);
+    overflow: hidden;
+  }
+  .ss-tabs-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--ss-border);
+    background: var(--ss-elevated);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ss-tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ss-text-2);
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all .15s ease;
+  }
+  .ss-tab-btn:hover {
+    background: var(--ss-subtle);
+    color: var(--ss-text);
+  }
+  .ss-tab-btn.active {
+    background: var(--ss-card);
+    border-color: var(--ss-border-strong);
+    color: var(--ss-accent);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  }
+  .ss-tab-count {
+    font-size: 0.7rem;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ss-subtle);
+    color: var(--ss-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .ss-tab-btn.active .ss-tab-count {
+    background: var(--ss-accent-soft);
+    color: var(--ss-accent);
+  }
+  .ss-pane {
+    display: none;
+    padding: 20px;
+  }
+  .ss-pane.active {
+    display: block;
+  }
+  .ss-section {
+    background: var(--ss-card);
+    border: 1px solid var(--ss-border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .ss-section:last-child {
+    margin-bottom: 0;
+  }
+  .ss-section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ss-border);
+  }
+  .ss-section-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ss-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ss-section-sub {
+    margin: 3px 0 0;
+    font-size: 0.8rem;
+    color: var(--ss-muted);
+  }
+  .ss-form-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ss-text-2);
+    margin-bottom: 4px;
+    display: block;
+  }
+  .ss-form-help {
+    font-size: 0.74rem;
+    color: var(--ss-muted);
+    margin-top: 3px;
+  }
+  .ss-copy-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ss-border);
+    background: var(--ss-elevated);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--ss-text);
+    word-break: break-all;
+  }
+  .ss-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .ss-kv {
+    padding: 12px 14px;
+    border: 1px solid var(--ss-border);
+    border-radius: 10px;
+    background: var(--ss-elevated);
+  }
+  .ss-kv-label {
+    display: block;
+    font-size: 0.74rem;
+    color: var(--ss-muted);
+    margin-bottom: 3px;
+  }
+  .ss-kv-val {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--ss-text);
+  }
+  .ss-switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--ss-border);
+    background: var(--ss-elevated);
+  }
+  .ss-switch-row .form-check-input {
+    width: 2.6rem;
+    height: 1.35rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .ss-master-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .ss-master-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--ss-border);
+    background: var(--ss-elevated);
+    text-decoration: none;
+    color: inherit;
+    transition: all .15s ease;
+  }
+  .ss-master-card:hover {
+    border-color: var(--ss-accent);
+    background: var(--ss-card);
+    color: inherit;
+    transform: translateY(-1px);
+  }
+  .ss-master-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ss-master-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+  }
+  .ss-master-count {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ss-text);
+  }
+  .ss-target-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--ss-border);
+    background: var(--ss-elevated);
+    font-size: 0.78rem;
+  }
+  .ss-subtabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .ss-subtab-btn {
+    border: 1px solid var(--ss-border);
+    background: var(--ss-elevated);
+    color: var(--ss-text-2);
+    border-radius: 9px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ss-subtab-btn.active {
+    background: var(--ss-accent);
+    border-color: var(--ss-accent);
+    color: #fff;
+  }
+  .ss-line-subpane {
+    display: none;
+  }
+  .ss-line-subpane.active {
+    display: block;
+  }
+  [data-theme="dark"] body.sched-settings-page .form-control,
+  [data-theme="dark"] body.sched-settings-page .form-select {
+    background-color: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+  }
+  [data-theme="dark"] body.sched-settings-page .table {
+    color: #e2e8f0;
+    border-color: #1f2937;
+  }
+  [data-theme="dark"] body.sched-settings-page .table > :not(caption) > * > * {
+    background-color: transparent;
+    border-bottom-color: #1f2937;
+    color: #e2e8f0;
+  }
+  [data-theme="dark"] body.sched-settings-page .modal-content {
+    background: #111827;
+    color: #f1f5f9;
+    border-color: #334155;
+  }
+  [data-theme="dark"] body.sched-settings-page .btn-close {
+    filter: invert(1);
+  }
+  .ss-color-input {
+    width: 44px;
+    height: 34px;
+    padding: 2px;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body class="sched-settings-page">
+<%
+  const _ss = (typeof scheduleSettings !== 'undefined' && scheduleSettings) ? scheduleSettings : {};
+  const _iset = (typeof settings !== 'undefined' && settings) ? settings : {};
+  const _gcal = (typeof gcalSyncStatus !== 'undefined' && gcalSyncStatus) ? gcalSyncStatus : {};
+  const _line = (typeof lineStatus !== 'undefined' && lineStatus) ? lineStatus : {};
+  const _bot = (typeof lineBotDiagnostics !== 'undefined' && lineBotDiagnostics) ? lineBotDiagnostics : {};
+  const _flex = (typeof flexConfig !== 'undefined' && flexConfig) ? flexConfig : {};
+  const _reply = (typeof replyConfig !== 'undefined' && replyConfig) ? replyConfig : {};
+  const _schedules = Array.isArray(lineSchedules) ? lineSchedules : [];
+  const _logs = Array.isArray(lineLogs) ? lineLogs : [];
+  const _targets = Array.isArray(discoveredTargets) ? discoveredTargets : [];
+  const _holidays = Array.isArray(holidays) ? holidays : [];
+  const _holidayYears = Array.isArray(holidayYears) ? holidayYears : [];
+  const _bundleYears = Array.isArray(availableBundleYears) ? availableBundleYears : [];
+  const _mc = (typeof masterCounts !== 'undefined' && masterCounts) ? masterCounts : {};
+  const _activeTab = (typeof initialTab !== 'undefined' && initialTab) ? initialTab : 'general';
+%>
+
+<%- include('partials/dashboard_header', {
+  activeNav: 'schedule_settings',
+  activeSubsystem: 'schedule',
+  showNotificationBtn: true
+}) %>
+
+<main class="ss-shell">
+  <!-- Hero Header -->
+  <section class="ss-hero">
+    <div class="d-flex align-items-center gap-3">
+      <div class="ss-hero-icon"><i class="bi bi-sliders2"></i></div>
+      <div>
+        <h1 class="ss-hero-title">ตั้งค่าระบบปฏิทินและนัดหมายงาน</h1>
+        <p class="ss-hero-sub">ศูนย์รวมการกำหนดค่าทั้งหมดของโมดูลปฏิทินและนัดหมายงาน (v3.2.0) แบ่งตามหมวดหมู่ชัดเจน</p>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      <a href="<%= isMobile ? '/m_schedule' : '/schedule' %>" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-calendar-week me-1"></i>กลับไปตารางวาระงาน
+      </a>
+      <% if (typeof canManageIntegrations !== 'undefined' && canManageIntegrations) { %>
+      <a href="/integrations" class="btn btn-outline-primary btn-sm">
+        <i class="bi bi-broadcast-pin me-1"></i>การเชื่อมต่อระบบกลาง (OAuth / Drive)
+      </a>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Quick KPI Cards -->
+  <section class="ss-kpi-strip">
+    <button type="button" class="ss-kpi" onclick="switchScheduleTab('general')">
+      <div class="ss-kpi-icon" style="background:var(--ss-accent-soft);color:var(--ss-accent);"><i class="bi bi-file-earmark-text"></i></div>
+      <div>
+        <div class="ss-kpi-label">รายงานย่อเริ่มต้น</div>
+        <div class="ss-kpi-val"><%= _ss.default_compact_days || 7 %> วัน</div>
+      </div>
+    </button>
+    <button type="button" class="ss-kpi" onclick="switchScheduleTab('calendar')">
+      <div class="ss-kpi-icon" style="background:var(--ss-ok-soft);color:var(--ss-ok);"><i class="bi bi-calendar2-check-fill"></i></div>
+      <div>
+        <div class="ss-kpi-label">Google Calendar</div>
+        <div class="ss-kpi-val"><%= _gcal.configured ? (_iset.gcal_feed_enabled ? 'ซิงค์อัตโนมัติ' : 'ปิดชั่วคราว') : 'รอตั้งค่า' %></div>
+      </div>
+    </button>
+    <button type="button" class="ss-kpi" onclick="switchScheduleTab('line')">
+      <div class="ss-kpi-icon" style="background:var(--ss-ok-soft);color:var(--ss-ok);"><i class="bi bi-chat-dots-fill"></i></div>
+      <div>
+        <div class="ss-kpi-label">คิวแจ้งเตือน LINE</div>
+        <div class="ss-kpi-val"><%= _schedules.filter(function(s){ return s.enabled; }).length %> / <%= _schedules.length %> คิว</div>
+      </div>
+    </button>
+    <button type="button" class="ss-kpi" onclick="switchScheduleTab('holidays')">
+      <div class="ss-kpi-icon" style="background:var(--ss-warn-soft);color:var(--ss-warn);"><i class="bi bi-calendar-heart-fill"></i></div>
+      <div>
+        <div class="ss-kpi-label">วันหยุดราชการ</div>
+        <div class="ss-kpi-val" id="kpiHolidayCount"><%= _holidays.length %> วัน</div>
+      </div>
+    </button>
+    <button type="button" class="ss-kpi" onclick="switchScheduleTab('master')">
+      <div class="ss-kpi-icon" style="background:var(--ss-accent-soft);color:var(--ss-accent);"><i class="bi bi-database-fill-gear"></i></div>
+      <div>
+        <div class="ss-kpi-label">วาระงานทั้งหมด</div>
+        <div class="ss-kpi-val"><%= _mc.activeEvents || 0 %> รายการ</div>
+      </div>
+    </button>
+  </section>
+
+  <!-- Main Categorized Tabs Workspace -->
+  <section class="ss-workspace">
+    <nav class="ss-tabs-bar" role="tablist" aria-label="หมวดหมู่ตั้งค่าระบบปฏิทินและนัดหมายงาน">
+      <button type="button" class="ss-tab-btn <%= _activeTab === 'general' ? 'active' : '' %>" data-tab="general" onclick="switchScheduleTab('general')">
+        <i class="bi bi-sliders"></i> ทั่วไปและรายงาน
+      </button>
+      <button type="button" class="ss-tab-btn <%= _activeTab === 'calendar' ? 'active' : '' %>" data-tab="calendar" onclick="switchScheduleTab('calendar')">
+        <i class="bi bi-calendar2-check-fill"></i> Google Calendar
+      </button>
+      <button type="button" class="ss-tab-btn <%= _activeTab === 'line' ? 'active' : '' %>" data-tab="line" onclick="switchScheduleTab('line')">
+        <i class="bi bi-robot"></i> LINE แจ้งเตือน &amp; บอท
+        <span class="ss-tab-count"><%= _schedules.length %></span>
+      </button>
+      <button type="button" class="ss-tab-btn <%= _activeTab === 'holidays' ? 'active' : '' %>" data-tab="holidays" onclick="switchScheduleTab('holidays')">
+        <i class="bi bi-calendar-heart"></i> วันหยุดราชการ
+        <span class="ss-tab-count" id="tabHolidayCount"><%= _holidays.length %></span>
+      </button>
+      <button type="button" class="ss-tab-btn <%= _activeTab === 'master' ? 'active' : '' %>" data-tab="master" onclick="switchScheduleTab('master')">
+        <i class="bi bi-tags-fill"></i> ข้อมูลพื้นฐานวาระงาน
+      </button>
+    </nav>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TAB 1: ทั่วไปและรายงาน                                      -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="ss-pane <%= _activeTab === 'general' ? 'active' : '' %>" id="pane-general">
+      <form id="generalSettingsForm" onsubmit="saveGeneralSettings(event)">
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-file-earmark-richtext text-primary"></i> ค่าเริ่มต้นรายงานราชการและการแสดงผล</h2>
+              <p class="ss-section-sub">กำหนดค่าชื่อผู้บริหารเริ่มต้น จำนวนวันในรายงานย่อ และรูปแบบการเปิดรายงานประจำ</p>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="ss-form-label" for="ssExecName">ชื่อผู้บริหารเริ่มต้นในรายงาน</label>
+              <input type="text" class="form-control form-control-sm" id="ssExecName" name="default_executive_name" value="<%= _ss.default_executive_name || 'นายวิชิต สุทธโส' %>" maxlength="120" required>
+              <div class="ss-form-help">แสดงอัตโนมัติในช่องผู้บริหารของหน้ารายงาน <code>/report</code></div>
+            </div>
+            <div class="col-md-3">
+              <label class="ss-form-label" for="ssCompactDays">จำนวนวันเริ่มต้นรายงานย่อ</label>
+              <input type="number" class="form-control form-control-sm" id="ssCompactDays" name="default_compact_days" min="1" max="30" value="<%= _ss.default_compact_days || 7 %>" required>
+              <div class="ss-form-help">1 – 30 วัน (ค่ามาตรฐาน 7 วัน)</div>
+            </div>
+            <div class="col-md-3">
+              <label class="ss-form-label" for="ssReportFormat">รูปแบบรายงานเริ่มต้น</label>
+              <select class="form-select form-select-sm" id="ssReportFormat" name="default_report_format">
+                <option value="standard" <%= _ss.default_report_format !== 'compact' ? 'selected' : '' %>>รายงานเต็ม (A4)</option>
+                <option value="compact" <%= _ss.default_report_format === 'compact' ? 'selected' : '' %>>รายงานย่อ (Compact)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="ss-form-label" for="ssDefaultDuration">ระยะเวลานัดหมายเริ่มต้น (นาที)</label>
+              <input type="number" class="form-control form-control-sm" id="ssDefaultDuration" name="default_event_duration_minutes" min="15" max="480" step="15" value="<%= _ss.default_event_duration_minutes || 60 %>">
+              <div class="ss-form-help">ใช้คำนวณเวลาชนเมื่อไม่ได้ระบุเวลาสิ้นสุด</div>
+            </div>
+            <div class="col-md-4">
+              <label class="ss-form-label" for="ssLiveRefresh">รีเฟรชจอ Live Board อัตโนมัติ (วินาที)</label>
+              <input type="number" class="form-control form-control-sm" id="ssLiveRefresh" name="live_board_refresh_seconds" min="10" max="600" value="<%= _ss.live_board_refresh_seconds || 60 %>">
+              <div class="ss-form-help">10 – 600 วินาที สำหรับหน้า <code>/shows</code></div>
+            </div>
+            <div class="col-md-4">
+              <label class="ss-form-label" for="ssTimezone">เขตเวลา (Timezone)</label>
+              <input type="text" class="form-control form-control-sm font-monospace" id="ssTimezone" name="timezone" value="<%= _ss.timezone || 'Asia/Bangkok' %>" maxlength="64">
+              <div class="ss-form-help">แนะนำ <code>Asia/Bangkok</code></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-calendar-event text-primary"></i> iCal Feed (.ics) และการตรวจสอบเงื่อนไข</h2>
+              <p class="ss-section-sub">จัดการการเปิดให้แอปปฏิทินภายนอกสมัครรับข้อมูล และการตรวจจับเวลานัดหมายซ้อนทับ</p>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="ss-form-label" for="ssIcsTitle">ชื่อปฏิทินในไฟล์ iCal (.ics)</label>
+              <input type="text" class="form-control form-control-sm" id="ssIcsTitle" name="ics_calendar_title" value="<%= _ss.ics_calendar_title || 'ปฏิทินวาระงานผู้บริหาร' %>" maxlength="120">
+            </div>
+            <div class="col-md-6">
+              <label class="ss-form-label">ลิงก์สมัครรับปฏิทิน (iCal Feed URL)</label>
+              <div class="ss-copy-box">
+                <span class="flex-grow-1"><%= icsFeedUrl %></span>
+                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyText(<%= JSON.stringify(icsFeedUrl) %>, 'iCal Feed URL')">
+                  <i class="bi bi-clipboard"></i>
+                </button>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="ss-switch-row">
+                <div>
+                  <div class="fw-semibold small">เปิดให้เข้าถึง iCal Feed (.ics)</div>
+                  <div class="text-muted" style="font-size:0.72rem;">อนุญาต Apple/Outlook/Google Subscribe</div>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" name="ics_feed_enabled" value="true" <%= _ss.ics_feed_enabled !== false ? 'checked' : '' %>>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="ss-switch-row">
+                <div>
+                  <div class="fw-semibold small">ตรวจจับนัดหมายเวลาซ้อนทับ</div>
+                  <div class="text-muted" style="font-size:0.72rem;">แจ้งเตือนอัตโนมัติในหน้าเพิ่ม/แก้ไขวาระ</div>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" name="conflict_check_enabled" value="true" <%= _ss.conflict_check_enabled !== false ? 'checked' : '' %>>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="ss-switch-row">
+                <div>
+                  <div class="fw-semibold small">แสดงวันหยุดราชการในหน้าสาธารณะ</div>
+                  <div class="text-muted" style="font-size:0.72rem;">ไฮไลต์วันหยุดในปฏิทินและตารางวาระ</div>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" name="public_show_holidays" value="true" <%= _ss.public_show_holidays !== false ? 'checked' : '' %>>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end pt-3 mt-3 border-top">
+            <button type="submit" class="btn btn-primary btn-sm px-4">
+              <i class="bi bi-save2 me-1"></i>บันทึกการตั้งค่าทั่วไปและรายงาน
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TAB 2: Google Calendar                                     -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="ss-pane <%= _activeTab === 'calendar' ? 'active' : '' %>" id="pane-calendar">
+      <div class="ss-section">
+        <div class="ss-section-head">
+          <div>
+            <h2 class="ss-section-title"><i class="bi bi-google text-primary"></i> สถานะการซิงค์ Google Calendar</h2>
+            <p class="ss-section-sub">เชื่อมต่อแบบสองทางพร้อมป้องกันรายการซ้ำอัตโนมัติ (OAuth Client Keys ตั้งค่าที่ระบบกลาง)</p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="testGcalApi(this)">
+              <i class="bi bi-check2-circle me-1"></i>ทดสอบการเชื่อมต่อ
+            </button>
+            <% if (typeof canManageIntegrations !== 'undefined' && canManageIntegrations) { %>
+            <a href="/auth/google" class="btn btn-warning btn-sm">
+              <i class="bi bi-arrow-clockwise me-1"></i>ต่ออายุ Google OAuth
+            </a>
+            <% } %>
+          </div>
+        </div>
+        <div class="ss-kv-grid mb-3">
+          <div class="ss-kv">
+            <span class="ss-kv-label">สถานะ API</span>
+            <span class="ss-kv-val <%= _gcal.configured ? 'text-success' : 'text-warning' %>" id="gcalStateText">
+              <%= _gcal.configured ? 'พร้อมใช้งาน' : 'รอตั้งค่า Client Secrets' %>
+            </span>
+          </div>
+          <div class="ss-kv">
+            <span class="ss-kv-label">วาระที่ซิงค์แล้ว</span>
+            <span class="ss-kv-val font-monospace" id="gcalSyncedText"><%= _gcal.syncedEventsCount || 0 %> / <%= _gcal.totalEvents || 0 %></span>
+          </div>
+          <div class="ss-kv">
+            <span class="ss-kv-label">รหัสปฏิทินปลายทาง</span>
+            <span class="ss-kv-val font-monospace" id="gcalIdDisplay"><%= _iset.gcal_calendar_id || 'primary' %></span>
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-primary btn-sm" onclick="syncAllGcal(this)">
+            <i class="bi bi-cloud-arrow-up-fill me-1"></i>ซิงค์วาระงานทั้งหมดทันที
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" onclick="restoreDeletedGcal(this)">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>ตรวจสอบและเรียกคืนวาระที่หายไป
+          </button>
+        </div>
+      </div>
+
+      <div class="ss-section">
+        <div class="ss-section-head">
+          <div>
+            <h2 class="ss-section-title"><i class="bi bi-sliders text-primary"></i> พารามิเตอร์การซิงค์ Google Calendar</h2>
+            <p class="ss-section-sub">กำหนดปฏิทินปลายทาง อีเมลผู้เข้าร่วมถาวร และเปิด/ปิดการซิงค์อัตโนมัติ</p>
+          </div>
+        </div>
+        <form id="calendarSettingsForm" onsubmit="saveCalendarSettings(event)">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="ss-form-label" for="gcalCalendarId">Calendar ID ปลายทาง</label>
+              <input type="text" class="form-control form-control-sm font-monospace" id="gcalCalendarId" name="gcal_calendar_id" value="<%= _iset.gcal_calendar_id || 'primary' %>" placeholder="primary หรือ xxx@group.calendar.google.com">
+              <div class="ss-form-help">ใส่ <code>primary</code> หากต้องการใช้ปฏิทินหลัก</div>
+            </div>
+            <div class="col-md-6">
+              <label class="ss-form-label" for="gcalMandatory">อีเมลผู้เข้าร่วมถาวร (Mandatory Attendee)</label>
+              <input type="email" class="form-control form-control-sm" id="gcalMandatory" name="gcal_mandatory_attendee" value="<%= _iset.gcal_mandatory_attendee || '' %>" placeholder="office@example.go.th (เว้นว่างได้)">
+              <div class="ss-form-help">เชิญอัตโนมัติในทุกนัดหมายที่สร้างขึ้น</div>
+            </div>
+            <div class="col-12">
+              <div class="ss-switch-row">
+                <div>
+                  <div class="fw-semibold small">เปิด Real-time Sync ขึ้น Google Calendar อัตโนมัติ</div>
+                  <div class="text-muted" style="font-size:0.72rem;">ซิงค์ทันทีเมื่อมีการเพิ่ม แก้ไข หรือลบวาระงาน</div>
+                </div>
+                <div class="form-check form-switch m-0">
+                  <input class="form-check-input" type="checkbox" name="gcal_feed_enabled" value="true" <%= _iset.gcal_feed_enabled ? 'checked' : '' %>>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end pt-3 mt-3 border-top">
+            <button type="submit" class="btn btn-primary btn-sm px-4">
+              <i class="bi bi-save2 me-1"></i>บันทึกการตั้งค่า Google Calendar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TAB 3: LINE แจ้งเตือน & บอท                                 -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="ss-pane <%= _activeTab === 'line' ? 'active' : '' %>" id="pane-line">
+      <div class="ss-subtabs" role="tablist">
+        <button type="button" class="ss-subtab-btn active" data-line-tab="notify" onclick="switchLineSubTab('notify')"><i class="bi bi-alarm me-1"></i>ตั้งเวลา &amp; ปลายทาง</button>
+        <button type="button" class="ss-subtab-btn" data-line-tab="reply" onclick="switchLineSubTab('reply')"><i class="bi bi-reply-all me-1"></i>ตอบกลับอัตโนมัติ (Bot)</button>
+        <button type="button" class="ss-subtab-btn" data-line-tab="flex" onclick="switchLineSubTab('flex')"><i class="bi bi-palette me-1"></i>รูปแบบ Flex Message</button>
+        <button type="button" class="ss-subtab-btn" data-line-tab="logs" onclick="switchLineSubTab('logs')"><i class="bi bi-journal-text me-1"></i>ประวัติการส่ง (<%= _logs.length %>)</button>
+      </div>
+
+      <!-- LINE Sub-tab 1: Notify & Schedules -->
+      <div class="ss-line-subpane active" id="line-sub-notify">
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-link-45deg text-success"></i> LINE Webhook &amp; สถานะบัญชีบอท</h2>
+              <p class="ss-section-sub">นำ Webhook URL ไปตั้งค่าใน LINE Developers Console &gt; Messaging API</p>
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="checkLineBot(this)">
+              <i class="bi bi-arrow-repeat me-1"></i>ตรวจสอบบอท &amp; โควตา
+            </button>
+          </div>
+          <div class="ss-copy-box mb-3">
+            <span class="flex-grow-1"><%= webhookUrl %></span>
+            <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyText(<%= JSON.stringify(webhookUrl) %>, 'LINE Webhook URL')">
+              <i class="bi bi-clipboard"></i>
+            </button>
+          </div>
+          <div class="ss-kv-grid">
+            <div class="ss-kv">
+              <span class="ss-kv-label">สถานะ Token</span>
+              <span class="ss-kv-val <%= _line.hasAccessToken ? 'text-success' : 'text-warning' %>"><%= _line.hasAccessToken ? 'กำหนดค่าแล้ว' : 'ยังไม่ระบุในระบบกลาง' %></span>
+            </div>
+            <div class="ss-kv">
+              <span class="ss-kv-label">ชื่อบัญชี OA</span>
+              <span class="ss-kv-val" id="lineBotNameVal"><%= _bot.displayName || (_bot.profile && _bot.profile.displayName) || '-' %></span>
+            </div>
+            <div class="ss-kv">
+              <span class="ss-kv-label">โควตาข้อความเดือนนี้</span>
+              <span class="ss-kv-val font-monospace" id="lineBotQuotaVal"><%= (_bot.quota && typeof _bot.quota.used === 'number') ? (_bot.quota.used + ' / ' + (_bot.quota.limit || 'ไม่จำกัด')) : '-' %></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-alarm-fill text-success"></i> ค่าเริ่มต้นการแจ้งเตือนสรุปงาน 24 ชม.</h2>
+              <p class="ss-section-sub">กำหนด Target ID หลัก เวลาส่งเริ่มต้น และสวิตช์การทำงานของ Daemon</p>
+            </div>
+          </div>
+          <form id="lineSettingsForm" onsubmit="saveLineSettings(event)">
+            <div class="row g-3">
+              <div class="col-md-5">
+                <label class="ss-form-label" for="lineDefaultTarget">รหัสปลายทางหลัก (Group ID / User ID)</label>
+                <input type="text" class="form-control form-control-sm font-monospace" id="lineDefaultTarget" name="line_default_target" value="<%= _iset.line_default_target || '' %>" placeholder="Cxxxxxxxx หรือ Uxxxxxxxx">
+              </div>
+              <div class="col-md-3">
+                <label class="ss-form-label" for="lineScheduledTime">เวลาส่งประจำวัน</label>
+                <input type="time" class="form-control form-control-sm font-monospace" id="lineScheduledTime" name="line_scheduled_time" value="<%= _iset.line_scheduled_time || '08:00' %>">
+              </div>
+              <div class="col-md-4 d-flex align-items-end">
+                <button type="button" class="btn btn-outline-success btn-sm w-100" onclick="previewLineDigest('today')">
+                  <i class="bi bi-eye me-1"></i>จำลองข้อความสรุปวันนี้ (Dry-Run)
+                </button>
+              </div>
+              <div class="col-md-4">
+                <div class="ss-switch-row">
+                  <span class="small fw-semibold">เปิด Daemon ตั้งเวลา 24 ชม.</span>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" name="line_scheduled_notify_enabled" value="true" <%= _iset.line_scheduled_notify_enabled ? 'checked' : '' %>>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="ss-switch-row">
+                  <span class="small fw-semibold">ส่งสรุปวาระ "วันนี้"</span>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" name="line_notify_today" value="true" <%= _iset.line_notify_today ? 'checked' : '' %>>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="ss-switch-row">
+                  <span class="small fw-semibold">ส่งสรุปวาระ "พรุ่งนี้"</span>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" name="line_notify_tomorrow" value="true" <%= _iset.line_notify_tomorrow ? 'checked' : '' %>>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end pt-3 mt-3 border-top">
+              <button type="submit" class="btn btn-success btn-sm px-4">
+                <i class="bi bi-save2 me-1"></i>บันทึกการตั้งค่า LINE
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-clock-history text-primary"></i> คิวตั้งเวลาส่งสรุปงานอัตโนมัติ (<%= _schedules.length %> รายการ)</h2>
+              <p class="ss-section-sub">จัดการหลายช่วงเวลาและหลายกลุ่มปลายทางได้อิสระ</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="openScheduleModal()">
+              <i class="bi bi-plus-lg me-1"></i>เพิ่มคิวตั้งเวลา
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0" id="lineSchedulesTable">
+              <thead>
+                <tr>
+                  <th>ชื่อคิว</th>
+                  <th>เวลา</th>
+                  <th>ขอบเขต</th>
+                  <th>ความถี่</th>
+                  <th>ปลายทาง</th>
+                  <th>สถานะ</th>
+                  <th class="text-end">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="lineSchedulesTbody">
+                <% if (_schedules.length === 0) { %>
+                <tr><td colspan="7" class="text-center text-muted py-3 small">ยังไม่มีคิวตั้งเวลาส่งสรุปงาน</td></tr>
+                <% } %>
+                <% _schedules.forEach(function(sc) { %>
+                <tr data-id="<%= sc.id %>">
+                  <td class="fw-semibold"><%= sc.name %></td>
+                  <td class="font-monospace"><%= sc.time %></td>
+                  <td><%= sc.scope %></td>
+                  <td><%= sc.frequency %></td>
+                  <td class="font-monospace small"><%= sc.target_id || '(ค่าหลัก)' %></td>
+                  <td>
+                    <span class="badge <%= sc.enabled ? 'bg-success' : 'bg-secondary' %>"><%= sc.enabled ? 'เปิด' : 'พัก' %></span>
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="previewLineQueue(<%= sc.id %>)" title="จำลอง"><i class="bi bi-eye"></i></button>
+                    <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" onclick="toggleLineQueue(<%= sc.id %>)" title="เปิด/ปิด"><i class="bi bi-power"></i></button>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteLineQueue(<%= sc.id %>)" title="ลบ"><i class="bi bi-trash"></i></button>
+                  </td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-upc-scan text-primary"></i> รหัสกลุ่ม/ผู้ใช้ที่ตรวจพบจาก Webhook (<%= _targets.length %>)</h2>
+              <p class="ss-section-sub">คลิก "ตั้งเป็นค่าหลัก" เพื่อใช้งานเป็นปลายทางเริ่มต้นทันที</p>
+            </div>
+            <% if (_targets.length > 0) { %>
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="clearDiscoveredTargets()">
+              <i class="bi bi-trash3 me-1"></i>ล้างรายการ
+            </button>
+            <% } %>
+          </div>
+          <% if (_targets.length === 0) { %>
+            <div class="text-muted small">ยังไม่มีรหัสปลายทางที่ตรวจพบจาก Webhook</div>
+          <% } else { %>
+            <div class="d-flex flex-wrap gap-2">
+              <% _targets.forEach(function(t) { %>
+              <div class="ss-target-chip">
+                <i class="bi bi-<%= t.source_type === 'group' ? 'people-fill' : 'person-fill' %> text-success"></i>
+                <span class="font-monospace fw-bold"><%= t.target_id %></span>
+                <span class="text-muted">(<%= t.display_name || t.source_type %>)</span>
+                <button type="button" class="btn btn-link btn-sm p-0 ms-1" data-tid="<%= t.target_id %>" onclick="setDefaultTarget(this.getAttribute('data-tid'))">ตั้งเป็นค่าหลัก</button>
+              </div>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- LINE Sub-tab 2: Auto-Reply Bot -->
+      <div class="ss-line-subpane" id="line-sub-reply">
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-reply-all-fill text-success"></i> ตั้งค่าบอทตอบกลับข้อความอัตโนมัติ (LINE Reply)</h2>
+              <p class="ss-section-sub">กำหนดรูปแบบการตอบกลับ เปิด/ปิดในแชทส่วนตัวหรือกลุ่ม และข้อความกรณีไม่พบคำสั่ง</p>
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetReplyConfig()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>คืนค่าเริ่มต้น
+            </button>
+          </div>
+          <form id="lineReplyForm" onsubmit="saveReplyConfig(event)">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="ss-switch-row">
+                  <span class="small fw-semibold">เปิดใช้งาน Auto-Reply</span>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" name="enabled" <%= _reply.enabled ? 'checked' : '' %>>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="ss-switch-row">
+                  <span class="small fw-semibold">ตอบในแชทส่วนตัว (1:1)</span>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" name="reply_in_private" <%= _reply.reply_in_private !== false ? 'checked' : '' %>>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="ss-switch-row">
+                  <span class="small fw-semibold">ตอบในกลุ่มแชท (Group)</span>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" name="reply_in_groups" <%= _reply.reply_in_groups !== false ? 'checked' : '' %>>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="ss-form-label">รูปแบบข้อความตอบกลับ</label>
+                <select class="form-select form-select-sm" name="reply_format">
+                  <option value="flex" <%= _reply.reply_format === 'flex' ? 'selected' : '' %>>Flex Message (การ์ดสวยงาม)</option>
+                  <option value="text" <%= _reply.reply_format !== 'flex' ? 'selected' : '' %>>ข้อความธรรมดา (Text)</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="ss-form-label">ข้อความนำหน้า (Header Prefix)</label>
+                <input type="text" class="form-control form-control-sm" name="header_prefix" value="<%= _reply.header_prefix || '' %>">
+              </div>
+              <div class="col-md-4">
+                <label class="ss-form-label">ข้อความท้าย (Footer Note)</label>
+                <input type="text" class="form-control form-control-sm" name="footer_note" value="<%= _reply.footer_note || '' %>">
+              </div>
+              <div class="col-md-4">
+                <div class="ss-switch-row h-100">
+                  <span class="small fw-semibold">ตอบเมื่อไม่ตรงคำสั่ง (Fallback)</span>
+                  <div class="form-check form-switch m-0">
+                    <input class="form-check-input" type="checkbox" name="fallback_enabled" <%= _reply.fallback_enabled ? 'checked' : '' %>>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-8">
+                <label class="ss-form-label">ข้อความ Fallback</label>
+                <input type="text" class="form-control form-control-sm" name="fallback_message" value="<%= _reply.fallback_message || '' %>">
+              </div>
+            </div>
+            <div class="d-flex justify-content-end pt-3 mt-3 border-top">
+              <button type="submit" class="btn btn-success btn-sm px-4">
+                <i class="bi bi-save2 me-1"></i>บันทึกการตั้งค่า Auto-Reply
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div class="ss-section">
+          <h2 class="ss-section-title mb-2"><i class="bi bi-terminal text-primary"></i> ทดลองจำลองคำสั่งตอบกลับ (Dry-Run Simulator)</h2>
+          <div class="input-group input-group-sm mb-2">
+            <input type="text" class="form-control" id="simReplyInput" placeholder="พิมพ์ข้อความทดสอบ เช่น วันนี้, พรุ่งนี้, สัปดาห์นี้, id, help">
+            <button type="button" class="btn btn-primary" onclick="simulateReply()">ทดสอบ</button>
+          </div>
+          <pre id="simReplyResult" class="p-3 rounded small mb-0 d-none" style="background:var(--ss-elevated);border:1px solid var(--ss-border);max-height:260px;overflow:auto;"></pre>
+        </div>
+      </div>
+
+      <!-- LINE Sub-tab 3: Flex Theme -->
+      <div class="ss-line-subpane" id="line-sub-flex">
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-palette-fill text-primary"></i> ปรับแต่งธีมการ์ด LINE Flex Message</h2>
+              <p class="ss-section-sub">กำหนดสีหัวการ์ด สีปุ่ม ข้อความ และจำนวนวาระงานสูงสุดต่อการ์ด</p>
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetFlexConfig()">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>คืนค่าเริ่มต้น
+            </button>
+          </div>
+          <form id="lineFlexForm" onsubmit="saveFlexConfig(event)">
+            <div class="row g-3">
+              <div class="col-6 col-md-3">
+                <label class="ss-form-label">สีพื้นหลังหัวการ์ด</label>
+                <input type="color" class="form-control ss-color-input" name="header_bg" value="<%= _flex.header_bg || '#1e3a8a' %>">
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="ss-form-label">สีข้อความหัวการ์ด</label>
+                <input type="color" class="form-control ss-color-input" name="header_text_color" value="<%= _flex.header_text_color || '#ffffff' %>">
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="ss-form-label">สีปุ่มด้านล่าง</label>
+                <input type="color" class="form-control ss-color-input" name="button_bg" value="<%= _flex.button_bg || '#2563eb' %>">
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="ss-form-label">สีข้อความปุ่ม</label>
+                <input type="color" class="form-control ss-color-input" name="button_text_color" value="<%= _flex.button_text_color || '#ffffff' %>">
+              </div>
+              <div class="col-md-4">
+                <label class="ss-form-label">ขนาดการ์ด (Bubble Size)</label>
+                <select class="form-select form-select-sm" name="bubble_size">
+                  <option value="kilo" <%= _flex.bubble_size === 'kilo' ? 'selected' : '' %>>Kilo (กะทัดรัด)</option>
+                  <option value="mega" <%= (_flex.bubble_size === 'mega' || !_flex.bubble_size) ? 'selected' : '' %>>Mega (มาตรฐาน)</option>
+                  <option value="giga" <%= _flex.bubble_size === 'giga' ? 'selected' : '' %>>Giga (ใหญ่พิเศษ)</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="ss-form-label">จำนวนรายการสูงสุด/การ์ด</label>
+                <input type="number" class="form-control form-control-sm" name="max_events" min="1" max="20" value="<%= _flex.max_events || 8 %>">
+              </div>
+              <div class="col-md-4">
+                <label class="ss-form-label">ข้อความปุ่มเปิดดูรายละเอียด</label>
+                <input type="text" class="form-control form-control-sm" name="button_label" value="<%= _flex.button_label || 'เปิดดูตารางวาระงาน' %>">
+              </div>
+              <div class="col-md-6">
+                <label class="ss-form-label">คำนำหน้าหัวการ์ด</label>
+                <input type="text" class="form-control form-control-sm" name="header_title_prefix" value="<%= _flex.header_title_prefix || '' %>">
+              </div>
+              <div class="col-md-6">
+                <label class="ss-form-label">ลิงก์ปุ่ม (URL แบบ https://)</label>
+                <input type="url" class="form-control form-control-sm" name="button_url" value="<%= _flex.button_url || '' %>" placeholder="เว้นว่างเพื่อใช้ URL ระบบอัตโนมัติ">
+              </div>
+              <div class="col-12">
+                <label class="ss-form-label">หมายเหตุท้ายการ์ด</label>
+                <input type="text" class="form-control form-control-sm" name="footer_note" value="<%= _flex.footer_note || '' %>">
+              </div>
+              <div class="col-12 d-flex flex-wrap gap-3 pt-1">
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="show_time" <%= _flex.show_time !== false ? 'checked' : '' %>> <span class="form-check-label small">แสดงเวลา</span></label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="show_location" <%= _flex.show_location !== false ? 'checked' : '' %>> <span class="form-check-label small">แสดงสถานที่</span></label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="show_chairman" <%= _flex.show_chairman !== false ? 'checked' : '' %>> <span class="form-check-label small">แสดงประธาน</span></label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="show_dress" <%= _flex.show_dress !== false ? 'checked' : '' %>> <span class="form-check-label small">แสดงการแต่งกาย</span></label>
+                <label class="form-check"><input class="form-check-input" type="checkbox" name="show_footer_button" <%= _flex.show_footer_button !== false ? 'checked' : '' %>> <span class="form-check-label small">แสดงปุ่มท้ายการ์ด</span></label>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end pt-3 mt-3 border-top">
+              <button type="submit" class="btn btn-primary btn-sm px-4">
+                <i class="bi bi-save2 me-1"></i>บันทึกรูปแบบ Flex Message
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- LINE Sub-tab 4: Logs -->
+      <div class="ss-line-subpane" id="line-sub-logs">
+        <div class="ss-section">
+          <div class="ss-section-head">
+            <div>
+              <h2 class="ss-section-title"><i class="bi bi-journal-text text-primary"></i> ประวัติการส่งข้อความ LINE ล่าสุด</h2>
+              <p class="ss-section-sub">แสดงสูงสุด 50 รายการล่าสุด</p>
+            </div>
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="clearLineLogs()">
+              <i class="bi bi-trash3 me-1"></i>ล้างประวัติ
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>เวลา</th>
+                  <th>โหมด</th>
+                  <th>เรื่อง</th>
+                  <th>ปลายทาง</th>
+                  <th>สถานะ</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (_logs.length === 0) { %>
+                <tr><td colspan="5" class="text-center text-muted py-3 small">ยังไม่มีประวัติการส่งข้อความ LINE</td></tr>
+                <% } %>
+                <% _logs.forEach(function(lg) { %>
+                <tr>
+                  <td class="small font-monospace text-nowrap"><%= lg.created_at || '-' %></td>
+                  <td><span class="badge bg-secondary"><%= lg.mode || '-' %></span></td>
+                  <td class="small"><%= lg.event_title || '-' %></td>
+                  <td class="small font-monospace"><%= lg.target_id || '-' %></td>
+                  <td>
+                    <span class="badge <%= lg.status === 'sent' ? 'bg-success' : (lg.status === 'failed' ? 'bg-danger' : 'bg-warning text-dark') %>">
+                      <%= lg.status || '-' %>
+                    </span>
+                  </td>
+                </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TAB 4: วันหยุดราชการ                                       -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="ss-pane <%= _activeTab === 'holidays' ? 'active' : '' %>" id="pane-holidays">
+      <div class="ss-section">
+        <div class="ss-section-head">
+          <div>
+            <h2 class="ss-section-title"><i class="bi bi-plus-circle text-primary"></i> เพิ่มหรือแก้ไขวันหยุดราชการ</h2>
+            <p class="ss-section-sub">ข้อมูลนี้จะถูกนำไปแสดงบนปฏิทินรายเดือน หน้าวาระงาน และแจ้งเตือนเมื่อจองงานตรงวันหยุด</p>
+          </div>
+          <div class="d-flex gap-2 flex-wrap">
+            <% _bundleYears.forEach(function(yr) { %>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="importDefaultHolidays('<%= yr %>', this)">
+              <i class="bi bi-cloud-download me-1"></i>นำเข้าวันหยุดมาตรฐาน <%= yr %>
+            </button>
+            <% }); %>
+          </div>
+        </div>
+        <form id="holidayForm" onsubmit="saveHoliday(event)">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="ss-form-label" for="holDate">วันที่</label>
+              <input type="date" class="form-control form-control-sm" id="holDate" required>
+            </div>
+            <div class="col-md-5">
+              <label class="ss-form-label" for="holName">ชื่อวันหยุด</label>
+              <input type="text" class="form-control form-control-sm" id="holName" placeholder="เช่น วันสงกรานต์" maxlength="200" required>
+            </div>
+            <div class="col-md-2">
+              <label class="ss-form-label" for="holType">ประเภท</label>
+              <select class="form-select form-select-sm" id="holType">
+                <option value="public">วันหยุดราชการ</option>
+                <option value="special">วันหยุดพิเศษ</option>
+                <option value="observance">วันสำคัญ</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-save2 me-1"></i>บันทึกวันหยุด
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="ss-section">
+        <div class="ss-section-head">
+          <div>
+            <h2 class="ss-section-title"><i class="bi bi-calendar-heart text-danger"></i> รายการวันหยุดทั้งหมด</h2>
+          </div>
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <select class="form-select form-select-sm" id="holYearFilter" style="width:auto;" onchange="renderHolidaysTable()">
+              <option value="">ทุกปี</option>
+              <% _holidayYears.forEach(function(yr) { %>
+              <option value="<%= yr %>">ปี <%= yr %> (พ.ศ. <%= Number(yr) + 543 %>)</option>
+              <% }); %>
+            </select>
+            <input type="search" class="form-control form-control-sm" id="holSearchInput" style="width:200px;" placeholder="ค้นหาชื่อวันหยุด..." oninput="renderHolidaysTable()">
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>วันที่ (ค.ศ.)</th>
+                <th>วันที่ (ไทย)</th>
+                <th>ชื่อวันหยุด</th>
+                <th>ประเภท</th>
+                <th class="text-end">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="holidaysTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <!-- TAB 5: ข้อมูลพื้นฐานวาระงาน                                -->
+    <!-- ══════════════════════════════════════════════════════════ -->
+    <div class="ss-pane <%= _activeTab === 'master' ? 'active' : '' %>" id="pane-master">
+      <div class="ss-section">
+        <div class="ss-section-head">
+          <div>
+            <h2 class="ss-section-title"><i class="bi bi-database-fill-gear text-primary"></i> จัดการข้อมูลพื้นฐานของระบบปฏิทินและนัดหมายงาน</h2>
+            <p class="ss-section-sub">เลือกหมวดหมู่เพื่อเพิ่ม แก้ไข หรือลบตัวเลือกที่ใช้ร่วมกันในแบบฟอร์มวาระงาน</p>
+          </div>
+        </div>
+        <div class="ss-master-grid">
+          <a href="/categories" class="ss-master-card">
+            <div class="ss-master-top">
+              <div class="ss-master-icon" style="background:rgba(244,63,94,.12);color:#e11d48;"><i class="bi bi-tags-fill"></i></div>
+              <span class="ss-master-count"><%= _mc.categories || 0 %></span>
+            </div>
+            <div class="fw-bold">ประเภทภารกิจและวาระงาน</div>
+            <div class="small text-muted">จัดการหมวดหมู่ สีประจำประเภท และไอคอนแสดงผล</div>
+          </a>
+          <a href="/chairman" class="ss-master-card">
+            <div class="ss-master-top">
+              <div class="ss-master-icon" style="background:rgba(20,184,166,.12);color:#0d9488;"><i class="bi bi-person-square"></i></div>
+              <span class="ss-master-count"><%= _mc.chairmans || 0 %></span>
+            </div>
+            <div class="fw-bold">รายชื่อประธานในพิธี</div>
+            <div class="small text-muted">ทำเนียบประธานและผู้แทนประจำงานพิธีการ</div>
+          </a>
+          <a href="/dress" class="ss-master-card">
+            <div class="ss-master-top">
+              <div class="ss-master-icon" style="background:rgba(245,158,11,.14);color:#d97706;"><i class="bi bi-person-lines-fill"></i></div>
+              <span class="ss-master-count"><%= _mc.dresses || 0 %></span>
+            </div>
+            <div class="fw-bold">รูปแบบการแต่งกาย</div>
+            <div class="small text-muted">ตัวเลือกการแต่งกายมาตรฐานสำหรับงานราชการ</div>
+          </a>
+          <a href="/ceremonial-teams" class="ss-master-card">
+            <div class="ss-master-top">
+              <div class="ss-master-icon" style="background:rgba(168,85,247,.12);color:#9333ea;"><i class="bi bi-award-fill"></i></div>
+              <span class="ss-master-count"><%= _mc.ceremonialTeams || 0 %></span>
+            </div>
+            <div class="fw-bold">ชุดเวรพิธีการ</div>
+            <div class="small text-muted">จัดชุดเวร หัวหน้าชุด และรายชื่อสมาชิกปฏิบัติงาน</div>
+          </a>
+          <a href="/duty-status" class="ss-master-card">
+            <div class="ss-master-top">
+              <div class="ss-master-icon" style="background:rgba(16,185,129,.12);color:#059669;"><i class="bi bi-person-check-fill"></i></div>
+              <span class="ss-master-count"><%= (_mc.leaves || 0) + (_mc.travels || 0) %></span>
+            </div>
+            <div class="fw-bold">สถานะปฏิบัติราชการ (ลา / ไปราชการ)</div>
+            <div class="small text-muted">ติดตามรายการลาและไปราชการของบุคลากร</div>
+          </a>
+          <a href="/trash" class="ss-master-card">
+            <div class="ss-master-top">
+              <div class="ss-master-icon" style="background:rgba(239,68,68,.12);color:#dc2626;"><i class="bi bi-trash3-fill"></i></div>
+              <span class="ss-master-count"><%= _mc.trashedEvents || 0 %></span>
+            </div>
+            <div class="fw-bold">ถังขยะวาระงาน</div>
+            <div class="small text-muted">กู้คืนหรือลบวาระงานที่ถูกย้ายลงถังขยะอย่างถาวร</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal: Create LINE Schedule -->
+<div class="modal fade" id="lineScheduleModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form onsubmit="createLineQueue(event)">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" style="font-size:1rem;"><i class="bi bi-plus-circle text-primary me-2"></i>เพิ่มคิวตั้งเวลาส่งสรุปงาน LINE</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body row g-3">
+          <div class="col-12">
+            <label class="ss-form-label">ชื่อคิว</label>
+            <input type="text" class="form-control form-control-sm" id="lqName" placeholder="เช่น สรุปงานเช้าประจำวัน" required>
+          </div>
+          <div class="col-6">
+            <label class="ss-form-label">เวลาส่ง (24 ชม.)</label>
+            <input type="time" class="form-control form-control-sm font-monospace" id="lqTime" value="08:00" required>
+          </div>
+          <div class="col-6">
+            <label class="ss-form-label">ขอบเขตข้อมูล</label>
+            <select class="form-select form-select-sm" id="lqScope">
+              <option value="today">วันนี้</option>
+              <option value="tomorrow">พรุ่งนี้</option>
+              <option value="both">วันนี้ + พรุ่งนี้</option>
+              <option value="week">สัปดาห์นี้</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="ss-form-label">ความถี่</label>
+            <select class="form-select form-select-sm" id="lqFreq">
+              <option value="daily">ทุกวัน</option>
+              <option value="weekdays">วันราชการ (จ.–ศ.)</option>
+              <option value="weekends">เสาร์–อาทิตย์</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="ss-form-label">Target ID (เว้นว่างใช้ค่าหลัก)</label>
+            <input type="text" class="form-control form-control-sm font-monospace" id="lqTarget" placeholder="Cxxxx / Uxxxx">
+          </div>
+          <div class="col-12">
+            <label class="ss-form-label">คำอธิบายเพิ่มเติม</label>
+            <input type="text" class="form-control form-control-sm" id="lqDesc" placeholder="ไม่บังคับ">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary btn-sm">บันทึกคิว</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Dry-Run Preview -->
+<div class="modal fade" id="linePreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title fw-bold" style="font-size:1rem;"><i class="bi bi-eye text-success me-2"></i>จำลองข้อความสรุปงาน LINE (Dry-Run)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="linePreviewBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ปิด</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/dashboard_footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function() {
+  var HOLIDAYS = <%- JSON.stringify(_holidays).replace(/</g, '\\u003c') %>;
+  var FLEX_CURRENT = <%- JSON.stringify(_flex).replace(/</g, '\\u003c') %>;
+  var REPLY_CURRENT = <%- JSON.stringify(_reply).replace(/</g, '\\u003c') %>;
+
+  function notify(msg, type) {
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, type || 'success');
+    } else {
+      console.log('[' + (type || 'info') + ']', msg);
+    }
+  }
+
+  function escHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  async function apiJson(url, opts) {
+    var options = opts || {};
+    var headers = Object.assign({
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      'X-Requested-With': 'XMLHttpRequest',
+    }, options.headers || {});
+    try {
+      var res = await fetch(url, Object.assign({ credentials: 'same-origin' }, options, { headers: headers }));
+      var data = await res.json().catch(function() { return {}; });
+      if (!res.ok && data.success === undefined) data.success = false;
+      return data;
+    } catch (err) {
+      return {
+        success: false,
+        networkError: true,
+        message: 'เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง',
+      };
+    }
+  }
+
+  window.switchScheduleTab = function(tabId) {
+    document.querySelectorAll('.ss-tab-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+    });
+    document.querySelectorAll('.ss-pane').forEach(function(pane) {
+      pane.classList.toggle('active', pane.id === 'pane-' + tabId);
+    });
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set('tab', tabId);
+      window.history.replaceState({}, '', u.toString());
+    } catch (e) {}
+  };
+
+  window.switchLineSubTab = function(sub) {
+    document.querySelectorAll('.ss-subtab-btn').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-line-tab') === sub);
+    });
+    document.querySelectorAll('.ss-line-subpane').forEach(function(p) {
+      p.classList.toggle('active', p.id === 'line-sub-' + sub);
+    });
+  };
+
+  window.copyText = function(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        notify('คัดลอก ' + (label || 'ข้อความ') + ' แล้ว', 'success');
+      }).catch(function() {
+        notify('ไม่สามารถคัดลอกได้ กรุณาคัดลอกด้วยตนเอง', 'warning');
+      });
+    }
+  };
+
+  window.saveGeneralSettings = async function(ev) {
+    ev.preventDefault();
+    var form = ev.target;
+    var payload = {
+      default_executive_name: form.default_executive_name.value.trim(),
+      default_compact_days: Number(form.default_compact_days.value) || 7,
+      default_report_format: form.default_report_format.value,
+      default_event_duration_minutes: Number(form.default_event_duration_minutes.value) || 60,
+      live_board_refresh_seconds: Number(form.live_board_refresh_seconds.value) || 60,
+      timezone: form.timezone.value.trim() || 'Asia/Bangkok',
+      ics_calendar_title: form.ics_calendar_title.value.trim(),
+      ics_feed_enabled: form.ics_feed_enabled.checked,
+      conflict_check_enabled: form.conflict_check_enabled.checked,
+      public_show_holidays: form.public_show_holidays.checked,
+    };
+    var res = await apiJson('/api/schedule/settings/general', { method: 'POST', body: JSON.stringify(payload) });
+    notify(res.message || (res.success ? 'บันทึกสำเร็จ' : 'บันทึกไม่สำเร็จ'), res.success ? 'success' : 'danger');
+  };
+
+  window.saveCalendarSettings = async function(ev) {
+    ev.preventDefault();
+    var form = ev.target;
+    var payload = {
+      gcal_calendar_id: form.gcal_calendar_id.value.trim() || 'primary',
+      gcal_mandatory_attendee: form.gcal_mandatory_attendee.value.trim(),
+      gcal_feed_enabled: form.gcal_feed_enabled.checked,
+    };
+    var res = await apiJson('/api/schedule/settings/calendar', { method: 'POST', body: JSON.stringify(payload) });
+    notify(res.message || (res.success ? 'บันทึกสำเร็จ' : 'บันทึกไม่สำเร็จ'), res.success ? 'success' : 'danger');
+    if (res.success) {
+      var idEl = document.getElementById('gcalIdDisplay');
+      if (idEl) idEl.textContent = payload.gcal_calendar_id;
+    }
+  };
+
+  window.testGcalApi = async function(btn) {
+    btn.disabled = true;
+    try {
+      var res = await apiJson('/api/google-calendar/test', { method: 'POST' });
+      notify(res.message || (res.success ? 'เชื่อมต่อสำเร็จ' : 'เชื่อมต่อไม่สำเร็จ'), res.success ? 'success' : 'danger');
+    } finally { btn.disabled = false; }
+  };
+
+  window.syncAllGcal = async function(btn) {
+    btn.disabled = true;
+    try {
+      var res = await apiJson('/api/google-calendar/sync-all', { method: 'POST', body: JSON.stringify({}) });
+      notify(res.message || (res.success ? 'ซิงค์สำเร็จ' : 'ซิงค์ไม่สำเร็จ'), res.success ? 'success' : 'danger');
+      if (res.status) {
+        var el = document.getElementById('gcalSyncedText');
+        if (el) el.textContent = (res.status.syncedEventsCount || 0) + ' / ' + (res.status.totalEvents || 0);
+      }
+    } finally { btn.disabled = false; }
+  };
+
+  window.restoreDeletedGcal = async function(btn) {
+    btn.disabled = true;
+    try {
+      var res = await apiJson('/api/google-calendar/restore-deleted', { method: 'POST' });
+      notify(res.message || (res.success ? 'ตรวจสอบสำเร็จ' : 'เกิดข้อผิดพลาด'), res.success ? 'success' : 'danger');
+    } finally { btn.disabled = false; }
+  };
+
+  window.saveLineSettings = async function(ev) {
+    ev.preventDefault();
+    var form = ev.target;
+    var payload = {
+      line_default_target: form.line_default_target.value.trim(),
+      line_scheduled_time: form.line_scheduled_time.value || '08:00',
+      line_scheduled_notify_enabled: form.line_scheduled_notify_enabled.checked,
+      line_notify_today: form.line_notify_today.checked,
+      line_notify_tomorrow: form.line_notify_tomorrow.checked,
+    };
+    var res = await apiJson('/api/schedule/settings/line', { method: 'POST', body: JSON.stringify(payload) });
+    notify(res.message || (res.success ? 'บันทึกสำเร็จ' : 'บันทึกไม่สำเร็จ'), res.success ? 'success' : 'danger');
+  };
+
+  window.checkLineBot = async function(btn) {
+    btn.disabled = true;
+    try {
+      var res = await apiJson('/api/line/bot-info');
+      var nameEl = document.getElementById('lineBotNameVal');
+      var quotaEl = document.getElementById('lineBotQuotaVal');
+      if (nameEl && (res.displayName || (res.profile && res.profile.displayName))) {
+        nameEl.textContent = res.displayName || res.profile.displayName;
+      }
+      if (quotaEl && res.quota && typeof res.quota.used === 'number') {
+        quotaEl.textContent = res.quota.used + ' / ' + (res.quota.limit || 'ไม่จำกัด');
+      }
+      notify(res.message || (res.success ? 'ตรวจสอบสถานะบอทสำเร็จ' : 'ไม่สามารถเชื่อมต่อ LINE API'), res.success ? 'success' : 'warning');
+    } finally { btn.disabled = false; }
+  };
+
+  function showPreviewModal(preview) {
+    var body = document.getElementById('linePreviewBody');
+    var txt = (preview && (preview.message || preview.previewText || preview.text)) || JSON.stringify(preview, null, 2);
+    body.innerHTML = '<pre class="p-3 rounded small mb-0" style="white-space:pre-wrap;background:var(--ss-elevated);border:1px solid var(--ss-border);">' + escHtml(txt) + '</pre>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('linePreviewModal')).show();
+  }
+
+  window.previewLineDigest = async function(scope) {
+    var res = await apiJson('/api/line/preview?scope=' + encodeURIComponent(scope || 'today'));
+    if (res.success) showPreviewModal(res.preview);
+    else notify(res.message || 'จำลองข้อความไม่สำเร็จ', 'danger');
+  };
+
+  window.previewLineQueue = async function(id) {
+    var res = await apiJson('/api/line/schedules/' + encodeURIComponent(id) + '/preview');
+    if (res.success) showPreviewModal(res.preview);
+    else notify(res.message || 'จำลองข้อความไม่สำเร็จ', 'danger');
+  };
+
+  window.openScheduleModal = function() {
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('lineScheduleModal')).show();
+  };
+
+  window.createLineQueue = async function(ev) {
+    ev.preventDefault();
+    var payload = {
+      name: document.getElementById('lqName').value.trim(),
+      time: document.getElementById('lqTime').value,
+      scope: document.getElementById('lqScope').value,
+      frequency: document.getElementById('lqFreq').value,
+      target_id: document.getElementById('lqTarget').value.trim(),
+      description: document.getElementById('lqDesc').value.trim(),
+      enabled: true,
+    };
+    var res = await apiJson('/api/line/schedules', { method: 'POST', body: JSON.stringify(payload) });
+    if (res.success) {
+      notify(res.message || 'เพิ่มคิวเรียบร้อย', 'success');
+      window.location.href = window.location.pathname + '?tab=line';
+    } else {
+      notify(res.message || 'เพิ่มคิวไม่สำเร็จ', 'danger');
+    }
+  };
+
+  window.toggleLineQueue = async function(id) {
+    var res = await apiJson('/api/line/schedules/' + encodeURIComponent(id) + '/toggle', { method: 'PATCH', body: JSON.stringify({}) });
+    if (res.success) {
+      notify(res.message || 'อัปเดตสถานะแล้ว', 'success');
+      window.location.href = window.location.pathname + '?tab=line';
+    } else notify(res.message || 'ผิดพลาด', 'danger');
+  };
+
+  window.deleteLineQueue = async function(id) {
+    var res = await apiJson('/api/line/schedules/' + encodeURIComponent(id), { method: 'DELETE' });
+    if (res.success) {
+      notify(res.message || 'ลบคิวเรียบร้อย', 'success');
+      window.location.href = window.location.pathname + '?tab=line';
+    } else notify(res.message || 'ลบไม่สำเร็จ', 'danger');
+  };
+
+  window.setDefaultTarget = async function(tid) {
+    var res = await apiJson('/api/line/discovered-targets/use-default', { method: 'POST', body: JSON.stringify({ target_id: tid }) });
+    notify(res.message || (res.success ? 'ตั้งค่าสำเร็จ' : 'ผิดพลาด'), res.success ? 'success' : 'danger');
+    if (res.success) {
+      var inp = document.getElementById('lineDefaultTarget');
+      if (inp) inp.value = tid;
+    }
+  };
+
+  window.clearDiscoveredTargets = async function() {
+    var res = await apiJson('/api/line/discovered-targets', { method: 'DELETE' });
+    if (res.success) {
+      notify(res.message || 'ล้างรายการแล้ว', 'success');
+      window.location.href = window.location.pathname + '?tab=line';
+    }
+  };
+
+  window.clearLineLogs = async function() {
+    var res = await apiJson('/api/line/logs', { method: 'DELETE' });
+    if (res.success) {
+      notify(res.message || 'ล้างประวัติแล้ว', 'success');
+      window.location.href = window.location.pathname + '?tab=line';
+    }
+  };
+
+  window.saveReplyConfig = async function(ev) {
+    ev.preventDefault();
+    var form = ev.target;
+    var payload = Object.assign({}, REPLY_CURRENT, {
+      enabled: form.enabled.checked,
+      reply_in_private: form.reply_in_private.checked,
+      reply_in_groups: form.reply_in_groups.checked,
+      reply_format: form.reply_format.value,
+      header_prefix: form.header_prefix.value.trim(),
+      footer_note: form.footer_note.value.trim(),
+      fallback_enabled: form.fallback_enabled.checked,
+      fallback_message: form.fallback_message.value.trim(),
+    });
+    var res = await apiJson('/api/line/reply-config', { method: 'POST', body: JSON.stringify(payload) });
+    if (res.success && res.replyConfig) REPLY_CURRENT = res.replyConfig;
+    notify(res.message || (res.success ? 'บันทึกสำเร็จ' : 'บันทึกไม่สำเร็จ'), res.success ? 'success' : 'danger');
+  };
+
+  window.resetReplyConfig = async function() {
+    var res = await apiJson('/api/line/reply-config/reset', { method: 'POST' });
+    if (res.success) {
+      notify(res.message || 'คืนค่าเริ่มต้นแล้ว', 'success');
+      window.location.href = window.location.pathname + '?tab=line';
+    }
+  };
+
+  window.simulateReply = async function() {
+    var text = document.getElementById('simReplyInput').value.trim();
+    var pre = document.getElementById('simReplyResult');
+    var res = await apiJson('/api/line/reply-config/simulate', { method: 'POST', body: JSON.stringify({ text: text }) });
+    pre.classList.remove('d-none');
+    pre.textContent = res.success
+      ? (res.result?.previewText || JSON.stringify(res.result, null, 2))
+      : (res.message || 'ไม่สามารถจำลองได้');
+  };
+
+  window.saveFlexConfig = async function(ev) {
+    ev.preventDefault();
+    var form = ev.target;
+    var payload = Object.assign({}, FLEX_CURRENT, {
+      header_bg: form.header_bg.value,
+      header_text_color: form.header_text_color.value,
+      button_bg: form.button_bg.value,
+      button_text_color: form.button_text_color.value,
+      bubble_size: form.bubble_size.value,
+      max_events: Number(form.max_events.value) || 8,
+      button_label: form.button_label.value.trim(),
+      header_title_prefix: form.header_title_prefix.value.trim(),
+      button_url: form.button_url.value.trim(),
+      footer_note: form.footer_note.value.trim(),
+      show_time: form.show_time.checked,
+      show_location: form.show_location.checked,
+      show_chairman: form.show_chairman.checked,
+      show_dress: form.show_dress.checked,
+      show_footer_button: form.show_footer_button.checked,
+    });
+    var res = await apiJson('/api/line/flex-config', { method: 'POST', body: JSON.stringify(payload) });
+    if (res.success && res.flexConfig) FLEX_CURRENT = res.flexConfig;
+    notify(res.message || (res.success ? 'บันทึกสำเร็จ' : 'บันทึกไม่สำเร็จ'), res.success ? 'success' : 'danger');
+  };
+
+  window.resetFlexConfig = async function() {
+    var res = await apiJson('/api/line/flex-config/reset', { method: 'POST' });
+    if (res.success) {
+      notify(res.message || 'คืนค่าเริ่มต้นแล้ว', 'success');
+      window.location.href = window.location.pathname + '?tab=line';
+    }
+  };
+
+  function typeLabel(t) {
+    if (t === 'special') return '<span class="badge bg-warning text-dark">วันหยุดพิเศษ</span>';
+    if (t === 'observance') return '<span class="badge bg-info text-dark">วันสำคัญ</span>';
+    return '<span class="badge bg-danger">วันหยุดราชการ</span>';
+  }
+
+  window.renderHolidaysTable = function() {
+    var year = (document.getElementById('holYearFilter').value || '').trim();
+    var q = (document.getElementById('holSearchInput').value || '').trim().toLowerCase();
+    var rows = HOLIDAYS.filter(function(h) {
+      if (year && h.year !== year) return false;
+      if (q && (h.name || '').toLowerCase().indexOf(q) === -1 && (h.date || '').indexOf(q) === -1) return false;
+      return true;
+    });
+    var tbody = document.getElementById('holidaysTbody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3 small">ไม่พบรายการวันหยุด</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(function(h) {
+      return '<tr>' +
+        '<td class="font-monospace">' + escHtml(h.date) + '</td>' +
+        '<td>' + escHtml(h.thaiDate) + '</td>' +
+        '<td class="fw-semibold">' + escHtml(h.name) + '</td>' +
+        '<td>' + typeLabel(h.type) + '</td>' +
+        '<td class="text-end text-nowrap">' +
+          '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" data-date="' + escHtml(h.date) + '" onclick="editHoliday(this.getAttribute(\'data-date\'))"><i class="bi bi-pencil"></i></button>' +
+          '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" data-date="' + escHtml(h.date) + '" onclick="deleteHoliday(this.getAttribute(\'data-date\'))"><i class="bi bi-trash"></i></button>' +
+        '</td>' +
+      '</tr>';
+    }).join('');
+    var c1 = document.getElementById('kpiHolidayCount');
+    var c2 = document.getElementById('tabHolidayCount');
+    if (c1) c1.textContent = HOLIDAYS.length + ' วัน';
+    if (c2) c2.textContent = String(HOLIDAYS.length);
+  };
+
+  window.editHoliday = function(dateStr) {
+    var h = HOLIDAYS.find(function(x) { return x.date === dateStr; });
+    if (!h) return;
+    document.getElementById('holDate').value = h.date;
+    document.getElementById('holName').value = h.name;
+    document.getElementById('holType').value = h.type || 'public';
+    document.getElementById('holName').focus();
+  };
+
+  window.saveHoliday = async function(ev) {
+    ev.preventDefault();
+    var payload = {
+      date: document.getElementById('holDate').value,
+      name: document.getElementById('holName').value.trim(),
+      type: document.getElementById('holType').value,
+    };
+    var res = await apiJson('/api/schedule/holidays', { method: 'POST', body: JSON.stringify(payload) });
+    notify(res.message || (res.success ? 'บันทึกสำเร็จ' : 'ผิดพลาด'), res.success ? 'success' : 'danger');
+    if (res.success && Array.isArray(res.holidays)) {
+      HOLIDAYS = res.holidays;
+      document.getElementById('holDate').value = '';
+      document.getElementById('holName').value = '';
+      renderHolidaysTable();
+    }
+  };
+
+  window.deleteHoliday = async function(dateStr) {
+    var res = await apiJson('/api/schedule/holidays/' + encodeURIComponent(dateStr), { method: 'DELETE' });
+    notify(res.message || (res.success ? 'ลบสำเร็จ' : 'ผิดพลาด'), res.success ? 'success' : 'danger');
+    if (res.success && Array.isArray(res.holidays)) {
+      HOLIDAYS = res.holidays;
+      renderHolidaysTable();
+    }
+  };
+
+  window.importDefaultHolidays = async function(year, btn) {
+    btn.disabled = true;
+    try {
+      var res = await apiJson('/api/schedule/holidays/import-defaults', { method: 'POST', body: JSON.stringify({ year: year }) });
+      notify(res.message || (res.success ? 'นำเข้าสำเร็จ' : 'ผิดพลาด'), res.success ? 'success' : 'danger');
+      if (res.success && Array.isArray(res.holidays)) {
+        HOLIDAYS = res.holidays;
+        renderHolidaysTable();
+      }
+    } finally { btn.disabled = false; }
+  };
+
+  renderHolidaysTable();
+})();
+</script>
+</body>
+</html>

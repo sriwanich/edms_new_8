@@ -50,6 +50,14 @@ ALTER TABLE `circular_documents` ADD COLUMN `createdBy` VARCHAR(150) NULL;
 ALTER TABLE `circular_documents` ADD COLUMN `updatedBy` VARCHAR(150) NULL;
 ALTER TABLE `circular_documents` ADD COLUMN `updatedAt` VARCHAR(40) NULL;
 
+ALTER TABLE `scheduled_reservations` ADD COLUMN `ruleId` INT NULL;
+ALTER TABLE `scheduled_reservations` ADD COLUMN `isCircular` TINYINT(1) DEFAULT 0;
+ALTER TABLE `scheduled_reservations` ADD COLUMN `weekday` TINYINT NULL;
+ALTER TABLE `scheduled_reservations` ADD COLUMN `expiresInDays` INT NULL;
+ALTER TABLE `scheduled_reservations` ADD COLUMN `description` TEXT NULL;
+ALTER TABLE `scheduled_reservations` ADD COLUMN `lastRunStatus` VARCHAR(255) NULL;
+ALTER TABLE `scheduled_reservations` ADD COLUMN `lastRunSlot` VARCHAR(32) NULL;
+
 CREATE INDEX `idx_dv_docId` ON `document_versions` (`docId`);
 CREATE INDEX `idx_recycle_doc_id` ON `recycle_bin` (`docId`);
 CREATE INDEX `idx_fav_user` ON `user_favorites` (`username`);

@@ -3,6 +3,7 @@ import { createScheduleHelpers } from './helpers.mjs';
 import { registerSchedulePublicRoutes } from './routes/publicRoutes.mjs';
 import { registerScheduleApiRoutes } from './routes/apiRoutes.mjs';
 import { registerScheduleAdminRoutes } from './routes/adminRoutes.mjs';
+import { registerScheduleSettingsRoutes } from './routes/settingsRoutes.mjs';
 
 export function createModule(ctx, { Router }) {
   const db = createScheduleDb(ctx);
@@ -15,11 +16,11 @@ export function createModule(ctx, { Router }) {
       ok: true,
       moduleId: 'schedule',
       subsystem: 'schedule',
-      version: '3.1.0',
+      version: '3.2.0',
       entryUrl: '/schedule',
       mobileEntryUrl: '/m_schedule',
       requiresAuth: false,
-      permissionsCount: 29,
+      permissionsCount: 30,
       eventsSummary: summary,
     });
   });
@@ -28,6 +29,7 @@ export function createModule(ctx, { Router }) {
   registerSchedulePublicRoutes(rootRouter, ctx, helpers);
   registerScheduleApiRoutes(rootRouter, ctx, helpers);
   registerScheduleAdminRoutes(rootRouter, ctx);
+  registerScheduleSettingsRoutes(rootRouter, ctx, helpers);
 
   return {
     router,
@@ -40,7 +42,7 @@ export function createModule(ctx, { Router }) {
     },
     healthCheck: () => ({
       ok: true,
-      detail: 'ระบบปฏิทินและนัดหมายงาน active (/schedule, /m_schedule public + RBAC)',
+      detail: 'ระบบปฏิทินและนัดหมายงาน active (/schedule, /m_schedule public + /schedule-settings + RBAC)',
     }),
   };
 }

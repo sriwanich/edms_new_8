@@ -293,6 +293,94 @@ export function createScheduleHelpers(ctx) {
     return out;
   }
 
+  const DEFAULT_SCHEDULE_SETTINGS = {
+    default_executive_name: 'นายวิชิต สุทธโส',
+    default_compact_days: 7,
+    default_report_format: 'standard',
+    ics_feed_enabled: true,
+    ics_calendar_title: 'ปฏิทินวาระงานผู้บริหาร',
+    conflict_check_enabled: true,
+    default_event_duration_minutes: 60,
+    live_board_refresh_seconds: 60,
+    public_show_holidays: true,
+    timezone: 'Asia/Bangkok',
+  };
+
+  function normalizeScheduleSettings(raw) {
+    const src = raw && typeof raw === 'object' ? raw : {};
+    const clampInt = (v, min, max, fallback) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, Math.round(n)));
+    };
+    const toBool = (v, fallback) => {
+      if (typeof v === 'boolean') return v;
+      if (v === 'true' || v === '1' || v === 1 || v === 'on') return true;
+      if (v === 'false' || v === '0' || v === 0 || v === 'off') return false;
+      return fallback;
+    };
+    const reportFmt = String(src.default_report_format || DEFAULT_SCHEDULE_SETTINGS.default_report_format).toLowerCase();
+    return {
+      default_executive_name:
+        String(src.default_executive_name ?? DEFAULT_SCHEDULE_SETTINGS.default_executive_name).trim().slice(0, 120) ||
+        DEFAULT_SCHEDULE_SETTINGS.default_executive_name,
+      default_compact_days: clampInt(src.default_compact_days, 1, 30, DEFAULT_SCHEDULE_SETTINGS.default_compact_days),
+      default_report_format: reportFmt === 'compact' ? 'compact' : 'standard',
+      ics_feed_enabled: toBool(src.ics_feed_enabled, DEFAULT_SCHEDULE_SETTINGS.ics_feed_enabled),
+      ics_calendar_title:
+        String(src.ics_calendar_title ?? DEFAULT_SCHEDULE_SETTINGS.ics_calendar_title).trim().slice(0, 120) ||
+        DEFAULT_SCHEDULE_SETTINGS.ics_calendar_title,
+      conflict_check_enabled: toBool(src.conflict_check_enabled, DEFAULT_SCHEDULE_SETTINGS.conflict_check_enabled),
+      default_event_duration_minutes: clampInt(
+        src.default_event_duration_minutes,
+        15,
+        480,
+        DEFAULT_SCHEDULE_SETTINGS.default_event_duration_minutes
+      ),
+      live_board_refresh_seconds: clampInt(
+        src.live_board_refresh_seconds,
+        10,
+        600,
+        DEFAULT_SCHEDULE_SETTINGS.live_board_refresh_seconds
+      ),
+      public_show_holidays: toBool(src.public_show_holidays, DEFAULT_SCHEDULE_SETTINGS.public_show_holidays),
+      timezone: String(src.timezone || DEFAULT_SCHEDULE_SETTINGS.timezone).trim().slice(0, 64) || 'Asia/Bangkok',
+    };
+  }
+
+  function getScheduleSettings() {
+    const raw = typeof store.get === 'function' ? store.get('schedule_settings') : store.getData()?.schedule_settings;
+    return normalizeScheduleSettings(raw);
+  }
+
+  async function saveScheduleSettings(patch, actorUsername = 'admin') {
+    const merged = normalizeScheduleSettings({ ...getScheduleSettings(), ...(patch || {}) });
+    if (typeof store.set === 'function') {
+      store.set('schedule_settings', merged);
+    } else if (store.getData()) {
+      store.getData().schedule_settings = merged;
+      store.save?.();
+    }
+    if (ctx.db?.isMysqlConfigured?.() && typeof ctx.db.openMysqlConnection === 'function') {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        for (const [k, v] of Object.entries(merged)) {
+          const valStr = typeof v === 'string' ? v : JSON.stringify(v);
+          await conn.query(
+            'INSERT INTO `schedule_settings` (`setting_key`, `setting_value`, `updated_by`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `setting_value` = VALUES(`setting_value`), `updated_by` = VALUES(`updated_by`)',
+            [k, valStr, String(actorUsername || 'admin').slice(0, 150)]
+          );
+        }
+      } catch (err) {
+        console.warn('[ScheduleSettings] MySQL save warning:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    return merged;
+  }
+
   return {
     getMobileCategoryColor,
     getMobileFileIcon,
@@ -310,5 +398,9 @@ export function createScheduleHelpers(ctx) {
     escapeCsvCell,
     timeToMinutes,
     enumerateDateRangeYMD,
+    DEFAULT_SCHEDULE_SETTINGS,
+    normalizeScheduleSettings,
+    getScheduleSettings,
+    saveScheduleSettings,
   };
 }
