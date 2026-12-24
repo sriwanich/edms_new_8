@@ -1,0 +1,1184 @@
+import crypto from 'crypto';
+import ejs from 'ejs';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get('v') || String(Date.now()));
+const [{ createSurveysDb }, logicMod, themeMod] = await Promise.all([
+  import(`./db.mjs?v=${_reloadTag}`),
+  import(`./logicEngine.mjs?v=${_reloadTag}`),
+  import(`./themeEngine.mjs?v=${_reloadTag}`),
+]);
+
+const {
+  evaluateSurveyLogic,
+  validateFormula,
+  analyzeSurveyLogic,
+  calculateExamScore,
+  LOGIC_OPERATORS,
+  LOGIC_ACTIONS,
+  FORMULA_FUNCTIONS_DOC,
+} = logicMod;
+
+const {
+  THEME_FONT_OPTIONS,
+  THEME_FONT_SIZES,
+  THEME_RADIUS_OPTIONS,
+  THEME_SHADOW_OPTIONS,
+  THEME_CARD_STYLES,
+  THEME_HEADER_STYLES,
+  THEME_HEADER_HEIGHTS,
+  THEME_HEADER_PATTERNS,
+  THEME_BG_STYLES,
+  THEME_CARD_WIDTHS,
+  THEME_SPACING_OPTIONS,
+  THEME_BUTTON_STYLES,
+  THEME_SCORE_STYLES,
+  THEME_OPTION_COLUMNS,
+  THEME_PROGRESS_STYLES,
+  THEME_LOGO_POSITIONS,
+  THEME_TITLE_ALIGNS,
+  THEME_PRESETS,
+  DEFAULT_THEME_CONFIG,
+  sanitizeColor,
+  sanitizeImageUrl,
+  sanitizeText,
+  hexToRgba,
+  isDarkColor,
+  findThemePreset,
+  normalizeThemeConfig,
+  buildPatternDataUri,
+  buildThemeCssVars,
+  GOOGLE_THAI_FONTS_HREF,
+} = themeMod;
+
+const PRESET_LOGOS = Array.isArray(themeMod.PRESET_LOGOS)
+  ? themeMod.PRESET_LOGOS
+  : [
+      { key: 'ddpm', label: 'โลโก้ ปภ.', url: '/ddpm-logo.svg' },
+      { key: 'rayong', label: 'โลโก้ ปภ.ระยอง', url: '/images/logo.webp' },
+      { key: 'garuda', label: 'ตราครุฑ', url: '/garuda-authentic-clean.png' },
+    ];
+
+const resolvePresetLogoUrl = typeof themeMod.resolvePresetLogoUrl === 'function'
+  ? themeMod.resolvePresetLogoUrl
+  : ((headerLogoType) => {
+      const k = String(headerLogoType || '').trim().toLowerCase();
+      const found = PRESET_LOGOS.find((p) => p.key === k);
+      return found ? found.url : '';
+    });
+
+const resolveHeaderLogoUrl = typeof themeMod.resolveHeaderLogoUrl === 'function'
+  ? themeMod.resolveHeaderLogoUrl
+  : ((themeConfig, settings) => {
+      const custom = sanitizeImageUrl(themeConfig?.logoUrl || '');
+      if (custom) return custom;
+      return resolvePresetLogoUrl(settings?.headerLogoType);
+    });
+
+const resolveReportLogoUrl = typeof themeMod.resolveReportLogoUrl === 'function'
+  ? themeMod.resolveReportLogoUrl
+  : ((survey, siteBrand) => {
+      const s = survey || {};
+      const fromTheme = resolveHeaderLogoUrl(s.settings?.themeConfig, s.settings);
+      if (fromTheme) return fromTheme;
+      const fallback = sanitizeImageUrl(siteBrand?.logo || '');
+      return fallback || '/ddpm-logo.svg';
+    });
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+let cachedLogicEngineBrowserJs = '';
+function getLogicEngineBrowserJs() {
+  if (cachedLogicEngineBrowserJs) return cachedLogicEngineBrowserJs;
+  const srcPath = path.join(__dirname, 'logicEngine.mjs');
+  const raw = fs.readFileSync(srcPath, 'utf8');
+  const transformed = raw
+    .replace(/^export\s+const\s+/gm, 'const ')
+    .replace(/^export\s+function\s+/gm, 'function ');
+  cachedLogicEngineBrowserJs = `(function(global){
+${transformed}
+global.SurveyLogicEngine = {
+  LOGIC_OPERATORS,
+  LOGIC_ACTIONS,
+  FORMULA_FUNCTIONS_DOC,
+  resolveVariable,
+  extractFormulaReferences,
+  evaluateFormula,
+  validateFormula,
+  evaluateCondition,
+  evaluateRuleConditions,
+  interpolateText,
+  isSafeRedirectUrl,
+  countQuestionLogicRules,
+  countSurveyLogicRules,
+  evaluateSurveyLogic,
+  calculateExamScore,
+  analyzeSurveyLogic,
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+`;
+  return cachedLogicEngineBrowserJs;
+}
+
+let cachedThemeEngineBrowserJs = '';
+function getThemeEngineBrowserJs() {
+  if (cachedThemeEngineBrowserJs) return cachedThemeEngineBrowserJs;
+  const srcPath = path.join(__dirname, 'themeEngine.mjs');
+  const raw = fs.readFileSync(srcPath, 'utf8');
+  const transformed = raw
+    .replace(/^export\s+const\s+/gm, 'const ')
+    .replace(/^export\s+function\s+/gm, 'function ');
+  cachedThemeEngineBrowserJs = `(function(global){
+${transformed}
+global.SurveyThemeEngine = {
+  THEME_FONT_OPTIONS,
+  THEME_FONT_SIZES,
+  THEME_RADIUS_OPTIONS,
+  THEME_SHADOW_OPTIONS,
+  THEME_CARD_STYLES,
+  THEME_HEADER_STYLES,
+  THEME_HEADER_HEIGHTS,
+  THEME_HEADER_PATTERNS,
+  THEME_BG_STYLES,
+  THEME_CARD_WIDTHS,
+  THEME_SPACING_OPTIONS,
+  THEME_BUTTON_STYLES,
+  THEME_SCORE_STYLES,
+  THEME_OPTION_COLUMNS,
+  THEME_PROGRESS_STYLES,
+  THEME_LOGO_POSITIONS,
+  THEME_TITLE_ALIGNS,
+  THEME_PRESETS,
+  DEFAULT_THEME_CONFIG,
+  PRESET_LOGOS,
+  sanitizeColor,
+  sanitizeImageUrl,
+  sanitizeText,
+  hexToRgba,
+  isDarkColor,
+  findThemePreset,
+  normalizeThemeConfig,
+  buildPatternDataUri,
+  buildThemeCssVars,
+  resolvePresetLogoUrl,
+  resolveHeaderLogoUrl,
+  resolveReportLogoUrl,
+  GOOGLE_THAI_FONTS_HREF,
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+`;
+  return cachedThemeEngineBrowserJs;
+}
+
+const serializeInlineJson = (value) =>
+  JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
+const THAI_MONTHS_FULL = [
+  'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+  'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
+];
+const THAI_MONTHS_SHORT = [
+  'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
+  'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.',
+];
+
+function toBangkokDateParts(input) {
+  const d = input ? new Date(input) : new Date();
+  if (Number.isNaN(d.getTime())) return null;
+  const bkk = new Date(d.getTime() + 7 * 60 * 60 * 1000);
+  return {
+    day: bkk.getUTCDate(),
+    month: bkk.getUTCMonth(),
+    yearBe: bkk.getUTCFullYear() + 543,
+    hh: String(bkk.getUTCHours()).padStart(2, '0'),
+    mm: String(bkk.getUTCMinutes()).padStart(2, '0'),
+  };
+}
+
+function formatThaiDateFull(input) {
+  const p = toBangkokDateParts(input);
+  if (!p) return '—';
+  return `${p.day} ${THAI_MONTHS_FULL[p.month]} พ.ศ. ${p.yearBe}`;
+}
+
+function formatThaiTime(input) {
+  const p = toBangkokDateParts(input);
+  if (!p) return '—';
+  return `${p.hh}:${p.mm}`;
+}
+
+function formatThaiDateTimeShort(input) {
+  const p = toBangkokDateParts(input);
+  if (!p) return '—';
+  return `${p.day} ${THAI_MONTHS_SHORT[p.month]} ${p.yearBe} ${p.hh}:${p.mm}`;
+}
+
+function formatAnswerReadable(q, ans) {
+  if (ans === null || ans === undefined || ans === '') return '';
+  if (typeof ans === 'string') {
+    if (ans.startsWith('data:image/')) return '[ลายมือชื่อดิจิทัล]';
+    return ans.trim();
+  }
+  if (typeof ans === 'number' || typeof ans === 'boolean') return String(ans);
+  if (Array.isArray(ans)) {
+    return ans.map((x) => formatAnswerReadable(q, x)).filter(Boolean).join(', ');
+  }
+  if (typeof ans === 'object') {
+    if (q?.type === 'cascading_dropdown') {
+      return [ans.district, ans.subdistrict].filter(Boolean).join(' / ');
+    }
+    if (q?.type === 'contact_info') {
+      return [ans.name, ans.position, ans.dept, ans.phone].filter(Boolean).join(' · ');
+    }
+    if (q?.type === 'matrix_rating') {
+      const rows = Array.isArray(q.matrixRows) ? q.matrixRows : [];
+      return Object.entries(ans)
+        .map(([k, v]) => {
+          const rowObj = rows.find((r) => String(r.id) === String(k));
+          const lbl = rowObj ? (rowObj.text || rowObj.label || k) : k;
+          return `${lbl}: ${v}`;
+        })
+        .join(' | ');
+    }
+    return Object.entries(ans)
+      .filter(([, v]) => v !== '' && v !== null && v !== undefined)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(', ');
+  }
+  return String(ans);
+}
+
+function buildSurveyAnalytics(survey, responses) {
+  const qs = Array.isArray(survey?.questions) ? survey.questions : [];
+  const list = Array.isArray(responses) ? responses : [];
+  const views = Number(survey?.viewCount || 0);
+  const completionRate = views > 0 ? Math.min(100, Math.round((list.length / views) * 100)) : (list.length > 0 ? 100 : 0);
+
+  let nonSectionCount = 0;
+  const questionStats = qs.map((q) => {
+    if (q.type === 'section' || q.type === 'section_header') {
+      return {
+        id: q.id,
+        title: q.title || '',
+        isSection: true,
+      };
+    }
+    nonSectionCount++;
+    const values = [];
+    for (const r of list) {
+      const ans = r?.answers ? r.answers[q.id] : undefined;
+      if (ans === undefined || ans === null || ans === '') continue;
+      if (Array.isArray(ans) && ans.length === 0) continue;
+      if (typeof ans === 'object' && !Array.isArray(ans) && Object.keys(ans).length === 0) continue;
+      values.push(ans);
+    }
+
+    if (q.type === 'matrix_rating') {
+      const mRows = Array.isArray(q.matrixRows) ? q.matrixRows : [];
+      const rowMap = new Map();
+      for (const mr of mRows) {
+        rowMap.set(String(mr.id), { label: mr.text || mr.label || mr.id, sum: 0, count: 0 });
+      }
+      for (const ans of values) {
+        if (ans && typeof ans === 'object') {
+          for (const [rk, rv] of Object.entries(ans)) {
+            const num = Number(rv);
+            if (!rowMap.has(rk)) rowMap.set(rk, { label: rk, sum: 0, count: 0 });
+            const entry = rowMap.get(rk);
+            entry.count++;
+            if (Number.isFinite(num)) entry.sum += num;
+          }
+        }
+      }
+      const matrixSummary = Array.from(rowMap.values()).map((it) => ({
+        label: it.label,
+        count: it.count,
+        avg: it.count > 0 ? Number((it.sum / it.count).toFixed(2)) : null,
+      }));
+      return {
+        id: q.id,
+        title: q.title || q.id,
+        type: q.type,
+        kind: 'matrix',
+        answeredCount: values.length,
+        matrixSummary,
+      };
+    }
+
+    if (q.type === 'ranking') {
+      const firstPlace = new Map();
+      const scoreMap = new Map();
+      for (const ans of values) {
+        if (!Array.isArray(ans)) continue;
+        ans.forEach((item, idx) => {
+          const label = String(item || '').trim();
+          if (!label) return;
+          if (!firstPlace.has(label)) firstPlace.set(label, 0);
+          if (idx === 0) firstPlace.set(label, firstPlace.get(label) + 1);
+          scoreMap.set(label, (scoreMap.get(label) || 0) + (ans.length - idx));
+        });
+      }
+      const total = values.length;
+      const distribution = Array.from(scoreMap.entries())
+        .sort((a, b) => b[1] - a[1])
+        .map(([label]) => {
+          const cnt = firstPlace.get(label) || 0;
+          return {
+            label,
+            count: cnt,
+            pct: total > 0 ? Math.round((cnt / total) * 100) : 0,
+          };
+        });
+      return {
+        id: q.id,
+        title: q.title || q.id,
+        type: q.type,
+        kind: 'ranking',
+        answeredCount: values.length,
+        distribution,
+      };
+    }
+
+    const isNumeric = ['rating', 'likert', 'nps', 'slider_score', 'number'].includes(q.type);
+    const isChoice = ['single_choice', 'radio', 'multiple_choice', 'checkbox', 'dropdown', 'select', 'yes_no', 'rsvp_status'].includes(q.type);
+
+    if (isChoice || isNumeric) {
+      const counts = new Map();
+      const nums = [];
+      let choiceTotal = 0;
+      for (const ans of values) {
+        if (Array.isArray(ans)) {
+          for (const it of ans) {
+            const k = String(it || '').trim();
+            if (!k) continue;
+            counts.set(k, (counts.get(k) || 0) + 1);
+            choiceTotal++;
+          }
+        } else {
+          const k = String(ans).trim();
+          if (k) {
+            counts.set(k, (counts.get(k) || 0) + 1);
+            choiceTotal++;
+          }
+          if (isNumeric) {
+            const nv = Number(ans);
+            if (Number.isFinite(nv)) nums.push(nv);
+          }
+        }
+      }
+      const denom = values.length || choiceTotal || 1;
+      const distribution = Array.from(counts.entries())
+        .sort((a, b) => (isNumeric ? Number(a[0]) - Number(b[0]) : b[1] - a[1]))
+        .map(([label, count]) => ({
+          label,
+          count,
+          pct: Math.round((count / denom) * 100),
+        }));
+      const numericStats = nums.length > 0
+        ? {
+            avg: Number((nums.reduce((a, b) => a + b, 0) / nums.length).toFixed(2)),
+            min: Math.min(...nums),
+            max: Math.max(...nums),
+          }
+        : null;
+      return {
+        id: q.id,
+        title: q.title || q.id,
+        type: q.type,
+        kind: isNumeric ? 'numeric' : 'choices',
+        answeredCount: values.length,
+        distribution,
+        numericStats,
+      };
+    }
+
+    const textSamples = values
+      .map((ans) => formatAnswerReadable(q, ans))
+      .filter(Boolean);
+    return {
+      id: q.id,
+      title: q.title || q.id,
+      type: q.type,
+      kind: 'text',
+      answeredCount: values.length,
+      textSamples,
+    };
+  });
+
+  const hasAnyScore = list.some((r) => r.totalScore !== null && r.totalScore !== undefined);
+  let examStats = null;
+  if (survey?.settings?.isExamMode || hasAnyScore) {
+    const scored = list.filter((r) => r.totalScore !== null && r.totalScore !== undefined && Number.isFinite(Number(r.totalScore)));
+    const maxFromCalc = calculateExamScore(survey, {})?.maxScore;
+    const maxScore = maxFromCalc || Number(survey?.settings?.maxScore || 0) || 100;
+    const passingPct = Number(survey?.settings?.passingScore ?? 70);
+    if (scored.length > 0) {
+      const avgScore = Number((scored.reduce((s, r) => s + Number(r.totalScore), 0) / scored.length).toFixed(2));
+      const passedCount = scored.filter((r) => {
+        if (r.isPassed === true) return true;
+        if (r.isPassed === false) return false;
+        return maxScore > 0 ? ((Number(r.totalScore) / maxScore) * 100) >= passingPct : false;
+      }).length;
+      examStats = {
+        gradedCount: scored.length,
+        avgScore,
+        maxScore,
+        passedCount,
+      };
+    }
+  }
+
+  return {
+    questionCount: nonSectionCount,
+    completionRate,
+    questionStats,
+    hasAnyScore,
+    examStats,
+  };
+}
+
+function csvCell(val) {
+  const s = String(val == null ? '' : val).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  if (/[",\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+const buildScheduleSsoPayload = (u) => {
+  if (!u) return null;
+  const roleRaw = String(u.role || 'user').toLowerCase();
+  const sarabanRole = roleRaw === 'admin' ? 'admin' : roleRaw === 'editor' ? 'moderator' : 'user';
+  return {
+    id: u.id,
+    username: String(u.username || ''),
+    email: String(u.email || ''),
+    firstName: String(u.first_name || u.firstName || u.username || ''),
+    lastName: String(u.last_name || u.lastName || ''),
+    position: String(u.position || ''),
+    department: String(u.department || ''),
+    role: sarabanRole,
+    scheduleRole: roleRaw,
+    avatar: String(u.profile_image || u.avatar || ''),
+    emailNotifications: true,
+    ssoSource: 'schedule',
+  };
+};
+
+export function createModule(ctx, { Router }) {
+  const db = createSurveysDb(ctx);
+  const { auth, store } = ctx;
+  const appRoot = ctx.appRoot || process.cwd();
+  const themeAssetsDir = path.resolve(appRoot, 'uploads', 'surveys_theme');
+
+  function resolveInlineLogoDataUri(logoUrl) {
+    const clean = String(logoUrl || '').trim();
+    if (!clean || clean.startsWith('data:')) return clean;
+    let absFile = '';
+    if (clean.startsWith('/saraban/api/surveys/theme/assets/')) {
+      const fn = clean.slice('/saraban/api/surveys/theme/assets/'.length).replace(/[^a-zA-Z0-9._-]/g, '');
+      if (fn) absFile = path.resolve(themeAssetsDir, fn);
+    } else if (clean.startsWith('/') && !clean.startsWith('//')) {
+      absFile = path.resolve(appRoot, 'public', clean.slice(1));
+    }
+    if (absFile && fs.existsSync(absFile)) {
+      try {
+        const ext = path.extname(absFile).toLowerCase();
+        const mime = ext === '.svg' ? 'image/svg+xml'
+          : ext === '.png' ? 'image/png'
+          : ext === '.webp' ? 'image/webp'
+          : ext === '.gif' ? 'image/gif'
+          : 'image/jpeg';
+        const b64 = fs.readFileSync(absFile).toString('base64');
+        return `data:${mime};base64,${b64}`;
+      } catch {}
+    }
+    return clean;
+  }
+
+  const router = Router();
+  router.get('/health', async (_req, res) => {
+    try {
+      const summary = await db.getSurveysCoreSummary();
+      res.json({
+        ok: true,
+        moduleId: 'surveys',
+        subsystem: 'surveys',
+        version: '1.4.0',
+        features: [
+          'surveyking_logic_engine',
+          'surveyking_theme_engine',
+          'government_a4_report',
+          'word_csv_export',
+          'formula_parser',
+          'skip_logic',
+          'validation_logic',
+          'calculation_logic',
+          'text_piping',
+          'redirect_logic',
+        ],
+        entryUrl: '/surveys',
+        mobileEntryUrl: '/m_surveys',
+        summary,
+      });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  const rootRouter = Router();
+
+  const requireApiAuth = (req, res, next) => {
+    if (!req.session?.logged_in || !res.locals.currentUser) {
+      res.status(401).json({ ok: false, success: false, error: 'กรุณาเข้าสู่ระบบก่อนดำเนินการ' });
+      return;
+    }
+    next();
+  };
+
+  const logSurveyAudit = (res, action, targetId, detail, fallbackUser = 'system', fallbackName = '') => {
+    try {
+      if (typeof store?.logAudit !== 'function') return;
+      const u = res?.locals?.currentUser;
+      const username = String(u?.username || fallbackUser || 'system').trim();
+      const actorName = String(
+        (`${u?.first_name || ''} ${u?.last_name || ''}`.trim()) || fallbackName || u?.username || username
+      ).trim();
+      store.logAudit(username, actorName, action, 'survey', targetId ?? null, String(detail || '').trim());
+    } catch {}
+  };
+
+  const getCoreFooterText = (res) => {
+    const brandFooter = String(res?.locals?.siteBrand?.footerText || '').trim();
+    if (brandFooter) return brandFooter;
+    const yearBE = String(new Date().getFullYear() + 543);
+    const schedSettings = store.getSystemSettings();
+    const raw = String(schedSettings?.footer_text || '').trim();
+    if (raw) return raw.replace(/\{YEAR\}/g, yearBE);
+    const subtitle = String(res?.locals?.siteBrand?.subtitle || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง').trim();
+    return `© ${yearBE} ${subtitle}`;
+  };
+
+  const getCoreWorkgroups = async () => {
+    await store.ensureSynced().catch(() => undefined);
+    if (typeof store.refreshPersonnelLookupsFromMysql === 'function') {
+      await store.refreshPersonnelLookupsFromMysql().catch(() => undefined);
+    }
+    const coreData = store.getData() || {};
+    const rawGroups = Array.isArray(coreData.group_options) ? coreData.group_options : [];
+    const seen = new Set();
+    const list = [];
+    for (const g of rawGroups) {
+      const name = String(g?.name ?? g?.group_name ?? g ?? '').trim();
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      list.push({
+        id: g && typeof g === 'object' && g.id !== undefined && g.id !== null ? Number(g.id) : null,
+        name,
+      });
+    }
+    return list;
+  };
+
+  const buildSsoBootstrap = (req, res) => {
+    const ssoUser = buildScheduleSsoPayload(res.locals.currentUser || null);
+    if (!ssoUser) return null;
+    const sid = req.sessionId || '';
+    return {
+      authenticated: true,
+      unifiedShell: true,
+      moduleMode: 'surveys',
+      ssoSource: 'schedule',
+      user: ssoUser,
+      sid,
+      version: String(store.getLatestVersion() || '').trim().replace(/^v/i, ''),
+      footerText: getCoreFooterText(res),
+    };
+  };
+
+  // Shared single-source-of-truth browser bundles
+  rootRouter.get('/saraban/api/surveys/logic-engine.js', (_req, res) => {
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.send(getLogicEngineBrowserJs());
+  });
+
+  rootRouter.get('/saraban/api/surveys/theme-engine.js', (_req, res) => {
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.send(getThemeEngineBrowserJs());
+  });
+
+  // Theme presets & image asset upload APIs
+  rootRouter.get('/saraban/api/surveys/theme/presets', (_req, res) => {
+    res.json({
+      ok: true,
+      presets: THEME_PRESETS,
+      defaults: DEFAULT_THEME_CONFIG,
+      presetLogos: PRESET_LOGOS,
+    });
+  });
+
+  rootRouter.post('/saraban/api/surveys/theme/upload-image', requireApiAuth, (req, res) => {
+    try {
+      const dataUrl = String(req.body?.dataUrl || '').trim();
+      const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i);
+      if (!match) {
+        res.status(400).json({ ok: false, error: 'รองรับเฉพาะไฟล์ภาพ PNG, JPG, WEBP หรือ GIF เท่านั้น' });
+        return;
+      }
+      const extRaw = match[1].toLowerCase();
+      const ext = extRaw === 'jpeg' ? 'jpg' : extRaw;
+      const buf = Buffer.from(match[2], 'base64');
+      if (buf.length > 2 * 1024 * 1024) {
+        res.status(400).json({ ok: false, error: 'ขนาดไฟล์ภาพต้องไม่เกิน 2 MB' });
+        return;
+      }
+      fs.mkdirSync(themeAssetsDir, { recursive: true });
+      const filename = `theme_${Date.now()}_${crypto.randomBytes(5).toString('hex')}.${ext}`;
+      const absPath = path.resolve(themeAssetsDir, filename);
+      fs.writeFileSync(absPath, buf);
+      logSurveyAudit(res, 'SURVEY_UPLOAD_THEME_IMAGE', filename, `อัปโหลดรูปภาพธีมแบบสำรวจ: ${filename} (${Math.round(buf.length / 1024)} KB)`);
+      res.status(201).json({
+        ok: true,
+        url: `/saraban/api/surveys/theme/assets/${filename}`,
+        filename,
+        size: buf.length,
+      });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'อัปโหลดรูปภาพไม่สำเร็จ' });
+    }
+  });
+
+  rootRouter.get('/saraban/api/surveys/theme/assets/:file', (req, res) => {
+    const cleanFile = String(req.params.file || '').trim();
+    if (!/^[a-zA-Z0-9._-]+$/.test(cleanFile)) {
+      res.status(400).end();
+      return;
+    }
+    const absPath = path.resolve(themeAssetsDir, cleanFile);
+    if (!absPath.startsWith(themeAssetsDir + path.sep) || !fs.existsSync(absPath)) {
+      res.status(404).end();
+      return;
+    }
+    const ext = path.extname(cleanFile).toLowerCase();
+    const mime = ext === '.png' ? 'image/png'
+      : ext === '.webp' ? 'image/webp'
+      : ext === '.gif' ? 'image/gif'
+      : 'image/jpeg';
+    res.setHeader('Content-Type', mime);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(absPath);
+  });
+
+  // Logic metadata & formula/rule tools
+  rootRouter.get('/saraban/api/surveys/logic/meta', (_req, res) => {
+    res.json({
+      ok: true,
+      operators: LOGIC_OPERATORS,
+      actions: LOGIC_ACTIONS,
+      functions: FORMULA_FUNCTIONS_DOC,
+    });
+  });
+
+  rootRouter.post('/saraban/api/surveys/logic/validate-formula', requireApiAuth, (req, res) => {
+    const formula = String(req.body?.formula || '');
+    const questionIds = Array.isArray(req.body?.questionIds) ? req.body.questionIds : [];
+    const result = validateFormula(formula, questionIds);
+    res.json({ ok: true, ...result });
+  });
+
+  rootRouter.post('/saraban/api/surveys/logic/evaluate', async (req, res) => {
+    try {
+      let survey = req.body?.survey || null;
+      if (!survey && req.body?.surveyId) {
+        survey = await db.getSurveyById(String(req.body.surveyId));
+      }
+      if (!survey) {
+        res.status(400).json({ ok: false, error: 'กรุณาระบุข้อมูลแบบสำรวจหรือ surveyId' });
+        return;
+      }
+      const answers = req.body?.answers && typeof req.body.answers === 'object' ? req.body.answers : {};
+      const evaluation = evaluateSurveyLogic(survey, answers);
+      res.json({ ok: true, ...evaluation });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.post('/saraban/api/surveys/logic/analyze', requireApiAuth, async (req, res) => {
+    try {
+      let survey = req.body?.survey || null;
+      if (!survey && req.body?.surveyId) {
+        survey = await db.getSurveyById(String(req.body.surveyId));
+      }
+      if (!survey) {
+        res.status(400).json({ ok: false, error: 'กรุณาระบุข้อมูลแบบสำรวจ' });
+        return;
+      }
+      res.json({ ok: true, ...analyzeSurveyLogic(survey) });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.post('/saraban/api/surveys/restore-samples', requireApiAuth, async (_req, res) => {
+    try {
+      const result = await db.restoreSampleSurveys();
+      logSurveyAudit(res, 'SURVEY_RESTORE_SAMPLES', null, `กู้คืนแบบสำรวจตัวอย่างมาตรฐาน (${result?.restored ?? result?.count ?? 0} รายการ)`);
+      res.json({ ok: true, success: true, ...result });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  function buildIndividualResponseItems(survey, response) {
+    const qs = Array.isArray(survey?.questions) ? survey.questions : [];
+    const answers = response?.answers && typeof response.answers === 'object' ? response.answers : {};
+    const items = [];
+    let qNum = 0;
+
+    for (const q of qs) {
+      if (q.type === 'section' || q.type === 'section_header') {
+        items.push({
+          isSection: true,
+          id: q.id,
+          title: q.title || '',
+        });
+        continue;
+      }
+      qNum++;
+      const rawAns = answers[q.id];
+      const base = {
+        isSection: false,
+        num: qNum,
+        id: q.id,
+        title: q.title || `ข้อ ${qNum}`,
+        description: q.description || '',
+        type: q.type || 'text_short',
+        answered: false,
+        kind: 'text',
+        displayText: '',
+        selectedList: [],
+        matrixRows: [],
+        rankingItems: [],
+        imageSrc: '',
+      };
+
+      const isEmpty = rawAns === null || rawAns === undefined || rawAns === '' ||
+        (Array.isArray(rawAns) && rawAns.length === 0) ||
+        (typeof rawAns === 'object' && !Array.isArray(rawAns) && Object.keys(rawAns).length === 0);
+
+      if (isEmpty) {
+        items.push(base);
+        continue;
+      }
+
+      base.answered = true;
+      if (typeof rawAns === 'string' && rawAns.startsWith('data:image/')) {
+        base.kind = 'image';
+        base.imageSrc = rawAns;
+        base.displayText = 'ลายมือชื่อดิจิทัล';
+      } else if (q.type === 'matrix_rating' && typeof rawAns === 'object' && !Array.isArray(rawAns)) {
+        base.kind = 'matrix';
+        const defs = Array.isArray(q.matrixRows) ? q.matrixRows : [];
+        const cols = Array.isArray(q.matrixCols) ? q.matrixCols : [];
+        const seenKeys = new Set();
+        for (const mr of defs) {
+          const rk = String(mr.id);
+          seenKeys.add(rk);
+          const val = rawAns[rk];
+          const colMatch = cols.find((c) => String(c.score ?? c.value ?? c.id) === String(val) || String(c.text || c.label) === String(val));
+          base.matrixRows.push({
+            label: mr.text || mr.label || rk,
+            value: val !== undefined && val !== null && val !== '' ? String(val) : '—',
+            colLabel: colMatch ? (colMatch.text || colMatch.label || '') : '',
+          });
+        }
+        for (const [rk, val] of Object.entries(rawAns)) {
+          if (seenKeys.has(rk)) continue;
+          base.matrixRows.push({
+            label: rk,
+            value: val !== undefined && val !== null && val !== '' ? String(val) : '—',
+            colLabel: '',
+          });
+        }
+        base.displayText = formatAnswerReadable(q, rawAns);
+      } else if (q.type === 'ranking' && Array.isArray(rawAns)) {
+        base.kind = 'ranking';
+        base.rankingItems = rawAns.map((v) => formatAnswerReadable(q, v)).filter(Boolean);
+        base.displayText = base.rankingItems.join(' > ');
+      } else if (Array.isArray(rawAns)) {
+        base.kind = 'list';
+        base.selectedList = rawAns.map((v) => formatAnswerReadable(q, v)).filter(Boolean);
+        base.displayText = base.selectedList.join(', ');
+      } else {
+        base.kind = 'text';
+        base.displayText = formatAnswerReadable(q, rawAns);
+      }
+
+      items.push(base);
+    }
+    return items;
+  }
+
+  // Official Government Individual Report & Export Routes
+  rootRouter.get('/saraban/api/surveys/:id/export-csv', requireApiAuth, async (req, res) => {
+    try {
+      const id = String(req.params.id || '').trim();
+      const responseId = String(req.query?.responseId || '').trim();
+      const survey = await db.getSurveyById(id);
+      if (!survey) {
+        res.status(404).json({ ok: false, error: 'ไม่พบแบบสำรวจที่ระบุ' });
+        return;
+      }
+      const allResponses = await db.listSurveyResponses(survey.id);
+      const responses = responseId
+        ? allResponses.filter((r) => String(r.id) === responseId)
+        : allResponses;
+      if (responseId && responses.length === 0) {
+        res.status(404).json({ ok: false, error: 'ไม่พบข้อมูลคำตอบรายบุคคลที่ระบุ' });
+        return;
+      }
+      const questions = (survey.questions || []).filter((q) => q.type !== 'section' && q.type !== 'section_header');
+      const hasScore = Boolean(survey.settings?.isExamMode) || responses.some((r) => r.totalScore !== null && r.totalScore !== undefined);
+
+      const header = ['ลำดับ', 'ชื่อ-นามสกุล', 'หน่วยงาน / สังกัด', 'ตำแหน่ง', 'เวลาที่ส่ง (พ.ศ.)', 'เวลาที่ใช้ (วินาที)'];
+      if (hasScore) header.push('คะแนน');
+      questions.forEach((q, qi) => {
+        header.push(`ข้อ ${qi + 1}: ${q.title || q.id}`);
+      });
+
+      const rows = [header];
+      responses.forEach((r, idx) => {
+        const row = [
+          idx + 1,
+          r.respondentName || 'ผู้ตอบไม่ระบุชื่อ',
+          r.respondentDepartment || '',
+          r.respondentPosition || '',
+          formatThaiDateTimeShort(r.submittedAt),
+          Number(r.timeSpentSeconds || 0),
+        ];
+        if (hasScore) {
+          row.push(r.totalScore != null ? r.totalScore : '');
+        }
+        questions.forEach((q) => {
+          const ans = r.answers ? r.answers[q.id] : undefined;
+          row.push(formatAnswerReadable(q, ans));
+        });
+        rows.push(row);
+      });
+
+      const csv = '\uFEFF' + rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+      const safeSurveyPart = survey.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+      const safeRespPart = responseId ? `-${responseId.replace(/[^a-zA-Z0-9_-]/g, '_')}` : '';
+      const safeName = `survey-individual-report-${safeSurveyPart}${safeRespPart}.csv`;
+      res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`);
+      logSurveyAudit(res, 'SURVEY_EXPORT_CSV', survey.id, `ส่งออกรายงาน CSV แบบสำรวจ: ${survey.title || survey.id}${responseId ? ` (คำตอบ #${responseId})` : ` (${responses.length} รายการ)`}`);
+      res.send(csv);
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  const renderSurveyReportPage = async (req, res) => {
+    try {
+      const id = String(req.params.id || '').trim();
+      const requestedRespId = String(req.query?.responseId || '').trim();
+      const survey = await db.getSurveyById(id);
+      if (!survey) {
+        res.status(404).type('text/html; charset=utf-8').send('<h3>ไม่พบแบบสำรวจที่ระบุ</h3><p><a href="/surveys">กลับหน้าระบบแบบสำรวจ</a></p>');
+        return;
+      }
+      const rawResponses = await db.listSurveyResponses(survey.id);
+      const responsesList = rawResponses.map((r) => ({
+        ...r,
+        submittedThai: formatThaiDateTimeShort(r.submittedAt),
+        submittedDateThai: formatThaiDateFull(r.submittedAt),
+        submittedTimeThai: formatThaiTime(r.submittedAt),
+      }));
+
+      let selectedResponse = null;
+      if (requestedRespId) {
+        selectedResponse = responsesList.find((r) => String(r.id) === requestedRespId) || null;
+      } else if (responsesList.length > 0) {
+        selectedResponse = responsesList[0];
+      }
+
+      const individualItems = selectedResponse ? buildIndividualResponseItems(survey, selectedResponse) : [];
+      const analytics = buildSurveyAnalytics(survey, rawResponses);
+      const themeBundle = buildThemeCssVars(survey.settings?.themeConfig, survey.settings?.themeColor);
+      const siteBrand = res.locals?.siteBrand || null;
+      const baseReportLogo = resolveReportLogoUrl(survey, siteBrand);
+      const downloadType = String(req.query?.download || '').trim().toLowerCase();
+      const isWordDownload = downloadType === 'doc' || downloadType === 'word';
+      const reportLogoUrl = isWordDownload ? resolveInlineLogoDataUri(baseReportLogo) : baseReportLogo;
+      const now = new Date();
+
+      const coreFooterText = getCoreFooterText(res);
+      const locals = {
+        ...(req.app?.locals || {}),
+        ...(res.locals || {}),
+        survey,
+        responses: responsesList,
+        selectedResponse,
+        requestedRespId,
+        individualItems,
+        analytics,
+        themeBundle,
+        reportLogoUrl,
+        coreFooterText,
+        isWordDownload,
+        generatedDateThai: formatThaiDateFull(now),
+        generatedTimeThai: formatThaiTime(now),
+      };
+
+      if (isWordDownload) {
+        const viewFile = path.join(__dirname, 'views', 'survey_report.ejs');
+        const html = await ejs.renderFile(viewFile, locals);
+        const wordDoc = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">\n${html.replace(/^<!DOCTYPE html>\s*<html[^>]*>/i, '').replace(/<\/html>\s*$/i, '')}\n</html>`;
+        const safeSurveyPart = survey.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const safeRespPart = selectedResponse ? `-${String(selectedResponse.id).replace(/[^a-zA-Z0-9_-]/g, '_')}` : '';
+        const safeName = `survey-individual-report-${safeSurveyPart}${safeRespPart}.doc`;
+        res.setHeader('Content-Type', 'application/msword; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`);
+        logSurveyAudit(res, 'SURVEY_EXPORT_REPORT', survey.id, `ดาวน์โหลดรายงาน Word แบบสำรวจ: ${survey.title || survey.id}${selectedResponse ? ` (คำตอบ #${selectedResponse.id})` : ''}`);
+        res.send(wordDoc);
+        return;
+      }
+
+      await ctx.renderModuleView(req, res, 'survey_report', locals);
+    } catch (err) {
+      res.status(500).type('text/html; charset=utf-8').send(`<h3>เกิดข้อผิดพลาดในการสร้างรายงาน</h3><p>${err instanceof Error ? err.message : String(err)}</p>`);
+    }
+  };
+
+  rootRouter.get('/saraban/api/surveys/:id/report', requireApiAuth, renderSurveyReportPage);
+  rootRouter.get('/surveys/report/:id', auth.requireAuth, renderSurveyReportPage);
+
+  // Surveys REST APIs
+  rootRouter.get('/saraban/api/surveys', requireApiAuth, async (_req, res) => {
+    try {
+      const [result, workgroups] = await Promise.all([
+        db.listSurveysWithStats(),
+        getCoreWorkgroups(),
+      ]);
+      res.json({ ok: true, success: true, ...result, workgroups });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.get('/saraban/api/surveys/:id', async (req, res) => {
+    try {
+      const id = String(req.params.id || '').trim();
+      const survey = await db.getSurveyById(id);
+      if (!survey) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบสำรวจที่ระบุ' });
+        return;
+      }
+      res.json({ ok: true, success: true, data: survey });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.post('/saraban/api/surveys', requireApiAuth, async (req, res) => {
+    try {
+      const title = String(req.body?.title || '').trim();
+      if (!title) {
+        res.status(400).json({ ok: false, success: false, error: 'กรุณาระบุชื่อแบบสำรวจ' });
+        return;
+      }
+      const u = res.locals.currentUser;
+      const displayName = `${u?.first_name || ''} ${u?.last_name || ''}`.trim() || u?.username || 'ผู้ดูแลระบบ';
+      const created = await db.createSurvey({ ...req.body, title }, { id: u?.id, name: displayName });
+      logSurveyAudit(res, 'SURVEY_CREATE', created?.id ?? null, `สร้างแบบสำรวจ: ${created?.title || title}`);
+      res.status(201).json({ ok: true, success: true, data: created });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.put('/saraban/api/surveys/:id', requireApiAuth, async (req, res) => {
+    try {
+      const surveyId = String(req.params.id || '');
+      const updated = await db.updateSurvey(surveyId, req.body || {});
+      if (!updated) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบสำรวจที่ต้องการแก้ไข' });
+        return;
+      }
+      logSurveyAudit(res, 'SURVEY_UPDATE', updated?.id ?? surveyId, `แก้ไขแบบสำรวจ: ${updated?.title || surveyId}`);
+      res.json({ ok: true, success: true, data: updated });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.delete('/saraban/api/surveys/:id', requireApiAuth, async (req, res) => {
+    try {
+      const surveyId = String(req.params.id || '');
+      await db.deleteSurvey(surveyId);
+      logSurveyAudit(res, 'SURVEY_DELETE', surveyId, `ลบแบบสำรวจ #${surveyId}`);
+      res.json({ ok: true, success: true });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.get('/saraban/api/surveys/:id/responses', requireApiAuth, async (req, res) => {
+    try {
+      const responses = await db.listSurveyResponses(String(req.params.id || ''));
+      res.json({ ok: true, success: true, responses });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.post('/saraban/api/surveys/:id/responses', async (req, res) => {
+    try {
+      const survey = await db.getSurveyById(String(req.params.id || ''));
+      if (!survey) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบสำรวจ' });
+        return;
+      }
+      if (survey.status !== 'published') {
+        res.status(403).json({ ok: false, success: false, error: 'แบบสำรวจนี้ยังไม่เปิดรับคำตอบ' });
+        return;
+      }
+      if (survey.settings?.requireLogin && !res.locals.currentUser) {
+        res.status(401).json({ ok: false, success: false, error: 'กรุณาเข้าสู่ระบบก่อนส่งแบบสำรวจ' });
+        return;
+      }
+      const created = await db.submitSurveyResponse(survey.id, req.body || {}, {
+        ip: req.ip,
+        userAgent: String(req.headers['user-agent'] || ''),
+      });
+      logSurveyAudit(
+        res,
+        'SURVEY_RESPONSE_SUBMIT',
+        survey.id,
+        `ส่งคำตอบแบบสำรวจ: ${survey.title || survey.id} (โดย ${created?.respondentName || 'ผู้ตอบไม่ระบุชื่อ'})`,
+        'guest',
+        created?.respondentName || 'ผู้ตอบแบบสำรวจ'
+      );
+      res.status(201).json({ ok: true, success: true, data: created });
+    } catch (err) {
+      if (err && err.code === 'LOGIC_VALIDATION_FAILED') {
+        res.status(400).json({
+          ok: false,
+          success: false,
+          code: 'LOGIC_VALIDATION_FAILED',
+          error: err.message || 'คำตอบไม่ผ่านเงื่อนไขการตรวจสอบ',
+          validationErrors: err.validationErrors || {},
+        });
+        return;
+      }
+      res.status(err?.status || 500).json({
+        ok: false,
+        success: false,
+        error: err instanceof Error ? err.message : 'บันทึกคำตอบไม่สำเร็จ',
+      });
+    }
+  });
+
+  // Protected Surveys Manager Page Routes
+  const renderSurveysModule = (expectedDevice) => async (req, res) => {
+    const startMs = Date.now();
+    const pairedPath = expectedDevice === 'desktop' ? '/m_surveys' : '/surveys';
+    if (auth.redirectIfWrongDevice(req, res, expectedDevice, pairedPath)) return;
+
+    const [surveysData, workgroups] = await Promise.all([
+      (async () => {
+        await store.ensureSynced().catch(() => undefined);
+        return db.listSurveysWithStats();
+      })(),
+      getCoreWorkgroups(),
+    ]);
+    const workgroupNames = workgroups.map((g) => g.name);
+    const initialCat = String(req.query?.cat || 'all').toLowerCase();
+    const initialAction = String(req.query?.action || '').toLowerCase();
+    const bootstrapPayload = buildSsoBootstrap(req, res);
+
+    const coreFooterText = getCoreFooterText(res);
+    await ctx.renderModuleView(req, res, 'surveys', {
+      isMobile: expectedDevice === 'mobile',
+      initialCat,
+      initialAction,
+      coreFooterText,
+      googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+      surveysSummary: surveysData.summary,
+      dbMode: surveysData.mode,
+      surveysDataJson: serializeInlineJson(surveysData),
+      workgroupsJson: serializeInlineJson(workgroups),
+      departmentsJson: serializeInlineJson(workgroupNames),
+      sarabanBootstrapJson: serializeInlineJson(bootstrapPayload),
+      generationTime: ((Date.now() - startMs) / 1000).toFixed(3),
+    });
+  };
+
+  rootRouter.get('/surveys', auth.requireAuth, renderSurveysModule('desktop'));
+  rootRouter.get('/m_surveys', auth.requireAuth, renderSurveysModule('mobile'));
+
+  // Public survey viewer (for QR codes & shared links)
+  const renderPublicSurveyPage = async (req, res) => {
+    try {
+      const id = String(req.params.id || '').trim();
+      const survey = await db.getSurveyById(id);
+      const coreFooterText = getCoreFooterText(res);
+      if (!survey) {
+        await ctx.renderModuleView(req, res, 'public_survey', {
+          isMobile: auth.isEffectiveMobile(req),
+          survey: null,
+          surveyJson: 'null',
+          themeBundle: buildThemeCssVars({}, '#2563eb'),
+          resolvedLogoUrl: '',
+          coreFooterText,
+          googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          notFound: true,
+        }, 404);
+        return;
+      }
+      await db.incrementSurveyView(survey.id).catch(() => {});
+      const themeBundle = buildThemeCssVars(survey.settings?.themeConfig, survey.settings?.themeColor);
+      const resolvedLogoUrl = resolveHeaderLogoUrl(themeBundle.theme, survey.settings);
+      await ctx.renderModuleView(req, res, 'public_survey', {
+        isMobile: auth.isEffectiveMobile(req),
+        survey,
+        surveyJson: serializeInlineJson(survey),
+        themeBundle,
+        resolvedLogoUrl,
+        coreFooterText,
+        googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+        notFound: false,
+      });
+    } catch (err) {
+      res.status(500).type('text/html; charset=utf-8').send(`<h3>เกิดข้อผิดพลาดในการโหลดแบบสำรวจ</h3><p>${err instanceof Error ? err.message : String(err)}</p>`);
+    }
+  };
+
+  rootRouter.get('/public/survey/:id', renderPublicSurveyPage);
+  rootRouter.get('/saraban/public/survey/:id', renderPublicSurveyPage);
+  rootRouter.get('/saraban/survey/:id', renderPublicSurveyPage);
+  rootRouter.get('/saraban/view/survey/:id', renderPublicSurveyPage);
+
+  return {
+    router,
+    rootRouter,
+    getCoreSummary: db.getSurveysCoreSummary,
+    databaseHooks: {
+      ensureSchema: db.ensureSurveysSchemaAfterInstall,
+      exportSnapshot: db.exportSurveysDatabaseSnapshot,
+      restoreDatabase: db.restoreSurveysDatabase,
+      purgeDatabase: db.purgeSurveysDatabase,
+    },
+    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.4.0 (SurveyKing Logic & Theme Engine + Gov Report) active (/surveys)' }),
+  };
+}

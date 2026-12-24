@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1<%= (typeof isMobile !== 'undefined' && isMobile) ? ', viewport-fit=cover' : '' %>">
+<title>ระบบสร้างและตรวจสอบ QR Code — <%= typeof siteBrand !== 'undefined' ? siteBrand.title : 'EDMS Core' %></title>
+<%- include('partials/seo_meta', {
+  seoTitle: 'ระบบสร้างและตรวจสอบ QR Code — ' + (typeof siteBrand !== 'undefined' ? siteBrand.title : 'EDMS Core'),
+  seoDescription: 'สร้างและจัดการ Dynamic QR Code หน้าตรวจสอบความถูกต้อง (Verify Page) และ Static QR Code ครบทุกประเภท',
+  seoPath: (typeof isMobile !== 'undefined' && isMobile) ? '/m_qr' : '/qr'
+}) %>
+<link rel="icon" href="/favicon.ico">
+<%- include('partials/pwa_head') %>
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="/theme.js"></script>
+<script>
+  (function () {
+    try {
+      if (window.self !== window.top && window.parent.location.pathname.indexOf('/modules/') === 0) {
+        window.top.location.replace(window.location.href);
+      }
+    } catch (_) {}
+  })();
+</script>
+<script type="module" src="/device-switch.js?v=20261221b" data-page-mode="<%= (typeof isMobile !== 'undefined' && isMobile) ? 'mobile' : 'desktop' %>" crossorigin="anonymous"></script>
+<link href="<%= (typeof googleFontsHref !== 'undefined' && googleFontsHref) ? googleFontsHref : 'https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap' %>" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<%- include('partials/dashboard_styles') %>
+<style>
+  body.qr-studio-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--vc-bg);
+    color: var(--vc-text);
+  }
+  .qr-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 2.5rem;
+  }
+  @media (max-width: 768px) {
+    .qr-main { padding: 0.9rem 0.75rem 2rem; }
+  }
+  .qr-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+  .qr-page-title {
+    margin: 0;
+    font-size: 1.22rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--vc-text);
+  }
+  .qr-page-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: var(--vc-text-muted);
+  }
+  .qr-mono { font-family: 'JetBrains Mono', monospace; }
+  .qr-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+  .qr-kpi-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .qr-kpi-val {
+    font-size: 1.6rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-family: 'JetBrains Mono', 'Anuphan', monospace;
+    color: var(--vc-text);
+  }
+  .qr-kpi-label {
+    font-size: 0.78rem;
+    color: var(--vc-text-muted);
+    margin-top: 0.25rem;
+  }
+  .qr-kpi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    background: var(--vc-bg);
+    border: 1px solid var(--vc-border);
+    color: var(--vc-text);
+    flex-shrink: 0;
+  }
+  .qr-panel {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .qr-panel-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--vc-text);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .qr-toolbar {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+  .qr-toolbar .form-control,
+  .qr-toolbar .form-select,
+  .qr-panel .form-control,
+  .qr-panel .form-select {
+    background: var(--vc-bg);
+    color: var(--vc-text);
+    border-color: var(--vc-border-strong);
+    font-size: 0.85rem;
+  }
+  .qr-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.16rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .qr-badge.st-active { background: rgba(16, 185, 129, 0.13); color: #047857; border-color: rgba(16, 185, 129, 0.30); }
+  .qr-badge.st-paused { background: rgba(245, 158, 11, 0.15); color: #b45309; border-color: rgba(245, 158, 11, 0.35); }
+  .qr-badge.st-expired, .qr-badge.st-revoked { background: rgba(239, 68, 68, 0.13); color: #b91c1c; border-color: rgba(239, 68, 68, 0.30); }
+  .qr-badge.st-limit_reached { background: rgba(249, 115, 22, 0.14); color: #c2410c; border-color: rgba(249, 115, 22, 0.30); }
+  .qr-badge.st-mode { background: var(--vc-bg); color: var(--vc-text-muted); border-color: var(--vc-border-strong); }
+  html[data-theme="dark"] .qr-badge.st-active { color: #34d399; }
+  html[data-theme="dark"] .qr-badge.st-paused { color: #fbbf24; }
+  html[data-theme="dark"] .qr-badge.st-expired,
+  html[data-theme="dark"] .qr-badge.st-revoked { color: #f87171; }
+  html[data-theme="dark"] .qr-badge.st-limit_reached { color: #fb923c; }
+  .qr-thumb {
+    width: 58px;
+    height: 58px;
+    background: #fff;
+    border: 1px solid var(--vc-border);
+    border-radius: 8px;
+    padding: 3px;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .qr-table {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--vc-text);
+  }
+  .qr-table thead th {
+    background: var(--vc-bg);
+    color: var(--vc-text-muted);
+    font-size: 0.76rem;
+    font-weight: 600;
+    border-bottom: 1px solid var(--vc-border);
+    white-space: nowrap;
+    padding: 0.65rem 0.75rem;
+  }
+  .qr-table tbody td {
+    vertical-align: middle;
+    border-color: var(--vc-border);
+    padding: 0.7rem 0.75rem;
+  }
+  .qr-overview-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1rem;
+  }
+  @media (max-width: 992px) {
+    .qr-overview-grid { grid-template-columns: 1fr; }
+  }
+  .qr-dev-row {
+    display: grid;
+    grid-template-columns: 105px 1fr 48px;
+    gap: 0.65rem;
+    align-items: center;
+    margin-bottom: 0.6rem;
+    font-size: 0.82rem;
+  }
+  .qr-dev-bar-track {
+    height: 8px;
+    background: var(--vc-bg);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--vc-border);
+  }
+  .qr-dev-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+  }
+  .qr-static-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 992px) {
+    .qr-static-grid { grid-template-columns: 1fr; }
+  }
+  .qr-type-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1rem;
+  }
+  .qr-type-btn {
+    border: 1px solid var(--vc-border-strong);
+    background: var(--vc-bg);
+    color: var(--vc-text);
+    border-radius: 8px;
+    padding: 0.38rem 0.72rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+  }
+  .qr-type-btn.active {
+    background: var(--vc-text);
+    color: var(--vc-surface);
+    border-color: var(--vc-text);
+  }
+  .qr-preview-stage {
+    background: #ffffff;
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+  .qr-preview-box {
+    position: relative;
+    width: 240px;
+    height: 240px;
+    max-width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-preview-box svg,
+  .qr-preview-box img.qr-svg-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .qr-preview-logo {
+    position: absolute;
+    width: 22%;
+    height: 22%;
+    max-width: 52px;
+    max-height: 52px;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 3px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .qr-preview-caption {
+    margin-top: 0.55rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f172a;
+    word-break: break-word;
+  }
+  .qr-swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .qr-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid rgba(15, 23, 42, 0.25);
+    cursor: pointer;
+    padding: 0;
+  }
+  .qr-card-list { display: none; }
+  @media (max-width: 768px) {
+    .qr-table-wrap { display: none; }
+    .qr-card-list { display: grid; gap: 0.7rem; }
+  }
+  .qr-m-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 0.85rem;
+  }
+  .qr-toast-host {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 1090;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 340px;
+  }
+  .qr-print-only { display: none; }
+  @media print {
+    body.qr-studio-page > *:not(#qrPrintCardArea) { display: none !important; }
+    #qrPrintCardArea {
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 92vh;
+      padding: 2rem;
+      background: #ffffff;
+      color: #0f172a;
+      text-align: center;
+    }
+  }
+</style>
+</head>
+<body class="qr-studio-page">
+<%- include('partials/dashboard_header', {
+  pageTitle: 'ระบบสร้างและตรวจสอบ QR Code',
+  pageIcon: 'bi-qr-code',
+  activeNav: 'module_qr',
+  activeSubsystem: 'qr'
+}) %>
+
+<% const _initTab = typeof initialTab !== 'undefined' ? String(initialTab) : 'overview'; %>
+<nav class="subsystem-subnav" aria-label="เมนูย่อยระบบสร้างและตรวจสอบ QR Code">
+  <div class="subsystem-subnav-label">
+    <i class="bi bi-qr-code" aria-hidden="true"></i>
+    <span>QR Generator</span>
+  </div>
+  <div class="subsystem-subnav-links" id="qrSubnavLinks">
+    <a href="?tab=overview" class="subsystem-subnav-link <%= _initTab === 'overview' ? 'active' : '' %>" data-qr-tab="overview"><i class="bi bi-speedometer2"></i> ภาพรวม</a>
+    <a href="?tab=dynamic" class="subsystem-subnav-link <%= _initTab === 'dynamic' ? 'active' : '' %>" data-qr-tab="dynamic"><i class="bi bi-qr-code-scan"></i> Dynamic QR</a>
+    <a href="?tab=static" class="subsystem-subnav-link <%= _initTab === 'static' ? 'active' : '' %>" data-qr-tab="static"><i class="bi bi-qr-code"></i> Static QR Code</a>
+    <a href="?tab=logs" class="subsystem-subnav-link <%= _initTab === 'logs' ? 'active' : '' %>" data-qr-tab="logs"><i class="bi bi-activity"></i> ประวัติการสแกน</a>
+    <a href="?tab=settings" class="subsystem-subnav-link <%= _initTab === 'settings' ? 'active' : '' %>" data-qr-tab="settings"><i class="bi bi-globe2"></i> ตั้งค่า Subdomain</a>
+  </div>
+</nav>
+
+<main class="qr-main" id="qrWorkspace" aria-label="พื้นที่ทำงานระบบสร้างและตรวจสอบ QR Code">
+  <div id="qrApp"></div>
+</main>
+
+<!-- Dynamic QR Create / Edit Modal -->
+<div class="modal fade" id="qrFormModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="qrDynamicForm">
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2">
+          <i class="bi bi-qr-code-scan"></i>
+          <span id="qrFormModalTitle">สร้าง Dynamic QR Code ใหม่</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="qfId">
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">ชื่อรายการ / เรื่อง <span class="text-danger">*</span></label>
+                <input type="text" class="form-control form-control-sm" id="qfTitle" required maxlength="255" placeholder="เช่น หนังสือรับรองการปฏิบัติงาน เลขที่ 123/2569">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">รูปแบบรหัส</label>
+                <select class="form-select form-select-sm" id="qfCodeMode">
+                  <option value="encrypted">รหัสเข้ารหัส (Token)</option>
+                  <option value="short">รหัสย่อ (Short)</option>
+                  <option value="custom">กำหนดรหัสเอง</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">รหัสท้าย URL</label>
+                <div class="input-group input-group-sm">
+                  <input type="text" class="form-control qr-mono" id="qfCode" maxlength="64" placeholder="สุ่มอัตโนมัติ">
+                  <button type="button" class="btn btn-outline-secondary" id="qfGenTokenBtn" title="สุ่มรหัสใหม่"><i class="bi bi-shuffle"></i></button>
+                </div>
+                <div class="form-text small">อังกฤษ ตัวเลข - _ (3–64 ตัว)</div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">โหมดการทำงาน</label>
+                <select class="form-select form-select-sm" id="qfMode">
+                  <option value="both">ตรวจสอบ + ปุ่มไปปลายทาง (Both)</option>
+                  <option value="redirect">เปลี่ยนเส้นทางทันที (Redirect)</option>
+                  <option value="verify">หน้าตรวจสอบอย่างเดียว (Verify)</option>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">หมวดหมู่</label>
+                <select class="form-select form-select-sm" id="qfCategory"></select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">สถานะ</label>
+                <select class="form-select form-select-sm" id="qfStatus">
+                  <option value="active">เปิดใช้งาน (Active)</option>
+                  <option value="paused">ระงับชั่วคราว (Paused)</option>
+                  <option value="revoked">ยกเลิกถาวร (Revoked)</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">URL ปลายทาง <span id="qfUrlReqHint" class="text-muted fw-normal">(รองรับ https://, http:// หรือ /path)</span></label>
+                <input type="text" class="form-control form-control-sm qr-mono" id="qfTargetUrl" maxlength="2000" placeholder="https://example.go.th/document/123 หรือ /edms">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">เลขที่อ้างอิง / เลขหนังสือ</label>
+                <input type="text" class="form-control form-control-sm" id="qfRefNumber" maxlength="120" placeholder="เช่น รย 0021/1234">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">หน่วยงาน / ผู้ออกรหัส</label>
+                <input type="text" class="form-control form-control-sm" id="qfIssuer" list="qfIssuerList" maxlength="255" placeholder="เช่น ฝ่ายอำนวยการ">
+                <datalist id="qfIssuerList"></datalist>
+              </div>
+              <div class="col-12">
+                <label class="form-label small fw-semibold">รายละเอียดเพิ่มเติมสำหรับหน้า Verify Page</label>
+                <textarea class="form-control form-control-sm" id="qfDescription" rows="2" maxlength="3000" placeholder="ข้อความยืนยันหรือรายละเอียดประกอบที่ผู้สแกนจะเห็น"></textarea>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">วันเวลาหมดอายุ (เว้นว่าง = ไม่หมดอายุ)</label>
+                <input type="datetime-local" class="form-control form-control-sm" id="qfExpiresAt">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">จำกัดจำนวนสแกนปลายทาง (0 = ไม่จำกัด)</label>
+                <input type="number" class="form-control form-control-sm qr-mono" id="qfMaxScans" min="0" max="10000000" value="0">
+              </div>
+
+              <div class="col-12"><hr class="my-1"></div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">สี QR (Foreground)</label>
+                <input type="color" class="form-control form-control-color form-control-sm w-100" id="qfFg" value="#0f172a">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">สีพื้นหลัง (Background)</label>
+                <input type="color" class="form-control form-control-color form-control-sm w-100" id="qfBg" value="#ffffff">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">ความทนทาน (ECC)</label>
+                <select class="form-select form-select-sm" id="qfEcc">
+                  <option value="L">L (7%)</option>
+                  <option value="M" selected>M (15%)</option>
+                  <option value="Q">Q (25%)</option>
+                  <option value="H">H (30% - แนะนำเมื่อใส่โลโก้)</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold">ขอบขาว (Margin)</label>
+                <input type="number" class="form-control form-control-sm" id="qfMargin" min="0" max="8" value="2">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">โลโก้กลาง QR</label>
+                <select class="form-select form-select-sm" id="qfLogo"></select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">ข้อความใต้ QR (Caption)</label>
+                <input type="text" class="form-control form-control-sm" id="qfCaption" maxlength="80" placeholder="เช่น สแกนตรวจสอบเอกสาร">
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <div class="qr-preview-stage h-100 d-flex flex-column justify-content-center">
+              <div class="small text-muted fw-semibold mb-2">ตัวอย่าง QR Code</div>
+              <div class="qr-preview-box" id="qfPreviewBox">
+                <span class="small text-muted">กำลังเตรียมตัวอย่าง...</span>
+              </div>
+              <div class="qr-preview-caption" id="qfPreviewCaption"></div>
+              <div class="small text-muted mt-2 qr-mono text-break" id="qfPreviewHint"></div>
+              <div class="mt-3">
+                <div class="small text-muted mb-1">ชุดสียอดนิยม</div>
+                <div class="qr-swatch-row justify-content-center" id="qfSwatches"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="btn btn-dark btn-sm" id="qfSubmitBtn"><i class="bi bi-check2-circle me-1"></i>บันทึก Dynamic QR</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Preview / Download / Print Modal -->
+<div class="modal fade" id="qrPreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2"><i class="bi bi-qr-code"></i><span id="qpTitle">ตัวอย่าง QR Code</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body text-center">
+        <div class="qr-preview-stage mb-3">
+          <div class="qr-preview-box" id="qpBox"></div>
+          <div class="qr-preview-caption" id="qpCaption"></div>
+          <div class="small text-muted qr-mono mt-1" id="qpCodeLabel"></div>
+        </div>
+        <div class="text-start small mb-3">
+          <div class="mb-2">
+            <label class="form-label mb-1 fw-semibold">ลิงก์ใช้งาน (Go URL)</label>
+            <div class="input-group input-group-sm">
+              <input type="text" class="form-control qr-mono" id="qpGoUrl" readonly>
+              <button type="button" class="btn btn-outline-secondary" data-copy-target="qpGoUrl"><i class="bi bi-clipboard"></i></button>
+            </div>
+          </div>
+          <div>
+            <label class="form-label mb-1 fw-semibold">ลิงก์หน้าตรวจสอบ (Verify URL)</label>
+            <div class="input-group input-group-sm">
+              <input type="text" class="form-control qr-mono" id="qpVerifyUrl" readonly>
+              <button type="button" class="btn btn-outline-secondary" data-copy-target="qpVerifyUrl"><i class="bi bi-clipboard"></i></button>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+          <button type="button" class="btn btn-dark btn-sm" id="qpDlPng"><i class="bi bi-filetype-png me-1"></i>ดาวน์โหลด PNG</button>
+          <button type="button" class="btn btn-outline-dark btn-sm" id="qpDlSvg"><i class="bi bi-filetype-svg me-1"></i>ดาวน์โหลด SVG</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm" id="qpOpenVerify"><i class="bi bi-patch-check me-1"></i>เปิดหน้า Verify</a>
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="qpPrint"><i class="bi bi-printer me-1"></i>พิมพ์การ์ด</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dedicated Print Area -->
+<div id="qrPrintCardArea" class="qr-print-only"></div>
+
+<!-- Toast Host -->
+<div id="qrToastHost" class="qr-toast-host" aria-live="polite"></div>
+
+<%- include('partials/dashboard_footer') %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+  var INITIAL_TAB = <%- JSON.stringify(initialTab).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+  var BASE_URL = <%- JSON.stringify(baseUrl).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+  var AGENCY_NAME = <%- JSON.stringify(agencyName).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+  var ISSUER_GROUPS = <%- issuerGroupsJson %>;
+  var LOGO_PRESETS = <%- logoPresetsJson %>;
+  var CATEGORY_LABELS = <%- categoryLabelsJson %>;
+  var PERMS = <%- qrPermsJson %>;
+  var INITIAL_WORKSPACE = <%- workspaceJson %>;
+
+  var COLOR_PRESETS = [
+    { name: 'กรมท่าเข้ม', fg: '#0f172a', bg: '#ffffff' },
+    { name: 'น้ำเงินราชการ', fg: '#1e3a8a', bg: '#ffffff' },
+    { name: 'เขียวมรกต', fg: '#065f46', bg: '#ffffff' },
+    { name: 'ส้ม ปภ.', fg: '#c2410c', bg: '#ffffff' },
+    { name: 'แดงเลือดหมู', fg: '#881337', bg: '#ffffff' },
+    { name: 'ดำบนครีม', fg: '#18181b', bg: '#fefce8' }
+  ];
+
+  var STATIC_TYPES = [
+    { id: 'url', label: 'URL / ลิงก์', icon: 'bi-link-45deg' },
+    { id: 'text', label: 'ข้อความ', icon: 'bi-card-text' },
+    { id: 'wifi', label: 'Wi-Fi', icon: 'bi-wifi' },
+    { id: 'vcard', label: 'นามบัตร vCard', icon: 'bi-person-vcard' },
+    { id: 'email', label: 'อีเมล', icon: 'bi-envelope' },
+    { id: 'phone', label: 'โทรศัพท์', icon: 'bi-telephone' },
+    { id: 'sms', label: 'SMS', icon: 'bi-chat-dots' },
+    { id: 'geo', label: 'พิกัดแผนที่', icon: 'bi-geo-alt' }
+  ];
+
+  var MODE_LABELS = {
+    both: 'ตรวจสอบ + ลิงก์',
+    redirect: 'เปลี่ยนเส้นทาง',
+    verify: 'ตรวจสอบอย่างเดียว'
+  };
+
+  var state = {
+    tab: ['overview', 'dynamic', 'static', 'logs', 'settings'].indexOf(INITIAL_TAB) >= 0 ? INITIAL_TAB : 'overview',
+    baseUrl: BASE_URL || window.location.origin,
+    workspace: INITIAL_WORKSPACE || { qrCodes: [], scanLogs: [], summary: {}, settings: {} },
+    search: '',
+    filterCat: 'all',
+    filterStatus: 'all',
+    logFilterCode: 'all',
+    logFilterDevice: 'all',
+    previewQr: null,
+    staticType: 'url',
+    staticStyle: {
+      fgColor: '#0f172a',
+      bgColor: '#ffffff',
+      ecLevel: 'M',
+      margin: 2,
+      size: 512,
+      logoPreset: 'none',
+      caption: ''
+    },
+    staticData: {
+      url: 'https://',
+      text: '',
+      wifiSsid: '',
+      wifiPass: '',
+      wifiEnc: 'WPA',
+      wifiHidden: false,
+      vcName: '',
+      vcOrg: AGENCY_NAME || '',
+      vcTitle: '',
+      vcPhone: '',
+      vcEmail: '',
+      vcUrl: '',
+      vcAddress: '',
+      emailTo: '',
+      emailSubj: '',
+      emailBody: '',
+      phone: '',
+      smsTo: '',
+      smsBody: '',
+      geoLat: '12.6814',
+      geoLng: '101.2816'
+    },
+    staticSvgCache: '',
+    staticPayloadCache: ''
+  };
+
+  var formRenderTimer = null;
+  var staticRenderTimer = null;
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeHex(val, fallback) {
+    var s = String(val || '').trim();
+    return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : (fallback || '#0f172a');
+  }
+
+  function safeLogoUrl(presetKey) {
+    var key = String(presetKey || 'none');
+    var p = LOGO_PRESETS && LOGO_PRESETS[key];
+    if (!p || !p.url) return '';
+    return (/^\/[a-zA-Z0-9._\-\/]+$/.test(p.url) && !p.url.startsWith('//')) ? p.url : '';
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    try {
+      return d.toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (_) {
+      return d.toISOString().slice(0, 16).replace('T', ' ');
+    }
+  }
+
+  function toDatetimeLocalValue(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+
+  function toast(msg, type) {
+    var host = document.getElementById('qrToastHost');
+    if (!host) return;
+    var el = document.createElement('div');
+    var cls = type === 'danger' ? 'alert-danger' : (type === 'warning' ? 'alert-warning' : 'alert-success');
+    el.className = 'alert ' + cls + ' py-2 px-3 shadow-sm mb-0 small d-flex align-items-center gap-2';
+    el.innerHTML = '<i class="bi ' + (type === 'danger' ? 'bi-exclamation-triangle' : 'bi-check-circle') + '"></i><span>' + esc(msg) + '</span>';
+    host.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 3200);
+  }
+
+  function copyText(text, okMsg) {
+    var done = function () { toast(okMsg || 'คัดลอกเรียบร้อย', 'success'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  function apiFetch(url, options) {
+    var opts = Object.assign({ credentials: 'same-origin' }, options || {});
+    opts.headers = Object.assign({ 'X-Requested-With': 'XMLHttpRequest' }, opts.headers || {});
+    if (opts.body && !opts.headers['Content-Type']) {
+      opts.headers['Content-Type'] = 'application/json';
+    }
+    return fetch(url, opts);
+  }
+
+  async function refreshWorkspace() {
+    var res = await apiFetch('/api/qr/workspace');
+    var j = await res.json().catch(function () { return {}; });
+    if (!res.ok) {
+      toast(j.error || 'โหลดข้อมูลไม่สำเร็จ', 'danger');
+      return;
+    }
+    state.workspace = {
+      mode: j.mode,
+      dbStatus: j.dbStatus,
+      settings: j.settings || state.workspace.settings || {},
+      summary: j.summary || {},
+      qrCodes: Array.isArray(j.qrCodes) ? j.qrCodes : [],
+      scanLogs: Array.isArray(j.scanLogs) ? j.scanLogs : []
+    };
+    if (j.baseUrl) state.baseUrl = j.baseUrl;
+    render();
+  }
+
+  function getQrSettings() {
+    return (state.workspace && state.workspace.settings) || {};
+  }
+
+  function getGoUrl(code) {
+    var st = getQrSettings();
+    var enc = encodeURIComponent(code);
+    if (st.subdomainEnabled && st.publicBaseUrl) {
+      return String(st.publicBaseUrl).replace(/\/+$/, '') + '/' + enc;
+    }
+    return state.baseUrl + '/qr/go/' + enc;
+  }
+
+  function getVerifyUrl(code) {
+    var st = getQrSettings();
+    var enc = encodeURIComponent(code);
+    if (st.subdomainEnabled && st.publicBaseUrl) {
+      return String(st.publicBaseUrl).replace(/\/+$/, '') + '/v/' + enc;
+    }
+    return state.baseUrl + '/qr/v/' + enc;
+  }
+
+  function buildStaticPayload() {
+    var d = state.staticData;
+    var t = state.staticType;
+    if (t === 'url') {
+      var u = String(d.url || '').trim();
+      return (u && u !== 'https://') ? u : '';
+    }
+    if (t === 'text') return String(d.text || '').trim();
+    if (t === 'wifi') {
+      var ssid = String(d.wifiSsid || '').trim();
+      if (!ssid) return '';
+      var escWifi = function (s) { return String(s || '').replace(/([\\;,:"])/g, '\\$1'); };
+      var enc = ['WPA', 'WEP', 'nopass'].indexOf(d.wifiEnc) >= 0 ? d.wifiEnc : 'WPA';
+      var pass = enc === 'nopass' ? '' : escWifi(d.wifiPass);
+      return 'WIFI:T:' + enc + ';S:' + escWifi(ssid) + ';P:' + pass + ';H:' + (d.wifiHidden ? 'true' : 'false') + ';;';
+    }
+    if (t === 'vcard') {
+      var fn = String(d.vcName || '').trim();
+      if (!fn) return '';
+      var lines = ['BEGIN:VCARD', 'VERSION:3.0', 'FN:' + fn, 'N:' + fn + ';;;;'];
+      if (d.vcOrg) lines.push('ORG:' + d.vcOrg);
+      if (d.vcTitle) lines.push('TITLE:' + d.vcTitle);
+      if (d.vcPhone) lines.push('TEL;TYPE=CELL:' + d.vcPhone);
+      if (d.vcEmail) lines.push('EMAIL:' + d.vcEmail);
+      if (d.vcUrl) lines.push('URL:' + d.vcUrl);
+      if (d.vcAddress) lines.push('ADR;TYPE=WORK:;;' + d.vcAddress + ';;;;');
+      lines.push('END:VCARD');
+      return lines.join('\n');
+    }
+    if (t === 'email') {
+      var to = String(d.emailTo || '').trim();
+      if (!to) return '';
+      var qp = [];
+      if (d.emailSubj) qp.push('subject=' + encodeURIComponent(d.emailSubj));
+      if (d.emailBody) qp.push('body=' + encodeURIComponent(d.emailBody));
+      return 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') + (qp.length ? ('?' + qp.join('&')) : '');
+    }
+    if (t === 'phone') {
+      var ph = String(d.phone || '').replace(/[^\d+\-*#]/g, '');
+      return ph ? ('tel:' + ph) : '';
+    }
+    if (t === 'sms') {
+      var sTo = String(d.smsTo || '').replace(/[^\d+\-*#]/g, '');
+      if (!sTo) return '';
+      return 'SMSTO:' + sTo + ':' + String(d.smsBody || '');
+    }
+    if (t === 'geo') {
+      var lat = Number(d.geoLat);
+      var lng = Number(d.geoLng);
+      if (!isFinite(lat) || !isFinite(lng)) return '';
+      return 'geo:' + lat.toFixed(6) + ',' + lng.toFixed(6);
+    }
+    return '';
+  }
+
+  function buildRenderQuery(payload, style, format, sizeOverride) {
+    var ec = style.logoPreset && style.logoPreset !== 'none' ? 'H' : (style.ecLevel || 'M');
+    var p = new URLSearchParams({
+      data: payload,
+      format: format || 'svg',
+      ec: ec,
+      fg: safeHex(style.fgColor, '#0f172a'),
+      bg: safeHex(style.bgColor, '#ffffff'),
+      margin: String(style.margin == null ? 2 : style.margin),
+      size: String(sizeOverride || style.size || 512)
+    });
+    return '/api/qr/render?' + p.toString();
+  }
+
+  function loadImageEl(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('Image load failed')); };
+      img.src = src;
+    });
+  }
+
+  async function downloadCompositedPng(opts) {
+    var size = Math.max(256, Math.min(2048, Number(opts.size || 1024)));
+    var caption = String(opts.caption || '').trim();
+    var logoUrl = safeLogoUrl(opts.logoPreset);
+    var bgColor = safeHex(opts.bgColor, '#ffffff');
+    var fgColor = safeHex(opts.fgColor, '#0f172a');
+    var padTop = caption ? 24 : 0;
+    var capHeight = caption ? Math.round(size * 0.10) : 0;
+
+    try {
+      var qrImg = await loadImageEl(opts.pngUrl);
+      var canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size + padTop + capHeight;
+      var c = canvas.getContext('2d');
+      c.fillStyle = bgColor;
+      c.fillRect(0, 0, canvas.width, canvas.height);
+      c.drawImage(qrImg, 0, padTop, size, size);
+
+      if (logoUrl) {
+        try {
+          var lImg = await loadImageEl(logoUrl);
+          var box = Math.round(size * 0.21);
+          var x = Math.round((size - box) / 2);
+          var y = Math.round(padTop + (size - box) / 2);
+          var rad = Math.round(box * 0.16);
+          c.fillStyle = '#ffffff';
+          c.beginPath();
+          c.moveTo(x + rad, y);
+          c.arcTo(x + box, y, x + box, y + box, rad);
+          c.arcTo(x + box, y + box, x, y + box, rad);
+          c.arcTo(x, y + box, x, y, rad);
+          c.arcTo(x, y, x + box, y, rad);
+          c.closePath();
+          c.fill();
+          var inset = Math.round(box * 0.12);
+          c.drawImage(lImg, x + inset, y + inset, box - inset * 2, box - inset * 2);
+        } catch (_) {}
+      }
+
+      if (caption) {
+        c.fillStyle = fgColor === '#ffffff' ? '#0f172a' : fgColor;
+        var fontSize = Math.max(20, Math.round(size * 0.044));
+        c.font = '600 ' + fontSize + 'px Anuphan, Sarabun, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(caption, size / 2, padTop + size + capHeight / 2 - 4, size - 48);
+      }
+
+      var dataUrl = canvas.toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = opts.filename || 'qr-code.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('ดาวน์โหลดไฟล์ PNG สำเร็จ', 'success');
+    } catch (_) {
+      toast('ไม่สามารถส่งออก PNG ได้', 'danger');
+    }
+  }
+
+  async function downloadSvgUrl(svgUrl, filename) {
+    try {
+      var res = await apiFetch(svgUrl);
+      if (!res.ok) throw new Error('svg');
+      var txt = await res.text();
+      var blob = new Blob([txt], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'qr-code.svg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('ดาวน์โหลดไฟล์ SVG สำเร็จ', 'success');
+    } catch (_) {
+      toast('ไม่สามารถดาวน์โหลด SVG ได้', 'danger');
+    }
+  }
+
+  function printCard(opts) {
+    var area = document.getElementById('qrPrintCardArea');
+    if (!area) return;
+    var logo = safeLogoUrl(opts.logoPreset);
+    area.innerHTML = ''
+      + '<div style="border:2px solid #cbd5e1;border-radius:16px;padding:2rem 2.25rem;max-width:460px;width:100%;">'
+      + (AGENCY_NAME ? '<div style="font-size:0.9rem;color:#475569;margin-bottom:0.35rem;">' + esc(AGENCY_NAME) + '</div>' : '')
+      + '<h2 style="font-size:1.35rem;font-weight:700;margin:0 0 1rem;color:#0f172a;">' + esc(opts.title || 'QR Code') + '</h2>'
+      + '<div style="position:relative;width:280px;height:280px;margin:0 auto;">'
+      + '<img src="' + esc(opts.imgUrl) + '" style="width:100%;height:100%;display:block;" alt="QR">'
+      + (logo ? '<img src="' + esc(logo) + '" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:56px;height:56px;background:#fff;border-radius:10px;padding:4px;object-fit:contain;box-shadow:0 2px 6px rgba(0,0,0,0.16);" alt="">' : '')
+      + '</div>'
+      + (opts.caption ? '<div style="font-size:1.05rem;font-weight:700;margin-top:0.85rem;color:#0f172a;">' + esc(opts.caption) + '</div>' : '')
+      + (opts.subtitle ? '<div style="font-size:0.82rem;color:#475569;margin-top:0.45rem;font-family:JetBrains Mono,monospace;word-break:break-all;">' + esc(opts.subtitle) + '</div>' : '')
+      + '</div>';
+    window.print();
+  }
+
+  function exportDynamicCsv() {
+    var rows = getFilteredQrCodes();
+    var headers = ['code', 'title', 'mode', 'category', 'status', 'targetUrl', 'refNumber', 'issuer', 'scanCount', 'verifyCount', 'maxScans', 'expiresAt', 'verifyUrl', 'goUrl', 'createdAt'];
+    var escCsv = function (v) {
+      var s = String(v == null ? '' : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    var lines = [headers.join(',')];
+    rows.forEach(function (q) {
+      lines.push([
+        q.code, q.title, q.mode, CATEGORY_LABELS[q.category] || q.category, q.effectiveStatus,
+        q.targetUrl, q.refNumber, q.issuer, q.scanCount, q.verifyCount, q.maxScans, q.expiresAt,
+        getVerifyUrl(q.code), getGoUrl(q.code), q.createdAt
+      ].map(escCsv).join(','));
+    });
+    var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'edms-dynamic-qr-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('ส่งออก CSV สำเร็จ (' + rows.length + ' รายการ)', 'success');
+  }
+
+  function getFilteredQrCodes() {
+    var list = Array.isArray(state.workspace.qrCodes) ? state.workspace.qrCodes : [];
+    var kw = state.search.trim().toLowerCase();
+    return list.filter(function (q) {
+      if (state.filterCat !== 'all' && q.category !== state.filterCat) return false;
+      if (state.filterStatus !== 'all' && q.effectiveStatus !== state.filterStatus) return false;
+      if (kw) {
+        var hay = [q.title, q.code, q.refNumber, q.issuer, q.targetUrl].join(' ').toLowerCase();
+        if (hay.indexOf(kw) < 0) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderSubnavActive() {
+    document.querySelectorAll('#qrSubnavLinks [data-qr-tab]').forEach(function (a) {
+      a.classList.toggle('active', a.getAttribute('data-qr-tab') === state.tab);
+    });
+  }
+
+  function switchTab(nextTab) {
+    if (['overview', 'dynamic', 'static', 'logs', 'settings'].indexOf(nextTab) < 0) return;
+    state.tab = nextTab;
+    renderSubnavActive();
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set('tab', nextTab);
+      window.history.replaceState({}, '', u.toString());
+    } catch (_) {}
+    render();
+  }
+
+  function renderOverview() {
+    var sum = state.workspace.summary || {};
+    var dev = sum.deviceBreakdown || { mobile: 0, desktop: 0, tablet: 0, bot: 0 };
+    var devTotal = Math.max(1, (dev.mobile || 0) + (dev.desktop || 0) + (dev.tablet || 0) + (dev.bot || 0));
+    var qrList = Array.isArray(state.workspace.qrCodes) ? state.workspace.qrCodes : [];
+    var topQrs = qrList.slice().sort(function (a, b) {
+      return ((b.scanCount || 0) + (b.verifyCount || 0)) - ((a.scanCount || 0) + (a.verifyCount || 0));
+    }).slice(0, 5);
+    var logs = (Array.isArray(state.workspace.scanLogs) ? state.workspace.scanLogs : []).slice(0, 8);
+    var qrMap = {};
+    qrList.forEach(function (q) { qrMap[q.code] = q; });
+
+    var devRows = [
+      { label: 'มือถือ (Mobile)', count: dev.mobile || 0, color: '#0ea5e9' },
+      { label: 'คอมพิวเตอร์', count: dev.desktop || 0, color: '#0f172a' },
+      { label: 'แท็บเล็ต', count: dev.tablet || 0, color: '#10b981' },
+      { label: 'บอท / พรีวิว', count: dev.bot || 0, color: '#94a3b8' }
+    ].map(function (r) {
+      var pct = Math.round((r.count / devTotal) * 100);
+      return '<div class="qr-dev-row">'
+        + '<span>' + esc(r.label) + '</span>'
+        + '<div class="qr-dev-bar-track"><div class="qr-dev-bar-fill" style="width:' + pct + '%;background:' + r.color + '"></div></div>'
+        + '<span class="text-end qr-mono">' + r.count + '</span>'
+        + '</div>';
+    }).join('');
+
+    var topHtml = topQrs.length ? topQrs.map(function (q) {
+      return '<div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom">'
+        + '<div class="d-flex align-items-center gap-2 min-w-0">'
+        + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '" style="width:42px;height:42px"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
+        + '<div class="min-w-0">'
+        + '<div class="fw-semibold small text-truncate">' + esc(q.title) + '</div>'
+        + '<div class="text-muted qr-mono" style="font-size:0.74rem">' + esc(q.code) + ' · ' + esc(CATEGORY_LABELS[q.category] || q.category) + '</div>'
+        + '</div></div>'
+        + '<div class="text-end flex-shrink-0">'
+        + '<div class="fw-bold qr-mono small">' + (q.scanCount || 0) + ' สแกน</div>'
+        + '<div class="text-muted qr-mono" style="font-size:0.72rem">' + (q.verifyCount || 0) + ' Verify</div>'
+        + '</div></div>';
+    }).join('') : '<div class="text-center text-muted py-4 small">ยังไม่มี Dynamic QR Code — กดปุ่มสร้างรายการแรกได้เลย</div>';
+
+    var logHtml = logs.length ? logs.map(function (l) {
+      var q = qrMap[l.code];
+      return '<div class="d-flex align-items-center justify-content-between gap-2 py-2 border-bottom small">'
+        + '<div class="min-w-0">'
+        + '<span class="qr-badge ' + (l.action === 'verify' ? 'st-active' : 'st-mode') + ' me-1">' + (l.action === 'verify' ? 'Verify' : 'Redirect') + '</span>'
+        + '<span class="fw-semibold">' + esc(q ? q.title : l.code) + '</span>'
+        + '<div class="text-muted" style="font-size:0.74rem">' + esc(l.deviceType) + (l.browser ? (' · ' + esc(l.browser)) : '') + (l.refererHost ? (' · ' + esc(l.refererHost)) : '') + '</div>'
+        + '</div>'
+        + '<div class="text-muted text-end flex-shrink-0" style="font-size:0.74rem">' + esc(fmtDate(l.scannedAt)) + '</div>'
+        + '</div>';
+    }).join('') : '<div class="text-center text-muted py-4 small">ยังไม่มีประวัติการสแกนหรือตรวจสอบ</div>';
+
+    return ''
+      + '<div class="qr-page-head">'
+      + '<div><h1 class="qr-page-title"><i class="bi bi-qr-code"></i>ระบบสร้างและตรวจสอบ QR Code</h1>'
+      + '<p class="qr-page-sub">จัดการ Dynamic QR Code, หน้าตรวจสอบความถูกต้อง (Verify Page) และ Static QR Code Studio</p></div>'
+      + '<div class="d-flex flex-wrap gap-2">'
+      + '<button type="button" class="btn btn-outline-secondary btn-sm" data-nav-tab="static"><i class="bi bi-qr-code me-1"></i>สร้าง Static QR</button>'
+      + (PERMS.create ? '<button type="button" class="btn btn-dark btn-sm" data-action="create"><i class="bi bi-plus-lg me-1"></i>สร้าง Dynamic QR</button>' : '')
+      + '</div></div>'
+      + '<div class="qr-kpi-grid">'
+      + '<div class="qr-kpi-card"><div><div class="qr-kpi-val">' + (sum.totalCount || 0) + '</div><div class="qr-kpi-label">Dynamic QR ทั้งหมด</div></div><div class="qr-kpi-icon"><i class="bi bi-qr-code-scan"></i></div></div>'
+      + '<div class="qr-kpi-card"><div><div class="qr-kpi-val">' + (sum.activeCount || 0) + '</div><div class="qr-kpi-label">กำลังเปิดใช้งาน</div></div><div class="qr-kpi-icon text-success"><i class="bi bi-check2-circle"></i></div></div>'
+      + '<div class="qr-kpi-card"><div><div class="qr-kpi-val">' + (sum.totalScans || 0) + '</div><div class="qr-kpi-label">ยอดสแกนปลายทางรวม</div></div><div class="qr-kpi-icon text-primary"><i class="bi bi-cursor"></i></div></div>'
+      + '<div class="qr-kpi-card"><div><div class="qr-kpi-val">' + (sum.totalVerifies || 0) + '</div><div class="qr-kpi-label">ยอดเปิดหน้า Verify รวม</div></div><div class="qr-kpi-icon text-warning"><i class="bi bi-patch-check"></i></div></div>'
+      + '</div>'
+      + '<div class="qr-overview-grid">'
+      + '<div class="qr-panel mb-0"><h2 class="qr-panel-title"><i class="bi bi-trophy"></i>Dynamic QR ยอดนิยม</h2>' + topHtml + '</div>'
+      + '<div class="d-flex flex-column gap-3">'
+      + '<div class="qr-panel mb-0"><h2 class="qr-panel-title"><i class="bi bi-phone"></i>สัดส่วนอุปกรณ์ที่สแกน</h2>' + devRows + '</div>'
+      + '<div class="qr-panel mb-0"><div class="d-flex align-items-center justify-content-between mb-2"><h2 class="qr-panel-title mb-0"><i class="bi bi-activity"></i>กิจกรรมล่าสุด</h2><button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" data-nav-tab="logs">ดูทั้งหมด</button></div>' + logHtml + '</div>'
+      + '</div></div>';
+  }
+
+  function renderDynamic() {
+    var rows = getFilteredQrCodes();
+    var catOpts = '<option value="all">ทุกหมวดหมู่</option>' + Object.keys(CATEGORY_LABELS).map(function (k) {
+      return '<option value="' + esc(k) + '"' + (state.filterCat === k ? ' selected' : '') + '>' + esc(CATEGORY_LABELS[k]) + '</option>';
+    }).join('');
+    var statusOpts = [
+      ['all', 'ทุกสถานะ'],
+      ['active', 'กำลังใช้งาน'],
+      ['paused', 'ระงับชั่วคราว'],
+      ['expired', 'หมดอายุแล้ว'],
+      ['limit_reached', 'ครบโควตาสแกน'],
+      ['revoked', 'ถูกยกเลิก']
+    ].map(function (pair) {
+      return '<option value="' + pair[0] + '"' + (state.filterStatus === pair[0] ? ' selected' : '') + '>' + pair[1] + '</option>';
+    }).join('');
+
+    var trHtml = rows.length ? rows.map(function (q) {
+      var stCls = 'st-' + (q.effectiveStatus || 'active');
+      var toggleIcon = q.status === 'active' ? 'bi-pause-circle' : 'bi-play-circle';
+      var toggleTitle = q.status === 'active' ? 'ระงับชั่วคราว' : 'เปิดใช้งาน';
+      return '<tr>'
+        + '<td><div class="d-flex align-items-center gap-2">'
+        + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '" title="คลิกเพื่อพรีวิวและดาวน์โหลด"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
+        + '<div class="min-w-0">'
+        + '<div class="fw-semibold">' + esc(q.title) + '</div>'
+        + '<div class="small text-muted">'
+        + '<span class="qr-mono fw-semibold">' + esc(q.code) + '</span>'
+        + (q.refNumber ? (' · อ้างอิง ' + esc(q.refNumber)) : '')
+        + (q.issuer ? (' · ' + esc(q.issuer)) : '')
+        + '</div>'
+        + (q.targetUrl ? '<div class="small text-muted text-truncate qr-mono" style="max-width:340px">' + esc(q.targetUrl) + '</div>' : '')
+        + '</div></div></td>'
+        + '<td><span class="qr-badge st-mode">' + esc(MODE_LABELS[q.mode] || q.mode) + '</span><div class="small text-muted mt-1">' + esc(CATEGORY_LABELS[q.category] || q.category) + '</div></td>'
+        + '<td><span class="qr-badge ' + esc(stCls) + '">' + esc(q.effectiveLabel || q.status) + '</span>'
+        + (q.expiresAt ? '<div class="small text-muted mt-1">หมดอายุ ' + esc(fmtDate(q.expiresAt)) + '</div>' : '')
+        + '</td>'
+        + '<td class="text-end qr-mono">'
+        + '<div class="fw-semibold">' + (q.scanCount || 0) + (q.maxScans > 0 ? ('/' + q.maxScans) : '') + '</div>'
+        + '<div class="small text-muted">Verify: ' + (q.verifyCount || 0) + '</div>'
+        + '</td>'
+        + '<td class="text-end">'
+        + '<div class="btn-group btn-group-sm">'
+        + '<button type="button" class="btn btn-outline-secondary" data-action="preview" data-id="' + esc(q.id) + '" title="พรีวิว / ดาวน์โหลด"><i class="bi bi-download"></i></button>'
+        + '<button type="button" class="btn btn-outline-secondary" data-action="copy-go" data-code="' + esc(q.code) + '" title="คัดลอก Go URL"><i class="bi bi-link-45deg"></i></button>'
+        + '<a class="btn btn-outline-secondary" href="' + esc(getVerifyUrl(q.code)) + '" target="_blank" rel="noopener noreferrer" title="เปิดหน้า Verify"><i class="bi bi-patch-check"></i></a>'
+        + (PERMS.edit ? '<button type="button" class="btn btn-outline-secondary" data-action="toggle-status" data-id="' + esc(q.id) + '" title="' + toggleTitle + '"><i class="bi ' + toggleIcon + '"></i></button>' : '')
+        + (PERMS.edit ? '<button type="button" class="btn btn-outline-primary" data-action="edit" data-id="' + esc(q.id) + '" title="แก้ไข"><i class="bi bi-pencil"></i></button>' : '')
+        + (PERMS.delete ? '<button type="button" class="btn btn-outline-danger" data-action="delete" data-id="' + esc(q.id) + '" title="ลบ"><i class="bi bi-trash"></i></button>' : '')
+        + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="text-center text-muted py-5">ไม่พบรายการ Dynamic QR Code ที่ตรงเงื่อนไข</td></tr>';
+
+    var cardsHtml = rows.length ? rows.map(function (q) {
+      var stCls = 'st-' + (q.effectiveStatus || 'active');
+      return '<div class="qr-m-card">'
+        + '<div class="d-flex gap-2 align-items-start">'
+        + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
+        + '<div class="min-w-0 flex-grow-1">'
+        + '<div class="fw-semibold small">' + esc(q.title) + '</div>'
+        + '<div class="text-muted qr-mono" style="font-size:0.74rem">' + esc(q.code) + (q.refNumber ? (' · ' + esc(q.refNumber)) : '') + '</div>'
+        + '<div class="d-flex flex-wrap gap-1 mt-1">'
+        + '<span class="qr-badge ' + esc(stCls) + '">' + esc(q.effectiveLabel || q.status) + '</span>'
+        + '<span class="qr-badge st-mode">' + esc(MODE_LABELS[q.mode] || q.mode) + '</span>'
+        + '</div></div></div>'
+        + '<div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top small">'
+        + '<span class="qr-mono text-muted">สแกน ' + (q.scanCount || 0) + ' · Verify ' + (q.verifyCount || 0) + '</span>'
+        + '<div class="btn-group btn-group-sm">'
+        + '<button type="button" class="btn btn-outline-secondary" data-action="preview" data-id="' + esc(q.id) + '"><i class="bi bi-download"></i></button>'
+        + '<a class="btn btn-outline-secondary" href="' + esc(getVerifyUrl(q.code)) + '" target="_blank" rel="noopener noreferrer"><i class="bi bi-patch-check"></i></a>'
+        + (PERMS.edit ? '<button type="button" class="btn btn-outline-primary" data-action="edit" data-id="' + esc(q.id) + '"><i class="bi bi-pencil"></i></button>' : '')
+        + (PERMS.delete ? '<button type="button" class="btn btn-outline-danger" data-action="delete" data-id="' + esc(q.id) + '"><i class="bi bi-trash"></i></button>' : '')
+        + '</div></div></div>';
+    }).join('') : '<div class="qr-panel text-center text-muted py-4 small">ไม่พบรายการ Dynamic QR Code</div>';
+
+    var st = getQrSettings();
+    var domainHint = (st.subdomainEnabled && st.publicBaseUrl)
+      ? ('<div class="alert alert-success py-2 px-3 small d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">'
+        + '<div><i class="bi bi-globe2 me-1"></i>ใช้งาน Subdomain อยู่: <strong class="qr-mono">' + esc(st.publicBaseUrl) + '/&lt;รหัส&gt;</strong> · รูปแบบรหัสเริ่มต้น: <strong>' + (st.defaultCodeFormat === 'short' ? 'Short Code' : 'Encrypted Token') + '</strong></div>'
+        + '<button type="button" class="btn btn-outline-success btn-sm py-0 px-2" data-nav-tab="settings">ตั้งค่า</button></div>')
+      : ('<div class="alert alert-secondary py-2 px-3 small d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">'
+        + '<div><i class="bi bi-link-45deg me-1"></i>ใช้งานโดเมนหลัก: <span class="qr-mono">' + esc(state.baseUrl) + '/qr/go/&lt;รหัส&gt;</span> (สามารถเปิดใช้ Subdomain เช่น <span class="qr-mono">https://qrcode.dpmpry.online/...</span> ได้ที่แท็บตั้งค่า)</div>'
+        + '<button type="button" class="btn btn-outline-dark btn-sm py-0 px-2" data-nav-tab="settings">ตั้งค่า Subdomain</button></div>');
+
+    return ''
+      + '<div class="qr-page-head">'
+      + '<div><h1 class="qr-page-title"><i class="bi bi-qr-code-scan"></i>จัดการ Dynamic QR Code</h1>'
+      + '<p class="qr-page-sub">เปลี่ยนลิงก์ปลายทางได้ตลอดเวลา พร้อมหน้า Verify Page, วันหมดอายุ, จำกัดจำนวนสแกน และสถิติ</p></div>'
+      + '<div class="d-flex flex-wrap gap-2">'
+      + '<button type="button" class="btn btn-outline-secondary btn-sm" id="qrExportCsvBtn"><i class="bi bi-file-earmark-spreadsheet me-1"></i>ส่งออก CSV</button>'
+      + '<button type="button" class="btn btn-outline-secondary btn-sm" id="qrRefreshBtn"><i class="bi bi-arrow-clockwise"></i></button>'
+      + (PERMS.create ? '<button type="button" class="btn btn-dark btn-sm" data-action="create"><i class="bi bi-plus-lg me-1"></i>สร้าง Dynamic QR</button>' : '')
+      + '</div></div>'
+      + domainHint
+      + '<div class="qr-toolbar">'
+      + '<div class="d-flex flex-wrap gap-2 flex-grow-1">'
+      + '<input type="search" class="form-control form-control-sm" id="qrSearchInput" style="max-width:290px" placeholder="ค้นหาชื่อ, รหัสย่อ, เลขที่อ้างอิง..." value="' + esc(state.search) + '">'
+      + '<select class="form-select form-select-sm" id="qrCatFilter" style="max-width:185px">' + catOpts + '</select>'
+      + '<select class="form-select form-select-sm" id="qrStatusFilter" style="max-width:165px">' + statusOpts + '</select>'
+      + '</div>'
+      + '<div class="small text-muted qr-mono">แสดง ' + rows.length + ' รายการ</div>'
+      + '</div>'
+      + '<div class="qr-panel p-0 overflow-hidden qr-table-wrap">'
+      + '<div class="table-responsive"><table class="table qr-table align-middle mb-0">'
+      + '<thead><tr><th>รายการ / รหัสย่อ</th><th>โหมด / หมวดหมู่</th><th>สถานะ</th><th class="text-end">สแกน / Verify</th><th class="text-end">จัดการ</th></tr></thead>'
+      + '<tbody>' + trHtml + '</tbody></table></div></div>'
+      + '<div class="qr-card-list">' + cardsHtml + '</div>';
+  }
+
+  function renderStaticFields() {
+    var d = state.staticData;
+    var t = state.staticType;
+    if (t === 'url') {
+      return '<div><label class="form-label small fw-semibold">URL ปลายทาง</label>'
+        + '<input type="url" class="form-control form-control-sm qr-mono" data-sf="url" value="' + esc(d.url) + '" placeholder="https://example.go.th"></div>';
+    }
+    if (t === 'text') {
+      return '<div><label class="form-label small fw-semibold">ข้อความ (รองรับภาษาไทย)</label>'
+        + '<textarea class="form-control form-control-sm" rows="4" data-sf="text" maxlength="2000" placeholder="พิมพ์ข้อความที่ต้องการฝังลงใน QR Code">' + esc(d.text) + '</textarea></div>';
+    }
+    if (t === 'wifi') {
+      return '<div class="row g-2">'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">ชื่อเครือข่าย (SSID)</label><input type="text" class="form-control form-control-sm" data-sf="wifiSsid" value="' + esc(d.wifiSsid) + '" placeholder="Office-WiFi"></div>'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">การเข้ารหัส</label><select class="form-select form-select-sm" data-sf="wifiEnc">'
+        + '<option value="WPA"' + (d.wifiEnc === 'WPA' ? ' selected' : '') + '>WPA / WPA2 / WPA3</option>'
+        + '<option value="WEP"' + (d.wifiEnc === 'WEP' ? ' selected' : '') + '>WEP</option>'
+        + '<option value="nopass"' + (d.wifiEnc === 'nopass' ? ' selected' : '') + '>ไม่มีรหัสผ่าน</option></select></div>'
+        + '<div class="col-md-8"><label class="form-label small fw-semibold">รหัสผ่าน Wi-Fi</label><input type="text" class="form-control form-control-sm qr-mono" data-sf="wifiPass" value="' + esc(d.wifiPass) + '"' + (d.wifiEnc === 'nopass' ? ' disabled' : '') + '></div>'
+        + '<div class="col-md-4 d-flex align-items-end"><div class="form-check mb-1"><input class="form-check-input" type="checkbox" id="sfWifiHidden" data-sf="wifiHidden"' + (d.wifiHidden ? ' checked' : '') + '><label class="form-check-label small" for="sfWifiHidden">ซ่อนเครือข่าย (Hidden)</label></div></div>'
+        + '</div>';
+    }
+    if (t === 'vcard') {
+      return '<div class="row g-2">'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">ชื่อ - นามสกุล</label><input type="text" class="form-control form-control-sm" data-sf="vcName" value="' + esc(d.vcName) + '" placeholder="นายสมชาย ใจดี"></div>'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">ตำแหน่ง</label><input type="text" class="form-control form-control-sm" data-sf="vcTitle" value="' + esc(d.vcTitle) + '"></div>'
+        + '<div class="col-12"><label class="form-label small fw-semibold">หน่วยงาน / องค์กร</label><input type="text" class="form-control form-control-sm" data-sf="vcOrg" value="' + esc(d.vcOrg) + '"></div>'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">โทรศัพท์</label><input type="tel" class="form-control form-control-sm qr-mono" data-sf="vcPhone" value="' + esc(d.vcPhone) + '" placeholder="038-xxx-xxx"></div>'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">อีเมล</label><input type="email" class="form-control form-control-sm qr-mono" data-sf="vcEmail" value="' + esc(d.vcEmail) + '"></div>'
+        + '<div class="col-12"><label class="form-label small fw-semibold">เว็บไซต์</label><input type="url" class="form-control form-control-sm qr-mono" data-sf="vcUrl" value="' + esc(d.vcUrl) + '" placeholder="https://"></div>'
+        + '<div class="col-12"><label class="form-label small fw-semibold">ที่อยู่</label><input type="text" class="form-control form-control-sm" data-sf="vcAddress" value="' + esc(d.vcAddress) + '"></div>'
+        + '</div>';
+    }
+    if (t === 'email') {
+      return '<div class="row g-2">'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">อีเมลผู้รับ</label><input type="email" class="form-control form-control-sm qr-mono" data-sf="emailTo" value="' + esc(d.emailTo) + '" placeholder="contact@example.go.th"></div>'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">หัวข้ออีเมล</label><input type="text" class="form-control form-control-sm" data-sf="emailSubj" value="' + esc(d.emailSubj) + '"></div>'
+        + '<div class="col-12"><label class="form-label small fw-semibold">ข้อความ</label><textarea class="form-control form-control-sm" rows="3" data-sf="emailBody">' + esc(d.emailBody) + '</textarea></div>'
+        + '</div>';
+    }
+    if (t === 'phone') {
+      return '<div><label class="form-label small fw-semibold">หมายเลขโทรศัพท์</label>'
+        + '<input type="tel" class="form-control form-control-sm qr-mono" data-sf="phone" value="' + esc(d.phone) + '" placeholder="038-123-456 หรือ 1784"></div>';
+    }
+    if (t === 'sms') {
+      return '<div class="row g-2">'
+        + '<div class="col-12"><label class="form-label small fw-semibold">หมายเลขผู้รับ</label><input type="tel" class="form-control form-control-sm qr-mono" data-sf="smsTo" value="' + esc(d.smsTo) + '"></div>'
+        + '<div class="col-12"><label class="form-label small fw-semibold">ข้อความ SMS</label><textarea class="form-control form-control-sm" rows="3" data-sf="smsBody">' + esc(d.smsBody) + '</textarea></div>'
+        + '</div>';
+    }
+    if (t === 'geo') {
+      return '<div class="row g-2">'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">ละติจูด (Latitude)</label><input type="text" class="form-control form-control-sm qr-mono" data-sf="geoLat" value="' + esc(d.geoLat) + '"></div>'
+        + '<div class="col-md-6"><label class="form-label small fw-semibold">ลองจิจูด (Longitude)</label><input type="text" class="form-control form-control-sm qr-mono" data-sf="geoLng" value="' + esc(d.geoLng) + '"></div>'
+        + '</div>';
+    }
+    return '';
+  }
+
+  function renderStatic() {
+    var st = state.staticStyle;
+    var typeTabs = STATIC_TYPES.map(function (tp) {
+      return '<button type="button" class="qr-type-btn ' + (state.staticType === tp.id ? 'active' : '') + '" data-static-type="' + tp.id + '">'
+        + '<i class="bi ' + tp.icon + '"></i><span>' + esc(tp.label) + '</span></button>';
+    }).join('');
+    var logoOpts = Object.keys(LOGO_PRESETS).map(function (k) {
+      return '<option value="' + esc(k) + '"' + (st.logoPreset === k ? ' selected' : '') + '>' + esc(LOGO_PRESETS[k].label) + '</option>';
+    }).join('');
+    var swatches = COLOR_PRESETS.map(function (p) {
+      return '<button type="button" class="qr-swatch" data-st-swatch-fg="' + p.fg + '" data-st-swatch-bg="' + p.bg + '" title="' + esc(p.name) + '" style="background:' + p.fg + '"></button>';
+    }).join('');
+    var canPromote = PERMS.create && (state.staticType === 'url' || state.staticType === 'text');
+
+    return ''
+      + '<div class="qr-page-head">'
+      + '<div><h1 class="qr-page-title"><i class="bi bi-qr-code"></i>Static QR Code Studio</h1>'
+      + '<p class="qr-page-sub">สร้าง QR Code แบบฝังข้อมูลถาวร ครบทั้ง 8 รูปแบบ พร้อมปรับแต่งสี โลโก้ และดาวน์โหลดความละเอียดสูง</p></div>'
+      + '</div>'
+      + '<div class="qr-static-grid">'
+      + '<div class="qr-panel">'
+      + '<div class="qr-type-tabs">' + typeTabs + '</div>'
+      + '<div class="mb-3" id="qrStaticFields">' + renderStaticFields() + '</div>'
+      + '<hr class="my-3">'
+      + '<h3 class="qr-panel-title"><i class="bi bi-palette"></i>ปรับแต่งรูปลักษณ์</h3>'
+      + '<div class="row g-2">'
+      + '<div class="col-6 col-md-3"><label class="form-label small fw-semibold">สี QR</label><input type="color" class="form-control form-control-color form-control-sm w-100" data-ss="fgColor" value="' + safeHex(st.fgColor, '#0f172a') + '"></div>'
+      + '<div class="col-6 col-md-3"><label class="form-label small fw-semibold">สีพื้นหลัง</label><input type="color" class="form-control form-control-color form-control-sm w-100" data-ss="bgColor" value="' + safeHex(st.bgColor, '#ffffff') + '"></div>'
+      + '<div class="col-6 col-md-3"><label class="form-label small fw-semibold">ขนาดส่งออก</label><select class="form-select form-select-sm" data-ss="size">'
+      + [256, 512, 1024, 2048].map(function (sz) { return '<option value="' + sz + '"' + (Number(st.size) === sz ? ' selected' : '') + '>' + sz + ' px</option>'; }).join('')
+      + '</select></div>'
+      + '<div class="col-6 col-md-3"><label class="form-label small fw-semibold">ECC</label><select class="form-select form-select-sm" data-ss="ecLevel">'
+      + ['L', 'M', 'Q', 'H'].map(function (ec) { return '<option value="' + ec + '"' + (st.ecLevel === ec ? ' selected' : '') + '>' + ec + '</option>'; }).join('')
+      + '</select></div>'
+      + '<div class="col-md-4"><label class="form-label small fw-semibold">โลโก้กลาง QR</label><select class="form-select form-select-sm" data-ss="logoPreset">' + logoOpts + '</select></div>'
+      + '<div class="col-md-3"><label class="form-label small fw-semibold">ขอบขาว</label><input type="number" min="0" max="8" class="form-control form-control-sm" data-ss="margin" value="' + esc(st.margin) + '"></div>'
+      + '<div class="col-md-5"><label class="form-label small fw-semibold">ข้อความใต้ QR</label><input type="text" maxlength="80" class="form-control form-control-sm" data-ss="caption" value="' + esc(st.caption) + '" placeholder="เช่น สแกนเชื่อม Wi-Fi"></div>'
+      + '<div class="col-12 mt-2"><div class="small text-muted mb-1">ชุดสียอดนิยม</div><div class="qr-swatch-row">' + swatches + '</div></div>'
+      + '</div></div>'
+      + '<div class="qr-panel">'
+      + '<div class="qr-preview-stage mb-3">'
+      + '<div class="small text-muted fw-semibold mb-2">ตัวอย่าง QR Code (สด)</div>'
+      + '<div class="qr-preview-box" id="qrStaticPreviewBox"><span class="small text-muted">กรอกข้อมูลทางซ้ายเพื่อสร้างตัวอย่าง</span></div>'
+      + '<div class="qr-preview-caption" id="qrStaticPreviewCaption">' + esc(st.caption) + '</div>'
+      + '</div>'
+      + '<div class="d-flex flex-wrap justify-content-center gap-2 mb-2">'
+      + '<button type="button" class="btn btn-dark btn-sm" id="stDlPng"><i class="bi bi-filetype-png me-1"></i>ดาวน์โหลด PNG</button>'
+      + '<button type="button" class="btn btn-outline-dark btn-sm" id="stDlSvg"><i class="bi bi-filetype-svg me-1"></i>ดาวน์โหลด SVG</button>'
+      + '<button type="button" class="btn btn-outline-secondary btn-sm" id="stPrint"><i class="bi bi-printer me-1"></i>พิมพ์</button>'
+      + (canPromote ? '<button type="button" class="btn btn-outline-primary btn-sm" id="stSaveDynamic"><i class="bi bi-arrow-repeat me-1"></i>บันทึกเป็น Dynamic QR</button>' : '')
+      + '</div>'
+      + '<div class="small text-muted qr-mono text-break mt-2 p-2 rounded border bg-body-tertiary" id="qrStaticPayloadPreview" style="max-height:110px;overflow:auto;"></div>'
+      + '</div></div>';
+  }
+
+  function renderLogs() {
+    var qrList = Array.isArray(state.workspace.qrCodes) ? state.workspace.qrCodes : [];
+    var logs = Array.isArray(state.workspace.scanLogs) ? state.workspace.scanLogs : [];
+    var qrMap = {};
+    qrList.forEach(function (q) { qrMap[q.code] = q; });
+
+    var filtered = logs.filter(function (l) {
+      if (state.logFilterCode !== 'all' && l.code !== state.logFilterCode) return false;
+      if (state.logFilterDevice !== 'all' && l.deviceType !== state.logFilterDevice) return false;
+      return true;
+    });
+
+    var codeOpts = '<option value="all">ทุก QR Code</option>' + qrList.map(function (q) {
+      return '<option value="' + esc(q.code) + '"' + (state.logFilterCode === q.code ? ' selected' : '') + '>' + esc(q.code + ' — ' + q.title) + '</option>';
+    }).join('');
+    var devOpts = [
+      ['all', 'ทุกอุปกรณ์'],
+      ['mobile', 'มือถือ'],
+      ['desktop', 'คอมพิวเตอร์'],
+      ['tablet', 'แท็บเล็ต'],
+      ['bot', 'บอท / พรีวิว']
+    ].map(function (p) {
+      return '<option value="' + p[0] + '"' + (state.logFilterDevice === p[0] ? ' selected' : '') + '>' + p[1] + '</option>';
+    }).join('');
+
+    var rowsHtml = filtered.length ? filtered.map(function (l) {
+      var q = qrMap[l.code];
+      return '<tr>'
+        + '<td class="small text-nowrap">' + esc(fmtDate(l.scannedAt)) + '</td>'
+        + '<td><div class="fw-semibold small">' + esc(q ? q.title : 'รายการที่ถูกลบ') + '</div><div class="qr-mono text-muted" style="font-size:0.74rem">' + esc(l.code) + '</div></td>'
+        + '<td><span class="qr-badge ' + (l.action === 'verify' ? 'st-active' : 'st-mode') + '">' + (l.action === 'verify' ? 'Verify' : 'Redirect') + '</span></td>'
+        + '<td class="small">' + esc(l.deviceType) + (l.browser ? (' · ' + esc(l.browser)) : '') + '</td>'
+        + '<td class="small qr-mono text-muted">' + esc(l.refererHost || '—') + '</td>'
+        + '<td class="small qr-mono text-muted">' + esc(l.ipHash || '—') + '</td>'
+        + '</tr>';
+    }).join('') : '<tr><td colspan="6" class="text-center text-muted py-5">ยังไม่มีประวัติการสแกนที่ตรงเงื่อนไข</td></tr>';
+
+    return ''
+      + '<div class="qr-page-head">'
+      + '<div><h1 class="qr-page-title"><i class="bi bi-activity"></i>ประวัติการสแกนและตรวจสอบ</h1>'
+      + '<p class="qr-page-sub">บันทึกเฉพาะค่าแฮช IP แบบไม่ระบุตัวตนเพื่อความเป็นส่วนตัว (สูงสุด 200 รายการล่าสุด)</p></div>'
+      + '<div class="d-flex gap-2">'
+      + '<button type="button" class="btn btn-outline-secondary btn-sm" id="qrLogsRefresh"><i class="bi bi-arrow-clockwise"></i></button>'
+      + (PERMS.delete ? '<button type="button" class="btn btn-outline-danger btn-sm" id="qrLogsClear"><i class="bi bi-trash me-1"></i>ล้างประวัติ</button>' : '')
+      + '</div></div>'
+      + '<div class="qr-toolbar">'
+      + '<div class="d-flex flex-wrap gap-2">'
+      + '<select class="form-select form-select-sm" id="qrLogCodeFilter" style="max-width:300px">' + codeOpts + '</select>'
+      + '<select class="form-select form-select-sm" id="qrLogDeviceFilter" style="max-width:170px">' + devOpts + '</select>'
+      + '</div>'
+      + '<div class="small text-muted qr-mono">แสดง ' + filtered.length + ' รายการ</div>'
+      + '</div>'
+      + '<div class="qr-panel p-0 overflow-hidden"><div class="table-responsive">'
+      + '<table class="table qr-table align-middle mb-0">'
+      + '<thead><tr><th>วันเวลา</th><th>QR Code</th><th>ประเภท</th><th>อุปกรณ์ / เบราว์เซอร์</th><th>แหล่งที่มา</th><th>IP Hash</th></tr></thead>'
+      + '<tbody>' + rowsHtml + '</tbody></table></div></div>';
+  }
+
+  function renderSettings() {
+    var st = getQrSettings();
+    var canEdit = Boolean(PERMS.settings);
+    var disabledAttr = canEdit ? '' : ' disabled';
+    var sampleToken = (st.defaultCodeFormat === 'short') ? 'PREVIEW1' : 'Xk9mP2vQ8rLw4nZa7c';
+    var previewBase = (st.subdomainEnabled && st.publicBaseUrl) ? st.publicBaseUrl : (st.publicBaseUrl || state.baseUrl);
+    var goSample = (st.subdomainEnabled && st.publicBaseUrl)
+      ? (st.publicBaseUrl + '/' + sampleToken)
+      : (state.baseUrl + '/qr/go/' + sampleToken);
+    var verifySample = (st.subdomainEnabled && st.publicBaseUrl)
+      ? (st.publicBaseUrl + '/v/' + sampleToken)
+      : (state.baseUrl + '/qr/v/' + sampleToken);
+
+    return ''
+      + '<div class="qr-page-head">'
+      + '<div><h1 class="qr-page-title"><i class="bi bi-globe2"></i>ตั้งค่า Subdomain และรหัสเข้ารหัส QR</h1>'
+      + '<p class="qr-page-sub">กำหนดโดเมนย่อยเฉพาะสำหรับลิงก์ QR สาธารณะ เช่น <span class="qr-mono">https://qrcode.dpmpry.online/&lt;รหัสเข้ารหัส&gt;</span></p></div>'
+      + '</div>'
+      + (!canEdit ? '<div class="alert alert-warning small"><i class="bi bi-shield-lock me-1"></i>บัญชีของคุณดูการตั้งค่าได้อย่างเดียว (ต้องมีสิทธิ์ตั้งค่า Subdomain ของระบบ QR)</div>' : '')
+      + '<div class="qr-overview-grid">'
+      + '<form class="qr-panel mb-0" id="qrSettingsForm">'
+      + '<h2 class="qr-panel-title"><i class="bi bi-sliders"></i>การตั้งค่าโดเมนและการสร้างรหัส</h2>'
+      + '<div class="form-check form-switch mb-3">'
+      + '<input class="form-check-input" type="checkbox" id="qsSubdomainEnabled"' + (st.subdomainEnabled ? ' checked' : '') + disabledAttr + '>'
+      + '<label class="form-check-label fw-semibold" for="qsSubdomainEnabled">เปิดใช้งาน Subdomain สำหรับลิงก์ Dynamic QR และหน้า Verify</label>'
+      + '<div class="form-text small">เมื่อเปิดใช้งาน ระบบจะสร้างลิงก์สั้นแบบ Subdomain ในตัว QR Code และปุ่มคัดลอกทันที (ลิงก์เดิม /qr/go/... ยังใช้งานได้ปกติ)</div>'
+      + '</div>'
+      + '<div class="mb-3">'
+      + '<label class="form-label small fw-semibold" for="qsPublicBaseUrl">Subdomain URL หลัก (Public QR Base URL)</label>'
+      + '<input type="url" class="form-control form-control-sm qr-mono" id="qsPublicBaseUrl" value="' + esc(st.publicBaseUrl || '') + '" placeholder="https://qrcode.dpmpry.online"' + disabledAttr + '>'
+      + '<div class="form-text small">ระบุเฉพาะโปรโตคอลและโดเมน เช่น <span class="qr-mono">https://qrcode.dpmpry.online</span> ไม่ต้องใส่ / ท้าย URL</div>'
+      + '</div>'
+      + '<div class="row g-3 mb-3">'
+      + '<div class="col-md-7">'
+      + '<label class="form-label small fw-semibold" for="qsDefaultCodeFormat">รูปแบบรหัสเริ่มต้นเมื่อสร้าง QR ใหม่</label>'
+      + '<select class="form-select form-select-sm" id="qsDefaultCodeFormat"' + disabledAttr + '>'
+      + '<option value="encrypted"' + (st.defaultCodeFormat !== 'short' ? ' selected' : '') + '>รหัสเข้ารหัสปลอดภัย (Encrypted URL-Safe Token)</option>'
+      + '<option value="short"' + (st.defaultCodeFormat === 'short' ? ' selected' : '') + '>รหัสย่ออ่านง่าย (Short Code 8 ตัวอักษร)</option>'
+      + '</select>'
+      + '</div>'
+      + '<div class="col-md-5">'
+      + '<label class="form-label small fw-semibold" for="qsTokenLength">ความยาวรหัสเข้ารหัส (ตัวอักษร)</label>'
+      + '<input type="number" min="12" max="32" class="form-control form-control-sm qr-mono" id="qsTokenLength" value="' + esc(st.tokenLength || 18) + '"' + disabledAttr + '>'
+      + '</div></div>'
+      + '<div class="row g-3 mb-3">'
+      + '<div class="col-md-6">'
+      + '<label class="form-label small fw-semibold" for="qsRootBehavior">เมื่อมีผู้เปิดเข้าหน้าแรก Subdomain (/)</label>'
+      + '<select class="form-select form-select-sm" id="qsRootBehavior"' + disabledAttr + '>'
+      + '<option value="verify_portal"' + (st.subdomainRootBehavior !== 'redirect_main' ? ' selected' : '') + '>แสดงหน้าค้นหา/ตรวจสอบรหัส QR (Verify Portal)</option>'
+      + '<option value="redirect_main"' + (st.subdomainRootBehavior === 'redirect_main' ? ' selected' : '') + '>ส่งต่อไปยัง URL หลักที่กำหนด</option>'
+      + '</select>'
+      + '</div>'
+      + '<div class="col-md-6">'
+      + '<label class="form-label small fw-semibold" for="qsMainFallbackUrl">URL ปลายทางเมื่อเลือกส่งต่อ (Redirect)</label>'
+      + '<input type="text" class="form-control form-control-sm qr-mono" id="qsMainFallbackUrl" value="' + esc(st.mainFallbackUrl || '') + '" placeholder="https://edms.dpmpry.online"' + disabledAttr + '>'
+      + '</div></div>'
+      + (canEdit ? '<div class="d-flex gap-2 justify-content-end"><button type="submit" class="btn btn-dark btn-sm" id="qsSaveBtn"><i class="bi bi-check2-circle me-1"></i>บันทึกการตั้งค่า Subdomain</button></div>' : '')
+      + '</form>'
+      + '<div class="d-flex flex-column gap-3">'
+      + '<div class="qr-panel mb-0">'
+      + '<h2 class="qr-panel-title"><i class="bi bi-eye"></i>ตัวอย่างลิงก์ที่จะได้</h2>'
+      + '<div class="small text-muted mb-1">ลิงก์สแกน / Redirect (ฝังใน QR Code):</div>'
+      + '<div class="p-2 rounded border bg-body-tertiary qr-mono small text-break mb-2" id="qsPreviewGoUrl">' + esc(goSample) + '</div>'
+      + '<div class="small text-muted mb-1">ลิงก์หน้าตรวจสอบ (Verify Page):</div>'
+      + '<div class="p-2 rounded border bg-body-tertiary qr-mono small text-break mb-2" id="qsPreviewVerifyUrl">' + esc(verifySample) + '</div>'
+      + '<div class="small text-muted">Host ที่ระบบจะตรวจจับ: <strong class="qr-mono" id="qsPreviewHost">' + esc(st.subdomainHost || previewBase.replace(/^https?:\/\//i, '')) + '</strong></div>'
+      + '</div>'
+      + '<div class="qr-panel mb-0">'
+      + '<h2 class="qr-panel-title"><i class="bi bi-hdd-network"></i>คู่มือเตรียม DNS &amp; Plesk / Proxy ฝั่งเซิร์ฟเวอร์</h2>'
+      + '<ol class="small mb-0 ps-3 d-flex flex-column gap-1 text-muted">'
+      + '<li>เพิ่มระเบียน <strong>DNS (A Record หรือ CNAME)</strong> ของ Subdomain (เช่น <code>qrcode.dpmpry.online</code>) ชี้ไปยัง IP เซิร์ฟเวอร์เดียวกับระบบหลัก</li>'
+      + '<li>ใน <strong>Plesk / Nginx / Apache</strong> ให้เพิ่ม Domain Alias หรือ Subdomain ให้ชี้ Proxy มายังพอร์ต Node.js ของ EDMS Core และเปิดใช้งาน SSL (Let&#39;s Encrypt)</li>'
+      + '<li>ตรวจสอบให้ Reverse Proxy ส่ง Header <code>Host</code> หรือ <code>X-Forwarded-Host</code> และ <code>X-Forwarded-Proto</code> มายังแอปตามปกติ</li>'
+      + '<li>หน้าจัดการผู้ดูแลระบบยังคงเข้าใช้ที่โดเมนหลัก (<code>/qr</code>) ส่วน Subdomain จะให้บริการเฉพาะลิงก์สแกนและหน้า Verify สาธารณะ</li>'
+      + '</ol></div></div></div>';
+  }
+
+  function updateStaticPreview() {
+    var box = document.getElementById('qrStaticPreviewBox');
+    var capEl = document.getElementById('qrStaticPreviewCaption');
+    var payloadEl = document.getElementById('qrStaticPayloadPreview');
+    if (!box) return;
+    var payload = buildStaticPayload();
+    state.staticPayloadCache = payload;
+    if (capEl) capEl.textContent = state.staticStyle.caption || '';
+    if (payloadEl) payloadEl.textContent = payload || '(ยังไม่มีข้อมูล)';
+    if (!payload) {
+      box.innerHTML = '<span class="small text-muted">กรอกข้อมูลทางซ้ายเพื่อสร้างตัวอย่าง</span>';
+      return;
+    }
+    var svgUrl = buildRenderQuery(payload, state.staticStyle, 'svg', 512);
+    var logo = safeLogoUrl(state.staticStyle.logoPreset);
+    box.innerHTML = '<img class="qr-svg-img" src="' + esc(svgUrl) + '" alt="Static QR Preview">'
+      + (logo ? '<img class="qr-preview-logo" src="' + esc(logo) + '" alt="">' : '');
+  }
+
+  function scheduleStaticPreview() {
+    clearTimeout(staticRenderTimer);
+    staticRenderTimer = setTimeout(updateStaticPreview, 220);
+  }
+
+  function updateFormPreview() {
+    var box = document.getElementById('qfPreviewBox');
+    var cap = document.getElementById('qfPreviewCaption');
+    var hint = document.getElementById('qfPreviewHint');
+    if (!box) return;
+    var codeMode = document.getElementById('qfCodeMode') ? document.getElementById('qfCodeMode').value : 'encrypted';
+    var typedCode = (document.getElementById('qfCode').value || '').trim();
+    var code = typedCode || (codeMode === 'short' ? 'PREVIEW1' : 'Xk9mP2vQ8rLw4nZa7c');
+    var mode = document.getElementById('qfMode').value || 'both';
+    var sampleUrl = mode === 'verify' ? getVerifyUrl(code) : getGoUrl(code);
+    var style = {
+      fgColor: document.getElementById('qfFg').value,
+      bgColor: document.getElementById('qfBg').value,
+      ecLevel: document.getElementById('qfEcc').value,
+      margin: Number(document.getElementById('qfMargin').value || 2),
+      logoPreset: document.getElementById('qfLogo').value
+    };
+    var svgUrl = buildRenderQuery(sampleUrl, style, 'svg', 384);
+    var logo = safeLogoUrl(style.logoPreset);
+    box.innerHTML = '<img class="qr-svg-img" src="' + esc(svgUrl) + '" alt="Preview">'
+      + (logo ? '<img class="qr-preview-logo" src="' + esc(logo) + '" alt="">' : '');
+    if (cap) cap.textContent = (document.getElementById('qfCaption').value || '').trim();
+    if (hint) hint.textContent = sampleUrl;
+  }
+
+  function scheduleFormPreview() {
+    clearTimeout(formRenderTimer);
+    formRenderTimer = setTimeout(updateFormPreview, 220);
+  }
+
+  function initStaticDropdowns() {
+    var catSel = document.getElementById('qfCategory');
+    if (catSel && !catSel.options.length) {
+      catSel.innerHTML = Object.keys(CATEGORY_LABELS).map(function (k) {
+        return '<option value="' + esc(k) + '">' + esc(CATEGORY_LABELS[k]) + '</option>';
+      }).join('');
+    }
+    var logoSel = document.getElementById('qfLogo');
+    if (logoSel && !logoSel.options.length) {
+      logoSel.innerHTML = Object.keys(LOGO_PRESETS).map(function (k) {
+        return '<option value="' + esc(k) + '">' + esc(LOGO_PRESETS[k].label) + '</option>';
+      }).join('');
+    }
+    var issuerList = document.getElementById('qfIssuerList');
+    if (issuerList && !issuerList.children.length) {
+      var opts = ISSUER_GROUPS.slice();
+      if (AGENCY_NAME && opts.indexOf(AGENCY_NAME) < 0) opts.unshift(AGENCY_NAME);
+      issuerList.innerHTML = opts.map(function (g) { return '<option value="' + esc(g) + '"></option>'; }).join('');
+    }
+    var swatchHost = document.getElementById('qfSwatches');
+    if (swatchHost && !swatchHost.children.length) {
+      swatchHost.innerHTML = COLOR_PRESETS.map(function (p) {
+        return '<button type="button" class="qr-swatch" data-qf-fg="' + p.fg + '" data-qf-bg="' + p.bg + '" title="' + esc(p.name) + '" style="background:' + p.fg + '"></button>';
+      }).join('');
+      swatchHost.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-qf-fg]');
+        if (!btn) return;
+        document.getElementById('qfFg').value = btn.getAttribute('data-qf-fg');
+        document.getElementById('qfBg').value = btn.getAttribute('data-qf-bg');
+        scheduleFormPreview();
+      });
+    }
+  }
+
+  function openFormModal(qr, prefill) {
+    initStaticDropdowns();
+    var isEdit = Boolean(qr && qr.id);
+    var globalFmt = getQrSettings().defaultCodeFormat === 'short' ? 'short' : 'encrypted';
+    document.getElementById('qrFormModalTitle').textContent = isEdit ? ('แก้ไข Dynamic QR: ' + qr.code) : 'สร้าง Dynamic QR Code ใหม่';
+    document.getElementById('qfId').value = isEdit ? qr.id : '';
+    document.getElementById('qfTitle').value = isEdit ? (qr.title || '') : ((prefill && prefill.title) || '');
+    var codeModeEl = document.getElementById('qfCodeMode');
+    var codeEl = document.getElementById('qfCode');
+    var genBtn = document.getElementById('qfGenTokenBtn');
+    if (isEdit) {
+      codeModeEl.value = 'custom';
+      codeModeEl.disabled = true;
+      codeEl.value = qr.code || '';
+      codeEl.disabled = true;
+      if (genBtn) genBtn.disabled = true;
+    } else {
+      codeModeEl.disabled = false;
+      codeModeEl.value = globalFmt;
+      codeEl.disabled = false;
+      codeEl.value = '';
+      if (genBtn) genBtn.disabled = false;
+    }
+    document.getElementById('qfMode').value = isEdit ? (qr.mode || 'both') : ((prefill && prefill.mode) || 'both');
+    document.getElementById('qfCategory').value = isEdit ? (qr.category || 'document') : ((prefill && prefill.category) || 'document');
+    document.getElementById('qfStatus').value = isEdit ? (qr.status || 'active') : 'active';
+    document.getElementById('qfTargetUrl').value = isEdit ? (qr.targetUrl || '') : ((prefill && prefill.targetUrl) || '');
+    document.getElementById('qfRefNumber').value = isEdit ? (qr.refNumber || '') : '';
+    document.getElementById('qfIssuer').value = isEdit ? (qr.issuer || '') : (AGENCY_NAME || '');
+    document.getElementById('qfDescription').value = isEdit ? (qr.description || '') : ((prefill && prefill.description) || '');
+    document.getElementById('qfExpiresAt').value = isEdit ? toDatetimeLocalValue(qr.expiresAt) : '';
+    document.getElementById('qfMaxScans').value = isEdit ? Number(qr.maxScans || 0) : 0;
+
+    var st = (isEdit && qr.style) ? qr.style : ((prefill && prefill.style) || {});
+    document.getElementById('qfFg').value = safeHex(st.fgColor, '#0f172a');
+    document.getElementById('qfBg').value = safeHex(st.bgColor, '#ffffff');
+    document.getElementById('qfEcc').value = st.ecLevel || 'M';
+    document.getElementById('qfMargin').value = st.margin == null ? 2 : st.margin;
+    document.getElementById('qfLogo').value = st.logoPreset || 'none';
+    document.getElementById('qfCaption').value = st.caption || '';
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('qrFormModal')).show();
+    updateFormPreview();
+  }
+
+  function openPreviewModal(qr) {
+    if (!qr) return;
+    state.previewQr = qr;
+    var goUrl = getGoUrl(qr.code);
+    var verifyUrl = getVerifyUrl(qr.code);
+    var style = qr.style || {};
+    var logo = safeLogoUrl(style.logoPreset);
+    document.getElementById('qpTitle').textContent = qr.title;
+    document.getElementById('qpBox').innerHTML = '<img class="qr-svg-img" src="/qr/img/' + encodeURIComponent(qr.code) + '.svg?size=512" alt="QR">'
+      + (logo ? '<img class="qr-preview-logo" src="' + esc(logo) + '" alt="">' : '');
+    document.getElementById('qpCaption').textContent = style.caption || '';
+    document.getElementById('qpCodeLabel').textContent = 'CODE: ' + qr.code + (qr.refNumber ? (' · ' + qr.refNumber) : '');
+    document.getElementById('qpGoUrl').value = goUrl;
+    document.getElementById('qpVerifyUrl').value = verifyUrl;
+    document.getElementById('qpOpenVerify').href = verifyUrl;
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('qrPreviewModal')).show();
+  }
+
+  function findQrById(id) {
+    return (state.workspace.qrCodes || []).find(function (q) { return q.id === id; }) || null;
+  }
+
+  function bindViewEvents() {
+    var sInput = document.getElementById('qrSearchInput');
+    if (sInput) {
+      sInput.addEventListener('input', function () {
+        state.search = sInput.value;
+        var pos = sInput.selectionStart;
+        render();
+        var next = document.getElementById('qrSearchInput');
+        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (_) {} }
+      });
+    }
+    var catSel = document.getElementById('qrCatFilter');
+    if (catSel) catSel.addEventListener('change', function () { state.filterCat = catSel.value; render(); });
+    var stSel = document.getElementById('qrStatusFilter');
+    if (stSel) stSel.addEventListener('change', function () { state.filterStatus = stSel.value; render(); });
+    var expBtn = document.getElementById('qrExportCsvBtn');
+    if (expBtn) expBtn.addEventListener('click', exportDynamicCsv);
+    var refBtn = document.getElementById('qrRefreshBtn');
+    if (refBtn) refBtn.addEventListener('click', refreshWorkspace);
+
+    var lCode = document.getElementById('qrLogCodeFilter');
+    if (lCode) lCode.addEventListener('change', function () { state.logFilterCode = lCode.value; render(); });
+    var lDev = document.getElementById('qrLogDeviceFilter');
+    if (lDev) lDev.addEventListener('change', function () { state.logFilterDevice = lDev.value; render(); });
+    var lRef = document.getElementById('qrLogsRefresh');
+    if (lRef) lRef.addEventListener('click', refreshWorkspace);
+    var lClr = document.getElementById('qrLogsClear');
+    if (lClr) lClr.addEventListener('click', async function () {
+      if (!confirm('ยืนยันล้างประวัติการสแกนทั้งหมด?')) return;
+      var q = state.logFilterCode !== 'all' ? ('?qrId=' + encodeURIComponent((state.workspace.qrCodes.find(function (x) { return x.code === state.logFilterCode; }) || {}).id || '')) : '';
+      var res = await apiFetch('/api/qr/logs' + q, { method: 'DELETE' });
+      if (!res.ok) { toast('ล้างประวัติไม่สำเร็จ', 'danger'); return; }
+      toast('ล้างประวัติการสแกนแล้ว', 'success');
+      await refreshWorkspace();
+    });
+
+    // Static QR studio bindings
+    document.querySelectorAll('[data-static-type]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.staticType = btn.getAttribute('data-static-type');
+        render();
+      });
+    });
+    document.querySelectorAll('[data-sf]').forEach(function (el) {
+      var evt = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
+      el.addEventListener(evt, function () {
+        var key = el.getAttribute('data-sf');
+        state.staticData[key] = el.type === 'checkbox' ? el.checked : el.value;
+        if (key === 'wifiEnc') {
+          var pEl = document.querySelector('[data-sf="wifiPass"]');
+          if (pEl) pEl.disabled = (el.value === 'nopass');
+        }
+        scheduleStaticPreview();
+      });
+    });
+    document.querySelectorAll('[data-ss]').forEach(function (el) {
+      var evt = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evt, function () {
+        var key = el.getAttribute('data-ss');
+        state.staticStyle[key] = (key === 'size' || key === 'margin') ? Number(el.value) : el.value;
+        scheduleStaticPreview();
+      });
+    });
+    document.querySelectorAll('[data-st-swatch-fg]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.staticStyle.fgColor = btn.getAttribute('data-st-swatch-fg');
+        state.staticStyle.bgColor = btn.getAttribute('data-st-swatch-bg');
+        var fgIn = document.querySelector('[data-ss="fgColor"]');
+        var bgIn = document.querySelector('[data-ss="bgColor"]');
+        if (fgIn) fgIn.value = state.staticStyle.fgColor;
+        if (bgIn) bgIn.value = state.staticStyle.bgColor;
+        scheduleStaticPreview();
+      });
+    });
+    var stPng = document.getElementById('stDlPng');
+    if (stPng) stPng.addEventListener('click', function () {
+      var payload = buildStaticPayload();
+      if (!payload) { toast('กรุณากรอกข้อมูลสำหรับสร้าง QR Code ก่อน', 'warning'); return; }
+      downloadCompositedPng({
+        pngUrl: buildRenderQuery(payload, state.staticStyle, 'png', state.staticStyle.size || 1024),
+        size: state.staticStyle.size || 1024,
+        fgColor: state.staticStyle.fgColor,
+        bgColor: state.staticStyle.bgColor,
+        logoPreset: state.staticStyle.logoPreset,
+        caption: state.staticStyle.caption,
+        filename: 'static-qr-' + state.staticType + '.png'
+      });
+    });
+    var stSvg = document.getElementById('stDlSvg');
+    if (stSvg) stSvg.addEventListener('click', function () {
+      var payload = buildStaticPayload();
+      if (!payload) { toast('กรุณากรอกข้อมูลสำหรับสร้าง QR Code ก่อน', 'warning'); return; }
+      downloadSvgUrl(buildRenderQuery(payload, state.staticStyle, 'svg', 512), 'static-qr-' + state.staticType + '.svg');
+    });
+    var stPrint = document.getElementById('stPrint');
+    if (stPrint) stPrint.addEventListener('click', function () {
+      var payload = buildStaticPayload();
+      if (!payload) { toast('กรุณากรอกข้อมูลสำหรับสร้าง QR Code ก่อน', 'warning'); return; }
+      printCard({
+        title: state.staticStyle.caption || ('QR Code (' + state.staticType.toUpperCase() + ')'),
+        imgUrl: buildRenderQuery(payload, state.staticStyle, 'svg', 512),
+        logoPreset: state.staticStyle.logoPreset,
+        caption: state.staticStyle.caption,
+        subtitle: payload.slice(0, 140)
+      });
+    });
+    var stSaveDyn = document.getElementById('stSaveDynamic');
+    if (stSaveDyn) stSaveDyn.addEventListener('click', function () {
+      var payload = buildStaticPayload();
+      if (!payload) { toast('กรุณากรอกข้อมูลก่อนบันทึกเป็น Dynamic QR', 'warning'); return; }
+      openFormModal(null, {
+        title: state.staticStyle.caption || (state.staticType === 'url' ? 'ลิงก์จาก Static QR' : 'ข้อความตรวจสอบจาก Static QR'),
+        mode: state.staticType === 'url' ? 'both' : 'verify',
+        category: state.staticType === 'url' ? 'website' : 'document',
+        targetUrl: state.staticType === 'url' ? payload : '',
+        description: state.staticType === 'text' ? payload : '',
+        style: Object.assign({}, state.staticStyle)
+      });
+    });
+
+    if (state.tab === 'static') {
+      updateStaticPreview();
+    }
+
+    var sForm = document.getElementById('qrSettingsForm');
+    if (sForm) {
+      var updateSettingsSample = function () {
+        var enabledEl = document.getElementById('qsSubdomainEnabled');
+        var urlEl = document.getElementById('qsPublicBaseUrl');
+        var fmtEl = document.getElementById('qsDefaultCodeFormat');
+        var goEl = document.getElementById('qsPreviewGoUrl');
+        var verEl = document.getElementById('qsPreviewVerifyUrl');
+        var hostEl = document.getElementById('qsPreviewHost');
+        var rawUrl = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
+        if (rawUrl && !/^https?:\/\//i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
+        var token = (fmtEl && fmtEl.value === 'short') ? 'PREVIEW1' : 'Xk9mP2vQ8rLw4nZa7c';
+        var useSub = Boolean(enabledEl && enabledEl.checked && rawUrl);
+        if (goEl) goEl.textContent = useSub ? (rawUrl + '/' + token) : (state.baseUrl + '/qr/go/' + token);
+        if (verEl) verEl.textContent = useSub ? (rawUrl + '/v/' + token) : (state.baseUrl + '/qr/v/' + token);
+        if (hostEl) hostEl.textContent = rawUrl ? rawUrl.replace(/^https?:\/\//i, '').split('/')[0] : '—';
+      };
+      ['qsSubdomainEnabled', 'qsPublicBaseUrl', 'qsDefaultCodeFormat'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener(el.tagName === 'INPUT' && el.type !== 'checkbox' ? 'input' : 'change', updateSettingsSample);
+      });
+      sForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var saveBtn = document.getElementById('qsSaveBtn');
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          var body = {
+            subdomainEnabled: Boolean(document.getElementById('qsSubdomainEnabled').checked),
+            publicBaseUrl: document.getElementById('qsPublicBaseUrl').value.trim(),
+            defaultCodeFormat: document.getElementById('qsDefaultCodeFormat').value,
+            tokenLength: Number(document.getElementById('qsTokenLength').value || 18),
+            subdomainRootBehavior: document.getElementById('qsRootBehavior').value,
+            mainFallbackUrl: document.getElementById('qsMainFallbackUrl').value.trim()
+          };
+          var res = await apiFetch('/api/qr/settings', { method: 'PUT', body: JSON.stringify(body) });
+          var j = await res.json().catch(function () { return {}; });
+          if (!res.ok) { toast(j.error || 'บันทึกการตั้งค่าไม่สำเร็จ', 'danger'); return; }
+          toast('บันทึกการตั้งค่า Subdomain เรียบร้อย', 'success');
+          await refreshWorkspace();
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      });
+    }
+  }
+
+  function render() {
+    var root = document.getElementById('qrApp');
+    if (!root) return;
+    renderSubnavActive();
+    if (state.tab === 'overview') root.innerHTML = renderOverview();
+    else if (state.tab === 'dynamic') root.innerHTML = renderDynamic();
+    else if (state.tab === 'static') root.innerHTML = renderStatic();
+    else if (state.tab === 'settings') root.innerHTML = renderSettings();
+    else root.innerHTML = renderLogs();
+    bindViewEvents();
+  }
+
+  // Global delegated clicks inside workspace
+  document.getElementById('qrSubnavLinks').addEventListener('click', function (e) {
+    var a = e.target.closest('[data-qr-tab]');
+    if (!a) return;
+    e.preventDefault();
+    switchTab(a.getAttribute('data-qr-tab'));
+  });
+
+  document.getElementById('qrApp').addEventListener('click', async function (e) {
+    var navBtn = e.target.closest('[data-nav-tab]');
+    if (navBtn) {
+      switchTab(navBtn.getAttribute('data-nav-tab'));
+      return;
+    }
+    var btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-action');
+    var id = btn.getAttribute('data-id');
+    if (act === 'create') {
+      openFormModal(null);
+    } else if (act === 'edit') {
+      openFormModal(findQrById(id));
+    } else if (act === 'preview') {
+      openPreviewModal(findQrById(id));
+    } else if (act === 'copy-go') {
+      copyText(getGoUrl(btn.getAttribute('data-code')), 'คัดลอก Go URL แล้ว');
+    } else if (act === 'toggle-status') {
+      var q = findQrById(id);
+      if (!q) return;
+      var nextStatus = q.status === 'active' ? 'paused' : 'active';
+      var res = await apiFetch('/api/qr/codes/' + encodeURIComponent(q.id), {
+        method: 'PUT',
+        body: JSON.stringify({ status: nextStatus })
+      });
+      var j = await res.json().catch(function () { return {}; });
+      if (!res.ok) { toast(j.error || 'อัปเดตสถานะไม่สำเร็จ', 'danger'); return; }
+      toast(nextStatus === 'active' ? 'เปิดใช้งาน QR Code แล้ว' : 'ระงับการใช้งานชั่วคราวแล้ว', 'success');
+      await refreshWorkspace();
+    } else if (act === 'delete') {
+      var dq = findQrById(id);
+      if (!dq) return;
+      if (!confirm('ยืนยันลบ Dynamic QR "' + dq.title + '" และประวัติการสแกนทั้งหมด?')) return;
+      var delRes = await apiFetch('/api/qr/codes/' + encodeURIComponent(dq.id), { method: 'DELETE' });
+      var dj = await delRes.json().catch(function () { return {}; });
+      if (!delRes.ok) { toast(dj.error || 'ลบรายการไม่สำเร็จ', 'danger'); return; }
+      toast('ลบรายการ Dynamic QR เรียบร้อย', 'success');
+      await refreshWorkspace();
+    }
+  });
+
+  // Form modal live preview & submit
+  ['qfCode', 'qfCodeMode', 'qfMode', 'qfFg', 'qfBg', 'qfEcc', 'qfMargin', 'qfLogo', 'qfCaption'].forEach(function (elId) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', scheduleFormPreview);
+  });
+
+  var genTokenBtn = document.getElementById('qfGenTokenBtn');
+  if (genTokenBtn) {
+    genTokenBtn.addEventListener('click', async function () {
+      var modeSel = document.getElementById('qfCodeMode');
+      var mode = (modeSel && modeSel.value === 'short') ? 'short' : 'encrypted';
+      genTokenBtn.disabled = true;
+      try {
+        var res = await apiFetch('/api/qr/generate-token', {
+          method: 'POST',
+          body: JSON.stringify({ codeMode: mode, title: document.getElementById('qfTitle').value.trim() })
+        });
+        var j = await res.json().catch(function () { return {}; });
+        if (res.ok && j.code) {
+          document.getElementById('qfCode').value = j.code;
+          updateFormPreview();
+        }
+      } finally {
+        genTokenBtn.disabled = false;
+      }
+    });
+  }
+
+  document.getElementById('qrDynamicForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var id = document.getElementById('qfId').value.trim();
+    var expRaw = document.getElementById('qfExpiresAt').value;
+    var payload = {
+      title: document.getElementById('qfTitle').value.trim(),
+      mode: document.getElementById('qfMode').value,
+      category: document.getElementById('qfCategory').value,
+      status: document.getElementById('qfStatus').value,
+      targetUrl: document.getElementById('qfTargetUrl').value.trim(),
+      refNumber: document.getElementById('qfRefNumber').value.trim(),
+      issuer: document.getElementById('qfIssuer').value.trim(),
+      description: document.getElementById('qfDescription').value.trim(),
+      expiresAt: expRaw ? new Date(expRaw).toISOString() : '',
+      maxScans: Number(document.getElementById('qfMaxScans').value || 0),
+      style: {
+        fgColor: document.getElementById('qfFg').value,
+        bgColor: document.getElementById('qfBg').value,
+        ecLevel: document.getElementById('qfEcc').value,
+        margin: Number(document.getElementById('qfMargin').value || 2),
+        logoPreset: document.getElementById('qfLogo').value,
+        caption: document.getElementById('qfCaption').value.trim()
+      }
+    };
+    if (!id) {
+      payload.code = document.getElementById('qfCode').value.trim();
+      payload.codeMode = document.getElementById('qfCodeMode').value;
+    }
+    var btn = document.getElementById('qfSubmitBtn');
+    btn.disabled = true;
+    try {
+      var res = await apiFetch(id ? ('/api/qr/codes/' + encodeURIComponent(id)) : '/api/qr/codes', {
+        method: id ? 'PUT' : 'POST',
+        body: JSON.stringify(payload)
+      });
+      var j = await res.json().catch(function () { return {}; });
+      if (!res.ok) {
+        toast(j.error || 'บันทึกไม่สำเร็จ', 'danger');
+        return;
+      }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('qrFormModal')).hide();
+      toast(id ? 'บันทึกการแก้ไขเรียบร้อย' : 'สร้าง Dynamic QR Code เรียบร้อย', 'success');
+      if (state.tab !== 'dynamic' && state.tab !== 'overview') state.tab = 'dynamic';
+      await refreshWorkspace();
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Preview modal actions
+  document.querySelectorAll('[data-copy-target]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.getAttribute('data-copy-target'));
+      if (el) copyText(el.value, 'คัดลอกลิงก์แล้ว');
+    });
+  });
+  document.getElementById('qpDlPng').addEventListener('click', function () {
+    var q = state.previewQr;
+    if (!q) return;
+    var st = q.style || {};
+    downloadCompositedPng({
+      pngUrl: '/qr/img/' + encodeURIComponent(q.code) + '.png?size=1024',
+      size: 1024,
+      fgColor: st.fgColor,
+      bgColor: st.bgColor,
+      logoPreset: st.logoPreset,
+      caption: st.caption,
+      filename: 'qr-' + q.code + '.png'
+    });
+  });
+  document.getElementById('qpDlSvg').addEventListener('click', function () {
+    var q = state.previewQr;
+    if (!q) return;
+    downloadSvgUrl('/qr/img/' + encodeURIComponent(q.code) + '.svg?size=512', 'qr-' + q.code + '.svg');
+  });
+  document.getElementById('qpPrint').addEventListener('click', function () {
+    var q = state.previewQr;
+    if (!q) return;
+    var st = q.style || {};
+    printCard({
+      title: q.title,
+      imgUrl: '/qr/img/' + encodeURIComponent(q.code) + '.svg?size=512',
+      logoPreset: st.logoPreset,
+      caption: st.caption || ('รหัสอ้างอิง: ' + (q.refNumber || q.code)),
+      subtitle: getVerifyUrl(q.code)
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

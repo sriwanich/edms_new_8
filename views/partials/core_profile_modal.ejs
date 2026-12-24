@@ -1,0 +1,444 @@
+<%
+  const _cpmIsMobile = Boolean(typeof isMobile !== 'undefined' && isMobile);
+  const _cpmUser = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+  const _cpmCanEdit = Boolean(_cpmUser && typeof can === 'function' && can('edit_own_profile'));
+  const _cpmNickname = (typeof currentUserNickname !== 'undefined' && currentUserNickname) ? currentUserNickname : '';
+  const _cpmFullPageHref = _cpmIsMobile ? '/m_profile' : '/profile';
+%>
+<% if (_cpmCanEdit) { %>
+<style>
+.core-profile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: var(--vc-overlay-bg, rgba(0, 0, 0, 0.56));
+  backdrop-filter: blur(4px);
+}
+.core-profile-overlay.open {
+  display: flex;
+}
+.core-profile-sheet {
+  width: min(560px, 100%);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--vc-surface, #ffffff);
+  color: var(--vc-text, #0a0a0a);
+  border: 1px solid var(--vc-border-strong, #d4d4d8);
+  border-radius: var(--vc-radius-lg, 12px);
+  box-shadow: var(--vc-shadow-lg, 0 20px 50px rgba(0, 0, 0, 0.25));
+  font-family: var(--vc-font-sans, 'Anuphan', sans-serif);
+}
+.core-profile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--vc-surface-subtle, #fafafa);
+  border-bottom: 1px solid var(--vc-border, #eaeaea);
+  flex-shrink: 0;
+}
+.core-profile-head h5 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--vc-text, #0a0a0a);
+}
+.core-profile-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.core-profile-ext-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--vc-text-secondary, #52525b);
+  background: var(--vc-surface, #ffffff);
+  border: 1px solid var(--vc-border, #eaeaea);
+  border-radius: var(--vc-radius-sm, 6px);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.core-profile-ext-link:hover {
+  background: var(--vc-surface-hover, #f4f4f5);
+  border-color: var(--vc-border-strong, #d4d4d8);
+  color: var(--vc-text, #0a0a0a);
+}
+.core-profile-close {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--vc-border, #eaeaea);
+  border-radius: var(--vc-radius-sm, 6px);
+  background: var(--vc-surface, #ffffff);
+  color: var(--vc-text-secondary, #52525b);
+  cursor: pointer;
+}
+.core-profile-close:hover {
+  background: var(--vc-surface-hover, #f4f4f5);
+  color: var(--vc-text, #0a0a0a);
+}
+.core-profile-form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.core-profile-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+.core-profile-field {
+  margin-bottom: 12px;
+}
+.core-profile-field:last-child {
+  margin-bottom: 0;
+}
+.core-profile-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: var(--vc-text-2, #27272a);
+}
+.core-profile-input {
+  width: 100%;
+  padding: 8px 11px;
+  font-size: 0.86rem;
+  font-family: inherit;
+  color: var(--vc-text, #0a0a0a);
+  background: var(--vc-surface, #ffffff);
+  border: 1px solid var(--vc-border-strong, #d4d4d8);
+  border-radius: var(--vc-radius-sm, 6px);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.core-profile-input:focus {
+  outline: none;
+  border-color: var(--vc-accent, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+.core-profile-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.core-profile-inline-alert {
+  display: none;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border-radius: var(--vc-radius-sm, 6px);
+  font-size: 0.8rem;
+  font-weight: 500;
+  align-items: center;
+  gap: 8px;
+}
+.core-profile-inline-alert.is-error {
+  display: flex;
+  background: var(--vc-danger-bg, rgba(220, 38, 38, 0.08));
+  color: var(--vc-danger, #dc2626);
+  border: 1px solid var(--vc-danger-border, rgba(220, 38, 38, 0.25));
+}
+.core-profile-inline-alert.is-success {
+  display: flex;
+  background: var(--vc-success-bg, rgba(5, 150, 105, 0.08));
+  color: var(--vc-success, #059669);
+  border: 1px solid var(--vc-success-border, rgba(5, 150, 105, 0.25));
+}
+.core-profile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 18px;
+  background: var(--vc-surface-subtle, #fafafa);
+  border-top: 1px solid var(--vc-border, #eaeaea);
+  flex-shrink: 0;
+}
+.core-profile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: var(--vc-radius-sm, 6px);
+  border: 1px solid var(--vc-border-strong, #d4d4d8);
+  background: var(--vc-surface, #ffffff);
+  color: var(--vc-text, #0a0a0a);
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+.core-profile-btn:hover:not(:disabled) {
+  background: var(--vc-surface-hover, #f4f4f5);
+}
+.core-profile-btn-primary {
+  background: var(--vc-primary-bg, #0a0a0a);
+  color: var(--vc-primary-text, #ffffff);
+  border-color: var(--vc-primary-bg, #0a0a0a);
+}
+.core-profile-btn-primary:hover:not(:disabled) {
+  background: var(--vc-primary-hover, #27272a);
+}
+.core-profile-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+@media (max-width: 576px) {
+  .core-profile-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .core-profile-sheet {
+    width: 100%;
+    max-height: 94vh;
+    border-radius: 14px 14px 0 0;
+  }
+  .core-profile-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<div class="modal-overlay core-profile-overlay" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="coreProfileModalTitle">
+  <div class="core-profile-sheet">
+    <div class="core-profile-head">
+      <h5 id="coreProfileModalTitle"><i class="bi bi-person-gear" aria-hidden="true"></i> แก้ไขโปรไฟล์ส่วนตัว</h5>
+      <div class="core-profile-head-actions">
+        <a href="<%= _cpmFullPageHref %>" class="core-profile-ext-link" title="เปิดหน้าแก้ไขโปรไฟล์เต็มหน้า">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+          <span>หน้าเต็ม</span>
+        </a>
+        <button type="button" class="core-profile-close" onclick="window.closeGlobalProfileModal && window.closeGlobalProfileModal()" aria-label="ปิดหน้าต่าง">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <form id="profileForm" class="core-profile-form" method="POST" action="/update_profile.php" enctype="multipart/form-data">
+      <div class="core-profile-body">
+        <%- include('profile_readonly_info') %>
+
+        <div id="coreProfileFormAlert" class="core-profile-inline-alert" role="alert"></div>
+
+        <div class="core-profile-grid-2">
+          <div class="core-profile-field">
+            <label class="core-profile-label" for="coreProfileFirstName">ชื่อ</label>
+            <input class="core-profile-input" id="coreProfileFirstName" type="text" name="first_name" value="<%= _cpmUser ? (_cpmUser.first_name || '') : '' %>" required>
+          </div>
+          <div class="core-profile-field">
+            <label class="core-profile-label" for="coreProfileLastName">นามสกุล</label>
+            <input class="core-profile-input" id="coreProfileLastName" type="text" name="last_name" value="<%= _cpmUser ? (_cpmUser.last_name || '') : '' %>" required>
+          </div>
+        </div>
+
+        <div class="core-profile-field">
+          <label class="core-profile-label" for="coreProfileNickname">ชื่อเล่น</label>
+          <input class="core-profile-input" id="coreProfileNickname" type="text" name="nickname" maxlength="120" value="<%= _cpmNickname %>" placeholder="เช่น บอย, เอ, นิด">
+        </div>
+
+        <div class="core-profile-field">
+          <label class="core-profile-label" for="coreProfileOldPw">รหัสผ่านปัจจุบัน <span style="color:var(--vc-danger,#dc2626)">*</span></label>
+          <input class="core-profile-input" id="coreProfileOldPw" type="password" name="old_password" autocomplete="current-password" required>
+          <div id="profileOldPwHint" style="font-size:.76rem;margin-top:.35rem;color:var(--vc-danger,#dc2626)">
+            <i class="bi bi-lock-fill" aria-hidden="true"></i> ต้องกรอกรหัสผ่านปัจจุบันก่อน จึงจะสามารถส่งข้อมูลแก้ไขได้
+          </div>
+        </div>
+
+        <div class="core-profile-grid-2">
+          <div class="core-profile-field">
+            <label class="core-profile-label" for="coreProfileNewPw">รหัสผ่านใหม่ (เว้นว่างหากไม่เปลี่ยน)</label>
+            <input class="core-profile-input" id="coreProfileNewPw" type="password" name="new_password" autocomplete="new-password">
+          </div>
+          <div class="core-profile-field">
+            <label class="core-profile-label" for="coreProfileConfirmPw">ยืนยันรหัสผ่านใหม่</label>
+            <input class="core-profile-input" id="coreProfileConfirmPw" type="password" name="confirm_password" autocomplete="new-password">
+          </div>
+        </div>
+      </div>
+
+      <div class="core-profile-foot">
+        <button type="button" class="core-profile-btn" onclick="window.closeGlobalProfileModal && window.closeGlobalProfileModal()">ยกเลิก</button>
+        <button type="submit" class="core-profile-btn core-profile-btn-primary" id="profileSubmitBtn" disabled>
+          <i class="bi bi-check-lg" aria-hidden="true"></i> บันทึกข้อมูล
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function() {
+  var modalEl = document.getElementById('profileModal');
+  var formEl = document.getElementById('profileForm');
+  if (!modalEl || !formEl) return;
+
+  function showFormAlert(msg, isErr) {
+    var alertEl = document.getElementById('coreProfileFormAlert');
+    if (!alertEl) return;
+    if (!msg) {
+      alertEl.className = 'core-profile-inline-alert';
+      alertEl.textContent = '';
+      return;
+    }
+    alertEl.className = 'core-profile-inline-alert ' + (isErr ? 'is-error' : 'is-success');
+    alertEl.textContent = msg;
+  }
+
+  function syncDisplayedUserNames(firstName, lastName) {
+    var full = [firstName, lastName].filter(Boolean).join(' ').trim();
+    if (!full) return;
+    document.querySelectorAll('.header-user-first').forEach(function(el) { el.textContent = firstName || full; });
+    document.querySelectorAll('.header-user-last').forEach(function(el) { el.textContent = lastName ? (' ' + lastName) : ''; });
+    document.querySelectorAll('.header-user-dropdown-name, .m-drawer-user-name, .welcome-name').forEach(function(el) {
+      el.textContent = full;
+    });
+  }
+
+  window.openGlobalProfileModal = function() {
+    if (modalEl.parentElement !== document.body) {
+      document.body.appendChild(modalEl);
+    }
+    showFormAlert('');
+    modalEl.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    if (typeof window.__syncProfileSubmitGuard === 'function') {
+      window.__syncProfileSubmitGuard();
+    }
+    if (typeof window.__refreshProfilePasskeys === 'function') {
+      window.__refreshProfilePasskeys();
+    }
+  };
+
+  window.closeGlobalProfileModal = function() {
+    modalEl.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  modalEl.addEventListener('click', function(e) {
+    if (e.target === modalEl) {
+      window.closeGlobalProfileModal();
+    }
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && modalEl.classList.contains('open')) {
+      window.closeGlobalProfileModal();
+    }
+  });
+
+  formEl.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    showFormAlert('');
+
+    var oldPwEl = document.getElementById('coreProfileOldPw');
+    var newPwEl = document.getElementById('coreProfileNewPw');
+    var confirmPwEl = document.getElementById('coreProfileConfirmPw');
+    var submitBtn = document.getElementById('profileSubmitBtn');
+
+    var oldPw = oldPwEl ? oldPwEl.value : '';
+    var np = newPwEl ? newPwEl.value : '';
+    var cp = confirmPwEl ? confirmPwEl.value : '';
+
+    if (!oldPw.trim()) {
+      showFormAlert('กรุณากรอกรหัสผ่านปัจจุบันก่อนยืนยันการแก้ไขข้อมูล', true);
+      if (oldPwEl) oldPwEl.focus();
+      return;
+    }
+    if ((np || cp) && np !== cp) {
+      showFormAlert('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', true);
+      if (typeof window.showToast === 'function') {
+        window.showToast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'danger');
+      }
+      return;
+    }
+
+    var headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
+    try {
+      var sid = sessionStorage.getItem('dpmpry_sid') || '';
+      if (sid) headers['X-Session-Id'] = sid;
+    } catch (_) {}
+
+    var origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> กำลังบันทึก...';
+    }
+
+    try {
+      var resp = await fetch('/update_profile.php', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: headers,
+        body: new FormData(formEl)
+      });
+      var data = await resp.json();
+      if (!resp.ok || !data || !data.ok) {
+        var errMsg = (data && data.message) || 'ไม่สามารถบันทึกข้อมูลโปรไฟล์ได้';
+        showFormAlert(errMsg, true);
+        if (typeof window.showToast === 'function') {
+          window.showToast(errMsg, 'danger');
+        }
+        return;
+      }
+
+      if (data.user) {
+        var fn = document.getElementById('coreProfileFirstName');
+        var ln = document.getElementById('coreProfileLastName');
+        var nn = document.getElementById('coreProfileNickname');
+        if (fn && data.user.first_name !== undefined) fn.value = data.user.first_name;
+        if (ln && data.user.last_name !== undefined) ln.value = data.user.last_name;
+        if (nn && data.user.nickname !== undefined) nn.value = data.user.nickname || '';
+        syncDisplayedUserNames(data.user.first_name || '', data.user.last_name || '');
+      }
+      if (oldPwEl) oldPwEl.value = '';
+      if (newPwEl) newPwEl.value = '';
+      if (confirmPwEl) confirmPwEl.value = '';
+
+      if (typeof window.showToast === 'function') {
+        window.showToast(data.message || 'บันทึกข้อมูลส่วนตัวเรียบร้อยแล้ว', 'success');
+      }
+      window.closeGlobalProfileModal();
+    } catch (_) {
+      showFormAlert('เกิดข้อผิดพลาดในการเชื่อมต่อ กรุณาลองใหม่อีกครั้ง', true);
+    } finally {
+      if (submitBtn) {
+        submitBtn.innerHTML = origBtnHtml;
+      }
+      if (typeof window.__syncProfileSubmitGuard === 'function') {
+        window.__syncProfileSubmitGuard();
+      }
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', function() {
+    try {
+      var sp = new URLSearchParams(window.location.search || '');
+      if (sp.get('open_profile') === '1') {
+        window.openGlobalProfileModal();
+        sp.delete('open_profile');
+        var qs = sp.toString();
+        history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || ''));
+      }
+    } catch (_) {}
+  });
+})();
+</script>
+<% } %>

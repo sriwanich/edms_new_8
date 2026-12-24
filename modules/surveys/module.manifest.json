@@ -1,0 +1,53 @@
+{
+  "id": "surveys",
+  "name": "ระบบแบบสำรวจและประเมินผล",
+  "shortName": "แบบสำรวจ",
+  "version": "1.4.0",
+  "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) พร้อมระบบตรรกะและตกแต่งธีมเต็มรูปแบบสไตล์ SurveyKing (10 Presets, ฟอนต์ไทย, แบนเนอร์, โลโก้, พื้นหลัง, การ์ด, ไอคอนให้คะแนน, ลายน้ำ, แบ่งหน้า และ Live Preview) และรายงานสรุปผลมาตรฐานหน่วยงานราชการ A4 (พิมพ์/PDF, Word .doc, Excel .csv)",
+  "author": "EDMS Core",
+  "icon": "bi-clipboard2-check",
+  "category": "แบบสำรวจและประเมินผล",
+  "subsystem": "surveys",
+  "entryUrl": "/surveys",
+  "mobileEntryUrl": "/m_surveys",
+  "apiPrefix": "/saraban/api/surveys",
+  "uiEntry": "public/index.html",
+  "backendEntry": "index.mjs",
+  "requiresAuth": true,
+  "quickLinks": [
+    {
+      "label": "แบบสำรวจทั้งหมด",
+      "path": "/surveys",
+      "icon": "bi-clipboard2-check"
+    },
+    {
+      "label": "สร้างแบบสำรวจใหม่",
+      "path": "/surveys?action=create",
+      "icon": "bi-plus-circle"
+    },
+    {
+      "label": "แบบตอบรับ & ยืนยัน",
+      "path": "/surveys?cat=rsvp_acknowledgment",
+      "icon": "bi-check2-square"
+    },
+    {
+      "label": "ความพึงพอใจ (ก.พ.ร.)",
+      "path": "/surveys?cat=satisfaction",
+      "icon": "bi-bar-chart-line"
+    }
+  ],
+  "database": {
+    "engine": "unified_mysql_and_json",
+    "schemaFile": "database/schema.sql",
+    "migrationsSqlFile": "database/migrations.sql",
+    "seedSqlFile": "database/seed.sql",
+    "dropSqlFile": "database/drop.sql",
+    "storeDataFile": "database/data.json",
+    "storeTarget": "surveys",
+    "tables": [
+      "surveys",
+      "survey_responses",
+      "survey_question_bank"
+    ]
+  }
+}

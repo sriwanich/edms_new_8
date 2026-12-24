@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1<%= (typeof isMobile !== 'undefined' && isMobile) ? ', viewport-fit=cover' : '' %>">
+<title>ศูนย์กลางระบบ EDMS — <%= typeof siteBrand !== 'undefined' ? siteBrand.title : 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)' %> <%= typeof siteBrand !== 'undefined' ? siteBrand.shortSubtitle : 'สนง.ปภ.จังหวัดระยอง' %></title>
+<%- include('partials/seo_meta', {
+  seoTitle: 'ศูนย์กลางระบบ EDMS — ' + (typeof siteBrand !== 'undefined' ? siteBrand.title : 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)'),
+  seoDescription: 'ศูนย์กลางแพลตฟอร์ม EDMS สำหรับเข้าถึงระบบสารบรรณ ระบบปฏิทินและนัดหมาย และบริการแกนหลักของสำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง',
+  seoPath: (typeof isMobile !== 'undefined' && isMobile) ? '/m_core' : '/core'
+}) %>
+<link rel="icon" href="/favicon.ico">
+<%- include('partials/pwa_head') %>
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="/theme.js"></script>
+<script type="module" src="/device-switch.js?v=20261221" data-page-mode="<%= (typeof isMobile !== 'undefined' && isMobile) ? 'mobile' : 'desktop' %>" crossorigin="anonymous"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<%- include('partials/dashboard_styles') %>
+<style>
+  /* ══════════════════════════════════════════════════════════════════════════
+     EDMS Core — Vercel × Obsidian Enterprise SaaS Dashboard
+     Hairline borders, tabular numerals, minimal status tones, monochrome CTAs
+     ══════════════════════════════════════════════════════════════════════════ */
+  .edms-core-wrap {
+    max-width: 1360px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* ── 1. Executive Overview Header ── */
+  .core-hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--vc-border);
+    flex-wrap: wrap;
+  }
+  .core-hero-left {
+    min-width: 0;
+    flex: 1 1 320px;
+  }
+  .core-hero-title {
+    margin: 0;
+    font-size: clamp(1.32rem, 2.2vw, 1.62rem);
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.22;
+    color: var(--vc-text);
+    text-wrap: balance;
+  }
+  .core-hero-meta {
+    margin: 0.42rem 0 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--vc-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .core-meta-sep {
+    color: var(--vc-border-hover);
+    user-select: none;
+  }
+  .core-hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  /* Monochrome Primary & Crisp Secondary Action Discipline */
+  .core-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    height: 36px;
+    padding: 0 0.95rem;
+    border-radius: var(--vc-radius-sm);
+    font-family: var(--vc-font-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid var(--vc-border-strong);
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    transition: background-color var(--vc-dur-fast) var(--vc-ease),
+                border-color var(--vc-dur-fast) var(--vc-ease),
+                color var(--vc-dur-fast) var(--vc-ease),
+                transform var(--vc-dur-fast) var(--vc-ease);
+  }
+  .core-btn:hover {
+    background: var(--vc-surface-hover);
+    border-color: var(--vc-border-hover);
+    color: var(--vc-text);
+  }
+  .core-btn:active { transform: translateY(0.5px); }
+  .core-btn:focus-visible { outline: 2px solid var(--vc-border-focus); outline-offset: 2px; }
+  .core-btn-primary {
+    background: var(--vc-primary-bg);
+    color: var(--vc-primary-text);
+    border-color: var(--vc-primary-border);
+    font-weight: 600;
+  }
+  .core-btn-primary:hover {
+    background: var(--vc-primary-hover);
+    color: var(--vc-primary-text);
+    border-color: var(--vc-primary-hover);
+  }
+  .core-btn-ghost {
+    background: transparent;
+    border-color: var(--vc-border);
+    color: var(--vc-text-secondary);
+  }
+  .core-btn-ghost:hover {
+    background: var(--vc-surface-hover);
+    border-color: var(--vc-border-strong);
+    color: var(--vc-text);
+  }
+  .core-btn-sm {
+    height: 32px;
+    padding: 0 0.78rem;
+    font-size: 0.78rem;
+  }
+
+  /* ── 2. Unified 4-Column KPI Summary Strip (Single Elevation) ── */
+  .core-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius-xl);
+    overflow: hidden;
+  }
+  .core-kpi-cell {
+    padding: 1.15rem 1.25rem;
+    border-right: 1px solid var(--vc-border);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition: background-color var(--vc-dur-fast) var(--vc-ease);
+  }
+  .core-kpi-cell:last-child {
+    border-right: none;
+  }
+  .core-kpi-cell:hover {
+    background: var(--vc-surface-subtle);
+  }
+  .core-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+  .core-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--vc-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .core-kpi-icon {
+    font-size: 0.9rem;
+    color: var(--vc-text-subtle);
+    flex-shrink: 0;
+  }
+  .core-kpi-figure {
+    display: flex;
+    align-items: baseline;
+    gap: 0.38rem;
+    min-width: 0;
+  }
+  .core-kpi-val {
+    font-size: 1.82rem;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.032em;
+    color: var(--vc-text);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .core-kpi-unit {
+    font-size: 0.79rem;
+    font-weight: 500;
+    color: var(--vc-text-muted);
+    white-space: nowrap;
+  }
+  .core-kpi-progress {
+    margin-top: 0.85rem;
+  }
+  .core-progress-track {
+    width: 100%;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--vc-track);
+    overflow: hidden;
+  }
+  .core-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--vc-primary-bg);
+    transition: opacity var(--vc-dur-base) var(--vc-ease);
+  }
+  .core-progress-fill.is-success { background: var(--vc-success-solid); }
+  .core-progress-fill.is-warning { background: var(--vc-warning-solid); }
+  .core-progress-fill.is-info    { background: var(--vc-info-solid); }
+  .core-progress-fill.is-muted   { background: var(--vc-text-subtle); }
+
+  .core-kpi-foot {
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    color: var(--vc-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .core-kpi-foot-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .core-kpi-pct {
+    font-family: var(--vc-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--vc-text-secondary);
+    flex-shrink: 0;
+  }
+
+  /* ── 3. Section Header Pattern ── */
+  .core-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+  }
+  .core-section-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--vc-text);
+    margin: 0;
+  }
+  .core-section-sub {
+    font-size: 0.78rem;
+    color: var(--vc-text-muted);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── 4. Peer Subsystems Grid (Crisp Equal-Height Cards) ── */
+  .subsystems-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+  }
+  .subsystems-grid.is-count-1 { grid-template-columns: minmax(0, 1fr); }
+  .subsystems-grid.is-count-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .subsystems-grid.is-count-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .subsystem-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius-xl);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color var(--vc-dur-fast) var(--vc-ease);
+  }
+  .subsystem-card:hover {
+    border-color: var(--vc-border-strong);
+  }
+  .subsystem-card-head {
+    padding: 1.15rem 1.25rem;
+    border-bottom: 1px solid var(--vc-border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .subsystem-head-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    min-width: 0;
+  }
+  .subsystem-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--vc-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface-subtle);
+    color: var(--vc-text);
+  }
+  .subsystem-title {
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--vc-text);
+    line-height: 1.3;
+    margin: 0;
+  }
+  .subsystem-sub {
+    font-size: 0.78rem;
+    color: var(--vc-text-muted);
+    margin: 0.18rem 0 0;
+    line-height: 1.42;
+  }
+  .subsystem-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--vc-text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .subsystem-state-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--vc-success-solid);
+    flex-shrink: 0;
+  }
+  .subsystem-state-dot.is-error { background: var(--vc-danger-solid); }
+  .subsystem-state-dot.is-muted { background: var(--vc-text-subtle); }
+
+  /* 3-Column Metric Bar inside Subsystem Card */
+  .subsystem-metric-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--vc-border);
+    background: var(--vc-surface-subtle);
+  }
+  .subsystem-metric-cell {
+    padding: 0.78rem 0.65rem;
+    border-right: 1px solid var(--vc-border);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .subsystem-metric-cell:last-child { border-right: none; }
+  .subsystem-metric-val {
+    font-size: 1.26rem;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--vc-text);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    letter-spacing: -0.025em;
+  }
+  .subsystem-metric-val.is-text {
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  .subsystem-metric-lbl {
+    font-size: 0.71rem;
+    color: var(--vc-text-muted);
+    margin-top: 0.2rem;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Inline Minimal Progress Row inside Card */
+  .subsystem-progress-row {
+    padding: 0.72rem 1.25rem;
+    border-bottom: 1px solid var(--vc-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+  .subsystem-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.73rem;
+    color: var(--vc-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .subsystem-progress-val {
+    font-family: var(--vc-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--vc-text-secondary);
+  }
+
+  /* Clean Interactive Quick-Jump List */
+  .subsystem-link-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0.45rem;
+    gap: 2px;
+    flex: 1;
+    align-content: start;
+  }
+  .subsystem-link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.45rem;
+    padding: 0.52rem 0.7rem;
+    border-radius: var(--vc-radius-sm);
+    color: var(--vc-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color var(--vc-dur-fast) var(--vc-ease), color var(--vc-dur-fast) var(--vc-ease);
+  }
+  .subsystem-link-row:hover {
+    background: var(--vc-surface-hover);
+    color: var(--vc-text);
+  }
+  .subsystem-link-row:focus-visible {
+    outline: 2px solid var(--vc-border-focus);
+    outline-offset: -2px;
+  }
+  .subsystem-link-main {
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+    min-width: 0;
+  }
+  .subsystem-link-main span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .subsystem-link-main i {
+    font-size: 0.85rem;
+    color: var(--vc-text-subtle);
+    flex-shrink: 0;
+    transition: color var(--vc-dur-fast);
+  }
+  .subsystem-link-row:hover .subsystem-link-main i {
+    color: var(--vc-text);
+  }
+  .subsystem-link-meta {
+    font-family: var(--vc-font-mono);
+    font-size: 0.71rem;
+    color: var(--vc-text-muted);
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+  }
+  .subsystem-guest-box {
+    padding: 1.15rem 1.25rem;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+    color: var(--vc-text-muted);
+    line-height: 1.5;
+  }
+  .subsystem-guest-box i {
+    font-size: 1.02rem;
+    color: var(--vc-text-subtle);
+    flex-shrink: 0;
+  }
+  .subsystem-card-foot {
+    padding: 0.78rem 1.25rem;
+    border-top: 1px solid var(--vc-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: var(--vc-surface-subtle);
+    margin-top: auto;
+  }
+  .subsystem-foot-meta {
+    font-size: 0.74rem;
+    color: var(--vc-text-muted);
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── 5. Interactive Workspace Explorer (Enterprise Data Table) ── */
+  .core-workspace-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius-xl);
+    overflow: hidden;
+  }
+  .core-ws-header {
+    padding: 0.82rem 1.25rem;
+    border-bottom: 1px solid var(--vc-border);
+    background: var(--vc-surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    flex-wrap: wrap;
+  }
+  .core-ws-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius-sm);
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .core-ws-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    min-height: 30px;
+    border: 1px solid transparent;
+    border-radius: var(--vc-radius-xs);
+    background: transparent;
+    color: var(--vc-text-muted);
+    font-family: var(--vc-font-sans);
+    font-size: 0.79rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--vc-dur-fast), color var(--vc-dur-fast), border-color var(--vc-dur-fast);
+  }
+  .core-ws-tab:hover { color: var(--vc-text); }
+  .core-ws-tab:focus-visible { outline: 2px solid var(--vc-border-focus); outline-offset: -1px; }
+  .core-ws-tab.active {
+    background: var(--vc-primary-bg);
+    color: var(--vc-primary-text);
+    border-color: var(--vc-primary-border);
+    font-weight: 600;
+  }
+  .core-ws-tab-num {
+    font-family: var(--vc-font-mono);
+    font-size: 0.7rem;
+    opacity: 0.8;
+    font-variant-numeric: tabular-nums;
+  }
+  .core-ws-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    flex: 1 1 280px;
+    justify-content: flex-end;
+  }
+  .core-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius-sm);
+    background: var(--vc-surface);
+  }
+  .core-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--vc-text-muted);
+    font-family: var(--vc-font-sans);
+    font-size: 0.76rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    min-height: 28px;
+    border-radius: var(--vc-radius-xs);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--vc-dur-fast), color var(--vc-dur-fast);
+  }
+  .core-seg-btn:hover { color: var(--vc-text); }
+  .core-seg-btn.active {
+    background: var(--vc-surface-hover);
+    color: var(--vc-text);
+    font-weight: 600;
+  }
+  .core-search-wrap {
+    position: relative;
+    flex: 0 1 260px;
+    min-width: 190px;
+  }
+  .core-search-wrap > .bi-search {
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--vc-text-subtle);
+    font-size: 0.8rem;
+    pointer-events: none;
+  }
+  .core-search-input {
+    width: 100%;
+    height: 34px;
+    padding: 0 2.1rem 0 2.05rem;
+    border-radius: var(--vc-radius-sm);
+    border: 1px solid var(--vc-border-strong);
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    font-family: var(--vc-font-sans);
+    font-size: 0.8rem;
+    outline: none;
+    transition: border-color var(--vc-dur-fast), box-shadow var(--vc-dur-fast);
+  }
+  .core-search-input::placeholder { color: var(--vc-text-subtle); }
+  .core-search-input:focus {
+    border-color: var(--vc-border-focus);
+    box-shadow: var(--vc-ring-input);
+  }
+  .core-search-kbd {
+    position: absolute;
+    right: 0.48rem;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 1px 5px;
+    border-radius: var(--vc-radius-xs);
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface-subtle);
+    color: var(--vc-text-muted);
+    font-family: var(--vc-font-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .core-search-wrap.has-value .core-search-kbd { display: none; }
+  .core-search-clear {
+    position: absolute;
+    right: 0.32rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: var(--vc-radius-xs);
+    background: transparent;
+    color: var(--vc-text-muted);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .core-search-wrap.has-value .core-search-clear { display: inline-flex; }
+  .core-search-clear:hover { background: var(--vc-surface-hover); color: var(--vc-text); }
+
+  .core-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+  .core-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .core-table thead tr {
+    background: var(--vc-surface);
+  }
+  .core-table th {
+    padding: 0.6rem 1rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--vc-text-muted);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--vc-border);
+  }
+  .core-table th.is-right,
+  .core-table td.is-right { text-align: right; }
+  .core-table td {
+    padding: 0.68rem 1rem;
+    font-size: 0.82rem;
+    color: var(--vc-text);
+    border-bottom: 1px solid var(--vc-border);
+    vertical-align: middle;
+  }
+  .core-table tbody tr:last-child td { border-bottom: none; }
+  .core-table tbody tr[data-href] {
+    cursor: pointer;
+    transition: background-color var(--vc-dur-fast) var(--vc-ease);
+  }
+  .core-table tbody tr[data-href]:hover { background: var(--vc-surface-hover); }
+  .core-table tbody tr[data-href]:focus-visible {
+    outline: 2px solid var(--vc-border-focus);
+    outline-offset: -2px;
+  }
+  .core-table-title {
+    font-weight: 500;
+    color: var(--vc-text);
+    line-height: 1.38;
+  }
+  .core-table-sub {
+    font-size: 0.74rem;
+    color: var(--vc-text-muted);
+    margin-top: 1px;
+  }
+  .core-status-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--vc-text-secondary);
+  }
+  .core-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--vc-text-subtle);
+  }
+  .core-status-dot.is-success { background: var(--vc-success-solid); }
+  .core-status-dot.is-info    { background: var(--vc-info-solid); }
+  .core-status-dot.is-warn    { background: var(--vc-warning-solid); }
+  .core-status-dot.is-danger  { background: var(--vc-danger-solid); }
+  .core-mono-cell {
+    font-family: var(--vc-font-mono);
+    font-size: 0.76rem;
+    color: var(--vc-text-secondary);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .core-row-arrow {
+    color: var(--vc-text-subtle);
+    font-size: 0.78rem;
+    transition: transform var(--vc-dur-fast) var(--vc-ease), color var(--vc-dur-fast);
+    display: inline-block;
+  }
+  .core-table tbody tr[data-href]:hover .core-row-arrow {
+    color: var(--vc-text);
+    transform: translateX(2px);
+  }
+  .core-ws-empty {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--vc-text-muted);
+  }
+  .core-ws-empty i {
+    font-size: 1.65rem;
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--vc-text-subtle);
+  }
+  .core-ws-empty p {
+    margin: 0 0 0.85rem;
+    font-size: 0.84rem;
+  }
+  .core-ws-footer {
+    padding: 0.68rem 1.25rem;
+    border-top: 1px solid var(--vc-border);
+    background: var(--vc-surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    color: var(--vc-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .core-ws-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--vc-text-secondary);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--vc-dur-fast);
+  }
+  .core-ws-footer-link:hover { color: var(--vc-text); }
+
+  /* ── 6. Quiet Platform Foundation Strip ── */
+  .core-foundation-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: var(--vc-radius-xl);
+    overflow: hidden;
+  }
+  .core-foundation-item {
+    padding: 0.9rem 1.25rem;
+    border-right: 1px solid var(--vc-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .core-foundation-item:last-child { border-right: none; }
+  .core-foundation-label {
+    font-size: 0.76rem;
+    color: var(--vc-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .core-foundation-val {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--vc-text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+  .core-foundation-unit {
+    font-size: 0.74rem;
+    font-weight: 400;
+    color: var(--vc-text-muted);
+  }
+
+  /* ── Optical Dark Mode Tweaks ── */
+  [data-theme="dark"] .core-hero-title,
+  [data-theme="dark"] .core-kpi-val,
+  [data-theme="dark"] .subsystem-metric-val {
+    letter-spacing: -0.02em;
+  }
+
+  /* ── Reduced Motion ── */
+  @media (prefers-reduced-motion: reduce) {
+    .core-btn, .subsystem-card, .subsystem-link-row, .core-row-arrow, .core-kpi-cell {
+      transition: none;
+    }
+  }
+
+  /* ── Responsive Breakpoints ── */
+  @media (max-width: 1180px) {
+    .subsystems-grid,
+    .subsystems-grid.is-count-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 960px) {
+    .core-kpi-strip,
+    .core-foundation-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .core-kpi-cell:nth-child(2n),
+    .core-foundation-item:nth-child(2n) {
+      border-right: none;
+    }
+    .core-kpi-cell:nth-child(-n+2),
+    .core-foundation-item:nth-child(-n+2) {
+      border-bottom: 1px solid var(--vc-border);
+    }
+    .subsystems-grid,
+    .subsystems-grid.is-count-2,
+    .subsystems-grid.is-count-4 {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .edms-core-wrap { gap: 1.15rem; }
+    .core-hero { padding-bottom: 1rem; align-items: stretch; }
+    .core-hero-actions { width: 100%; }
+    .core-hero-actions .core-btn { flex: 1 1 auto; min-height: 40px; }
+    .core-kpi-cell { padding: 0.95rem 1rem; }
+    .core-kpi-val { font-size: 1.48rem; }
+    .subsystem-card-head { padding: 1rem 1.05rem; }
+    .subsystem-progress-row { padding: 0.65rem 1.05rem; }
+    .subsystem-link-list { grid-template-columns: 1fr; }
+    .subsystem-card-foot { padding: 0.78rem 1.05rem; flex-wrap: wrap; }
+    .core-ws-header { padding: 0.75rem 0.95rem; }
+    .core-ws-controls { flex: 1 1 100%; justify-content: stretch; }
+    .core-search-wrap { flex: 1 1 100%; min-width: 0; }
+    .core-foundation-item { padding: 0.8rem 0.95rem; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  }
+</style>
+</head>
+<body>
+<%- include('partials/dashboard_header', {
+  pageTitle: 'ศูนย์กลางระบบ EDMS',
+  pageIcon: 'bi-grid-1x2-fill',
+  activeNav: 'core'
+}) %>
+
+<%
+  const _hasUserCore = Boolean(typeof currentUser !== 'undefined' && currentUser);
+  const _isMobCore = Boolean(typeof isMobile !== 'undefined' && isMobile);
+  const _canCore = (typeof can === 'function') ? can : (() => false);
+  const _canPageCore = (typeof canPage === 'function') ? canPage : _canCore;
+
+  const _edmsMods = (typeof edmsModules !== 'undefined' && edmsModules) ? edmsModules : {};
+  const _sarabanOn = typeof sarabanInstalled !== 'undefined' ? Boolean(sarabanInstalled) : (_edmsMods.sarabanInstalled === true);
+  const _sarabanVisibleCore = _sarabanOn && (!_hasUserCore || _canPageCore('page_saraban'));
+  const _scheduleOn = typeof scheduleInstalled !== 'undefined' ? Boolean(scheduleInstalled) : (_edmsMods.scheduleInstalled === true);
+  const _surveysOn = typeof surveysInstalled !== 'undefined' ? Boolean(surveysInstalled) : (_edmsMods.surveysInstalled === true);
+  const _installedModsList = Array.isArray(typeof installedModules !== 'undefined' ? installedModules : _edmsMods.installedList)
+    ? (typeof installedModules !== 'undefined' ? installedModules : _edmsMods.installedList)
+    : [];
+  const _customMods = _installedModsList.filter((m) => m && m.sourceType === 'zip' && !m.subsystem && m.id !== 'saraban' && m.id !== 'schedule' && m.id !== 'surveys');
+  const _modulesHrefCore = _isMobCore ? '/m_modules' : '/modules';
+  const _totalInstalledMods = (_sarabanVisibleCore ? 1 : 0) + (_scheduleOn ? 1 : 0) + (_surveysOn ? 1 : 0) + _customMods.length;
+  const _allModsCount = Math.max(_totalInstalledMods, Number(typeof allModulesCount !== 'undefined' ? allModulesCount : _totalInstalledMods) || _totalInstalledMods);
+  const _defaultWsTab = _scheduleOn ? 'schedule' : (_sarabanVisibleCore ? 'saraban' : 'changelog');
+
+  const _edmsHrefCore = _isMobCore ? '/m_edms' : '/edms';
+  const _surveysHrefCore = _isMobCore ? '/m_surveys' : '/surveys';
+  const _schedHomeHrefCore = _isMobCore ? '/m_schedule' : '/schedule';
+  const _schedDashHrefCore = _isMobCore ? '/m_dashboard' : '/dashboard';
+  const _schedManageHrefCore = _isMobCore ? '/m_manage' : '/manage';
+
+  const _coreStats = (typeof coreStats !== 'undefined' && coreStats) ? coreStats : {};
+  const _saraban = (typeof sarabanSummary !== 'undefined' && sarabanSummary) ? sarabanSummary : {};
+  const _surveys = (typeof surveysSummary !== 'undefined' && surveysSummary) ? surveysSummary : {};
+  const _sched = (typeof scheduleSummary !== 'undefined' && scheduleSummary) ? scheduleSummary : {};
+  const _upcomingEvents = Array.isArray(typeof upcomingEventsPreview !== 'undefined' ? upcomingEventsPreview : null)
+    ? upcomingEventsPreview : [];
+  const _recentDocs = Array.isArray(_saraban.recentDocs) ? _saraban.recentDocs : [];
+  const _recentChangelogs = Array.isArray(typeof recentChangelogs !== 'undefined' ? recentChangelogs : null)
+    ? recentChangelogs : [];
+
+  const _displayUserName = _hasUserCore
+    ? (((currentUser.first_name || '') + (currentUser.last_name ? ' ' + currentUser.last_name : '')).trim() || currentUser.username || 'เจ้าหน้าที่')
+    : '';
+  const _isAdminCore = Boolean(_hasUserCore && currentUser.role === 'admin');
+
+  // Thai date formatting from todayIso (YYYY-MM-DD)
+  const _thMonthsFull = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const _isoStr = String(typeof todayIso !== 'undefined' ? todayIso : '').slice(0, 10);
+  const _isoParts = _isoStr.split('-');
+  const _todayThaiLabel = (_isoParts.length === 3)
+    ? `${parseInt(_isoParts[2], 10)} ${_thMonthsFull[parseInt(_isoParts[1], 10) - 1] || ''} ${parseInt(_isoParts[0], 10) + 543}`
+    : '';
+
+  // Real calculated percentages for minimal progress indicators
+  const _inboxTotal = Math.max(0, Number(_saraban.inboxCount) || 0);
+  const _inboxUnread = Math.max(0, Number(_saraban.unreadInboxCount) || 0);
+  const _inboxReadPct = _inboxTotal > 0 ? Math.max(0, Math.min(100, Math.round(((_inboxTotal - _inboxUnread) / _inboxTotal) * 100))) : 0;
+
+  const _schedToday = Math.max(0, Number(_sched.todayEventsCount) || 0);
+  const _schedUpcoming = Math.max(0, Number(_sched.upcomingEventsCount) || 0);
+  const _schedTotal = Math.max(0, Number(_sched.totalEventsCount) || 0);
+  const _schedTodayPct = _schedUpcoming > 0 ? Math.max(0, Math.min(100, Math.round((_schedToday / _schedUpcoming) * 100))) : 0;
+
+  const _surveyTotal = Math.max(0, Number(_surveys.totalSurveys) || 0);
+  const _surveyPub = Math.max(0, Number(_surveys.publishedSurveys) || 0);
+  const _surveyRespRate = Math.max(0, Math.min(100, Math.round(Number(_surveys.completionRate) || 0)));
+  const _surveyPubPct = _surveyTotal > 0 ? Math.round((_surveyPub / _surveyTotal) * 100) : 0;
+
+  const _modInstalledPct = _allModsCount > 0 ? Math.round((_totalInstalledMods / _allModsCount) * 100) : 0;
+
+  // Primary CTA target in Hero header (single monochrome focal action)
+  const _primaryCtaHref = _sarabanVisibleCore ? _edmsHrefCore : (_scheduleOn ? _schedHomeHrefCore : (_surveysOn ? _surveysHrefCore : _modulesHrefCore));
+  const _primaryCtaLabel = _sarabanVisibleCore ? 'เปิดระบบสารบรรณ' : (_scheduleOn ? 'เปิดตารางวาระงาน' : (_surveysOn ? 'เปิดระบบแบบสำรวจ' : 'จัดการโมดูล'));
+  const _gridCountClass = _totalInstalledMods >= 1 && _totalInstalledMods <= 4 ? `is-count-${_totalInstalledMods}` : '';
+  const _defaultFooterHref = _defaultWsTab === 'schedule' ? _schedHomeHrefCore : (_defaultWsTab === 'saraban' ? _edmsHrefCore : '/changelogs');
+  const _defaultFooterLabel = _defaultWsTab === 'schedule' ? 'ดูตารางวาระงานทั้งหมด' : (_defaultWsTab === 'saraban' ? 'เปิดทะเบียนสารบรรณทั้งหมด' : 'ดูบันทึกการเปลี่ยนแปลงทั้งหมด');
+%>
+
+<main class="app-main" aria-label="ศูนย์กลางระบบ EDMS">
+  <div class="edms-core-wrap">
+
+    <!-- 1. Executive Overview Header -->
+    <header class="core-hero">
+      <div class="core-hero-left">
+        <h2 class="core-hero-title">ภาพรวมระบบ EDMS</h2>
+      </div>
+      <div class="core-hero-actions">
+        <% if (_isAdminCore) { %>
+          <a href="<%= _modulesHrefCore %>" class="core-btn core-btn-ghost">
+            <i class="bi bi-boxes" aria-hidden="true"></i>
+            <span>จัดการโมดูล</span>
+          </a>
+        <% } %>
+        <a href="<%= _primaryCtaHref %>" class="core-btn core-btn-primary">
+          <span><%= _primaryCtaLabel %></span>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+    </header>
+
+    <!-- 2. Unified 4-Column KPI Summary Strip -->
+    <section aria-label="ตัวชี้วัดหลักของระบบ">
+      <div class="core-kpi-strip">
+        <% if (_sarabanVisibleCore) { %>
+          <div class="core-kpi-cell">
+            <div class="core-kpi-top">
+              <span class="core-kpi-label">เอกสารสารบรรณทั้งหมด</span>
+              <i class="bi bi-journal-text core-kpi-icon" aria-hidden="true"></i>
+            </div>
+            <div class="core-kpi-figure">
+              <span class="core-kpi-val"><%= (_saraban.totalDocs || 0).toLocaleString('th-TH') %></span>
+              <span class="core-kpi-unit">ฉบับ</span>
+            </div>
+            <div class="core-kpi-progress">
+              <div class="core-progress-track" role="progressbar" aria-label="อัตราการอ่านหนังสือรับ" aria-valuenow="<%= _inboxReadPct %>" aria-valuemin="0" aria-valuemax="100">
+                <div class="core-progress-fill <%= _inboxUnread > 0 && _inboxReadPct < 70 ? 'is-warning' : (_inboxTotal > 0 ? 'is-success' : 'is-muted') %>" style="width: <%= _inboxTotal > 0 ? _inboxReadPct : 0 %>%"></div>
+              </div>
+              <div class="core-kpi-foot">
+                <span class="core-kpi-foot-text">รับ <%= _inboxTotal.toLocaleString('th-TH') %> · ค้างอ่าน <%= _inboxUnread.toLocaleString('th-TH') %></span>
+                <span class="core-kpi-pct"><%= _inboxTotal > 0 ? (_inboxReadPct + '%') : '—' %></span>
+              </div>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="core-kpi-cell">
+            <div class="core-kpi-top">
+              <span class="core-kpi-label">บุคลากรในระบบ</span>
+              <i class="bi bi-people core-kpi-icon" aria-hidden="true"></i>
+            </div>
+            <div class="core-kpi-figure">
+              <span class="core-kpi-val"><%= (_coreStats.personnelCount || 0).toLocaleString('th-TH') %></span>
+              <span class="core-kpi-unit">คน</span>
+            </div>
+            <div class="core-kpi-progress">
+              <div class="core-progress-track"><div class="core-progress-fill is-muted" style="width: 100%"></div></div>
+              <div class="core-kpi-foot">
+                <span class="core-kpi-foot-text"><%= (_coreStats.departmentsCount || 0).toLocaleString('th-TH') %> กลุ่มงาน / ฝ่าย</span>
+                <span class="core-kpi-pct">SSO</span>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="core-kpi-cell">
+          <div class="core-kpi-top">
+            <span class="core-kpi-label">วาระงานที่กำลังจะมาถึง</span>
+            <i class="bi bi-calendar3 core-kpi-icon" aria-hidden="true"></i>
+          </div>
+          <div class="core-kpi-figure">
+            <span class="core-kpi-val"><%= _schedUpcoming.toLocaleString('th-TH') %></span>
+            <span class="core-kpi-unit">รายการ</span>
+          </div>
+          <div class="core-kpi-progress">
+            <div class="core-progress-track" role="progressbar" aria-label="สัดส่วนวาระงานวันนี้" aria-valuenow="<%= _schedTodayPct %>" aria-valuemin="0" aria-valuemax="100">
+              <div class="core-progress-fill <%= _schedToday > 0 ? 'is-info' : 'is-muted' %>" style="width: <%= _schedUpcoming > 0 ? _schedTodayPct : 0 %>%"></div>
+            </div>
+            <div class="core-kpi-foot">
+              <span class="core-kpi-foot-text">วันนี้ <%= _schedToday.toLocaleString('th-TH') %> · ทั้งหมด <%= _schedTotal.toLocaleString('th-TH') %></span>
+              <span class="core-kpi-pct"><%= _schedUpcoming > 0 ? (_schedTodayPct + '%') : '—' %></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="core-kpi-cell">
+          <div class="core-kpi-top">
+            <span class="core-kpi-label">แบบสำรวจที่เผยแพร่</span>
+            <i class="bi bi-clipboard2-check core-kpi-icon" aria-hidden="true"></i>
+          </div>
+          <div class="core-kpi-figure">
+            <span class="core-kpi-val"><%= _surveyPub.toLocaleString('th-TH') %></span>
+            <span class="core-kpi-unit">/ <%= _surveyTotal.toLocaleString('th-TH') %> ชุด</span>
+          </div>
+          <div class="core-kpi-progress">
+            <div class="core-progress-track" role="progressbar" aria-label="อัตราการตอบกลับแบบสำรวจ" aria-valuenow="<%= _surveyRespRate %>" aria-valuemin="0" aria-valuemax="100">
+              <div class="core-progress-fill <%= _surveyRespRate >= 50 ? 'is-success' : (_surveyTotal > 0 ? '' : 'is-muted') %>" style="width: <%= _surveysOn && _surveyTotal > 0 ? _surveyRespRate : 0 %>%"></div>
+            </div>
+            <div class="core-kpi-foot">
+              <span class="core-kpi-foot-text">ผู้ตอบ <%= (_surveys.totalResponses || 0).toLocaleString('th-TH') %> ครั้ง</span>
+              <span class="core-kpi-pct"><%= _surveysOn && _surveyTotal > 0 ? (_surveyRespRate + '%') : '—' %></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="core-kpi-cell">
+          <div class="core-kpi-top">
+            <span class="core-kpi-label">โมดูลที่เปิดใช้งาน</span>
+            <i class="bi bi-grid-1x2 core-kpi-icon" aria-hidden="true"></i>
+          </div>
+          <div class="core-kpi-figure">
+            <span class="core-kpi-val"><%= _totalInstalledMods.toLocaleString('th-TH') %></span>
+            <span class="core-kpi-unit">/ <%= _allModsCount.toLocaleString('th-TH') %> โมดูล</span>
+          </div>
+          <div class="core-kpi-progress">
+            <div class="core-progress-track" role="progressbar" aria-label="สัดส่วนโมดูลที่เปิดใช้งาน" aria-valuenow="<%= _modInstalledPct %>" aria-valuemin="0" aria-valuemax="100">
+              <div class="core-progress-fill" style="width: <%= _modInstalledPct %>%"></div>
+            </div>
+            <div class="core-kpi-foot">
+              <span class="core-kpi-foot-text">ออนไลน์ <%= (_coreStats.onlineUsersCount || 0).toLocaleString('th-TH') %> · ผู้ใช้ <%= (_coreStats.usersCount || 0).toLocaleString('th-TH') %></span>
+              <span class="core-kpi-pct"><%= _modInstalledPct %>%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Installed Modules Launchpad -->
+    <section aria-labelledby="subsystemsHeading">
+      <div class="core-section-head">
+        <h3 class="core-section-title" id="subsystemsHeading">โมดูลและระบบงาน</h3>
+        <p class="core-section-sub">พร้อมใช้งาน <%= _totalInstalledMods %> โมดูล</p>
+      </div>
+
+      <% if (_totalInstalledMods > 0) { %>
+      <div class="subsystems-grid <%= _gridCountClass %>">
+        <% if (_sarabanVisibleCore) { %>
+        <!-- Module 1: Saraban -->
+        <article class="subsystem-card" aria-labelledby="subSarabanTitle">
+          <div class="subsystem-card-head">
+            <div class="subsystem-head-left">
+              <div class="subsystem-icon" aria-hidden="true"><i class="bi bi-journal-text"></i></div>
+              <div style="min-width:0">
+                <h4 class="subsystem-title" id="subSarabanTitle">ระบบสารบรรณอิเล็กทรอนิกส์</h4>
+                <p class="subsystem-sub">รับ-ส่งหนังสือราชการ คำสั่ง และแฟ้มเอกสาร</p>
+              </div>
+            </div>
+            <span class="subsystem-state">
+              <span class="subsystem-state-dot" aria-hidden="true"></span>
+              <span>พร้อมใช้งาน</span>
+            </span>
+          </div>
+
+          <% if (_hasUserCore) { %>
+            <div class="subsystem-metric-bar" aria-label="สรุปข้อมูลระบบสารบรรณ">
+              <div class="subsystem-metric-cell">
+                <div class="subsystem-metric-val"><%= (_saraban.totalDocs || 0).toLocaleString('th-TH') %></div>
+                <div class="subsystem-metric-lbl">เอกสารทั้งหมด</div>
+              </div>
+              <div class="subsystem-metric-cell">
+                <div class="subsystem-metric-val"><%= _inboxTotal.toLocaleString('th-TH') %></div>
+                <div class="subsystem-metric-lbl">หนังสือรับ</div>
+              </div>
+              <div class="subsystem-metric-cell">
+                <div class="subsystem-metric-val"><%= (_saraban.outboxCount || 0).toLocaleString('th-TH') %></div>
+                <div class="subsystem-metric-lbl">หนังสือส่ง</div>
+              </div>
+            </div>
+
+            <div class="subsystem-progress-row">
+              <div class="subsystem-progress-head">
+                <span>หนังสือรับที่ดำเนินการอ่านแล้ว</span>
+                <span class="subsystem-progress-val"><%= _inboxTotal > 0 ? ((_inboxTotal - _inboxUnread) + '/' + _inboxTotal + ' · ' + _inboxReadPct + '%') : 'ไม่มีค้าง' %></span>
+              </div>
+              <div class="core-progress-track">
+                <div class="core-progress-fill <%= _inboxUnread > 0 && _inboxReadPct < 70 ? 'is-warning' : 'is-success' %>" style="width: <%= _inboxTotal > 0 ? _inboxReadPct : 100 %>%"></div>
+              </div>
+            </div>
+
+            <div class="subsystem-link-list">
+              <a href="<%= _edmsHrefCore %>?tab=inbox" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-inbox" aria-hidden="true"></i><span>ทะเบียนหนังสือรับ</span></span>
+                <span class="subsystem-link-meta"><%= _inboxTotal.toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <a href="<%= _edmsHrefCore %>?tab=outbox" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-send" aria-hidden="true"></i><span>ทะเบียนหนังสือส่ง</span></span>
+                <span class="subsystem-link-meta"><%= (_saraban.outboxCount || 0).toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <a href="<%= _edmsHrefCore %>?tab=orders" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-file-earmark-ruled" aria-hidden="true"></i><span>คำสั่ง</span></span>
+                <span class="subsystem-link-meta"><%= (_saraban.ordersCount || 0).toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <a href="<%= _edmsHrefCore %>?tab=announcements" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-megaphone" aria-hidden="true"></i><span>ประกาศ</span></span>
+                <span class="subsystem-link-meta"><%= (_saraban.announcementsCount || 0).toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <a href="<%= _edmsHrefCore %>?tab=certificates" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-patch-check" aria-hidden="true"></i><span>หนังสือรับรอง</span></span>
+                <span class="subsystem-link-meta"><%= (_saraban.certificatesCount || 0).toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <a href="<%= _edmsHrefCore %>?tab=folders" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-folder2-open" aria-hidden="true"></i><span>แฟ้มเอกสารดิจิทัล</span></span>
+                <span class="subsystem-link-meta"><%= (_saraban.folderCount || 0).toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+            </div>
+
+            <div class="subsystem-card-foot">
+              <span class="subsystem-foot-meta">เวิร์กโฟลว์ใช้งาน <%= (_saraban.workflowCount || 0).toLocaleString('th-TH') %> รายการ</span>
+              <a href="<%= _edmsHrefCore %>" class="core-btn core-btn-primary core-btn-sm">
+                <span>เปิดใช้งาน</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          <% } else { %>
+            <div class="subsystem-guest-box">
+              <i class="bi bi-shield-lock" aria-hidden="true"></i>
+              <span>ข้อมูลหนังสือราชการสงวนสิทธิ์เฉพาะเจ้าหน้าที่ กรุณาเข้าสู่ระบบ EDMS เพื่อเปิดใช้งาน</span>
+            </div>
+            <div class="subsystem-card-foot">
+              <span class="subsystem-foot-meta">ยืนยันตัวตน Unified SSO</span>
+              <a href="/login?next=<%= encodeURIComponent(_edmsHrefCore) %>" class="core-btn core-btn-primary core-btn-sm">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                <span>เข้าสู่ระบบ</span>
+              </a>
+            </div>
+          <% } %>
+        </article>
+        <% } %>
+
+        <% if (_scheduleOn) { %>
+        <!-- Module 2: Calendar & Appointments -->
+        <article class="subsystem-card" aria-labelledby="subScheduleTitle">
+          <div class="subsystem-card-head">
+            <div class="subsystem-head-left">
+              <div class="subsystem-icon" aria-hidden="true"><i class="bi bi-calendar3"></i></div>
+              <div style="min-width:0">
+                <h4 class="subsystem-title" id="subScheduleTitle">ระบบปฏิทินและนัดหมาย</h4>
+                <p class="subsystem-sub">ตารางวาระงานผู้บริหารและเจ้าหน้าที่</p>
+              </div>
+            </div>
+            <span class="subsystem-state">
+              <span class="subsystem-state-dot" aria-hidden="true"></span>
+              <span>พร้อมใช้งาน</span>
+            </span>
+          </div>
+
+          <div class="subsystem-metric-bar" aria-label="สรุปข้อมูลระบบปฏิทินและนัดหมาย">
+            <div class="subsystem-metric-cell">
+              <div class="subsystem-metric-val"><%= _schedToday.toLocaleString('th-TH') %></div>
+              <div class="subsystem-metric-lbl">วาระงานวันนี้</div>
+            </div>
+            <div class="subsystem-metric-cell">
+              <div class="subsystem-metric-val"><%= _schedUpcoming.toLocaleString('th-TH') %></div>
+              <div class="subsystem-metric-lbl">กำลังจะมาถึง</div>
+            </div>
+            <div class="subsystem-metric-cell">
+              <div class="subsystem-metric-val"><%= _schedTotal.toLocaleString('th-TH') %></div>
+              <div class="subsystem-metric-lbl">ภารกิจทั้งหมด</div>
+            </div>
+          </div>
+
+          <div class="subsystem-progress-row">
+            <div class="subsystem-progress-head">
+              <span>สัดส่วนวาระงานวันนี้เทียบที่กำลังมาถึง</span>
+              <span class="subsystem-progress-val"><%= _schedUpcoming > 0 ? (_schedToday + '/' + _schedUpcoming + ' · ' + _schedTodayPct + '%') : '0%' %></span>
+            </div>
+            <div class="core-progress-track">
+              <div class="core-progress-fill <%= _schedToday > 0 ? 'is-info' : 'is-muted' %>" style="width: <%= _schedUpcoming > 0 ? _schedTodayPct : 0 %>%"></div>
+            </div>
+          </div>
+
+          <div class="subsystem-link-list">
+            <% if (!_hasUserCore || _canPageCore('page_home')) { %>
+              <a href="<%= _schedHomeHrefCore %>" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-calendar-week" aria-hidden="true"></i><span>ตารางวาระงาน</span></span>
+                <span class="subsystem-link-meta"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+            <% } %>
+            <% if (_hasUserCore && _canCore('view_dashboard')) { %>
+              <a href="<%= _schedDashHrefCore %>" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-speedometer2" aria-hidden="true"></i><span>แดชบอร์ดสถิติ</span></span>
+                <span class="subsystem-link-meta"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+            <% } %>
+            <% if (_hasUserCore && _canCore('view_manage_events')) { %>
+              <a href="<%= _schedManageHrefCore %>" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-calendar-plus" aria-hidden="true"></i><span>จัดการนัดหมาย</span></span>
+                <span class="subsystem-link-meta"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+            <% } %>
+            <% if (!_hasUserCore || _canPageCore('page_calendar')) { %>
+              <a href="/calendar" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-calendar3" aria-hidden="true"></i><span>ปฏิทินรายเดือน</span></span>
+                <span class="subsystem-link-meta"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+            <% } %>
+          </div>
+
+          <div class="subsystem-card-foot">
+            <span class="subsystem-foot-meta">ลา / ไปราชการ <%= (_sched.dutyActiveCount || 0).toLocaleString('th-TH') %> รายการ</span>
+            <a href="<%= _schedHomeHrefCore %>" class="core-btn core-btn-primary core-btn-sm">
+              <span>เปิดใช้งาน</span>
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+        </article>
+        <% } %>
+
+        <% if (_surveysOn) { %>
+        <!-- Module 3: Surveys & Evaluation -->
+        <article class="subsystem-card" aria-labelledby="subSurveysTitle">
+          <div class="subsystem-card-head">
+            <div class="subsystem-head-left">
+              <div class="subsystem-icon" aria-hidden="true"><i class="bi bi-clipboard2-check"></i></div>
+              <div style="min-width:0">
+                <h4 class="subsystem-title" id="subSurveysTitle">แบบตอบรับและแบบสำรวจ</h4>
+                <p class="subsystem-sub">แบบตอบรับ ยืนยันรับทราบ และความพึงพอใจ</p>
+              </div>
+            </div>
+            <span class="subsystem-state">
+              <span class="subsystem-state-dot" aria-hidden="true"></span>
+              <span>พร้อมใช้งาน</span>
+            </span>
+          </div>
+
+          <% if (_hasUserCore) { %>
+            <div class="subsystem-metric-bar" aria-label="สรุปข้อมูลระบบแบบสำรวจและประเมินผล">
+              <div class="subsystem-metric-cell">
+                <div class="subsystem-metric-val"><%= _surveyTotal.toLocaleString('th-TH') %></div>
+                <div class="subsystem-metric-lbl">แบบสำรวจทั้งหมด</div>
+              </div>
+              <div class="subsystem-metric-cell">
+                <div class="subsystem-metric-val"><%= _surveyPub.toLocaleString('th-TH') %></div>
+                <div class="subsystem-metric-lbl">เผยแพร่แล้ว</div>
+              </div>
+              <div class="subsystem-metric-cell">
+                <div class="subsystem-metric-val"><%= (_surveys.totalResponses || 0).toLocaleString('th-TH') %></div>
+                <div class="subsystem-metric-lbl">ผู้ตอบทั้งหมด</div>
+              </div>
+            </div>
+
+            <div class="subsystem-progress-row">
+              <div class="subsystem-progress-head">
+                <span>อัตราการตอบกลับเทียบการเข้าชม</span>
+                <span class="subsystem-progress-val"><%= _surveyRespRate %>% · เผยแพร่ <%= _surveyPubPct %>%</span>
+              </div>
+              <div class="core-progress-track">
+                <div class="core-progress-fill <%= _surveyRespRate >= 50 ? 'is-success' : '' %>" style="width: <%= _surveyRespRate %>%"></div>
+              </div>
+            </div>
+
+            <div class="subsystem-link-list">
+              <a href="<%= _surveysHrefCore %>" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><span>แบบสำรวจทั้งหมด</span></span>
+                <span class="subsystem-link-meta"><%= _surveyTotal.toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <a href="<%= _surveysHrefCore %>?action=create" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>สร้างแบบสำรวจใหม่</span></span>
+                <span class="subsystem-link-meta"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <a href="<%= _surveysHrefCore %>?cat=rsvp_acknowledgment" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-check2-square" aria-hidden="true"></i><span>แบบตอบรับ &amp; ยืนยัน</span></span>
+                <span class="subsystem-link-meta"><%= (_surveys.rsvpCount || 0).toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <a href="<%= _surveysHrefCore %>?cat=satisfaction" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>ความพึงพอใจ (ก.พ.ร.)</span></span>
+                <span class="subsystem-link-meta"><%= (_surveys.satisfactionCount || 0).toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+            </div>
+
+            <div class="subsystem-card-foot">
+              <span class="subsystem-foot-meta">ผู้เข้าชม <%= (_surveys.totalViews || 0).toLocaleString('th-TH') %> ครั้ง</span>
+              <a href="<%= _surveysHrefCore %>" class="core-btn core-btn-primary core-btn-sm">
+                <span>เปิดใช้งาน</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          <% } else { %>
+            <div class="subsystem-guest-box">
+              <i class="bi bi-shield-lock" aria-hidden="true"></i>
+              <span>ระบบจัดการและสร้างแบบสำรวจสงวนสิทธิ์เฉพาะเจ้าหน้าที่ กรุณาเข้าสู่ระบบ EDMS เพื่อเปิดใช้งาน</span>
+            </div>
+            <div class="subsystem-card-foot">
+              <span class="subsystem-foot-meta">ยืนยันตัวตน Unified SSO</span>
+              <a href="/login?next=<%= encodeURIComponent(_surveysHrefCore) %>" class="core-btn core-btn-primary core-btn-sm">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                <span>เข้าสู่ระบบ</span>
+              </a>
+            </div>
+          <% } %>
+        </article>
+        <% } %>
+
+        <% _customMods.forEach(function(mod) { %>
+        <%
+          const _modRestricted = Boolean(mod.requiresAuth && !_hasUserCore);
+          const _modEntryHref = _isMobCore ? (mod.mobileEntryUrl || mod.entryUrl) : mod.entryUrl;
+          const _modLinks = Array.isArray(mod.quickLinks) ? mod.quickLinks.slice(0, 6) : [];
+          const _modHasErr = mod.runtimeStatus === 'error';
+        %>
+        <!-- Custom Installed .zip Module: <%= mod.id %> -->
+        <article class="subsystem-card" aria-labelledby="subModTitle-<%= mod.id %>">
+          <div class="subsystem-card-head">
+            <div class="subsystem-head-left">
+              <div class="subsystem-icon" aria-hidden="true"><i class="bi <%= mod.icon || 'bi-puzzle' %>"></i></div>
+              <div style="min-width:0">
+                <h4 class="subsystem-title" id="subModTitle-<%= mod.id %>"><%= mod.name %></h4>
+                <p class="subsystem-sub"><%= mod.description || 'ระบบเพิ่มเติมที่ติดตั้งบน EDMS Core' %></p>
+              </div>
+            </div>
+            <span class="subsystem-state">
+              <span class="subsystem-state-dot <%= _modHasErr ? 'is-error' : '' %>" aria-hidden="true"></span>
+              <span><%= _modHasErr ? 'ขัดข้อง' : 'พร้อมใช้งาน' %></span>
+            </span>
+          </div>
+
+          <div class="subsystem-metric-bar" aria-label="ข้อมูลโมดูล <%= mod.name %>">
+            <div class="subsystem-metric-cell">
+              <div class="subsystem-metric-val is-text"><%= mod.category || 'Extension' %></div>
+              <div class="subsystem-metric-lbl">หมวดหมู่</div>
+            </div>
+            <div class="subsystem-metric-cell">
+              <div class="subsystem-metric-val is-text">v<%= mod.version || '1.0.0' %></div>
+              <div class="subsystem-metric-lbl">เวอร์ชัน</div>
+            </div>
+            <div class="subsystem-metric-cell">
+              <div class="subsystem-metric-val is-text"><%= mod.requiresAuth ? 'SSO' : 'Public' %></div>
+              <div class="subsystem-metric-lbl"><%= mod.backendEntry ? 'มี API เสริม' : 'UI เฉพาะหน้า' %></div>
+            </div>
+          </div>
+
+          <% if (_modRestricted) { %>
+            <div class="subsystem-guest-box">
+              <i class="bi bi-shield-lock" aria-hidden="true"></i>
+              <span>โมดูลนี้จำกัดสิทธิ์เฉพาะเจ้าหน้าที่ที่เข้าสู่ระบบ EDMS แล้วเท่านั้น</span>
+            </div>
+            <div class="subsystem-card-foot">
+              <span class="subsystem-foot-meta">โดย <%= mod.author || 'EDMS Extension' %></span>
+              <a href="/login?next=<%= encodeURIComponent(_modEntryHref) %>" class="core-btn core-btn-primary core-btn-sm">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                <span>เข้าสู่ระบบ</span>
+              </a>
+            </div>
+          <% } else { %>
+            <div class="subsystem-link-list">
+              <a href="<%= _modEntryHref %>" class="subsystem-link-row">
+                <span class="subsystem-link-main"><i class="bi <%= mod.icon || 'bi-box-arrow-up-right' %>" aria-hidden="true"></i><span>หน้าหลัก <%= mod.shortName || mod.name %></span></span>
+                <span class="subsystem-link-meta"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+              </a>
+              <% _modLinks.forEach(function(ql) { %>
+                <%
+                  const _qlPathRaw = String(ql.path || '').trim();
+                  const _qlHref = _qlPathRaw
+                    ? (_qlPathRaw.startsWith('/') ? _qlPathRaw : (_modEntryHref + (_qlPathRaw.startsWith('?') || _qlPathRaw.startsWith('#') ? _qlPathRaw : '/' + _qlPathRaw)))
+                    : _modEntryHref;
+                %>
+                <a href="<%= _qlHref %>" class="subsystem-link-row">
+                  <span class="subsystem-link-main"><i class="bi <%= ql.icon || 'bi-arrow-right-short' %>" aria-hidden="true"></i><span><%= ql.label || 'ทางลัด' %></span></span>
+                  <span class="subsystem-link-meta"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+                </a>
+              <% }); %>
+              <% if (mod.backendEntry && mod.apiPrefix) { %>
+                <div class="subsystem-link-row" style="cursor:default;">
+                  <span class="subsystem-link-main"><i class="bi bi-hdd-network" aria-hidden="true"></i><span style="font-family:var(--vc-font-mono);font-size:0.73rem;"><%= mod.apiPrefix %></span></span>
+                  <span class="subsystem-link-meta">API</span>
+                </div>
+              <% } %>
+            </div>
+
+            <div class="subsystem-card-foot">
+              <span class="subsystem-foot-meta">โดย <%= mod.author || 'EDMS Package' %> · <%= mod.entryUrl %></span>
+              <a href="<%= _modEntryHref %>" class="core-btn core-btn-primary core-btn-sm">
+                <span>เปิดใช้งาน</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          <% } %>
+        </article>
+        <% }); %>
+      </div>
+      <% } else { %>
+        <div class="core-workspace-card core-ws-empty">
+          <i class="bi bi-puzzle" aria-hidden="true"></i>
+          <p>ยังไม่มีโมดูลที่ติดตั้งอยู่บน EDMS Core ในขณะนี้</p>
+          <% if (_isAdminCore) { %>
+            <a href="<%= _modulesHrefCore %>" class="core-btn core-btn-primary core-btn-sm">
+              <i class="bi bi-plus-lg" aria-hidden="true"></i>
+              <span>ติดตั้งโมดูลหรืออัปโหลดไฟล์ .zip</span>
+            </a>
+          <% } %>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- 4. Interactive Live Workspace Explorer -->
+    <section aria-labelledby="workspaceHeading">
+      <div class="core-section-head">
+        <h3 class="core-section-title" id="workspaceHeading">รายการปฏิบัติงานล่าสุด</h3>
+        <p class="core-section-sub">กด / เพื่อค้นหาด่วน</p>
+      </div>
+
+      <div class="core-workspace-card">
+        <div class="core-ws-header">
+          <div class="core-ws-tabs" role="tablist" aria-label="มุมมองตารางข้อมูลล่าสุด">
+            <% if (_scheduleOn) { %>
+            <button type="button" class="core-ws-tab <%= _defaultWsTab === 'schedule' ? 'active' : '' %>" role="tab" aria-selected="<%= _defaultWsTab === 'schedule' ? 'true' : 'false' %>" data-ws-tab="schedule" data-footer-href="<%= _schedHomeHrefCore %>" data-footer-label="ดูตารางวาระงานทั้งหมด">
+              <span>วาระงาน</span>
+              <span class="core-ws-tab-num"><%= _upcomingEvents.length %></span>
+            </button>
+            <% } %>
+            <% if (_sarabanVisibleCore) { %>
+            <button type="button" class="core-ws-tab <%= _defaultWsTab === 'saraban' ? 'active' : '' %>" role="tab" aria-selected="<%= _defaultWsTab === 'saraban' ? 'true' : 'false' %>" data-ws-tab="saraban" data-footer-href="<%= _edmsHrefCore %>" data-footer-label="เปิดทะเบียนสารบรรณทั้งหมด">
+              <span>เอกสารล่าสุด</span>
+              <span class="core-ws-tab-num"><%= _hasUserCore ? _recentDocs.length : 'SSO' %></span>
+            </button>
+            <% } %>
+            <button type="button" class="core-ws-tab <%= _defaultWsTab === 'changelog' ? 'active' : '' %>" role="tab" aria-selected="<%= _defaultWsTab === 'changelog' ? 'true' : 'false' %>" data-ws-tab="changelog" data-footer-href="/changelogs" data-footer-label="ดูบันทึกการเปลี่ยนแปลงทั้งหมด">
+              <span>อัปเดตระบบ</span>
+              <span class="core-ws-tab-num"><%= _recentChangelogs.length %></span>
+            </button>
+          </div>
+
+          <div class="core-ws-controls">
+            <% if (_scheduleOn) { %>
+            <div class="core-seg" id="wsScheduleFilters" aria-label="ตัวกรองช่วงเวลาวาระงาน" <%= _defaultWsTab === 'schedule' ? '' : 'hidden' %>>
+              <button type="button" class="core-seg-btn active" data-ws-filter="all">ทั้งหมด</button>
+              <button type="button" class="core-seg-btn" data-ws-filter="today">วันนี้</button>
+              <button type="button" class="core-seg-btn" data-ws-filter="upcoming">ล่วงหน้า</button>
+            </div>
+            <% } %>
+            <% if (_sarabanVisibleCore) { %>
+            <div class="core-seg" id="wsSarabanFilters" aria-label="ตัวกรองประเภทเอกสาร" <%= _defaultWsTab === 'saraban' ? '' : 'hidden' %>>
+              <button type="button" class="core-seg-btn active" data-ws-filter="all">ทั้งหมด</button>
+              <button type="button" class="core-seg-btn" data-ws-filter="inbox">รับ</button>
+              <button type="button" class="core-seg-btn" data-ws-filter="outbox">ส่ง</button>
+              <button type="button" class="core-seg-btn" data-ws-filter="orders">คำสั่ง</button>
+              <button type="button" class="core-seg-btn" data-ws-filter="announcements">ประกาศ</button>
+              <button type="button" class="core-seg-btn" data-ws-filter="certificates">รับรอง</button>
+            </div>
+            <% } %>
+            <div class="core-search-wrap" id="wsSearchWrap">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <input type="search" id="wsSearchInput" class="core-search-input" placeholder="กรองรายการในตาราง..." aria-label="กรองรายการในตาราง">
+              <span class="core-search-kbd" aria-hidden="true">/</span>
+              <button type="button" id="wsSearchClear" class="core-search-clear" aria-label="ล้างคำค้นหา"><i class="bi bi-x"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <% if (_scheduleOn) { %>
+        <!-- Panel A: Schedule Upcoming Events -->
+        <div data-ws-panel="schedule" <%= _defaultWsTab === 'schedule' ? '' : 'hidden' %>>
+          <% if (_upcomingEvents.length > 0) { %>
+          <div class="core-table-wrap">
+            <table class="core-table">
+              <thead>
+                <tr>
+                  <th style="width:128px;">วันที่</th>
+                  <th style="width:116px;">เวลา</th>
+                  <th>เรื่อง / ภารกิจ</th>
+                  <th style="width:220px;">สถานที่ / ประธาน</th>
+                  <th style="width:115px;">สถานะ</th>
+                  <th style="width:40px;" aria-label="เปิดดู"></th>
+                </tr>
+              </thead>
+              <tbody id="wsScheduleBody">
+                <% _upcomingEvents.forEach(function(ev) { %>
+                  <tr data-href="<%= _schedHomeHrefCore %>?date=<%= encodeURIComponent(ev.date) %>"
+                      data-filter-key="<%= ev.isToday ? 'today' : 'upcoming' %>"
+                      data-search="<%= (ev.title + ' ' + ev.location + ' ' + ev.chairman + ' ' + ev.categoryName + ' ' + ev.dateThai).toLowerCase() %>"
+                      tabindex="0">
+                    <td class="core-mono-cell"><%= ev.dateThai %></td>
+                    <td class="core-mono-cell"><%= ev.timeStr %></td>
+                    <td>
+                      <div class="core-table-title"><%= ev.title %></div>
+                      <div class="core-table-sub"><%= ev.categoryName %></div>
+                    </td>
+                    <td>
+                      <div style="font-size:0.8rem;color:var(--vc-text-secondary);"><%= ev.location %></div>
+                      <div class="core-table-sub"><%= ev.chairman %></div>
+                    </td>
+                    <td>
+                      <span class="core-status-inline">
+                        <span class="core-status-dot <%= ev.isToday ? 'is-success' : 'is-info' %>" aria-hidden="true"></span>
+                        <span><%= ev.isToday ? 'วันนี้' : 'กำหนดการ' %></span>
+                      </span>
+                    </td>
+                    <td class="is-right"><i class="bi bi-chevron-right core-row-arrow" aria-hidden="true"></i></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+          <% } else { %>
+            <div class="core-ws-empty">
+              <i class="bi bi-calendar2" aria-hidden="true"></i>
+              <p>ไม่มีวาระงานหรือกำหนดการที่กำลังจะมาถึงในขณะนี้</p>
+              <% if (_hasUserCore && _canCore('view_manage_events')) { %>
+                <a href="<%= _schedManageHrefCore %>" class="core-btn core-btn-sm">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                  <span>เพิ่มวาระงานใหม่</span>
+                </a>
+              <% } else { %>
+                <a href="/calendar" class="core-btn core-btn-sm">
+                  <i class="bi bi-calendar3" aria-hidden="true"></i>
+                  <span>เปิดปฏิทินรายเดือน</span>
+                </a>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+        <% } %>
+
+        <% if (_sarabanVisibleCore) { %>
+        <!-- Panel B: Recent Saraban Documents -->
+        <div data-ws-panel="saraban" <%= _defaultWsTab === 'saraban' ? '' : 'hidden' %>>
+          <% if (!_hasUserCore) { %>
+            <div class="core-ws-empty">
+              <i class="bi bi-lock" aria-hidden="true"></i>
+              <p>กรุณาเข้าสู่ระบบ EDMS เพื่อตรวจสอบทะเบียนหนังสือรับ-ส่งและเอกสารราชการล่าสุด</p>
+              <a href="/login?next=<%= encodeURIComponent(_edmsHrefCore) %>" class="core-btn core-btn-primary core-btn-sm">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
+                <span>เข้าสู่ระบบ EDMS</span>
+              </a>
+            </div>
+          <% } else if (_recentDocs.length > 0) { %>
+            <div class="core-table-wrap">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th style="width:148px;">เลขที่หนังสือ</th>
+                    <th style="width:116px;">ทะเบียน</th>
+                    <th>เรื่อง</th>
+                    <th style="width:190px;">ฝ่ายงาน</th>
+                    <th style="width:128px;">สถานะ</th>
+                    <th style="width:40px;" aria-label="เปิดดู"></th>
+                  </tr>
+                </thead>
+                <tbody id="wsSarabanBody">
+                  <% _recentDocs.forEach(function(doc) { %>
+                    <tr data-href="<%= _edmsHrefCore %>?tab=<%= encodeURIComponent(doc.tab) %>"
+                        data-filter-key="<%= doc.tab %>"
+                        data-search="<%= (doc.docNumber + ' ' + doc.title + ' ' + doc.department + ' ' + doc.tabLabel + ' ' + doc.status).toLowerCase() %>"
+                        tabindex="0">
+                      <td class="core-mono-cell"><%= doc.docNumber || '—' %></td>
+                      <td style="font-size:0.78rem;color:var(--vc-text-secondary);white-space:nowrap;"><%= doc.tabLabel %></td>
+                      <td>
+                        <div class="core-table-title"><%= doc.title %></div>
+                        <% if (doc.date) { %><div class="core-table-sub core-mono-cell"><%= doc.date %></div><% } %>
+                      </td>
+                      <td style="font-size:0.79rem;color:var(--vc-text-secondary);"><%= doc.department || '—' %></td>
+                      <td>
+                        <span class="core-status-inline">
+                          <span class="core-status-dot is-info" aria-hidden="true"></span>
+                          <span><%= doc.status %></span>
+                        </span>
+                      </td>
+                      <td class="is-right"><i class="bi bi-chevron-right core-row-arrow" aria-hidden="true"></i></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="core-ws-empty">
+              <i class="bi bi-journal-text" aria-hidden="true"></i>
+              <p>ยังไม่มีรายการเอกสารล่าสุดในระบบสารบรรณ</p>
+              <a href="<%= _edmsHrefCore %>" class="core-btn core-btn-primary core-btn-sm">
+                <span>เปิดระบบสารบรรณ</span>
+              </a>
+            </div>
+          <% } %>
+        </div>
+        <% } %>
+
+        <!-- Panel C: Recent Changelogs -->
+        <div data-ws-panel="changelog" <%= _defaultWsTab === 'changelog' ? '' : 'hidden' %>>
+          <% if (_recentChangelogs.length > 0) { %>
+            <div class="core-table-wrap">
+              <table class="core-table">
+                <thead>
+                  <tr>
+                    <th style="width:110px;">เวอร์ชัน</th>
+                    <th style="width:130px;">วันที่</th>
+                    <th>รายการอัปเดต</th>
+                    <th style="width:140px;">หมวดหมู่</th>
+                    <th style="width:40px;" aria-label="เปิดดู"></th>
+                  </tr>
+                </thead>
+                <tbody id="wsChangelogBody">
+                  <% _recentChangelogs.forEach(function(log) { %>
+                    <tr data-href="/changelogs"
+                        data-filter-key="all"
+                        data-search="<%= (log.version + ' ' + log.title + ' ' + log.category + ' ' + log.dateThai).toLowerCase() %>"
+                        tabindex="0">
+                      <td class="core-mono-cell">v<%= log.version %></td>
+                      <td class="core-mono-cell"><%= log.dateThai %></td>
+                      <td><div class="core-table-title"><%= log.title %></div></td>
+                      <td>
+                        <span class="core-status-inline">
+                          <span class="core-status-dot is-success" aria-hidden="true"></span>
+                          <span><%= log.category %></span>
+                        </span>
+                      </td>
+                      <td class="is-right"><i class="bi bi-chevron-right core-row-arrow" aria-hidden="true"></i></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <div class="core-ws-empty">
+              <i class="bi bi-clock-history" aria-hidden="true"></i>
+              <p>ยังไม่มีประวัติการอัปเดตระบบที่บันทึกไว้</p>
+              <a href="/changelogs" class="core-btn core-btn-sm"><span>ดูบันทึกการเปลี่ยนแปลงทั้งหมด</span></a>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="core-ws-empty" id="wsNoFilterMatch" hidden>
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <p>ไม่พบรายการที่ตรงกับเงื่อนไขการค้นหา</p>
+          <button type="button" class="core-btn core-btn-sm" id="wsResetFilterBtn">ล้างตัวกรอง</button>
+        </div>
+
+        <div class="core-ws-footer">
+          <span id="wsVisibleSummary">กำลังแสดงรายการล่าสุด</span>
+          <a href="<%= _defaultFooterHref %>" id="wsFooterLink" class="core-ws-footer-link">
+            <span id="wsFooterLinkLabel"><%= _defaultFooterLabel %></span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Compact Organization & Database Foundation Strip -->
+    <section aria-label="ข้อมูลโครงสร้างพื้นฐานของระบบ">
+      <div class="core-foundation-strip">
+        <div class="core-foundation-item">
+          <span class="core-foundation-label">บุคลากรในระบบ</span>
+          <span class="core-foundation-val"><%= (_coreStats.personnelCount || 0).toLocaleString('th-TH') %> <span class="core-foundation-unit">คน</span></span>
+        </div>
+        <div class="core-foundation-item">
+          <span class="core-foundation-label">กลุ่มงาน / ฝ่าย</span>
+          <span class="core-foundation-val"><%= (_coreStats.departmentsCount || 0).toLocaleString('th-TH') %> <span class="core-foundation-unit">ฝ่าย</span></span>
+        </div>
+        <div class="core-foundation-item">
+          <span class="core-foundation-label">บัญชีผู้ใช้งาน</span>
+          <span class="core-foundation-val"><%= (_coreStats.usersCount || 0).toLocaleString('th-TH') %> <span class="core-foundation-unit">บัญชี · ออนไลน์ <%= (_coreStats.onlineUsersCount || 0).toLocaleString('th-TH') %></span></span>
+        </div>
+        <div class="core-foundation-item">
+          <span class="core-foundation-label">ฐานข้อมูลกลาง</span>
+          <span class="core-foundation-val">
+            <span class="core-status-dot <%= _coreStats.dbOnline ? 'is-success' : 'is-warn' %>" aria-hidden="true"></span>
+            <span><%= _coreStats.dbOnline ? 'ปกติ' : 'JSON สำรอง' %></span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<%- include('partials/dashboard_footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer crossorigin="anonymous"></script>
+<script>
+(function() {
+  var firstActiveTab = document.querySelector('[data-ws-tab].active') || document.querySelector('[data-ws-tab]');
+  var activeTab = firstActiveTab ? (firstActiveTab.getAttribute('data-ws-tab') || 'changelog') : 'changelog';
+  var activeFilter = 'all';
+  var wsQuery = '';
+
+  var tabs = document.querySelectorAll('[data-ws-tab]');
+  var panels = document.querySelectorAll('[data-ws-panel]');
+  var schedFilterGroup = document.getElementById('wsScheduleFilters');
+  var sarabanFilterGroup = document.getElementById('wsSarabanFilters');
+  var wsSearchInput = document.getElementById('wsSearchInput');
+  var wsSearchWrap = document.getElementById('wsSearchWrap');
+  var wsSearchClear = document.getElementById('wsSearchClear');
+  var wsNoMatch = document.getElementById('wsNoFilterMatch');
+  var wsResetBtn = document.getElementById('wsResetFilterBtn');
+  var wsSummary = document.getElementById('wsVisibleSummary');
+  var wsFooterLink = document.getElementById('wsFooterLink');
+  var wsFooterLinkLabel = document.getElementById('wsFooterLinkLabel');
+
+  function getActiveFilterButtons() {
+    if (activeTab === 'schedule' && schedFilterGroup) return schedFilterGroup.querySelectorAll('[data-ws-filter]');
+    if (activeTab === 'saraban' && sarabanFilterGroup) return sarabanFilterGroup.querySelectorAll('[data-ws-filter]');
+    return [];
+  }
+
+  function applyWorkspaceFilters() {
+    panels.forEach(function(panel) {
+      var isCurrent = panel.getAttribute('data-ws-panel') === activeTab;
+      if (isCurrent) {
+        panel.removeAttribute('hidden');
+      } else {
+        panel.setAttribute('hidden', '');
+      }
+    });
+
+    if (schedFilterGroup) schedFilterGroup.hidden = activeTab !== 'schedule';
+    if (sarabanFilterGroup) sarabanFilterGroup.hidden = activeTab !== 'saraban';
+
+    var currentTabBtn = document.querySelector('[data-ws-tab="' + activeTab + '"]');
+    if (currentTabBtn && wsFooterLink && wsFooterLinkLabel) {
+      var fHref = currentTabBtn.getAttribute('data-footer-href');
+      var fLabel = currentTabBtn.getAttribute('data-footer-label');
+      if (fHref) wsFooterLink.setAttribute('href', fHref);
+      if (fLabel) wsFooterLinkLabel.textContent = fLabel;
+    }
+
+    var currentPanel = document.querySelector('[data-ws-panel="' + activeTab + '"]');
+    var rows = currentPanel ? currentPanel.querySelectorAll('tbody tr') : [];
+    var visibleCount = 0;
+
+    rows.forEach(function(row) {
+      var fKey = row.getAttribute('data-filter-key') || 'all';
+      var text = row.getAttribute('data-search') || '';
+      var matchFilter = activeFilter === 'all' || fKey === activeFilter;
+      var matchQuery = !wsQuery || text.indexOf(wsQuery) !== -1;
+      var show = matchFilter && matchQuery;
+      row.hidden = !show;
+      if (show) visibleCount++;
+    });
+
+    if (wsNoMatch) {
+      wsNoMatch.hidden = !(rows.length > 0 && visibleCount === 0);
+    }
+
+    if (wsSummary) {
+      if (rows.length === 0) {
+        wsSummary.textContent = 'ยังไม่มีข้อมูลในมุมมองนี้';
+      } else {
+        wsSummary.textContent = 'แสดง ' + visibleCount + ' จาก ' + rows.length + ' รายการล่าสุด';
+      }
+    }
+  }
+
+  tabs.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      activeTab = btn.getAttribute('data-ws-tab') || 'schedule';
+      activeFilter = 'all';
+      tabs.forEach(function(t) {
+        var on = t === btn;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      [schedFilterGroup, sarabanFilterGroup].forEach(function(group) {
+        if (!group) return;
+        group.querySelectorAll('[data-ws-filter]').forEach(function(fb) {
+          fb.classList.toggle('active', fb.getAttribute('data-ws-filter') === 'all');
+        });
+      });
+      applyWorkspaceFilters();
+    });
+  });
+
+  [schedFilterGroup, sarabanFilterGroup].forEach(function(group) {
+    if (!group) return;
+    group.addEventListener('click', function(e) {
+      var btn = e.target.closest('[data-ws-filter]');
+      if (!btn) return;
+      activeFilter = btn.getAttribute('data-ws-filter') || 'all';
+      getActiveFilterButtons().forEach(function(fb) {
+        fb.classList.toggle('active', fb === btn);
+      });
+      applyWorkspaceFilters();
+    });
+  });
+
+  if (wsSearchInput) {
+    wsSearchInput.addEventListener('input', function() {
+      wsQuery = (wsSearchInput.value || '').trim().toLowerCase();
+      if (wsSearchWrap) wsSearchWrap.classList.toggle('has-value', wsQuery.length > 0);
+      applyWorkspaceFilters();
+    });
+    wsSearchInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && wsSearchInput.value) {
+        wsSearchInput.value = '';
+        wsQuery = '';
+        if (wsSearchWrap) wsSearchWrap.classList.remove('has-value');
+        applyWorkspaceFilters();
+      }
+    });
+  }
+
+  if (wsSearchClear && wsSearchInput) {
+    wsSearchClear.addEventListener('click', function() {
+      wsSearchInput.value = '';
+      wsQuery = '';
+      if (wsSearchWrap) wsSearchWrap.classList.remove('has-value');
+      applyWorkspaceFilters();
+      wsSearchInput.focus();
+    });
+  }
+
+  if (wsResetBtn) {
+    wsResetBtn.addEventListener('click', function() {
+      activeFilter = 'all';
+      wsQuery = '';
+      if (wsSearchInput) wsSearchInput.value = '';
+      if (wsSearchWrap) wsSearchWrap.classList.remove('has-value');
+      getActiveFilterButtons().forEach(function(fb) {
+        fb.classList.toggle('active', fb.getAttribute('data-ws-filter') === 'all');
+      });
+      applyWorkspaceFilters();
+    });
+  }
+
+  document.querySelectorAll('.core-table tbody tr[data-href]').forEach(function(row) {
+    row.addEventListener('click', function() {
+      var href = row.getAttribute('data-href');
+      if (href) window.location.href = href;
+    });
+    row.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        var href = row.getAttribute('data-href');
+        if (href) window.location.href = href;
+      }
+    });
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) return;
+    if (wsSearchInput) {
+      e.preventDefault();
+      wsSearchInput.focus();
+    }
+  });
+
+  applyWorkspaceFilters();
+})();
+</script>
+</body>
+</html>

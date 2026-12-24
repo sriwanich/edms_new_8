@@ -1,0 +1,361 @@
+{
+  "id": "saraban",
+  "name": "ระบบสารบรรณอิเล็กทรอนิกส์",
+  "shortName": "สารบรรณ",
+  "version": "3.6.0",
+  "description": "รับ-ส่งหนังสือราชการ คำสั่ง/ประกาศ หนังสือเวียน บันทึกภายใน แนบไฟล์หลายรายการ ชั้นความลับ กฎรันเลขหนังสืออัตโนมัติ แฟ้มดิจิทัล ผูกสิทธิ์ RBAC และใช้การเข้าสู่ระบบรวมศูนย์ผ่าน EDMS Core (SSO)",
+  "author": "EDMS Core",
+  "icon": "bi-journal-text",
+  "category": "สารบรรณและเอกสาร",
+  "subsystem": "saraban",
+  "entryUrl": "/edms",
+  "mobileEntryUrl": "/m_edms",
+  "apiPrefix": "/saraban/api",
+  "uiEntry": "public/index.html",
+  "backendEntry": "index.mjs",
+  "requiresAuth": true,
+  "quickLinks": [
+    {
+      "label": "ทะเบียนหนังสือรับ",
+      "path": "/edms?tab=inbox",
+      "icon": "bi-inbox"
+    },
+    {
+      "label": "ทะเบียนหนังสือส่ง",
+      "path": "/edms?tab=outbox",
+      "icon": "bi-send"
+    },
+    {
+      "label": "คำสั่ง",
+      "path": "/edms?tab=orders",
+      "icon": "bi-file-earmark-ruled"
+    },
+    {
+      "label": "ประกาศ",
+      "path": "/edms?tab=announcements",
+      "icon": "bi-megaphone"
+    },
+    {
+      "label": "หนังสือรับรอง",
+      "path": "/edms?tab=certificates",
+      "icon": "bi-patch-check"
+    },
+    {
+      "label": "แฟ้มเอกสารดิจิทัล",
+      "path": "/edms?tab=folders",
+      "icon": "bi-folder2-open"
+    }
+  ],
+  "permissions": [
+    {
+      "key": "page_saraban",
+      "type": "page",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "เข้าใช้งานระบบสารบรรณอิเล็กทรอนิกส์",
+      "description": "เปิดดูภาพรวม ทะเบียนหนังสือรับ-ส่ง บันทึกข้อความ คำสั่ง ประกาศ หนังสือรับรอง แฟ้มเอกสาร จองเลขหนังสือ และเส้นทาง/SLA",
+      "routes": [
+        "/edms",
+        "/m_edms",
+        "/saraban-system"
+      ],
+      "scope": "/edms, /m_edms, /saraban-system, GET /saraban/api/workspace",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "saraban_view_secret",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "เข้าถึงและจัดการเอกสารชั้นความลับ",
+      "description": "เปิดดู ลงทะเบียน แก้ไข ลบ กู้คืน ปักหมุด ส่งออก และเดินเรื่องเอกสารที่มีชั้นความลับ (ลับ / ลับมาก / ลับที่สุด)",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "secrecy != ปกติ ทุกทะเบียนและ API",
+      "riskLevel": "elevated",
+      "sensitive": true,
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": false
+      }
+    },
+    {
+      "key": "saraban_create_doc",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "ลงทะเบียนเอกสารและแนบไฟล์ใหม่",
+      "description": "ออกเลขหนังสืออัตโนมัติตามกฎประจำทะเบียน บันทึกเอกสารใหม่ และอัปโหลดไฟล์แนบ",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "POST /saraban/api/docs/*, upload",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "saraban_edit_doc",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "แก้ไขข้อมูลเอกสารและไฟล์แนบ",
+      "description": "แก้ไขรายละเอียด สถานะ ชั้นความเร็ว/ความลับ และเพิ่มหรือลบไฟล์แนบในเอกสารที่มีอยู่",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "PUT /saraban/api/docs/*",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": false
+      }
+    },
+    {
+      "key": "saraban_delete_doc",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "ลบเอกสาร (ย้ายลงคลังกู้คืน)",
+      "description": "ย้ายเอกสารจากทะเบียนต่าง ๆ ลงสู่คลังกู้คืนเอกสาร",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "DELETE /saraban/api/docs/*",
+      "riskLevel": "elevated",
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
+    },
+    {
+      "key": "saraban_manage_recycle",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "เข้าถึงและจัดการคลังกู้คืนเอกสาร",
+      "description": "เปิดดูแท็บคลังกู้คืน กู้คืนเอกสารกลับเข้าสู่ทะเบียน หรือลบเอกสารออกจากระบบอย่างถาวร",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "recycle_bin, POST /recycle/:id/restore, DELETE /recycle/:id",
+      "riskLevel": "elevated",
+      "sensitive": true,
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
+    },
+    {
+      "key": "saraban_manage_folders",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "จัดการแฟ้มเอกสารดิจิทัล",
+      "description": "สร้างและลบแฟ้มจัดเก็บเอกสารภายในระบบสารบรรณ",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "POST/DELETE /saraban/api/folders",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": false
+      }
+    },
+    {
+      "key": "saraban_export_csv",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "ส่งออกทะเบียนเอกสารเป็นไฟล์ CSV",
+      "description": "อนุญาตให้ดาวน์โหลดรายการทะเบียนหนังสือรับ-ส่ง คำสั่ง ประกาศ และเอกสารอื่น ๆ เป็นไฟล์ CSV",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "ส่งออก CSV ในหน้าทะเบียนเอกสาร",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "saraban_reserve_numbers",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "จองเลขหนังสือและจัดการรายการจองของตนเอง",
+      "description": "จองเลขหนังสือแบบเดี่ยวหรือแบบชุด แก้ไขรายละเอียด และยกเลิกคืนเลขในรายการจองของตนเอง",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "POST/PUT/cancel /saraban/api/reservations",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "saraban_manage_reservations",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "จัดการรายการจองเลขหนังสือของผู้อื่นและลบประวัติ",
+      "description": "แก้ไข ยกเลิกคืนเลขรายการจองของผู้ใช้อื่น และลบประวัติการจองเลขออกจากระบบ",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "override PUT/cancel, DELETE /saraban/api/reservations/:id",
+      "riskLevel": "elevated",
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
+    },
+    {
+      "key": "saraban_manage_workflow",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "ดำเนินการผังการเดินเอกสาร & SLA",
+      "description": "ส่งเอกสารเข้าผัง ส่งต่อขั้นถัดไป ส่งกลับแก้ไข ปิดจบงาน ยกเลิกเส้นทาง และบันทึกการเร่งรัด SLA",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "POST /saraban/api/workflows/start, /:id/action, /:id/escalate",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "saraban_delete_workflow",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "ลบรายการติดตามผังการเดินเอกสาร",
+      "description": "ลบรายการเดินเอกสารออกจากหน้าติดตามผังการเดินเอกสาร & SLA",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "DELETE /saraban/api/workflows/:id",
+      "riskLevel": "elevated",
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
+    },
+    {
+      "key": "saraban_manage_workflow_rules",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "กำหนดกฎผังการเดินเอกสาร & SLA มาตรฐาน",
+      "description": "เพิ่ม แก้ไข ลบ และโหลดชุดกฎมาตรฐานผังการเดินเอกสาร & กรอบเวลา SLA",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "POST/PUT/DELETE /saraban/api/workflow-templates/*",
+      "riskLevel": "elevated",
+      "sensitive": true,
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
+    },
+    {
+      "key": "saraban_manage_settings",
+      "type": "feature",
+      "moduleId": "saraban",
+      "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "categoryIcon": "bi-journal-text",
+      "label": "ตั้งค่าระบบสารบรรณและกฎการรันเลขหนังสือ",
+      "description": "เข้าถึงแท็บตั้งค่า กำหนดปี พ.ศ. เพิ่ม แก้ไข ลบ และโหลดกฎการรันเลขหนังสืออัตโนมัติ",
+      "parentPageKeys": [
+        "page_saraban"
+      ],
+      "scope": "settings, PUT /saraban/api/settings, POST/PUT/DELETE /saraban/api/numbering-rules/*",
+      "riskLevel": "elevated",
+      "sensitive": true,
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
+    }
+  ],
+  "database": {
+    "engine": "unified_mysql_and_json",
+    "schemaFile": "database/schema.sql",
+    "migrationsSqlFile": "database/migrations.sql",
+    "seedSqlFile": "database/seed.sql",
+    "dropSqlFile": "database/drop.sql",
+    "storeDataFile": "database/data.json",
+    "storeTarget": "saraban",
+    "tables": [
+      "saraban_users",
+      "folders",
+      "inbox_documents",
+      "circular_documents",
+      "outbox_documents",
+      "internal_documents",
+      "admin_documents",
+      "numbering_rules",
+      "custom_numbering",
+      "file_codes",
+      "reserved_numbers",
+      "scheduled_reservations",
+      "department_receives",
+      "document_tracking",
+      "document_versions",
+      "custom_doc_numbers",
+      "organizations",
+      "recycle_bin",
+      "user_favorites",
+      "document_reads",
+      "project_summaries",
+      "infographics",
+      "announcements",
+      "workflow_templates",
+      "workflow_instances",
+      "saraban_settings"
+    ],
+    "attachmentsDir": "uploads/attachments/saraban"
+  }
+}

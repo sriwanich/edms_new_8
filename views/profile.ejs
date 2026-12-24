@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<%
+  const _brand = (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand : {
+    title: 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)',
+    shortSubtitle: 'สนง.ปภ.จังหวัดระยอง',
+  };
+  const _isMobProfile = Boolean(typeof isMobile !== 'undefined' && isMobile);
+  const _formAction = _isMobProfile ? '/m_profile' : '/profile';
+  const _backCoreHref = _isMobProfile ? '/m_core' : '/core';
+  const _user = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : null;
+  const _nick = (typeof currentUserNickname !== 'undefined' && currentUserNickname) ? currentUserNickname : '';
+%>
+<title>แก้ไขโปรไฟล์ส่วนตัว — <%= _brand.title %></title>
+<%- include('partials/seo_meta', {
+  seoTitle: 'แก้ไขโปรไฟล์ส่วนตัว — ' + _brand.title,
+  seoDescription: 'จัดการข้อมูลส่วนตัว รูปโปรไฟล์ รหัสผ่าน ความปลอดภัย 2FA Passkey และบัญชีโซเชียลที่ผูกกับ EDMS Core',
+  seoPath: _formAction
+}) %>
+<script src="/theme.js"></script>
+<script src="/device-switch.js" data-page-mode="<%= _isMobProfile ? 'mobile' : 'desktop' %>"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<%- include('partials/dashboard_styles') %>
+<style>
+.core-profile-page-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2.5rem;
+}
+.core-profile-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.core-profile-page-title {
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--vc-text, #0a0a0a);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.core-profile-page-card {
+  background: var(--vc-surface, #ffffff);
+  border: 1px solid var(--vc-border, #eaeaea);
+  border-radius: var(--vc-radius-lg, 12px);
+  box-shadow: var(--vc-shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.04));
+  overflow: hidden;
+}
+.core-profile-page-body {
+  padding: 1.25rem;
+}
+.core-profile-page-foot {
+  padding: 0.9rem 1.25rem;
+  background: var(--vc-surface-subtle, #fafafa);
+  border-top: 1px solid var(--vc-border, #eaeaea);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+@media (max-width: 576px) {
+  .core-profile-page-wrap {
+    padding: 0.85rem 0.75rem 2rem;
+  }
+  .core-profile-page-body {
+    padding: 1rem;
+  }
+}
+</style>
+</head>
+<body>
+<%- include('partials/dashboard_header', {
+  pageTitle: 'แก้ไขโปรไฟล์ส่วนตัว',
+  pageIcon: 'bi-person-gear',
+  activeNav: 'profile',
+  isMobile: _isMobProfile,
+  hideToolbar: _isMobProfile,
+  profileAction: "window.scrollTo({top:0,behavior:'smooth'})"
+}) %>
+
+<main class="app-main <%= _isMobProfile ? 'full-width' : '' %>">
+  <div class="core-profile-page-wrap">
+    <div class="core-profile-page-head">
+      <div>
+        <h1 class="core-profile-page-title">
+          <i class="bi bi-person-gear text-primary" aria-hidden="true"></i>
+          แก้ไขโปรไฟล์และบัญชีผู้ใช้
+        </h1>
+        <div class="text-muted small">จัดการข้อมูลส่วนตัว รูปโปรไฟล์ รหัสผ่าน ความปลอดภัย 2FA และ Passkey (EDMS Core)</div>
+      </div>
+      <a href="<%= _backCoreHref %>" class="tb-btn tb-btn-ghost tb-btn-sm">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> กลับศูนย์กลาง EDMS
+      </a>
+    </div>
+
+    <% if (typeof flashSuccess !== 'undefined' && flashSuccess) { %>
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+      <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i> <%= flashSuccess %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <% } %>
+    <% if (typeof flashError !== 'undefined' && flashError) { %>
+    <div class="alert alert-danger alert-dismissible fade show mb-3" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i> <%= flashError %>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <% } %>
+
+    <section class="core-profile-page-card" id="profileModal">
+      <form id="profileForm" method="POST" action="<%= _formAction %>" enctype="multipart/form-data">
+        <input type="hidden" name="return_to" value="<%= _formAction %>">
+        <div class="core-profile-page-body">
+          <%- include('partials/profile_readonly_info') %>
+
+          <div class="row g-3 mt-1">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="profilePageFirstName">ชื่อ</label>
+              <input class="form-control" id="profilePageFirstName" type="text" name="first_name" value="<%= _user ? (_user.first_name || '') : '' %>" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="profilePageLastName">นามสกุล</label>
+              <input class="form-control" id="profilePageLastName" type="text" name="last_name" value="<%= _user ? (_user.last_name || '') : '' %>" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="profilePageNickname">ชื่อเล่น</label>
+              <input class="form-control" id="profilePageNickname" type="text" name="nickname" maxlength="120" value="<%= _nick %>" placeholder="เช่น บอย, เอ, นิด">
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold" for="profilePageOldPw">รหัสผ่านปัจจุบัน <span class="text-danger">*</span></label>
+              <input class="form-control" id="profilePageOldPw" type="password" name="old_password" autocomplete="current-password" required>
+              <div id="profileOldPwHint" class="small mt-1" style="color:var(--accent-red,#dc2626)">
+                <i class="bi bi-lock-fill" aria-hidden="true"></i> ต้องกรอกรหัสผ่านปัจจุบันก่อน จึงจะสามารถส่งข้อมูลแก้ไขได้
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="profilePageNewPw">รหัสผ่านใหม่ (เว้นว่างหากไม่ต้องการเปลี่ยน)</label>
+              <input class="form-control" id="profilePageNewPw" type="password" name="new_password" autocomplete="new-password">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold" for="profilePageConfirmPw">ยืนยันรหัสผ่านใหม่</label>
+              <input class="form-control" id="profilePageConfirmPw" type="password" name="confirm_password" autocomplete="new-password">
+            </div>
+          </div>
+        </div>
+        <div class="core-profile-page-foot">
+          <a href="<%= _backCoreHref %>" class="tb-btn tb-btn-ghost">ยกเลิก</a>
+          <button type="submit" class="tb-btn tb-btn-primary" id="profileSubmitBtn" disabled>
+            <i class="bi bi-check-lg" aria-hidden="true"></i> บันทึกข้อมูล
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<%- include('partials/dashboard_footer', { skipGlobalProfileModal: true }) %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<script>
+document.getElementById('profileForm')?.addEventListener('submit', function(e) {
+  var np = document.getElementById('profilePageNewPw')?.value || '';
+  var cp = document.getElementById('profilePageConfirmPw')?.value || '';
+  if ((np || cp) && np !== cp) {
+    e.preventDefault();
+    if (typeof window.showToast === 'function') {
+      window.showToast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'danger');
+    }
+  }
+});
+</script>
+</body>
+</html>

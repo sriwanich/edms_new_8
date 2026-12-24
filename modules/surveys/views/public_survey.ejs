@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= (typeof survey !== 'undefined' && survey) ? survey.title : 'แบบสำรวจออนไลน์' %> — EDMS</title>
+<link rel="icon" href="/favicon.ico">
+<script src="/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="<%= (typeof googleFontsHref !== 'undefined' && googleFontsHref) ? googleFontsHref : 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap' %>" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<%- include('partials/dashboard_styles') %>
+<style>
+  html, body { margin: 0; padding: 0; min-height: 100vh; }
+  .ps-page {
+    position: relative;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-color: var(--sk-bg, #eff6ff);
+    color: var(--sk-text, #0f172a);
+    font-family: var(--sk-font, 'Anuphan', 'Sarabun', sans-serif);
+    font-size: var(--sk-font-size, 15px);
+  }
+  .ps-bg-layer {
+    position: fixed;
+    inset: -24px;
+    z-index: 0;
+    background-color: var(--sk-bg, #eff6ff);
+    background-image: var(--sk-bg-image, none);
+    background-repeat: repeat;
+    background-position: center top;
+    filter: blur(var(--sk-bg-blur, 0px));
+    pointer-events: none;
+  }
+  .ps-bg-layer.is-gradient,
+  .ps-bg-layer.is-image {
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+  .ps-bg-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--sk-bg-overlay, transparent);
+    pointer-events: none;
+  }
+  .ps-watermark {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-content: space-around;
+    justify-items: center;
+    opacity: 0.065;
+  }
+  .ps-watermark span {
+    transform: rotate(-22deg);
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--sk-text, #0f172a);
+    white-space: nowrap;
+  }
+  .ps-wrap {
+    position: relative;
+    z-index: 3;
+    max-width: var(--sk-width, 780px);
+    margin: 0 auto;
+    padding: 1.75rem 1rem 3.25rem;
+  }
+  .ps-card {
+    background: var(--sk-card-bg, #ffffff);
+    border: 1px solid var(--sk-border, #e2e8f0);
+    border-radius: var(--sk-radius, 14px);
+    padding: var(--sk-pad, 1.3rem 1.45rem);
+    margin-bottom: var(--sk-gap, 0.95rem);
+    box-shadow: var(--sk-shadow, 0 4px 14px rgba(15, 23, 42, 0.09));
+    color: var(--sk-text, #0f172a);
+    transition: border-color .15s ease, opacity .15s ease, transform .15s ease;
+  }
+  .ps-card.cs-bordered { border-width: 1.5px; box-shadow: none; }
+  .ps-card.cs-flat { border-color: transparent; box-shadow: none; }
+  .ps-card.cs-glass {
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-color: rgba(255, 255, 255, 0.36);
+  }
+  .ps-card.is-hidden,
+  .ps-card.is-page-hidden { display: none !important; }
+  .ps-card.has-error { border-color: #dc2626 !important; }
+  .ps-card.is-calculated { border-style: dashed; }
+
+  /* Header Styles */
+  .ps-head { position: relative; overflow: hidden; padding: 0; }
+  .ps-head-bar { height: 6px; background: linear-gradient(90deg, var(--sk-header-from, #1d4ed8), var(--sk-header-to, #0ea5e9)); }
+  .ps-head.hs-solid { background: var(--sk-primary, #2563eb); border-color: transparent; }
+  .ps-head.hs-gradient {
+    background: linear-gradient(135deg, var(--sk-header-from, #1d4ed8), var(--sk-header-to, #0ea5e9));
+    border-color: transparent;
+  }
+  .ps-head.hs-image {
+    min-height: var(--sk-header-min-h, 160px);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: linear-gradient(135deg, var(--sk-header-from, #1d4ed8), var(--sk-header-to, #0ea5e9));
+    border-color: transparent;
+  }
+  .ps-head.hs-minimal {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-bottom: 2px solid var(--sk-primary-soft, rgba(37, 99, 235, 0.15)) !important;
+    border-radius: 0 !important;
+  }
+  .ps-head-img {
+    position: absolute;
+    inset: 0;
+    background-image: var(--sk-header-image, none);
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+  }
+  .ps-head-scrim {
+    position: absolute;
+    inset: 0;
+    background: var(--sk-header-overlay, rgba(15, 23, 42, 0.4));
+    z-index: 1;
+  }
+  .ps-head-pat {
+    position: absolute;
+    inset: 0;
+    background-image: var(--sk-header-pattern, none);
+    background-repeat: repeat;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .ps-head-body {
+    position: relative;
+    z-index: 2;
+    padding: var(--sk-header-pad-y, 1.9rem) 1.5rem;
+  }
+  .ps-logo-row {
+    display: flex;
+    margin-bottom: 0.75rem;
+  }
+  .ps-logo-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 6px 12px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
+  }
+  .ps-logo-chip img {
+    max-height: 58px;
+    max-width: 190px;
+    object-fit: contain;
+    display: block;
+  }
+  .ps-head-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.55rem;
+  }
+  .ps-head-title {
+    font-weight: 700;
+    font-size: var(--sk-title-size, 1.5rem);
+    line-height: 1.3;
+    color: var(--sk-header-title, #0f172a);
+    margin: 0 0 0.4rem;
+  }
+  .ps-head-desc {
+    font-size: 0.92em;
+    margin: 0;
+    line-height: 1.55;
+  }
+
+  /* Questions */
+  .ps-q-title {
+    font-weight: 600;
+    font-size: var(--sk-q-title-size, 0.98rem);
+    margin-bottom: 0.35rem;
+    color: var(--sk-text, #0f172a);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .ps-q-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-size: 0.78em;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    background: var(--sk-primary-soft, rgba(37, 99, 235, 0.1));
+    color: var(--sk-primary, #2563eb);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .ps-q-desc {
+    font-size: 0.84em;
+    color: var(--sk-muted, #475569);
+    margin-bottom: 0.75rem;
+  }
+  .ps-q-err {
+    font-size: 0.8em;
+    color: #dc2626;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 500;
+  }
+  .ps-card .form-control,
+  .ps-card .form-select,
+  .ps-card textarea {
+    background: var(--sk-input-bg, #f8fafc);
+    color: var(--sk-text, #0f172a);
+    border-color: var(--sk-border, #cbd5e1);
+    border-radius: calc(var(--sk-radius, 14px) * 0.55);
+  }
+  .ps-card .form-control:focus,
+  .ps-card .form-select:focus {
+    border-color: var(--sk-primary, #2563eb);
+    box-shadow: 0 0 0 3px var(--sk-primary-soft, rgba(37, 99, 235, 0.14));
+  }
+
+  /* Choice Option Columns */
+  .ps-opt-grid {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .ps-opt-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ps-opt-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ps-opt-grid.cols-inline { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  @media (max-width: 640px) {
+    .ps-opt-grid.cols-2,
+    .ps-opt-grid.cols-3 { grid-template-columns: 1fr; }
+  }
+  .ps-opt-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    border: 1px solid var(--sk-border, #e2e8f0);
+    background: var(--sk-input-bg, #f8fafc);
+    border-radius: calc(var(--sk-radius, 14px) * 0.6);
+    padding: 0.55rem 0.75rem;
+    cursor: pointer;
+    margin: 0;
+    transition: border-color .14s ease, background .14s ease;
+  }
+  .ps-opt-item:hover {
+    border-color: var(--sk-primary, #2563eb);
+  }
+  .ps-opt-item.is-selected {
+    border-color: var(--sk-primary, #2563eb);
+    background: var(--sk-primary-soft, rgba(37, 99, 235, 0.1));
+  }
+  .ps-opt-item .form-check-input {
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .ps-opt-item .form-check-input:checked {
+    background-color: var(--sk-primary, #2563eb);
+    border-color: var(--sk-primary, #2563eb);
+  }
+
+  /* Rating Buttons & Score Styles */
+  .ps-rating-btn {
+    border: 1px solid var(--sk-border, #cbd5e1);
+    background: var(--sk-input-bg, #f8fafc);
+    color: var(--sk-text, #0f172a);
+    border-radius: calc(var(--sk-radius, 14px) * 0.55);
+    min-width: 44px;
+    height: 44px;
+    padding: 0 0.65rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    transition: all .14s ease;
+  }
+  .ps-rating-btn.active {
+    background: var(--sk-primary, #2563eb);
+    color: var(--sk-btn-text, #ffffff);
+    border-color: var(--sk-primary, #2563eb);
+  }
+  .ps-score-icon-btn {
+    border: 1px solid var(--sk-border, #cbd5e1);
+    background: var(--sk-input-bg, #f8fafc);
+    color: var(--sk-muted, #94a3b8);
+    border-radius: calc(var(--sk-radius, 14px) * 0.6);
+    padding: 0.45rem 0.72rem;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 52px;
+    transition: all .14s ease;
+  }
+  .ps-score-icon-btn i { font-size: 1.3rem; }
+  .ps-score-icon-btn span { font-size: 0.72rem; font-weight: 600; color: var(--sk-muted, #64748b); }
+  .ps-score-icon-btn.is-lit.st-star { color: #f59e0b; border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+  .ps-score-icon-btn.is-lit.st-heart { color: #e11d48; border-color: #e11d48; background: rgba(225, 29, 72, 0.1); }
+  .ps-score-icon-btn.is-lit.st-thumb { color: var(--sk-primary, #2563eb); border-color: var(--sk-primary, #2563eb); background: var(--sk-primary-soft); }
+  .ps-score-icon-btn.is-lit.st-smile { color: #10b981; border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+
+  /* Progress Bars */
+  .ps-progress-wrap {
+    background: rgba(148, 163, 184, 0.28);
+    border-radius: 99px;
+    height: 7px;
+    overflow: hidden;
+    margin-top: 0.55rem;
+  }
+  .ps-progress-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 99px;
+    transition: width .22s ease;
+  }
+  .ps-progress-segs {
+    display: flex;
+    gap: 4px;
+    margin-top: 0.55rem;
+  }
+  .ps-progress-seg {
+    flex: 1;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.3);
+    transition: background .2s ease;
+  }
+
+  /* Submit & Navigation Buttons */
+  .ps-submit {
+    border: 1.5px solid transparent;
+    border-radius: var(--sk-btn-radius, 10px);
+    background: var(--sk-primary, #2563eb);
+    color: var(--sk-btn-text, #ffffff);
+    padding: 0.68rem 1.55rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    transition: opacity .15s ease, transform .12s ease;
+  }
+  .ps-submit.bs-gradient {
+    background: linear-gradient(135deg, var(--sk-header-from, #1d4ed8), var(--sk-accent, #0ea5e9));
+    color: #ffffff;
+  }
+  .ps-submit.bs-pill { border-radius: 999px; }
+  .ps-submit.bs-outline {
+    background: transparent;
+    color: var(--sk-primary, #2563eb);
+    border-color: var(--sk-primary, #2563eb);
+  }
+  .ps-submit.is-full { width: 100%; }
+  .ps-submit:hover { opacity: 0.92; }
+  .ps-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+  .ps-nav-btn {
+    border: 1px solid var(--sk-border, #cbd5e1);
+    background: var(--sk-card-bg, #ffffff);
+    color: var(--sk-text, #0f172a);
+    border-radius: var(--sk-btn-radius, 10px);
+    padding: 0.55rem 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .ps-nav-btn:hover { border-color: var(--sk-primary, #2563eb); }
+
+  .ps-calc-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.12rem 0.45rem;
+    border-radius: 6px;
+    border: 1px solid #0284c7;
+    color: #0284c7;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .ps-banner {
+    border-radius: var(--sk-radius, 12px);
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.86rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .ps-banner.is-finish { background: rgba(217, 119, 6, 0.12); border: 1px solid rgba(217, 119, 6, 0.35); color: #b45309; }
+  .ps-banner.is-jump { background: rgba(37, 99, 235, 0.09); border: 1px solid rgba(37, 99, 235, 0.28); color: #1d4ed8; }
+  .ps-matrix-table { width: 100%; font-size: 0.85em; border-collapse: collapse; }
+  .ps-matrix-table th, .ps-matrix-table td { padding: 0.5rem 0.35rem; border-bottom: 1px solid var(--sk-border, #e2e8f0); vertical-align: middle; }
+  .ps-matrix-table th { text-align: center; font-weight: 600; font-size: 0.78em; color: var(--sk-muted, #475569); }
+  .ps-matrix-table td.m-label { width: 42%; text-align: left; }
+  .ps-matrix-table td.m-cell { text-align: center; }
+  .ps-rank-item { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; border: 1px solid var(--sk-border); border-radius: 8px; padding: 0.45rem 0.65rem; background: var(--sk-input-bg); margin-bottom: 0.4rem; font-size: 0.86em; }
+  .ps-rank-num { font-family: 'JetBrains Mono', monospace; font-weight: 700; width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--sk-border); display: inline-flex; align-items: center; justify-content: center; font-size: 0.76em; flex-shrink: 0; }
+  .ps-sig-canvas { width: 100%; height: 120px; border: 1px dashed var(--sk-border); border-radius: 8px; background: #fff; touch-action: none; cursor: crosshair; }
+  .ps-calc-out { font-family: 'JetBrains Mono', 'Anuphan', monospace; font-size: 1.05rem; font-weight: 700; padding: 0.45rem 0.75rem; border: 1px solid var(--sk-border); border-radius: 8px; background: var(--sk-input-bg); color: var(--sk-text); }
+  .ps-footer-shared {
+    margin-top: 1.65rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--sk-border, #e2e8f0);
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--sk-muted, #64748b);
+    line-height: 1.65;
+  }
+  .ps-footer-custom {
+    font-weight: 500;
+    color: var(--sk-text, #0f172a);
+    opacity: 0.85;
+    margin-bottom: 0.2rem;
+  }
+  .ps-footer-shared .ps-app-footer {
+    background: transparent !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: var(--sk-muted, #64748b) !important;
+    font-size: 0.78rem;
+  }
+  .ps-footer-shared .footer-legal {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 0.25rem;
+    font-size: 0.72rem;
+  }
+  .ps-footer-shared .footer-legal a {
+    color: var(--sk-muted, #64748b);
+    text-decoration: none;
+  }
+  .ps-footer-shared .footer-legal a:hover {
+    color: var(--sk-primary, #2563eb);
+    text-decoration: underline;
+  }
+</style>
+</head>
+<body>
+<%
+  const _tb = (typeof themeBundle !== 'undefined' && themeBundle) ? themeBundle : { theme: {}, cssText: '' };
+  const _t = _tb.theme || {};
+  const _cardCls = 'ps-card cs-' + (_t.cardStyle || 'elevated');
+  const _onColor = _t.headerStyle === 'solid' || _t.headerStyle === 'gradient' || _t.headerStyle === 'image';
+  const _headCls = _cardCls + ' ps-head hs-' + (_t.headerStyle || 'accent_bar');
+  const _titleAlign = _t.titleAlign === 'center' ? 'center' : 'left';
+  const _logoJustify = _t.logoPosition === 'center' ? 'center' : (_t.logoPosition === 'right' ? 'flex-end' : 'flex-start');
+  const _badgeJustify = _titleAlign === 'center' ? 'center' : 'flex-start';
+  const _logoUrl = (typeof resolvedLogoUrl !== 'undefined' && resolvedLogoUrl) ? resolvedLogoUrl : (_t.logoUrl || '');
+%>
+<div class="ps-page" style="<%= _tb.cssText %>">
+  <div class="ps-bg-layer <%= _t.bgStyle === 'gradient' ? 'is-gradient' : (_t.bgStyle === 'image' && _t.backgroundImage ? 'is-image' : '') %>"></div>
+  <% if (_t.bgStyle === 'image' && _t.backgroundImage) { %>
+    <div class="ps-bg-overlay"></div>
+  <% } %>
+  <% if (_t.watermarkText) { %>
+    <div class="ps-watermark" aria-hidden="true">
+      <% for (let w = 0; w < 9; w++) { %><span><%= _t.watermarkText %></span><% } %>
+    </div>
+  <% } %>
+
+  <div class="ps-wrap">
+    <% if (typeof notFound !== 'undefined' && notFound || !survey) { %>
+      <div class="<%= _cardCls %> text-center py-5">
+        <i class="bi bi-clipboard-x fs-1 text-muted d-block mb-2"></i>
+        <h1 class="h5 fw-bold">ไม่พบแบบสำรวจที่ระบุ</h1>
+        <p class="small text-muted mb-3">ลิงก์อาจหมดอายุหรือแบบสำรวจถูกลบออกไปแล้ว</p>
+        <a href="/core" class="btn btn-sm btn-outline-secondary">กลับหน้าหลัก EDMS</a>
+      </div>
+    <% } else { %>
+      <div class="<%= _headCls %>">
+        <% if ((_t.headerStyle || 'accent_bar') === 'accent_bar') { %>
+          <div class="ps-head-bar"></div>
+        <% } %>
+        <% if (_t.headerStyle === 'image' && _t.headerImage) { %>
+          <div class="ps-head-img"></div>
+          <div class="ps-head-scrim"></div>
+        <% } %>
+        <% if (_t.headerPattern && _t.headerPattern !== 'none') { %>
+          <div class="ps-head-pat"></div>
+        <% } %>
+        <div class="ps-head-body" style="text-align:<%= _titleAlign %>;">
+          <% if (_logoUrl) { %>
+            <div class="ps-logo-row" style="justify-content:<%= _logoJustify %>;">
+              <div class="ps-logo-chip">
+                <img src="<%= _logoUrl %>" alt="โลโก้หน่วยงาน" onerror="this.parentElement.parentElement.style.display='none'">
+              </div>
+            </div>
+          <% } %>
+          <% if (_t.showCategoryBadge !== false || _t.headerBadgeText) { %>
+            <div class="ps-head-badges" style="justify-content:<%= _badgeJustify %>;">
+              <% if (_t.showCategoryBadge !== false) { %>
+                <span style="font-size:0.76rem;font-weight:600;padding:0.2rem 0.65rem;border-radius:999px;background:<%= _onColor ? 'rgba(255,255,255,0.22)' : 'var(--sk-primary-soft)' %>;color:<%= _onColor ? 'var(--sk-header-title)' : 'var(--sk-primary)' %>;">
+                  <i class="bi bi-clipboard2-check me-1"></i><%= survey.categoryLabel || survey.category %>
+                </span>
+              <% } %>
+              <% if (_t.headerBadgeText) { %>
+                <span style="font-size:0.76rem;font-weight:600;padding:0.2rem 0.65rem;border-radius:999px;background:var(--sk-accent);color:#ffffff;">
+                  <%= _t.headerBadgeText %>
+                </span>
+              <% } %>
+            </div>
+          <% } %>
+
+          <h1 class="ps-head-title"><%= survey.title %></h1>
+          <% if (survey.description) { %>
+            <p class="ps-head-desc" style="color:<%= _onColor ? 'var(--sk-header-title)' : 'var(--sk-muted)' %>;opacity:<%= _onColor ? '0.9' : '1' %>;"><%= survey.description %></p>
+          <% } %>
+
+          <% if (survey.settings?.showProgressBar !== false && survey.status === 'published') { %>
+            <div class="d-flex justify-content-between small mt-3" style="color:<%= _onColor ? 'var(--sk-header-title)' : 'var(--sk-muted)' %>;opacity:0.88;font-size:0.78rem;">
+              <span>ความคืบหน้าการตอบ</span>
+              <span id="psProgressLabel">0 / 0 ข้อ</span>
+            </div>
+            <% if (_t.progressBarStyle === 'segmented') { %>
+              <div class="ps-progress-segs" id="psProgressSegs">
+                <div class="ps-progress-seg"></div>
+                <div class="ps-progress-seg"></div>
+                <div class="ps-progress-seg"></div>
+                <div class="ps-progress-seg"></div>
+                <div class="ps-progress-seg"></div>
+              </div>
+            <% } else { %>
+              <div class="ps-progress-wrap">
+                <div class="ps-progress-bar" id="psProgressBar" style="background:<%= _onColor ? '#ffffff' : 'linear-gradient(90deg,var(--sk-primary),var(--sk-accent))' %>;"></div>
+              </div>
+            <% } %>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (survey.status !== 'published') { %>
+        <div class="<%= _cardCls %> text-center py-4">
+          <i class="bi bi-lock-fill fs-2 text-muted d-block mb-2"></i>
+          <div class="fw-semibold">แบบสำรวจนี้ปิดรับคำตอบแล้ว</div>
+        </div>
+      <% } else { %>
+        <form id="psForm" novalidate>
+          <% if (_t.showRespondentInfo !== false) { %>
+          <div class="<%= _cardCls %>" id="psRespondentCard">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">ชื่อ-นามสกุล (ไม่บังคับ)</label>
+                <input type="text" class="form-control form-control-sm" id="psName" placeholder="ระบุชื่อผู้ตอบ">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">หน่วยงาน / สังกัด (ไม่บังคับ)</label>
+                <input type="text" class="form-control form-control-sm" id="psDept" placeholder="ระบุหน่วยงาน">
+              </div>
+            </div>
+          </div>
+          <% } else { %>
+            <input type="hidden" id="psName" value="">
+            <input type="hidden" id="psDept" value="">
+          <% } %>
+
+          <div id="psQuestions"></div>
+
+          <div id="psJumpBanner" class="ps-banner is-jump d-none"><i class="bi bi-signpost-split"></i><span id="psJumpBannerText"></span></div>
+          <div id="psFinishBanner" class="ps-banner is-finish d-none"><i class="bi bi-flag-fill"></i><span id="psFinishBannerText"></span></div>
+
+          <div id="psPagerBar" class="d-flex justify-content-between align-items-center mt-3 flex-wrap gap-2 d-none">
+            <button type="button" class="ps-nav-btn" id="psPrevPageBtn"><i class="bi bi-arrow-left"></i> ก่อนหน้า</button>
+            <span class="small fw-semibold" id="psPageIndicator" style="color:var(--sk-muted);">หน้า 1 / 1</span>
+            <button type="button" class="ps-nav-btn" id="psNextPageBtn">ถัดไป <i class="bi bi-arrow-right"></i></button>
+          </div>
+
+          <div id="psSubmitRow" class="d-flex justify-content-<%= _t.submitButtonWidth === 'full' ? 'stretch' : 'between' %> align-items-center mt-3 flex-wrap gap-2">
+            <% if (_t.submitButtonWidth !== 'full') { %>
+              <a href="/core" class="small text-decoration-none" style="color:var(--sk-muted);"><i class="bi bi-arrow-left me-1"></i>หน้าหลัก EDMS</a>
+            <% } %>
+            <button type="submit" class="ps-submit bs-<%= _t.buttonStyle || 'filled' %><%= _t.submitButtonWidth === 'full' ? ' is-full' : '' %>" id="psSubmitBtn">
+              <% if (_t.submitButtonIcon) { %><i class="bi <%= _t.submitButtonIcon %>"></i><% } %>
+              <span id="psSubmitLabel"><%= _t.submitButtonText || 'ส่งคำตอบ' %></span>
+            </button>
+          </div>
+          <div id="psError" class="text-danger small mt-2 fw-medium"></div>
+        </form>
+
+        <div class="<%= _cardCls %> text-center py-5 d-none" id="psDone">
+          <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+          <h2 class="h5 fw-bold" id="psDoneTitle">บันทึกคำตอบของท่านเรียบร้อยแล้ว</h2>
+          <p class="small mb-3" style="color:var(--sk-muted);" id="psDoneMsg">ขอขอบคุณที่ร่วมแสดงความคิดเห็น</p>
+          <div id="psDoneExtra" class="mb-3"></div>
+          <div id="psRedirectNotice" class="small text-primary mb-3 d-none"></div>
+          <a href="/core" class="btn btn-sm btn-outline-secondary">กลับหน้าหลัก EDMS</a>
+        </div>
+      <% } %>
+    <% } %>
+
+    <%
+      const _yearBE = new Date().getFullYear() + 543;
+      const _coreFooter = (typeof coreFooterText !== 'undefined' && coreFooterText)
+        ? String(coreFooterText).trim()
+        : ((typeof siteBrand !== 'undefined' && siteBrand && siteBrand.footerText)
+          ? String(siteBrand.footerText).trim()
+          : ('© ' + _yearBE + ' สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง'));
+      const _customFooter = (typeof survey !== 'undefined' && survey && _t.footerText && String(_t.footerText).trim())
+        ? String(_t.footerText).trim()
+        : '';
+    %>
+    <div class="ps-footer-shared">
+      <% if (_customFooter && _customFooter !== _coreFooter) { %>
+        <div class="ps-footer-custom"><%= _customFooter %></div>
+      <% } %>
+      <footer class="app-footer ps-app-footer">
+        <span class="footer-org"><%= _coreFooter %></span>
+        <div class="footer-legal">
+          <a href="/privacy">นโยบายคุ้มครองข้อมูลส่วนบุคคล</a>
+          <span aria-hidden="true">·</span>
+          <a href="/terms">ข้อกำหนดการใช้งาน</a>
+          <span aria-hidden="true">·</span>
+          <a href="/cookie">ประกาศการใช้คุกกี้</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script src="/saraban/api/surveys/logic-engine.js"></script>
+<script>
+(function() {
+  var survey = <%- typeof surveyJson !== 'undefined' ? surveyJson : 'null' %>;
+  if (!survey || survey.status !== 'published') return;
+  var box = document.getElementById('psQuestions');
+  if (!box) return;
+  var engine = window.SurveyLogicEngine;
+  var startTs = Date.now();
+  var answers = {};
+  var rankState = {};
+  var latestEval = null;
+  var showErrors = false;
+  var theme = (survey.settings && survey.settings.themeConfig) || {};
+  var cardStyleCls = 'ps-card cs-' + (theme.cardStyle || 'elevated');
+  var showQNums = !survey.settings || survey.settings.showQuestionNumbers !== false;
+  var scoreStyle = theme.scoreStyle || 'number';
+  var optionCols = theme.optionColumns || '1';
+  var onColorHeader = theme.headerStyle === 'solid' || theme.headerStyle === 'gradient' || theme.headerStyle === 'image';
+  var defaultSubmitText = theme.submitButtonText || 'ส่งคำตอบ';
+  var useOnePerQ = Boolean(survey.settings && survey.settings.onePageOneQuestion);
+  var usePaging = useOnePerQ || Boolean(survey.settings && survey.settings.enablePaging);
+  var perPage = useOnePerQ ? 1 : Math.max(1, Number((survey.settings && survey.settings.questionsPerPage) || 5));
+  var currentPage = 0;
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function optLabel(o) {
+    if (typeof o === 'string') return o;
+    return String((o && (o.label || o.text || o.value)) || '');
+  }
+
+  function isBlank(val) {
+    if (val === null || val === undefined) return true;
+    if (typeof val === 'string') return val.trim() === '';
+    if (Array.isArray(val)) return val.length === 0 || val.every(isBlank);
+    if (typeof val === 'object') {
+      var ks = Object.keys(val);
+      return ks.length === 0 || ks.every(function(k) { return isBlank(val[k]); });
+    }
+    return false;
+  }
+
+  function hasCalculateFormula(q) {
+    if (typeof q.calculate === 'string' && q.calculate.trim()) return true;
+    if (Array.isArray(q.logicRules)) {
+      return q.logicRules.some(function(r) { return r && r.enabled !== false && r.action === 'calculate' && String(r.formula || '').trim(); });
+    }
+    return false;
+  }
+
+  var qs = Array.isArray(survey.questions) ? survey.questions : [];
+  var qCardEls = {};
+  var qTitleEls = {};
+  var qDescEls = {};
+  var qReqEls = {};
+  var qErrEls = {};
+  var qCalcEls = {};
+
+  function renderRankingList(q) {
+    var items = rankState[q.id] || [];
+    return items.map(function(item, ri) {
+      var txt = typeof item === 'string' ? item : (item.text || item.label || '');
+      return '<div class="ps-rank-item">' +
+        '<div class="d-flex align-items-center gap-2"><span class="ps-rank-num">' + (ri + 1) + '</span><span>' + esc(txt) + '</span></div>' +
+        '<div class="d-flex gap-1">' +
+          '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-rank-qid="' + esc(q.id) + '" data-rank-idx="' + ri + '" data-rank-dir="-1"' + (ri === 0 ? ' disabled' : '') + '><i class="bi bi-arrow-up"></i></button>' +
+          '<button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-rank-qid="' + esc(q.id) + '" data-rank-idx="' + ri + '" data-rank-dir="1"' + (ri === items.length - 1 ? ' disabled' : '') + '><i class="bi bi-arrow-down"></i></button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function buildRatingControls(q, qid) {
+    if (q.type === 'nps') {
+      var npsHtml = '<div class="d-flex flex-wrap gap-2">';
+      for (var n = 0; n <= 10; n++) {
+        npsHtml += '<button type="button" class="ps-rating-btn" data-qid="' + esc(qid) + '" data-val="' + n + '">' + n + '</button>';
+      }
+      npsHtml += '</div>';
+      if (q.npsMinLabel || q.npsMaxLabel) {
+        npsHtml += '<div class="d-flex justify-content-between small mt-1" style="color:var(--sk-muted);font-size:0.76rem;"><span>' + esc(q.npsMinLabel || '') + '</span><span>' + esc(q.npsMaxLabel || '') + '</span></div>';
+      }
+      return npsHtml;
+    }
+
+    var maxR = Number(q.maxScore) || 5;
+    if (scoreStyle === 'star' || scoreStyle === 'heart' || scoreStyle === 'thumb' || scoreStyle === 'smile') {
+      var smileIcons = ['bi-emoji-angry-fill', 'bi-emoji-frown-fill', 'bi-emoji-neutral-fill', 'bi-emoji-smile-fill', 'bi-emoji-laughing-fill'];
+      var out = '<div class="d-flex flex-wrap gap-2">';
+      for (var s = 1; s <= maxR; s++) {
+        var iconCls = 'bi-star-fill';
+        if (scoreStyle === 'heart') iconCls = 'bi-heart-fill';
+        else if (scoreStyle === 'thumb') iconCls = 'bi-hand-thumbs-up-fill';
+        else if (scoreStyle === 'smile') {
+          var smIdx = Math.min(smileIcons.length - 1, Math.max(0, Math.round(((s - 1) / Math.max(1, maxR - 1)) * (smileIcons.length - 1))));
+          iconCls = smileIcons[smIdx];
+        }
+        out += '<button type="button" class="ps-score-icon-btn st-' + esc(scoreStyle) + '" data-qid="' + esc(qid) + '" data-val="' + s + '" data-score-icon="1">' +
+          '<i class="bi ' + iconCls + '"></i><span>' + s + '</span></button>';
+      }
+      out += '</div>';
+      return out;
+    }
+
+    var html = '<div class="d-flex flex-wrap gap-2">';
+    for (var n2 = 1; n2 <= maxR; n2++) {
+      html += '<button type="button" class="ps-rating-btn" data-qid="' + esc(qid) + '" data-val="' + n2 + '">' + n2 + '</button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  var questionDispIdx = 0;
+  box.innerHTML = qs.map(function(q, i) {
+    var qid = String(q.id || ('q_' + (i + 1)));
+    var isCalc = hasCalculateFormula(q);
+    if (q.type === 'section' || q.type === 'section_header') {
+      return '<div class="' + cardStyleCls + '" data-card-qid="' + esc(qid) + '">' +
+        '<div class="fw-bold" data-title-qid="' + esc(qid) + '">' + esc(q.title || '') + '</div>' +
+        '<div class="ps-q-desc mb-0" data-desc-qid="' + esc(qid) + '">' + esc(q.description || '') + '</div>' +
+      '</div>';
+    }
+    questionDispIdx++;
+    var ctrl = '';
+    if (isCalc) {
+      ctrl = '<div class="ps-calc-out" data-calc-qid="' + esc(qid) + '">—</div>';
+    } else if (q.type === 'single_choice' || q.type === 'radio' || q.type === 'yes_no' || q.type === 'rsvp_status') {
+      var opts = Array.isArray(q.options) && q.options.length ? q.options : (q.type === 'yes_no' ? ['ใช่', 'ไม่ใช่'] : []);
+      ctrl = '<div class="ps-opt-grid cols-' + esc(optionCols) + '">' + opts.map(function(o, oi) {
+        var lbl = optLabel(o);
+        return '<label class="ps-opt-item" for="q_' + i + '_' + oi + '">' +
+          '<input class="form-check-input" type="radio" name="q_' + i + '" id="q_' + i + '_' + oi + '" value="' + esc(lbl) + '" data-qid="' + esc(qid) + '">' +
+          '<span class="small">' + esc(lbl) + '</span>' +
+        '</label>';
+      }).join('') + '</div>';
+    } else if (q.type === 'dropdown' || q.type === 'select') {
+      var dopts = Array.isArray(q.options) ? q.options : [];
+      ctrl = '<select class="form-select form-select-sm" data-qid="' + esc(qid) + '">' +
+        '<option value="">— กรุณาเลือก —</option>' +
+        dopts.map(function(o) { var lbl = optLabel(o); return '<option value="' + esc(lbl) + '">' + esc(lbl) + '</option>'; }).join('') +
+      '</select>';
+    } else if (q.type === 'multiple_choice' || q.type === 'checkbox') {
+      var mopts = Array.isArray(q.options) ? q.options : [];
+      ctrl = '<div class="ps-opt-grid cols-' + esc(optionCols) + '">' + mopts.map(function(o, oi) {
+        var lbl = optLabel(o);
+        return '<label class="ps-opt-item" for="q_' + i + '_' + oi + '">' +
+          '<input class="form-check-input" type="checkbox" id="q_' + i + '_' + oi + '" value="' + esc(lbl) + '" data-qid="' + esc(qid) + '" data-multi="1">' +
+          '<span class="small">' + esc(lbl) + '</span>' +
+        '</label>';
+      }).join('') + '</div>';
+    } else if (q.type === 'rating' || q.type === 'likert' || q.type === 'nps') {
+      ctrl = buildRatingControls(q, qid);
+    } else if (q.type === 'slider_score') {
+      var sMin = Number(q.minScore != null ? q.minScore : 0);
+      var sMax = Number(q.maxScore != null ? q.maxScore : 10);
+      var sStep = Number(q.step || 1);
+      var sMid = Math.round((sMin + sMax) / 2);
+      ctrl = '<div class="d-flex align-items-center gap-3">' +
+        '<span class="small text-muted">' + sMin + '</span>' +
+        '<input type="range" class="form-range flex-grow-1" min="' + sMin + '" max="' + sMax + '" step="' + sStep + '" value="' + sMid + '" data-qid="' + esc(qid) + '" data-slider="1">' +
+        '<span class="small text-muted">' + sMax + '</span>' +
+        '<span class="badge bg-secondary-subtle text-body" style="min-width:42px;font-family:\'JetBrains Mono\',monospace;" id="slv_' + esc(qid) + '">—</span>' +
+      '</div>';
+    } else if (q.type === 'matrix_rating') {
+      var mRows = Array.isArray(q.matrixRows) ? q.matrixRows : [];
+      var mCols = Array.isArray(q.matrixCols) ? q.matrixCols : [];
+      ctrl = '<div class="table-responsive"><table class="ps-matrix-table"><thead><tr><th class="text-start">รายการประเมิน</th>' +
+        mCols.map(function(c) { return '<th>' + esc(c.text || c.label || c.score) + '</th>'; }).join('') +
+        '</tr></thead><tbody>' +
+        mRows.map(function(row) {
+          return '<tr><td class="m-label">' + esc(row.text || row.label || row.id) + '</td>' +
+            mCols.map(function(c) {
+              var cVal = c.score != null ? c.score : (c.text || c.id);
+              return '<td class="m-cell"><input class="form-check-input" type="radio" name="mx_' + esc(qid) + '_' + esc(row.id) + '" value="' + esc(cVal) + '" data-qid="' + esc(qid) + '" data-mrow="' + esc(row.id) + '"></td>';
+            }).join('') +
+          '</tr>';
+        }).join('') +
+        '</tbody></table></div>';
+    } else if (q.type === 'ranking') {
+      var rItems = Array.isArray(q.rankingItems) ? q.rankingItems : [];
+      rankState[qid] = rItems.slice();
+      answers[qid] = rankState[qid].map(function(it) { return typeof it === 'string' ? it : (it.text || it.id); });
+      ctrl = '<div data-rank-box="' + esc(qid) + '">' + renderRankingList(q) + '</div>';
+    } else if (q.type === 'cascading_dropdown') {
+      var cData = q.cascadingData && typeof q.cascadingData === 'object' ? q.cascadingData : {};
+      var l1Keys = Object.keys(cData);
+      ctrl = '<div class="row g-2">' +
+        '<div class="col-md-6"><select class="form-select form-select-sm" data-qid="' + esc(qid) + '" data-casc="1"><option value="">— เลือกอำเภอ/ระดับ 1 —</option>' +
+        l1Keys.map(function(k) { return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('') +
+        '</select></div>' +
+        '<div class="col-md-6"><select class="form-select form-select-sm" data-qid="' + esc(qid) + '" data-casc="2" disabled><option value="">— เลือกตำบล/ระดับ 2 —</option></select></div>' +
+      '</div>';
+    } else if (q.type === 'contact_info') {
+      ctrl = '<div class="row g-2">' +
+        '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="ชื่อ-นามสกุล" data-qid="' + esc(qid) + '" data-cfield="name"></div>' +
+        '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="ตำแหน่ง" data-qid="' + esc(qid) + '" data-cfield="position"></div>' +
+        '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="หน่วยงาน / สังกัด" data-qid="' + esc(qid) + '" data-cfield="dept"></div>' +
+        '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="เบอร์โทรศัพท์ติดต่อ" data-qid="' + esc(qid) + '" data-cfield="phone"></div>' +
+      '</div>';
+    } else if (q.type === 'number') {
+      var nMin = q.minScore != null ? ' min="' + esc(q.minScore) + '"' : '';
+      var nMax = q.maxScore != null ? ' max="' + esc(q.maxScore) + '"' : '';
+      var nStep = q.step != null ? ' step="' + esc(q.step) + '"' : ' step="any"';
+      ctrl = '<input type="number" class="form-control form-control-sm" data-qid="' + esc(qid) + '"' + nMin + nMax + nStep + ' placeholder="' + esc(q.placeholder || 'ระบุตัวเลข') + '">';
+    } else if (q.type === 'date') {
+      ctrl = '<input type="date" class="form-control form-control-sm" data-qid="' + esc(qid) + '">';
+    } else if (q.type === 'signature') {
+      ctrl = '<canvas class="ps-sig-canvas" width="600" height="120" data-sig-qid="' + esc(qid) + '"></canvas>' +
+        '<div class="d-flex justify-content-between align-items-center mt-1"><span class="small" style="font-size:0.74rem;color:var(--sk-muted);">วาดลายมือชื่อภายในกรอบด้านบน</span><button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-sig-clear="' + esc(qid) + '">ล้าง</button></div>';
+    } else if (q.type === 'file_upload') {
+      ctrl = '<input type="file" class="form-control form-control-sm" data-qid="' + esc(qid) + '" data-file="1">';
+    } else if (q.type === 'textarea' || q.type === 'text_long' || q.type === 'long_text') {
+      ctrl = '<textarea class="form-control form-control-sm" rows="3" data-qid="' + esc(qid) + '" placeholder="' + esc(q.placeholder || 'พิมพ์คำตอบของท่าน') + '"></textarea>';
+    } else {
+      ctrl = '<input type="text" class="form-control form-control-sm" data-qid="' + esc(qid) + '" placeholder="' + esc(q.placeholder || 'พิมพ์คำตอบของท่าน') + '">';
+    }
+
+    return '<div class="' + cardStyleCls + (isCalc ? ' is-calculated' : '') + '" data-card-qid="' + esc(qid) + '">' +
+      '<div class="ps-q-title">' +
+        (showQNums ? '<span class="ps-q-num">' + questionDispIdx + '</span>' : '') +
+        '<span data-title-qid="' + esc(qid) + '">' + esc(q.title || ('คำถามที่ ' + (i + 1))) + '</span>' +
+        '<span class="text-danger' + (q.required ? '' : ' d-none') + '" data-req-qid="' + esc(qid) + '">*</span>' +
+        (isCalc ? '<span class="ps-calc-badge"><i class="bi bi-calculator me-1"></i>คำนวณอัตโนมัติ</span>' : '') +
+      '</div>' +
+      '<div class="ps-q-desc' + (q.description ? '' : ' d-none') + '" data-desc-qid="' + esc(qid) + '">' + esc(q.description || '') + '</div>' +
+      ctrl +
+      '<div class="ps-q-err d-none" data-err-qid="' + esc(qid) + '"></div>' +
+    '</div>';
+  }).join('');
+
+  qs.forEach(function(q, i) {
+    var qid = String(q.id || ('q_' + (i + 1)));
+    qCardEls[qid] = box.querySelector('[data-card-qid="' + qid.replace(/"/g, '\\"') + '"]');
+    qTitleEls[qid] = box.querySelector('[data-title-qid="' + qid.replace(/"/g, '\\"') + '"]');
+    qDescEls[qid] = box.querySelector('[data-desc-qid="' + qid.replace(/"/g, '\\"') + '"]');
+    qReqEls[qid] = box.querySelector('[data-req-qid="' + qid.replace(/"/g, '\\"') + '"]');
+    qErrEls[qid] = box.querySelector('[data-err-qid="' + qid.replace(/"/g, '\\"') + '"]');
+    qCalcEls[qid] = box.querySelector('[data-calc-qid="' + qid.replace(/"/g, '\\"') + '"]');
+  });
+
+  // Signature canvas wiring
+  box.querySelectorAll('.ps-sig-canvas').forEach(function(canvas) {
+    var ctx = canvas.getContext('2d');
+    var drawing = false;
+    var qid = canvas.getAttribute('data-sig-qid');
+    function getPos(ev) {
+      var rect = canvas.getBoundingClientRect();
+      var pt = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+      return { x: (pt.clientX - rect.left) * (canvas.width / rect.width), y: (pt.clientY - rect.top) * (canvas.height / rect.height) };
+    }
+    function start(ev) { drawing = true; var p = getPos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+    function move(ev) { if (!drawing) return; ev.preventDefault(); var p = getPos(ev); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    function end() { if (!drawing) return; drawing = false; answers[qid] = canvas.toDataURL('image/png'); applyLogic(); }
+    canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+    canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', end);
+  });
+
+  function getVisiblePages() {
+    var visQs = [];
+    qs.forEach(function(q, i) {
+      var qid = String(q.id || ('q_' + (i + 1)));
+      if (latestEval && latestEval.visibleMap && latestEval.visibleMap[qid]) {
+        visQs.push(qid);
+      }
+    });
+    if (!usePaging || visQs.length <= perPage) {
+      return [visQs];
+    }
+    var pages = [];
+    for (var p = 0; p < visQs.length; p += perPage) {
+      pages.push(visQs.slice(p, p + perPage));
+    }
+    return pages.length ? pages : [[]];
+  }
+
+  function applyPagination() {
+    var pages = getVisiblePages();
+    if (currentPage >= pages.length) currentPage = Math.max(0, pages.length - 1);
+    var activeSet = {};
+    (pages[currentPage] || []).forEach(function(qid) { activeSet[qid] = true; });
+
+    qs.forEach(function(q, i) {
+      var qid = String(q.id || ('q_' + (i + 1)));
+      var card = qCardEls[qid];
+      if (!card) return;
+      var inPage = !usePaging || Boolean(activeSet[qid]);
+      card.classList.toggle('is-page-hidden', !inPage);
+    });
+
+    var respCard = document.getElementById('psRespondentCard');
+    if (respCard) respCard.classList.toggle('is-page-hidden', usePaging && currentPage > 0);
+
+    var pagerBar = document.getElementById('psPagerBar');
+    var prevBtn = document.getElementById('psPrevPageBtn');
+    var nextBtn = document.getElementById('psNextPageBtn');
+    var pageInd = document.getElementById('psPageIndicator');
+    var submitRow = document.getElementById('psSubmitRow');
+    var isFinish = Boolean(latestEval && latestEval.finishTriggered);
+    var showPager = usePaging && pages.length > 1 && !isFinish;
+
+    if (pagerBar) pagerBar.classList.toggle('d-none', !showPager);
+    if (prevBtn) prevBtn.disabled = currentPage === 0;
+    if (nextBtn) nextBtn.classList.toggle('d-none', currentPage >= pages.length - 1);
+    if (pageInd) pageInd.textContent = 'หน้า ' + (currentPage + 1) + ' / ' + pages.length;
+    if (submitRow) {
+      submitRow.classList.toggle('d-none', showPager && currentPage < pages.length - 1);
+    }
+  }
+
+  function applyLogic() {
+    if (!engine) return;
+    latestEval = engine.evaluateSurveyLogic(survey, answers);
+
+    Object.keys(latestEval.calculatedValues || {}).forEach(function(qid) {
+      var v = latestEval.calculatedValues[qid];
+      answers[qid] = v;
+      if (qCalcEls[qid]) {
+        qCalcEls[qid].textContent = (v === '' || v === null || v === undefined) ? '—' : String(v);
+      }
+    });
+
+    var visibleCount = 0;
+    var answeredCount = 0;
+    qs.forEach(function(q, i) {
+      var qid = String(q.id || ('q_' + (i + 1)));
+      var isVis = Boolean(latestEval.visibleMap[qid]);
+      var card = qCardEls[qid];
+      if (card) card.classList.toggle('is-hidden', !isVis);
+
+      if (qTitleEls[qid] && latestEval.pipedTitles[qid] !== undefined) {
+        qTitleEls[qid].textContent = latestEval.pipedTitles[qid] || q.title || ('คำถามที่ ' + (i + 1));
+      }
+      if (qDescEls[qid]) {
+        var dText = latestEval.pipedDescriptions[qid] !== undefined ? latestEval.pipedDescriptions[qid] : (q.description || '');
+        qDescEls[qid].textContent = dText;
+        qDescEls[qid].classList.toggle('d-none', !dText);
+      }
+      if (qReqEls[qid]) {
+        qReqEls[qid].classList.toggle('d-none', !latestEval.requiredMap[qid]);
+      }
+
+      var errMsg = latestEval.validationErrors[qid] || '';
+      if (!errMsg && showErrors && isVis && latestEval.requiredMap[qid] && !Object.prototype.hasOwnProperty.call(latestEval.calculatedValues, qid) && q.type !== 'section' && q.type !== 'section_header') {
+        if (isBlank(answers[qid])) errMsg = 'กรุณาตอบคำถามข้อนี้';
+      }
+      if (qErrEls[qid]) {
+        if (errMsg && isVis) {
+          qErrEls[qid].innerHTML = '<i class="bi bi-exclamation-circle-fill"></i> ' + esc(errMsg);
+          qErrEls[qid].classList.remove('d-none');
+          if (card) card.classList.add('has-error');
+        } else {
+          qErrEls[qid].classList.add('d-none');
+          if (card) card.classList.remove('has-error');
+        }
+      }
+
+      if (isVis && q.type !== 'section' && q.type !== 'section_header') {
+        visibleCount++;
+        if (!isBlank(answers[qid])) answeredCount++;
+      }
+    });
+
+    var jumpBanner = document.getElementById('psJumpBanner');
+    var finishBanner = document.getElementById('psFinishBanner');
+    var submitLabel = document.getElementById('psSubmitLabel');
+    if (latestEval.finishTriggered) {
+      finishBanner.classList.remove('d-none');
+      document.getElementById('psFinishBannerText').textContent = latestEval.finishTriggered.message || 'จบแบบสำรวจตามเงื่อนไขที่กำหนด';
+      jumpBanner.classList.add('d-none');
+      submitLabel.textContent = defaultSubmitText + ' (จบตามเงื่อนไข)';
+    } else {
+      finishBanner.classList.add('d-none');
+      submitLabel.textContent = defaultSubmitText;
+      if (latestEval.activeJump && latestEval.activeJump.targetQuestionId && Object.keys(latestEval.skippedByJump || {}).length > 0) {
+        var skippedN = Object.keys(latestEval.skippedByJump).length;
+        jumpBanner.classList.remove('d-none');
+        document.getElementById('psJumpBannerText').textContent = 'ข้าม ' + skippedN + ' คำถามอัตโนมัติตามเงื่อนไขตรรกะ';
+      } else {
+        jumpBanner.classList.add('d-none');
+      }
+    }
+
+    var pct = visibleCount > 0 ? Math.round((answeredCount / visibleCount) * 100) : 0;
+    var pLbl = document.getElementById('psProgressLabel');
+    if (pLbl) pLbl.textContent = answeredCount + ' / ' + visibleCount + ' ข้อ (' + pct + '%)';
+
+    var pBar = document.getElementById('psProgressBar');
+    if (pBar) pBar.style.width = pct + '%';
+
+    var pSegs = document.getElementById('psProgressSegs');
+    if (pSegs) {
+      var segEls = pSegs.querySelectorAll('.ps-progress-seg');
+      var litSegs = Math.round((pct / 100) * segEls.length);
+      var segActiveColor = onColorHeader ? '#ffffff' : 'var(--sk-primary, #2563eb)';
+      segEls.forEach(function(seg, si) {
+        seg.style.background = si < litSegs ? segActiveColor : 'rgba(148,163,184,0.32)';
+      });
+    }
+
+    applyPagination();
+  }
+
+  var prevBtnEl = document.getElementById('psPrevPageBtn');
+  var nextBtnEl = document.getElementById('psNextPageBtn');
+  if (prevBtnEl) {
+    prevBtnEl.addEventListener('click', function() {
+      if (currentPage > 0) {
+        currentPage--;
+        applyPagination();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  }
+  if (nextBtnEl) {
+    nextBtnEl.addEventListener('click', function() {
+      var pages = getVisiblePages();
+      var pageQids = pages[currentPage] || [];
+      showErrors = true;
+      applyLogic();
+      var firstErr = null;
+      for (var k = 0; k < pageQids.length; k++) {
+        var qid = pageQids[k];
+        var qObj = qs.find(function(x) { return String(x.id) === qid; });
+        if (!qObj || qObj.type === 'section' || qObj.type === 'section_header') continue;
+        if (latestEval.validationErrors[qid] || (latestEval.requiredMap[qid] && !Object.prototype.hasOwnProperty.call(latestEval.calculatedValues, qid) && isBlank(answers[qid]))) {
+          firstErr = qid;
+          break;
+        }
+      }
+      if (firstErr) {
+        document.getElementById('psError').textContent = latestEval.validationErrors[firstErr] || 'กรุณาตอบคำถามที่มีเครื่องหมาย * ในหน้านี้ให้ครบถ้วน';
+        if (qCardEls[firstErr]) qCardEls[firstErr].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      document.getElementById('psError').textContent = '';
+      showErrors = false;
+      if (currentPage < pages.length - 1) {
+        currentPage++;
+        applyLogic();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  }
+
+  box.addEventListener('click', function(e) {
+    var sigClr = e.target.closest && e.target.closest('[data-sig-clear]');
+    if (sigClr) {
+      var sq = sigClr.getAttribute('data-sig-clear');
+      var cv = box.querySelector('[data-sig-qid="' + sq + '"]');
+      if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
+      delete answers[sq];
+      applyLogic();
+      return;
+    }
+
+    var rBtn = e.target.closest && e.target.closest('[data-rank-qid]');
+    if (rBtn) {
+      var rqid = rBtn.getAttribute('data-rank-qid');
+      var ridx = Number(rBtn.getAttribute('data-rank-idx'));
+      var dir = Number(rBtn.getAttribute('data-rank-dir'));
+      var arr = rankState[rqid];
+      var qObj = qs.find(function(x) { return x.id === rqid; });
+      if (arr && qObj && arr[ridx + dir] !== undefined) {
+        var tmp = arr[ridx]; arr[ridx] = arr[ridx + dir]; arr[ridx + dir] = tmp;
+        answers[rqid] = arr.map(function(it) { return typeof it === 'string' ? it : (it.text || it.id); });
+        var rBox = box.querySelector('[data-rank-box="' + rqid + '"]');
+        if (rBox) rBox.innerHTML = renderRankingList(qObj);
+        applyLogic();
+      }
+      return;
+    }
+
+    var sBtn = e.target.closest && e.target.closest('[data-score-icon]');
+    if (sBtn) {
+      var sqid = sBtn.getAttribute('data-qid');
+      var sval = Number(sBtn.getAttribute('data-val'));
+      answers[sqid] = sval;
+      sBtn.parentElement.querySelectorAll('[data-score-icon]').forEach(function(b) {
+        var bv = Number(b.getAttribute('data-val'));
+        var lit = scoreStyle === 'smile' ? (bv === sval) : (bv <= sval);
+        b.classList.toggle('is-lit', lit);
+      });
+      applyLogic();
+      return;
+    }
+
+    var btn = e.target.closest && e.target.closest('.ps-rating-btn');
+    if (!btn) return;
+    var qid = btn.getAttribute('data-qid');
+    var val = Number(btn.getAttribute('data-val'));
+    answers[qid] = val;
+    btn.parentElement.querySelectorAll('.ps-rating-btn').forEach(function(b) {
+      b.classList.toggle('active', b === btn);
+    });
+    applyLogic();
+  });
+
+  box.addEventListener('change', function(e) {
+    var t = e.target;
+    var qid = t.getAttribute('data-qid');
+    if (!qid) return;
+
+    if (t.type === 'radio' && !t.getAttribute('data-mrow')) {
+      var card = qCardEls[qid];
+      if (card) {
+        card.querySelectorAll('.ps-opt-item').forEach(function(lbl) {
+          var inp = lbl.querySelector('input');
+          lbl.classList.toggle('is-selected', Boolean(inp && inp.checked));
+        });
+      }
+    }
+
+    if (t.getAttribute('data-casc') === '1') {
+      var qObj = qs.find(function(x) { return x.id === qid; });
+      var cData = (qObj && qObj.cascadingData) || {};
+      var l1 = t.value;
+      var l2Sel = box.querySelector('[data-qid="' + qid + '"][data-casc="2"]');
+      var subs = (l1 && Array.isArray(cData[l1])) ? cData[l1] : [];
+      if (l2Sel) {
+        l2Sel.disabled = subs.length === 0;
+        l2Sel.innerHTML = '<option value="">— เลือกตำบล/ระดับ 2 —</option>' + subs.map(function(s) { return '<option value="' + esc(s) + '">' + esc(s) + '</option>'; }).join('');
+      }
+      answers[qid] = l1 ? { district: l1, subdistrict: '' } : '';
+      applyLogic();
+      return;
+    }
+    if (t.getAttribute('data-casc') === '2') {
+      var cur = (answers[qid] && typeof answers[qid] === 'object') ? answers[qid] : {};
+      answers[qid] = { district: cur.district || '', subdistrict: t.value };
+      applyLogic();
+      return;
+    }
+    if (t.getAttribute('data-mrow')) {
+      var mr = t.getAttribute('data-mrow');
+      var mObj = (answers[qid] && typeof answers[qid] === 'object' && !Array.isArray(answers[qid])) ? answers[qid] : {};
+      var nv = Number(t.value);
+      mObj[mr] = isNaN(nv) ? t.value : nv;
+      answers[qid] = mObj;
+      applyLogic();
+      return;
+    }
+    if (t.getAttribute('data-file') === '1') {
+      answers[qid] = (t.files && t.files[0]) ? t.files[0].name : '';
+      applyLogic();
+      return;
+    }
+    if (t.getAttribute('data-multi') === '1') {
+      var list = Array.isArray(answers[qid]) ? answers[qid].slice() : [];
+      if (t.checked) { if (list.indexOf(t.value) < 0) list.push(t.value); }
+      else list = list.filter(function(x) { return x !== t.value; });
+      answers[qid] = list;
+      var lblItem = t.closest && t.closest('.ps-opt-item');
+      if (lblItem) lblItem.classList.toggle('is-selected', t.checked);
+      applyLogic();
+      return;
+    }
+    answers[qid] = t.value;
+    applyLogic();
+  });
+
+  box.addEventListener('input', function(e) {
+    var t = e.target;
+    var qid = t.getAttribute('data-qid');
+    if (!qid) return;
+    if (t.getAttribute('data-cfield')) {
+      var cf = t.getAttribute('data-cfield');
+      var obj = (answers[qid] && typeof answers[qid] === 'object' && !Array.isArray(answers[qid])) ? answers[qid] : {};
+      obj[cf] = t.value;
+      answers[qid] = obj;
+      var psN = document.getElementById('psName');
+      var psD = document.getElementById('psDept');
+      if (cf === 'name' && psN && !psN.value) psN.value = t.value;
+      if (cf === 'dept' && psD && !psD.value) psD.value = t.value;
+      applyLogic();
+      return;
+    }
+    if (t.getAttribute('data-slider') === '1') {
+      var numVal = Number(t.value);
+      answers[qid] = numVal;
+      var slv = document.getElementById('slv_' + qid);
+      if (slv) slv.textContent = String(numVal);
+      applyLogic();
+      return;
+    }
+    if (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && (t.type === 'text' || t.type === 'number' || t.type === 'date'))) {
+      answers[qid] = t.type === 'number' ? (t.value === '' ? '' : Number(t.value)) : t.value;
+      applyLogic();
+    }
+  });
+
+  document.getElementById('psForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    showErrors = true;
+    applyLogic();
+    var btn = document.getElementById('psSubmitBtn');
+    var errEl = document.getElementById('psError');
+    errEl.textContent = '';
+
+    if (latestEval) {
+      var firstErrQid = null;
+      for (var k = 0; k < qs.length; k++) {
+        var q = qs[k];
+        if (!q || !q.id || !latestEval.visibleMap[q.id] || q.type === 'section' || q.type === 'section_header') continue;
+        if (latestEval.validationErrors[q.id]) { firstErrQid = q.id; break; }
+        if (latestEval.requiredMap[q.id] && !Object.prototype.hasOwnProperty.call(latestEval.calculatedValues, q.id) && isBlank(answers[q.id])) {
+          firstErrQid = q.id; break;
+        }
+      }
+      if (firstErrQid) {
+        if (usePaging) {
+          var pages = getVisiblePages();
+          for (var pi = 0; pi < pages.length; pi++) {
+            if (pages[pi].indexOf(firstErrQid) >= 0) {
+              currentPage = pi;
+              applyPagination();
+              break;
+            }
+          }
+        }
+        errEl.textContent = latestEval.validationErrors[firstErrQid] || 'กรุณาตรวจสอบและตอบคำถามที่มีเครื่องหมาย * ให้ครบถ้วน';
+        if (qCardEls[firstErrQid]) qCardEls[firstErrQid].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+    }
+
+    btn.disabled = true;
+    try {
+      var res = await fetch('/saraban/api/surveys/' + encodeURIComponent(survey.id) + '/responses', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          respondentName: (document.getElementById('psName') && document.getElementById('psName').value) || '',
+          respondentDepartment: (document.getElementById('psDept') && document.getElementById('psDept').value) || '',
+          timeSpentSeconds: Math.round((Date.now() - startTs) / 1000),
+          answers: answers
+        })
+      });
+      var j = await res.json().catch(function() { return {}; });
+      if (!res.ok) {
+        if (j.validationErrors && typeof j.validationErrors === 'object') {
+          Object.keys(j.validationErrors).forEach(function(qid) {
+            if (qErrEls[qid]) {
+              qErrEls[qid].innerHTML = '<i class="bi bi-exclamation-circle-fill"></i> ' + esc(j.validationErrors[qid]);
+              qErrEls[qid].classList.remove('d-none');
+            }
+            if (qCardEls[qid]) qCardEls[qid].classList.add('has-error');
+          });
+        }
+        throw new Error(j.error || 'ส่งคำตอบไม่สำเร็จ');
+      }
+
+      var saved = j.data || {};
+      document.getElementById('psForm').classList.add('d-none');
+      document.getElementById('psDone').classList.remove('d-none');
+      var doneTitle = saved.pipedThankYouTitle || (survey.settings && survey.settings.thankYouTitle) || 'บันทึกคำตอบของท่านเรียบร้อยแล้ว';
+      var doneMsg = saved.finishMessage || saved.pipedThankYouMessage || (survey.settings && survey.settings.thankYouMessage) || 'ขอขอบคุณที่ร่วมแสดงความคิดเห็น';
+      document.getElementById('psDoneTitle').textContent = doneTitle;
+      document.getElementById('psDoneMsg').textContent = doneMsg;
+
+      var extraHtml = '';
+      if (saved.maxScore != null && saved.totalScore != null) {
+        var passedBadge = saved.isPassed === true
+          ? '<span class="badge bg-success ms-2">ผ่านเกณฑ์</span>'
+          : (saved.isPassed === false ? '<span class="badge bg-danger ms-2">ไม่ผ่านเกณฑ์</span>' : '');
+        extraHtml += '<div class="p-3 rounded-3 d-inline-block" style="border:1px solid var(--sk-border);background:var(--sk-input-bg);">' +
+          '<div class="small" style="color:var(--sk-muted);">ผลคะแนนแบบทดสอบ</div>' +
+          '<div class="h4 fw-bold mb-0">' + esc(saved.totalScore) + ' / ' + esc(saved.maxScore) + (saved.percentage != null ? ' (' + saved.percentage + '%)' : '') + passedBadge + '</div>' +
+        '</div>';
+      }
+      document.getElementById('psDoneExtra').innerHTML = extraHtml;
+
+      if (saved.redirectUrl && engine && engine.isSafeRedirectUrl(saved.redirectUrl)) {
+        var rNotice = document.getElementById('psRedirectNotice');
+        var sec = 4;
+        rNotice.classList.remove('d-none');
+        rNotice.innerHTML = 'กำลังพาไปยังลิงก์ปลายทางใน <strong>' + sec + '</strong> วินาที... <a href="' + esc(saved.redirectUrl) + '" class="ms-1">คลิกที่นี่</a>';
+        var timer = setInterval(function() {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(timer);
+            window.location.href = saved.redirectUrl;
+          } else {
+            rNotice.innerHTML = 'กำลังพาไปยังลิงก์ปลายทางใน <strong>' + sec + '</strong> วินาที... <a href="' + esc(saved.redirectUrl) + '" class="ms-1">คลิกที่นี่</a>';
+          }
+        }, 1000);
+      }
+    } catch (err) {
+      errEl.textContent = err.message || 'เกิดข้อผิดพลาด';
+      btn.disabled = false;
+    }
+  });
+
+  applyLogic();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1372 @@
+{
+  "format": "edms-module-database-v1",
+  "moduleId": "surveys",
+  "subsystem": "surveys",
+  "version": "1.2.0",
+  "exportedAt": "2026-12-22T10:50:54.365Z",
+  "stats": {
+    "surveys": 9,
+    "survey_responses": 4,
+    "survey_question_bank": 0
+  },
+  "attachmentsCount": 0,
+  "data": {
+    "surveys": [
+      {
+        "title": "แบบประเมินความพึงพอใจการให้บริการประชาชน (ก.พ.ร.)",
+        "description": "แบบสำรวจความพึงพอใจของผู้รับบริการต่อการปฏิบัติงานและการให้บริการของสำนักงาน ปภ. จังหวัดระยอง ตามเกณฑ์มาตรฐาน ก.พ.ร.",
+        "category": "satisfaction",
+        "categoryLabel": "ความพึงพอใจการบริการ",
+        "department": "ฝ่ายบริหารทั่วไป",
+        "settings": {
+          "status": "published",
+          "themeColor": "#2563eb",
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": true,
+          "requireLogin": false,
+          "limitOneResponsePerDevice": false,
+          "thankYouTitle": "ขอบพระคุณสำหรับข้อคิดเห็นอันมีค่ายิ่ง",
+          "thankYouMessage": "สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง จะนำผลการประเมินไปพัฒนาและยกระดับคุณภาพการให้บริการประชาชนให้ดียิ่งขึ้นต่อไป",
+          "showSummaryToRespondents": false
+        },
+        "questions": [
+          {
+            "id": "q_service_type",
+            "type": "single_choice",
+            "title": "1. ประเภทงานบริการที่ท่านมาติดต่อขอรับบริการในวันนี้",
+            "description": "กรุณาเลือกงานบริการหลักที่ท่านเข้ารับบริการ",
+            "required": true,
+            "options": [
+              {
+                "id": "opt_1",
+                "text": "งานขอรับความช่วยเหลือสงเคราะห์ผู้ประสบภัยพิบัติ"
+              },
+              {
+                "id": "opt_2",
+                "text": "งานฝึกอบรม/ซ้อมแผนป้องกันและระงับอัคคีภัย"
+              },
+              {
+                "id": "opt_3",
+                "text": "งานขอใช้เครื่องจักรกลสาธารณภัย / ยานพาหนะกู้ภัย"
+              },
+              {
+                "id": "opt_4",
+                "text": "งานสารบรรณ / ส่ง-รับหนังสือราชการ"
+              },
+              {
+                "id": "opt_5",
+                "text": "งานขอข้อมูลสถิติและแผนป้องกันสาธารณภัย"
+              },
+              {
+                "id": "opt_6",
+                "text": "อื่นๆ (โปรดระบุ)"
+              }
+            ],
+            "allowOther": true
+          },
+          {
+            "id": "q_matrix_satisfaction",
+            "type": "matrix_rating",
+            "title": "2. ระดับความพึงพอใจต่อขั้นตอนและการให้บริการในแต่ละมิติ",
+            "description": "กรุณาให้คะแนนความพึงพอใจตามระดับ 1 (น้อยที่สุด) ถึง 5 (มากที่สุด)",
+            "required": true,
+            "matrixRows": [
+              {
+                "id": "row_step",
+                "text": "1) ขั้นตอนและกระบวนการให้บริการมีความสะดวกรวดเร็วและไม่ซับซ้อน"
+              },
+              {
+                "id": "row_staff",
+                "text": "2) เจ้าหน้าที่ให้บริการด้วยความสุภาพ ยิ้มแย้ม และเต็มใจให้คำแนะนำ"
+              },
+              {
+                "id": "row_info",
+                "text": "3) ข้อมูล คำอธิบาย และเอกสารเผยแพร่มีความชัดเจน ครบถ้วน ถูกต้อง"
+              },
+              {
+                "id": "row_place",
+                "text": "4) สถานที่ จุดบริการ มีความสะอาด สะดวกสบาย และปลอดภัย"
+              },
+              {
+                "id": "row_overall",
+                "text": "5) ภาพรวมความพึงพอใจต่อการให้บริการของสำนักงาน ปภ. จังหวัดระยอง"
+              }
+            ],
+            "matrixCols": [
+              {
+                "id": "c1",
+                "text": "น้อยที่สุด (1)",
+                "score": 1
+              },
+              {
+                "id": "c2",
+                "text": "น้อย (2)",
+                "score": 2
+              },
+              {
+                "id": "c3",
+                "text": "ปานกลาง (3)",
+                "score": 3
+              },
+              {
+                "id": "c4",
+                "text": "มาก (4)",
+                "score": 4
+              },
+              {
+                "id": "c5",
+                "text": "มากที่สุด (5)",
+                "score": 5
+              }
+            ]
+          },
+          {
+            "id": "q_nps_score",
+            "type": "slider_score",
+            "title": "3. ความเป็นไปได้ที่ท่านจะแนะนำการบริการของหน่วยงานแก่ผู้อื่น (Net Promoter Score)",
+            "description": "คะแนนระดับ 0 (ไม่แนะนำแน่นอน) ถึง 10 (แนะนำอย่างยิ่ง)",
+            "required": true,
+            "minScore": 0,
+            "maxScore": 10,
+            "step": 1
+          },
+          {
+            "id": "q_suggestions",
+            "type": "text_long",
+            "title": "4. ข้อเสนอแนะเพื่อการปรับปรุงและพัฒนางานบริการ",
+            "description": "ท่านมีข้อคิดเห็น คำแนะนำ หรือความต้องการเพิ่มเติมประการใดในการพัฒนาระบบบริการ",
+            "required": false,
+            "placeholder": "พิมพ์ข้อเสนอแนะของท่านที่นี่..."
+          }
+        ],
+        "id": "survey_official_1",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "createdAt": "2026-09-21T05:25:06.369Z",
+        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "viewCount": 42,
+        "responseCount": 3
+      },
+      {
+        "title": "แบบสำรวจความพร้อมรับมืออุทกภัยและสาธารณภัยระดับชุมชน/ท้องถิ่น",
+        "description": "แบบสำรวจการเตรียมความพร้อมขององค์กรปกครองส่วนท้องถิ่นและชุมชนในการรับมือสถานการณ์น้ำท่วม ดินถล่ม และภัยธรรมชาติตามแผน ปภ. จังหวัดระยอง",
+        "category": "disaster_readiness",
+        "categoryLabel": "ความพร้อมรับมือสาธารณภัย",
+        "department": "กลุ่มงานยุทธศาสตร์และการจัดการ",
+        "settings": {
+          "status": "published",
+          "themeColor": "#ea580c",
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": false,
+          "requireLogin": false,
+          "limitOneResponsePerDevice": true,
+          "thankYouTitle": "บันทึกข้อมูลการสำรวจสำเร็จ",
+          "thankYouMessage": "ข้อมูลของท่านได้รับการส่งต่อไปยังศูนย์บัญชาการเหตุการณ์จังหวัดระยอง (ศบก.จ.รย.) เพื่อใช้ในการจัดสรรทรัพยากรช่วยเหลือต่อไป",
+          "showSummaryToRespondents": true
+        },
+        "questions": [
+          {
+            "id": "q_loc_info",
+            "type": "contact_info",
+            "title": "1. ข้อมูลพื้นที่และหน่วยงานผู้รับผิดชอบ",
+            "description": "ระบุข้อมูลหน่วยงานและผู้ประสานงานในพื้นที่",
+            "required": true
+          },
+          {
+            "id": "q_hazard_types",
+            "type": "multiple_choice",
+            "title": "2. ภัยพิบัติที่มีความเสี่ยงสูงในพื้นที่ของท่าน (เลือกได้มากกว่า 1 ข้อ)",
+            "description": "ประเมินจากประวัติการเกิดภัยย้อนหลัง 3 ปี",
+            "required": true,
+            "options": [
+              {
+                "id": "h1",
+                "text": "น้ำท่วมขัง / น้ำป่าไหลหลาก / น้ำล้นตลิ่ง"
+              },
+              {
+                "id": "h2",
+                "text": "ดินโคลนถล่ม / ดินสไลด์ริมตลิ่ง"
+              },
+              {
+                "id": "h3",
+                "text": "คลื่นลมแรง / น้ำทะเลหนุนสูงชายฝั่ง"
+              },
+              {
+                "id": "h4",
+                "text": "วาตภัย / พายุฤดูร้อน / ลมกระโชกแรง"
+              },
+              {
+                "id": "h5",
+                "text": "อัคคีภัย / ภัยจากสารเคมีในโรงงานอุตสาหกรรม"
+              },
+              {
+                "id": "h6",
+                "text": "ภัยแล้ง / ขาดแคลนน้ำอุปโภคบริโภค"
+              }
+            ]
+          },
+          {
+            "id": "q_shelter_ready",
+            "type": "single_choice",
+            "title": "3. ความพร้อมของศูนย์พักพิงชั่วคราวรองรับผู้อพยพในพื้นที่",
+            "description": "ตรวจสอบสถานที่ น้ำดื่ม ระบบสุขาภิบาล และไฟฟ้าสำรอง",
+            "required": true,
+            "options": [
+              {
+                "id": "s1",
+                "text": "มีความพร้อมสมบูรณ์ 100% (มีแผนผัง, อาหารสำรอง, ระบบไฟฟ้า/น้ำ)"
+              },
+              {
+                "id": "s2",
+                "text": "มีความพร้อมระดับปานกลาง (มีสถานที่ แต่ต้องเสริมระบบสาธารณูปโภค)"
+              },
+              {
+                "id": "s3",
+                "text": "ยังไม่มีความพร้อม / อยู่ระหว่างจัดเตรียมสถานที่"
+              }
+            ]
+          },
+          {
+            "id": "q_equipment_list",
+            "type": "matrix_rating",
+            "title": "4. สภาพความพร้อมของเครื่องจักรกลและอุปกรณ์กู้ภัยในพื้นที่",
+            "description": "ประเมินความพร้อมใช้งานของเครื่องจักรกลในสังกัด",
+            "required": true,
+            "matrixRows": [
+              {
+                "id": "eq_pump",
+                "text": "เครื่องสูบน้ำขนาดใหญ่ / ท่อส่งน้ำ"
+              },
+              {
+                "id": "eq_boat",
+                "text": "เรือท้องแบนติดเครื่องยนต์ / เสื้อชูชีพ"
+              },
+              {
+                "id": "eq_gen",
+                "text": "เครื่องกำเนิดไฟฟ้าเคลื่อนที่ / ไฟส่องสว่าง"
+              },
+              {
+                "id": "eq_radio",
+                "text": "วิทยุสื่อสารข่าย ปภ. และเครือข่ายสำรอง"
+              }
+            ],
+            "matrixCols": [
+              {
+                "id": "c_none",
+                "text": "ไม่มีอุปกรณ์",
+                "score": 0
+              },
+              {
+                "id": "c_repair",
+                "text": "ชำรุด/รอซ่อม",
+                "score": 1
+              },
+              {
+                "id": "c_ready",
+                "text": "พร้อมใช้งานทันที",
+                "score": 2
+              }
+            ]
+          },
+          {
+            "id": "q_urgent_support",
+            "type": "text_long",
+            "title": "5. ทรัพยากรหรือความช่วยเหลือที่ต้องการสนับสนุนจาก ปภ. จังหวัดเร่งด่วน",
+            "description": "ระบุชนิดอุปกรณ์ กำลังพล หรือการสนับสนุนทางเทคนิค",
+            "required": false,
+            "placeholder": "ระบุความต้องการสนับสนุน..."
+          },
+          {
+            "id": "q_sign_rep",
+            "type": "signature",
+            "title": "6. ลายมือชื่อผู้รับรองข้อมูลการสำรวจ",
+            "description": "ลงลายมือชื่อดิจิทัลเพื่อยืนยันความถูกต้องของข้อมูลสำรวจ",
+            "required": true
+          }
+        ],
+        "id": "survey_official_2",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "createdAt": "2026-09-20T05:25:06.370Z",
+        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "viewCount": 57,
+        "responseCount": 0
+      },
+      {
+        "title": "แบบประเมินผลการฝึกซ้อมแผนป้องกันและระงับอัคคีภัย / ซ้อมอพยพหนีไฟ",
+        "description": "แบบประเมินผลสัมฤทธิ์และข้อบกพร่องจากการฝึกซ้อมดับเพลิงและฝึกซ้อมอพยพหนีไฟ ประจำปีงบประมาณ",
+        "category": "training",
+        "categoryLabel": "การประเมินการฝึกซ้อม",
+        "department": "กลุ่มงานป้องกันและปฏิบัติการ",
+        "settings": {
+          "status": "published",
+          "themeColor": "#dc2626",
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": false,
+          "requireLogin": false,
+          "limitOneResponsePerDevice": false,
+          "thankYouTitle": "บันทึกการประเมินการฝึกซ้อมเรียบร้อย",
+          "thankYouMessage": "ผลการประเมินจะถูกจัดทำเป็นรายงานเสนอผู้ว่าราชการจังหวัดระยองเพื่อปรับปรุงแผนเผชิญเหตุต่อไป",
+          "showSummaryToRespondents": true
+        },
+        "questions": [
+          {
+            "id": "q_org_info",
+            "type": "text_short",
+            "title": "1. ชื่อหน่วยงาน / อาคาร / โรงงาน ที่เข้าร่วมการฝึกซ้อม",
+            "required": true,
+            "placeholder": "เช่น โรงพยาบาลระยอง, อบต.เชิงเนิน, บจก.ไทยปิโตรเคมี"
+          },
+          {
+            "id": "q_evac_time",
+            "type": "slider_score",
+            "title": "2. ระยะเวลาในการอพยพคนทั้งหมดออกจากอาคารไปยังจุดรวมพล (นาที)",
+            "description": "มาตรฐานสากลเป้าหมายไม่เกิน 3-5 นาที",
+            "required": true,
+            "minScore": 1,
+            "maxScore": 15,
+            "step": 1
+          },
+          {
+            "id": "q_drill_eval",
+            "type": "matrix_rating",
+            "title": "3. ผลการประเมินหัวข้อการฝึกซ้อมตามขั้นตอนเผชิญเหตุ",
+            "description": "ระดับคะแนน 1 (ต้องปรับปรุงเร่งด่วน) ถึง 5 (ดีเยี่ยม)",
+            "required": true,
+            "matrixRows": [
+              {
+                "id": "d_alarm",
+                "text": "1. สัญญาณเตือนภัยดังชัดเจนและครอบคลุมทุกจุด"
+              },
+              {
+                "id": "d_command",
+                "text": "2. การสั่งการของศูนย์บัญชาการเหตุการณ์ (ICS)"
+              },
+              {
+                "id": "d_route",
+                "text": "3. ป้ายบอกทางหนีไฟและเส้นทางอพยพไม่มีสิ่งกีดขวาง"
+              },
+              {
+                "id": "d_rollcall",
+                "text": "4. การเช็คยอดและรายงานยอดผู้สูญหาย/ติดค้าง ณ จุดรวมพล"
+              },
+              {
+                "id": "d_firstaid",
+                "text": "5. การปฐมพยาบาลเบื้องต้นและการประสานส่งต่อรถพยาบาล"
+              }
+            ],
+            "matrixCols": [
+              {
+                "id": "sc1",
+                "text": "1 (ปรับปรุง)",
+                "score": 1
+              },
+              {
+                "id": "sc2",
+                "text": "2 (พอใช้)",
+                "score": 2
+              },
+              {
+                "id": "sc3",
+                "text": "3 (ปานกลาง)",
+                "score": 3
+              },
+              {
+                "id": "sc4",
+                "text": "4 (ดี)",
+                "score": 4
+              },
+              {
+                "id": "sc5",
+                "text": "5 (ดีเยี่ยม)",
+                "score": 5
+              }
+            ]
+          },
+          {
+            "id": "q_drill_photos",
+            "type": "file_upload",
+            "title": "4. แนบภาพถ่ายบรรยากาศการฝึกซ้อม / จุดรวมพล",
+            "description": "อัปโหลดภาพถ่ายประกอบรายงานผล (รองรับ PNG, JPG, PDF)",
+            "required": false
+          },
+          {
+            "id": "q_drill_notes",
+            "type": "text_long",
+            "title": "5. ปัญหา อุปสรรค และข้อสังเกตของวิทยากรครูฝึก",
+            "description": "ข้อสังเกตเชิงลึกเพื่อนำไปแก้ไขในคู่มือระงับเหตุฉุกเฉิน",
+            "required": false,
+            "placeholder": "ระบุจุดที่ต้องปรับปรุง..."
+          }
+        ],
+        "id": "survey_official_3",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "createdAt": "2026-09-19T05:25:06.370Z",
+        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "viewCount": 72,
+        "responseCount": 0
+      },
+      {
+        "title": "แบบสำรวจความคิดเห็นและความสุขในการทำงานของบุคลากร (Happy Workplace)",
+        "description": "แบบสำรวจความคิดเห็น บรรยากาศในการปฏิบัติงาน และสวัสดิการของเจ้าหน้าที่สำนักงาน ปภ. จังหวัดระยอง",
+        "category": "assessment",
+        "categoryLabel": "การประเมินภายในองค์กร",
+        "department": "ฝ่ายบริหารทั่วไป",
+        "settings": {
+          "status": "published",
+          "themeColor": "#059669",
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": true,
+          "requireLogin": false,
+          "limitOneResponsePerDevice": true,
+          "thankYouTitle": "ขอบคุณสำหรับความคิดเห็นที่จริงใจ",
+          "thankYouMessage": "ข้อมูลทั้งหมดจะถูกเก็บเป็นความลับ 100% โดยไม่มีการระบุตัวตน เพื่อนำไปพัฒนาสภาพแวดล้อมการทำงานที่ดีขึ้น",
+          "showSummaryToRespondents": false
+        },
+        "questions": [
+          {
+            "id": "q_dept_group",
+            "type": "dropdown",
+            "title": "1. กลุ่มงาน/ฝ่าย ที่ท่านสังกัด",
+            "required": true,
+            "options": [
+              {
+                "id": "g1",
+                "text": "ฝ่ายบริหารทั่วไป"
+              },
+              {
+                "id": "g2",
+                "text": "กลุ่มงานยุทธศาสตร์และการจัดการ"
+              },
+              {
+                "id": "g3",
+                "text": "กลุ่มงานป้องกันและปฏิบัติการ"
+              },
+              {
+                "id": "g4",
+                "text": "กลุ่มงานสงเคราะห์ผู้ประสบภัย"
+              }
+            ]
+          },
+          {
+            "id": "q_work_satisfaction",
+            "type": "matrix_rating",
+            "title": "2. ความพึงพอใจต่อสภาพแวดล้อมการทำงานและระบบสนับสนุน",
+            "required": true,
+            "matrixRows": [
+              {
+                "id": "w1",
+                "text": "ระบบเทคโนโลยีสารบรรณอิเล็กทรอนิกส์ (EDMS) ใช้งานสะดวกและรวดเร็ว"
+              },
+              {
+                "id": "w2",
+                "text": "อุปกรณ์สำนักงาน เครื่องมือ และคอมพิวเตอร์เพียงพอต่อการทำงาน"
+              },
+              {
+                "id": "w3",
+                "text": "การสื่อสารและการประสานงานภายในฝ่ายงานและข้ามกลุ่มงานราบรื่น"
+              },
+              {
+                "id": "w4",
+                "text": "ความสมดุลระหว่างชีวิตและการทำงาน (Work-Life Balance)"
+              },
+              {
+                "id": "w5",
+                "text": "การได้รับการส่งเสริมและพัฒนาทักษะวิชาชีพสม่ำเสมอ"
+              }
+            ],
+            "matrixCols": [
+              {
+                "id": "ws1",
+                "text": "ไม่พอใจอย่างยิ่ง",
+                "score": 1
+              },
+              {
+                "id": "ws2",
+                "text": "ไม่พอใจ",
+                "score": 2
+              },
+              {
+                "id": "ws3",
+                "text": "ปานกลาง",
+                "score": 3
+              },
+              {
+                "id": "ws4",
+                "text": "พึงพอใจ",
+                "score": 4
+              },
+              {
+                "id": "ws5",
+                "text": "พึงพอใจอย่างยิ่ง",
+                "score": 5
+              }
+            ]
+          },
+          {
+            "id": "q_open_feedback",
+            "type": "text_long",
+            "title": "3. สิ่งที่ท่านต้องการให้ผู้บริหารสนับสนุนหรือปรับปรุงเพิ่มเติม",
+            "required": false,
+            "placeholder": "พิมพ์ข้อเสนอแนะของท่านอย่างอิสระ..."
+          }
+        ],
+        "id": "survey_official_4",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "createdAt": "2026-09-18T05:25:06.370Z",
+        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "viewCount": 87,
+        "responseCount": 0
+      },
+      {
+        "title": "แบบตอบรับการเข้าร่วมประชุม / ฝึกอบรม / สัมมนา ปภ. จังหวัดระยอง (RSVP)",
+        "description": "แบบตอบรับยืนยันการเข้าร่วมการประชุม สัมมนา หรือการฝึกอบรมเชิงปฏิบัติการของสำนักงาน ปภ. จังหวัดระยอง เพื่อจัดเตรียมอาหาร สถิติ และเอกสารประกอบ",
+        "category": "rsvp_acknowledgment",
+        "categoryLabel": "แบบตอบรับ & ยืนยันเข้าร่วม",
+        "department": "ฝ่ายบริหารทั่วไป",
+        "settings": {
+          "status": "published",
+          "themeColor": "#1e3a8a",
+          "themeConfig": {
+            "presetId": "thai_gov",
+            "primaryColor": "#1e3a8a",
+            "accentColor": "#2563eb",
+            "bgColor": "#f8fafc",
+            "cardBgColor": "#ffffff",
+            "textColor": "#0f172a",
+            "fontFamily": "sarabun",
+            "borderRadius": "xl",
+            "headerStyle": "gradient",
+            "headerGradientFrom": "#1e3a8a",
+            "headerGradientTo": "#1e40af",
+            "headerPattern": "thai_motif",
+            "cardShadow": "md",
+            "buttonStyle": "filled"
+          },
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": false,
+          "requireLogin": false,
+          "limitOneResponsePerDevice": false,
+          "thankYouTitle": "บันทึกแบบตอบรับการเข้าร่วมเรียบร้อยแล้ว",
+          "thankYouMessage": "ขอบคุณสำหรับการตอบรับการเข้าร่วมกิจกรรม ท่านสามารถบันทึกหรือพิมพ์ \"บัตรตอบรับ (RSVP Ticket)\" เพื่อแสดง ณ จุดลงทะเบียนวันงาน",
+          "showSummaryToRespondents": false,
+          "isRsvpForm": true,
+          "rsvpEventTitle": "การประชุมเชิงปฏิบัติการจัดทำแผนป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง",
+          "rsvpEventDate": "28 กันยายน 2026 (เวลา 08:30 - 16:30 น.)",
+          "rsvpEventLocation": "ห้องประชุมพระเจดีย์กลางน้ำ ชั้น 4 ศาลากลางจังหวัดระยอง",
+          "rsvpDeadlineDate": "25 กันยายน 2026",
+          "rsvpContactPhone": "038-694000 ต่อ 102 (ฝ่ายบริหารทั่วไป ปภ.ระยอง)",
+          "showRsvpReceipt": true
+        },
+        "questions": [
+          {
+            "id": "q_rsvp_contact",
+            "type": "contact_info",
+            "title": "1. ข้อมูลผู้ตอบแบบตอบรับ / ผู้เข้าร่วมงาน",
+            "description": "กรุณาระบุชื่อ-นามสกุล ตำแหน่ง สังกัด และหมายเลขโทรศัพท์ติดต่อ",
+            "required": true
+          },
+          {
+            "id": "q_rsvp_status",
+            "type": "rsvp_status",
+            "title": "2. ยืนยันการเข้าร่วมกิจกรรม",
+            "description": "กรุณาเลือกสถานะการตอบรับเข้าร่วมงาน",
+            "required": true,
+            "options": [
+              {
+                "id": "status_yes",
+                "text": "ตอบรับเข้าร่วมงานด้วยตนเอง (Accept & Attend)"
+              },
+              {
+                "id": "status_delegate",
+                "text": "มอบหมายผู้แทนเข้าร่วมงานแทน (Send Representative)"
+              },
+              {
+                "id": "status_no",
+                "text": "ไม่สะดวกเข้าร่วมงานเนื่องจากติดภารกิจ (Decline)"
+              }
+            ]
+          },
+          {
+            "id": "q_delegate_info",
+            "type": "text_short",
+            "title": "3. กรณีมอบหมายผู้แทน โปรดระบุชื่อ-นามสกุล และตำแหน่งของผู้แทน",
+            "description": "กรอกเฉพาะกรณีมอบหมายผู้แทนเข้าร่วมงาน",
+            "required": false,
+            "placeholder": "เช่น นายสมชาย ใจดี (นักวิเคราะห์นโยบายและแผนปฏิบัติการ)",
+            "logicRules": [
+              {
+                "id": "rule_delegate_show",
+                "action": "show",
+                "conditionMatch": "all",
+                "conditions": [
+                  {
+                    "id": "cond_1",
+                    "triggerQuestionId": "q_rsvp_status",
+                    "operator": "contains",
+                    "triggerValue": "มอบหมายผู้แทน"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q_dietary_needs",
+            "type": "multiple_choice",
+            "title": "4. อาหารและข้อจำกัดพิเศษ (สำหรับจัดเตรียมอาหารกลางวัน)",
+            "description": "เลือกได้มากกว่า 1 รายการ",
+            "required": false,
+            "options": [
+              {
+                "id": "diet_normal",
+                "text": "อาหารทั่วไป (ไม่มีข้อจำกัด)"
+              },
+              {
+                "id": "diet_halal",
+                "text": "อาหารฮาลาล (Halal Food)"
+              },
+              {
+                "id": "diet_veg",
+                "text": "อาหารมังสวิรัติ / เจ"
+              },
+              {
+                "id": "diet_seafood_allergy",
+                "text": "แพ้อาหารทะเล"
+              }
+            ],
+            "allowOther": true,
+            "logicRules": [
+              {
+                "id": "rule_diet_show",
+                "action": "show",
+                "conditionMatch": "any",
+                "conditions": [
+                  {
+                    "id": "cond_yes",
+                    "triggerQuestionId": "q_rsvp_status",
+                    "operator": "contains",
+                    "triggerValue": "ด้วยตนเอง"
+                  },
+                  {
+                    "id": "cond_rep",
+                    "triggerQuestionId": "q_rsvp_status",
+                    "operator": "contains",
+                    "triggerValue": "ผู้แทน"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q_rsvp_sig",
+            "type": "signature",
+            "title": "5. ลายมือชื่อดิจิทัลผู้ตอบรับ",
+            "description": "ลงลายมือชื่อดิจิทัลเพื่อยืนยันแบบตอบรับ",
+            "required": true
+          }
+        ],
+        "id": "survey_official_5",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "createdAt": "2026-09-17T05:25:06.370Z",
+        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "viewCount": 102,
+        "responseCount": 0
+      },
+      {
+        "title": "แบบตอบรับการรับทราบประกาศ / คำสั่งปฏิบัติราชการ ปภ. จังหวัดระยอง",
+        "description": "แบบฟอร์มตอบรับการรับทราบคำสั่ง ประกาศ หรือหนังสือสั่งการฉุกเฉิน ปภ. เพื่อเป็นหลักฐานตามระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)",
+        "category": "rsvp_acknowledgment",
+        "categoryLabel": "แบบตอบรับ & ยืนยันการรับทราบ",
+        "department": "กลุ่มงานยุทธศาสตร์และการจัดการ",
+        "settings": {
+          "status": "published",
+          "themeColor": "#ea580c",
+          "themeConfig": {
+            "presetId": "disaster_alert",
+            "primaryColor": "#ea580c",
+            "accentColor": "#f97316",
+            "bgColor": "#fff7ed",
+            "cardBgColor": "#ffffff",
+            "textColor": "#1c1917",
+            "fontFamily": "prompt",
+            "borderRadius": "2xl",
+            "headerStyle": "gradient",
+            "headerGradientFrom": "#c2410c",
+            "headerGradientTo": "#ea580c",
+            "headerPattern": "waves",
+            "cardShadow": "lg",
+            "buttonStyle": "gradient"
+          },
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": false,
+          "requireLogin": false,
+          "limitOneResponsePerDevice": true,
+          "thankYouTitle": "บันทึกการตอบรับทราบคำสั่งเรียบร้อยแล้ว",
+          "thankYouMessage": "ระบบได้ลงบันทึกเวลาและหลักฐานการรับทราบคำสั่งของท่านเข้าสู่ฐานข้อมูลระบบสารบรรณอิเล็กทรอนิกส์ (EDMS) เรียบร้อยแล้ว",
+          "showSummaryToRespondents": false,
+          "isRsvpForm": true,
+          "rsvpEventTitle": "คำสั่งเตรียมความพร้อมรับมือสถานการณ์อุทกภัยฉุกเฉินระยอง ที่ รย 0021/ว 1042",
+          "rsvpEventDate": "มีผลตั้งแต่วันที่ 20 กันยายน 2026 เป็นต้นไป",
+          "rsvpEventLocation": "พื้นที่เสี่ยงภัยอุทกภัย 8 อำเภอ จังหวัดระยอง",
+          "showRsvpReceipt": true
+        },
+        "questions": [
+          {
+            "id": "q_ack_officer",
+            "type": "contact_info",
+            "title": "1. ข้อมูลเจ้าหน้าที่ / ผู้บังคับบัญชาที่รับทราบคำสั่ง",
+            "description": "ระบุชื่อ-นามสกุล ตำแหน่ง และองค์กรปกครองส่วนท้องถิ่น/สังกัด",
+            "required": true
+          },
+          {
+            "id": "q_ack_check",
+            "type": "single_choice",
+            "title": "2. การรับทราบและถือปฏิบัติตามคำสั่ง",
+            "description": "ข้าพเจ้าได้อ่านและเข้าใจข้อความในประกาศ/คำสั่งโดยครบถ้วนแล้ว",
+            "required": true,
+            "options": [
+              {
+                "id": "ack_yes",
+                "text": "รับทราบ และพร้อมปฏิบัติตามข้อสั่งการโดยเคร่งครัด"
+              },
+              {
+                "id": "ack_req_more",
+                "text": "รับทราบ แต่อยู่ระหว่างขอรับการสนับสนุนทรัพยากรเพิ่มเติม"
+              }
+            ]
+          },
+          {
+            "id": "q_ack_attachment",
+            "type": "file_upload",
+            "title": "3. แนบคำสั่งจัดตั้งศูนย์ปฏิบัติการท้องถิ่น / บันทึกรายงานการประชุม (ถ้ามี)",
+            "description": "รองรับไฟล์ PDF หรือ รูปภาพประกอบหลักฐาน",
+            "required": false
+          },
+          {
+            "id": "q_ack_signature",
+            "type": "signature",
+            "title": "4. ลายมือชื่อดิจิทัลรับทราบคำสั่ง",
+            "description": "วาดลายมือชื่อดิจิทัลเพื่อยืนยันการรับทราบตามกฎหมายสารบรรณอิเล็กทรอนิกส์",
+            "required": true
+          }
+        ],
+        "id": "survey_official_6",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "createdAt": "2026-09-16T05:25:06.370Z",
+        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "viewCount": 117,
+        "responseCount": 0
+      },
+      {
+        "title": "แบบทดสอบวัดความรู้และประเมินสมรรถนะการบัญชาการเหตุการณ์และกู้ภัย (SurveyKing Assessment Mode)",
+        "description": "แบบทดสอบประเมินความรู้บุคลากร ปภ. และ อปพร. ประจำปี ตามระบบ ICS (Incident Command System) พร้อมระบบจับเวลา คำนวณคะแนนอัตโนมัติ และเกียรติบัตรอิเล็กทรอนิกส์",
+        "category": "assessment",
+        "categoryLabel": "แบบทดสอบวัดผลสัมฤทธิ์",
+        "department": "ฝ่ายป้องกันและปฏิบัติการ",
+        "settings": {
+          "status": "published",
+          "themeColor": "#7c3aed",
+          "themeConfig": {
+            "presetId": "royal_purple",
+            "primaryColor": "#7c3aed",
+            "accentColor": "#9333ea",
+            "headerStyle": "gradient",
+            "headerGradientFrom": "#581c87",
+            "headerGradientTo": "#7c3aed",
+            "cardShadow": "lg",
+            "borderRadius": "lg",
+            "fontFamily": "prompt",
+            "buttonStyle": "gradient"
+          },
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": false,
+          "requireLogin": false,
+          "limitOneResponsePerDevice": false,
+          "thankYouTitle": "การทดสอบเสร็จสมบูรณ์",
+          "thankYouMessage": "ระบบได้ประมวลผลคะแนนและออกใบรับรองผลการประเมินให้แก่ท่านแล้ว",
+          "showSummaryToRespondents": true,
+          "isExamMode": true,
+          "passingScore": 75,
+          "timeLimitMinutes": 15,
+          "showScoreAfterSubmit": true,
+          "showCorrectAnswers": true,
+          "certificateOnPass": true,
+          "enablePaging": true,
+          "questionsPerPage": 2
+        },
+        "questions": [
+          {
+            "id": "q_exam_info",
+            "type": "contact_info",
+            "title": "ข้อมูลผู้เข้ารับการประเมิน",
+            "description": "กรุณาระบุข้อมูลเพื่อใช้ในการพิมพ์ใบรับรองและบันทึกแฟ้มประวัติการอบรม",
+            "required": true
+          },
+          {
+            "id": "q_exam_ics1",
+            "type": "single_choice",
+            "title": "1. ตามระบบบัญชาการเหตุการณ์ (ICS) ใครคือผู้มีอำนาจสั่งการสูงสุด ณ จุดเกิดเหตุสาธารณภัย?",
+            "description": "เลือกคำตอบที่ถูกต้องที่สุดเพียงข้อเดียว (10 คะแนน)",
+            "required": true,
+            "points": 10,
+            "correctOptionId": "opt_ic",
+            "explanation": "Incident Commander (ผู้บัญชาการเหตุการณ์) คือผู้มีอำนาจสูงสุดในการกำหนดกลยุทธ์และการจัดสรรทรัพยากร ณ ที่เกิดเหตุ",
+            "options": [
+              {
+                "id": "opt_a",
+                "text": "หัวหน้าชุดดับเพลิงแนวหน้า"
+              },
+              {
+                "id": "opt_ic",
+                "text": "ผู้บัญชาการเหตุการณ์ (Incident Commander: IC)"
+              },
+              {
+                "id": "opt_c",
+                "text": "เจ้าหน้าที่ความปลอดภัย (Safety Officer)"
+              },
+              {
+                "id": "opt_d",
+                "text": "นายแพทย์เวรประจำจุดคัดแยก"
+              }
+            ]
+          },
+          {
+            "id": "q_exam_evac2",
+            "type": "single_choice",
+            "title": "2. เมื่อระดับเตือนภัยสาธารณภัยเข้าสู่ \"ระดับ 3 (สีส้ม)\" เจ้าหน้าที่จะต้องดำเนินการอย่างไรเป็นอันดับแรก?",
+            "description": "เลือกคำตอบที่ถูกต้องที่สุด (10 คะแนน)",
+            "required": true,
+            "points": 10,
+            "correctOptionId": "opt_evac_prep",
+            "explanation": "สัญญาณเตือนภัยระดับ 3 หมายถึงเตรียมความพร้อมอพยพกลุ่มเปราะบาง (ผู้ป่วยติดเตียง ผู้สูงอายุ และเด็ก) ไปยังศูนย์พักพิงชั่วคราว",
+            "options": [
+              {
+                "id": "opt_evac_prep",
+                "text": "แจ้งเตือนประชาชนกลุ่มเปราะบางเตรียมพร้อมอพยพทันที และเปิดศูนย์พักพิงชั่วคราว"
+              },
+              {
+                "id": "opt_wait",
+                "text": "รอติดตามสภาพอากาศโดยยังไม่ต้องแจ้งประชาชน"
+              },
+              {
+                "id": "opt_road_block",
+                "text": "ปิดเส้นทางจราจรทุกสายโดยไม่ตรวจสอบผลกระทบ"
+              },
+              {
+                "id": "opt_donate",
+                "text": "เปิดรับบริจาคเงินจากบุคคลภายนอก"
+              }
+            ]
+          },
+          {
+            "id": "q_exam_hazmat3",
+            "type": "single_choice",
+            "title": "3. กรณีเกิดเหตุสารเคมีและวัตถุอันตรายรั่วไหล (HAZMAT) ทิศทางใดที่ควรใช้ในการตั้งศูนย์บัญชาการ?",
+            "description": "เลือกคำตอบที่ถูกต้องที่สุด (10 คะแนน)",
+            "required": true,
+            "points": 10,
+            "correctOptionId": "opt_upwind",
+            "explanation": "การตั้งศูนย์บัญชาการเหตุสารเคมีต้องอยู่ \"เหนือลม (Upwind)\" และอยู่ในพื้นที่สูงกว่าจุดเกิดเหตุเสมอ เพื่อความปลอดภัยของกำลังพล",
+            "options": [
+              {
+                "id": "opt_downwind",
+                "text": "ใต้ลม (Downwind) เพื่อให้ได้กลิ่นและประเมินความรุนแรง"
+              },
+              {
+                "id": "opt_upwind",
+                "text": "เหนือลม (Upwind) และอยู่ในที่ดอน/พื้นที่สูงกว่าจุดรั่วไหล"
+              },
+              {
+                "id": "opt_anywhere",
+                "text": "จุดใดก็ได้ที่ติดถนนใหญ่"
+              },
+              {
+                "id": "opt_center",
+                "text": "บริเวณใจกลางจุดที่สารเคมีกระจายตัว"
+              }
+            ]
+          },
+          {
+            "id": "q_exam_triage4",
+            "type": "single_choice",
+            "title": "4. ในการคัดแยกผู้บาดเจ็บหมู่ (Triage) แถบสีแดง (Red Tag) หมายถึงกลุ่มผู้ป่วยประเภทใด?",
+            "description": "เลือกคำตอบที่ถูกต้องที่สุด (10 คะแนน)",
+            "required": true,
+            "points": 10,
+            "correctOptionId": "opt_red_triage",
+            "explanation": "สีแดง (Immediate) คือผู้ป่วยวิกฤตที่ต้องได้รับการรักษาและนำส่งโรงพยาบาลทันทีเพื่อรักษาชีวิต",
+            "options": [
+              {
+                "id": "opt_green",
+                "text": "ผู้บาดเจ็บเล็กน้อย เดินได้ (Walking Wounded)"
+              },
+              {
+                "id": "opt_red_triage",
+                "text": "ผู้บาดเจ็บขั้นวิกฤต คุกคามต่อชีวิต ต้องช่วยเหลือทันที (Immediate)"
+              },
+              {
+                "id": "opt_yellow",
+                "text": "ผู้บาดเจ็บปานกลาง รอการรักษาได้ไม่เกิน 2 ชั่วโมง (Delayed)"
+              },
+              {
+                "id": "opt_black",
+                "text": "ผู้เสียชีวิต หรือหมดทางรอดชีวิต (Expectant/Deceased)"
+              }
+            ]
+          }
+        ],
+        "id": "survey_official_7",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "createdAt": "2026-09-15T05:25:06.370Z",
+        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "viewCount": 132,
+        "responseCount": 1
+      },
+      {
+        "title": "แบบสำรวจ Net Promoter Score (NPS) และจัดลำดับความต้องการด้านสาธารณภัย (SurveyKing Enterprise)",
+        "description": "แบบสำรวจระดับ Enterprise ผสานฟังก์ชัน NPS วัดความภักดีและความเชื่อมั่น พร้อมระบบจัดลำดับความสำคัญ (Ranking) และตัวเลือกลำดับขั้นตามอำเภอ-ตำบลในจังหวัดระยอง (Cascading Dropdown)",
+        "category": "satisfaction",
+        "categoryLabel": "การสำรวจระดับสูง (NPS & Ranking)",
+        "department": "ฝ่ายยุทธศาสตร์และการจัดการ",
+        "settings": {
+          "status": "published",
+          "themeColor": "#059669",
+          "themeConfig": {
+            "presetId": "emerald_eco",
+            "primaryColor": "#059669",
+            "accentColor": "#10b981",
+            "headerStyle": "gradient",
+            "headerGradientFrom": "#065f46",
+            "headerGradientTo": "#059669",
+            "cardShadow": "lg",
+            "borderRadius": "lg",
+            "fontFamily": "sarabun",
+            "buttonStyle": "filled"
+          },
+          "headerLogoType": "rayong",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": true,
+          "requireLogin": false,
+          "limitOneResponsePerDevice": false,
+          "thankYouTitle": "ขอบพระคุณสำหรับข้อมูลอันทรงคุณค่า",
+          "thankYouMessage": "ข้อมูลของท่านจะถูกนำไปใช้วางแผนยุทธศาสตร์สาธารณภัยจังหวัดระยองปี 2569-2573",
+          "showSummaryToRespondents": true,
+          "enablePaging": false
+        },
+        "questions": [
+          {
+            "id": "q_geo_cascading",
+            "type": "cascading_dropdown",
+            "title": "1. พื้นที่อยู่อาศัยหรือที่ตั้งสถานประกอบการของท่านในจังหวัดระยอง",
+            "description": "เลือกอำเภอและตำบลในจังหวัดระยองแบบ 2 ลำดับขั้น",
+            "required": true,
+            "cascadingData": {
+              "อำเภอเมืองระยอง": [
+                "ตำบลท่าประดู่",
+                "ตำบลเนินพระ",
+                "ตำบลมาบตาพุด",
+                "ตำบลเพ",
+                "ตำบลเชิงเนิน",
+                "ตำบลปากน้ำ",
+                "ตำบลทับมา"
+              ],
+              "อำเภอแกลง": [
+                "ตำบลทางเกวียน",
+                "ตำบลวังหว้า",
+                "ตำบลชากพง",
+                "ตำบลกร่ำ",
+                "ตำบลกองดิน",
+                "ตำบลบ้านนา"
+              ],
+              "อำเภอบ้านฉาง": [
+                "ตำบลบ้านฉาง",
+                "ตำบลสำนักท้อน",
+                "ตำบลพลา"
+              ],
+              "อำเภอปลวกแดง": [
+                "ตำบลปลวกแดง",
+                "ตำบลตาสิทธิ์",
+                "ตำบลละหาร",
+                "ตำบลมาบยางพร",
+                "ตำบลแม่น้ำคู้"
+              ],
+              "อำเภอบ้านค่าย": [
+                "ตำบลบ้านค่าย",
+                "ตำบลหนองละลอก",
+                "ตำบลตาขัน",
+                "ตำบลบางบุตร"
+              ],
+              "อำเภอนิคมพัฒนา": [
+                "ตำบลนิคมพัฒนา",
+                "ตำบลพนานิคม",
+                "ตำบลมะขามคู่"
+              ],
+              "อำเภอวังจันทร์": [
+                "ตำบลวังจันทร์",
+                "ตำบลชุมแสง",
+                "ตำบลป่ายุบใน"
+              ],
+              "อำเภอเขาชะเมา": [
+                "ตำบลน้ำเป็น",
+                "ตำบลห้วยทับมอญ",
+                "ตำบลชำฆ้อ",
+                "ตำบลเขาน้อย"
+              ]
+            }
+          },
+          {
+            "id": "q_rayong_nps",
+            "type": "nps",
+            "title": "2. ท่านมีความมั่นใจและพร้อมจะแนะนำระบบเตือนภัยพิบัติของ ปภ. จังหวัดระยอง แก่เพื่อนและคนในครอบครัวเพียงใด?",
+            "description": "ระดับคะแนน Net Promoter Score (NPS) 0 ถึง 10",
+            "required": true,
+            "npsMinLabel": "ไม่แนะนำแน่นอน (0)",
+            "npsMaxLabel": "แนะนำอย่างยิ่ง (10)"
+          },
+          {
+            "id": "q_disaster_ranking",
+            "type": "ranking",
+            "title": "3. กรุณาจัดลำดับความสำคัญของมาตรการป้องกันสาธารณภัยที่ต้องการให้ ปภ. ระยอง ดำเนินการเร่งด่วนที่สุด",
+            "description": "คลิกหรือกดปุ่มขึ้น-ลงเพื่อจัดลำดับจากความสำคัญมากที่สุด (อันดับ 1) ไปยังน้อยที่สุด",
+            "required": true,
+            "rankingItems": [
+              {
+                "id": "rk_flood",
+                "text": "1. การขุดลอกคูคลองและติดตั้งเครื่องสูบน้ำอัตโนมัติป้องกันน้ำท่วมขัง"
+              },
+              {
+                "id": "rk_hazmat",
+                "text": "2. ระบบตรวจจับและเตือนภัยสารเคมีรั่วไหลในเขตอุตสาหกรรมมาบตาพุด"
+              },
+              {
+                "id": "rk_fire",
+                "text": "3. การฝึกซ้อมอพยพหนีไฟและระงับอัคคีภัยในชุมชนเมือง"
+              },
+              {
+                "id": "rk_app",
+                "text": "4. แอพพลิเคชันแจ้งเตือนภัยแบบเรียลไทม์ผ่านสมาร์ทโฟน"
+              },
+              {
+                "id": "rk_equipment",
+                "text": "5. เพิ่มเรือกู้ภัยและอุปกรณ์ช่วยชีวิตประจำตำบลเสี่ยงภัย"
+              }
+            ]
+          },
+          {
+            "id": "q_nps_open_text",
+            "type": "text_long",
+            "title": "4. สิ่งที่สำนักงาน ปภ. จังหวัดระยอง สามารถทำได้ดียิ่งขึ้น เพื่อเพิ่มความปลอดภัยในชีวิตและทรัพย์สินของท่าน",
+            "description": "ความคิดเห็นและข้อเสนอแนะเชิงสร้างสรรค์",
+            "required": false,
+            "placeholder": "ระบุข้อเสนอแนะของท่าน..."
+          }
+        ],
+        "id": "survey_official_8",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "createdAt": "2026-09-14T05:25:06.370Z",
+        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "viewCount": 147,
+        "responseCount": 0
+      },
+      {
+        "id": "survey_official_logic_demo",
+        "title": "แบบสำรวจสาธิตระบบตรรกะเงื่อนไขครบวงจร (SurveyKing Logic Engine)",
+        "description": "ตัวอย่างการใช้งานระบบตรรกะครบทุกประเภทจาก SurveyKing ได้แก่ แสดง/ซ่อน (Show/Hide), บังคับตอบ (Require), กระโดดข้ามข้อ (Jump To), จบก่อนกำหนด (Finish), ตรวจสอบเงื่อนไข (Validate), คำนวณอัตโนมัติ (Calculate), แทรกคำตอบ ({{q_id}}) และ Redirect หลังส่ง",
+        "category": "general",
+        "categoryLabel": "สาธิตระบบตรรกะ",
+        "department": "ฝ่ายบริหารทั่วไป",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "status": "published",
+        "viewCount": 0,
+        "responseCount": 0,
+        "createdAt": "2026-12-22T09:00:00.000Z",
+        "updatedAt": "2026-12-22T09:00:00.000Z",
+        "settings": {
+          "status": "published",
+          "themeColor": "#2563eb",
+          "allowAnonymous": true,
+          "requireLogin": false,
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "thankYouTitle": "ขอบคุณคุณ {{q_logic_name}} ที่ร่วมทดสอบระบบตรรกะ",
+          "thankYouMessage": "ประเภทคำขอของคุณ: {{q_logic_type}} · คะแนนรวมงบประมาณ: {{q_logic_sum}} บาท",
+          "redirectUrl": "",
+          "redirectRules": [
+            {
+              "id": "rr_urgent_redirect",
+              "enabled": true,
+              "conditionMatch": "all",
+              "conditions": [
+                {
+                  "id": "rc_1",
+                  "triggerQuestionId": "q_logic_type",
+                  "operator": "equals",
+                  "triggerValue": "ต้องการความช่วยเหลือเร่งด่วน"
+                }
+              ],
+              "targetUrl": "/core?from=urgent-survey"
+            }
+          ]
+        },
+        "questions": [
+          {
+            "id": "q_logic_name",
+            "type": "text_short",
+            "title": "1. ชื่อ-นามสกุลผู้ตอบ (ใช้แทรกคำตอบอัตโนมัติ)",
+            "description": "คำตอบข้อนี้จะถูกนำไปแสดงในหัวข้อคำถามถัดไปและหน้าขอบคุณ",
+            "required": true,
+            "placeholder": "เช่น สมชาย ใจดี"
+          },
+          {
+            "id": "q_logic_type",
+            "type": "single_choice",
+            "title": "2. คุณ {{q_logic_name}} ต้องการดำเนินการเรื่องใด?",
+            "description": "เลือกตัวเลือกเพื่อทดสอบตรรกะแสดง/ซ่อน, กระโดดข้ามข้อ และจบแบบสำรวจก่อนกำหนด",
+            "required": true,
+            "options": [
+              "ประเมินความพึงพอใจทั่วไป",
+              "ต้องการความช่วยเหลือเร่งด่วน",
+              "ยกเลิก / ไม่ประสงค์ตอบต่อ"
+            ],
+            "logicRules": [
+              {
+                "id": "rule_finish_cancel",
+                "enabled": true,
+                "action": "finish",
+                "conditionMatch": "all",
+                "conditions": [
+                  {
+                    "id": "c_cancel",
+                    "triggerQuestionId": "q_logic_type",
+                    "operator": "equals",
+                    "triggerValue": "ยกเลิก / ไม่ประสงค์ตอบต่อ"
+                  }
+                ],
+                "finishMessage": "รับทราบการยกเลิก ขอบคุณคุณ {{q_logic_name}} ที่เข้าใช้งานระบบ (จบแบบสำรวจก่อนกำหนด)"
+              },
+              {
+                "id": "rule_jump_urgent",
+                "enabled": true,
+                "action": "jump_to",
+                "conditionMatch": "all",
+                "targetQuestionId": "q_logic_urgent_detail",
+                "conditions": [
+                  {
+                    "id": "c_urg",
+                    "triggerQuestionId": "q_logic_type",
+                    "operator": "equals",
+                    "triggerValue": "ต้องการความช่วยเหลือเร่งด่วน"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "q_logic_rating",
+            "type": "rating",
+            "title": "3. ระดับความพึงพอใจต่อการให้บริการ (1-5)",
+            "description": "หากเลือก 1-2 คะแนน ข้อเสนอแนะข้อถัดไปจะถูกบังคับให้ตอบโดยอัตโนมัติ",
+            "required": true,
+            "maxScore": 5
+          },
+          {
+            "id": "q_logic_reason",
+            "type": "text_long",
+            "title": "4. เหตุผลที่ให้คะแนนน้อย / ข้อเสนอแนะเพิ่มเติม",
+            "description": "แสดงและบังคับตอบเฉพาะเมื่อให้คะแนน ≤ 2",
+            "required": false,
+            "visibleRule": "AND({q_logic_rating} > 0, {q_logic_rating} <= 2)",
+            "requiredRule": "{q_logic_rating} <= 2"
+          },
+          {
+            "id": "q_logic_qty",
+            "type": "number",
+            "title": "5. จำนวนหน่วยที่ขอสนับสนุน (ตัวอย่างสูตรคำนวณ)",
+            "description": "กรอกตัวเลขจำนวนเต็ม (ไม่เกิน 100 หน่วย)",
+            "required": false,
+            "minScore": 0,
+            "maxScore": 100,
+            "validateRule": "IF({q_logic_qty} > 100, \"จำนวนต้องไม่เกิน 100 หน่วย\", \"\")"
+          },
+          {
+            "id": "q_logic_unit_price",
+            "type": "number",
+            "title": "6. งบประมาณต่อหน่วย (บาท)",
+            "description": "กรอกราคาต่อหน่วยเพื่อคำนวณงบประมาณรวมอัตโนมัติ",
+            "required": false,
+            "minScore": 0
+          },
+          {
+            "id": "q_logic_sum",
+            "type": "number",
+            "title": "7. งบประมาณรวมที่คำนวณอัตโนมัติ (บาท)",
+            "description": "คำนวณด้วยสูตร ROUND({q_logic_qty} * {q_logic_unit_price}, 2)",
+            "required": false,
+            "calculate": "IF(AND({q_logic_qty} > 0, {q_logic_unit_price} > 0), ROUND({q_logic_qty} * {q_logic_unit_price}, 2), 0)"
+          },
+          {
+            "id": "q_logic_urgent_detail",
+            "type": "text_long",
+            "title": "8. รายละเอียดความช่วยเหลือเร่งด่วนสำหรับคุณ {{q_logic_name}}",
+            "description": "แสดงเฉพาะเมื่อเลือก ต้องการความช่วยเหลือเร่งด่วน (กระโดดข้ามข้อ 3–7 อัตโนมัติ)",
+            "required": false,
+            "logicRules": [
+              {
+                "id": "rule_show_urgent",
+                "enabled": true,
+                "action": "show",
+                "conditionMatch": "all",
+                "conditions": [
+                  {
+                    "id": "c_show_urg",
+                    "triggerQuestionId": "q_logic_type",
+                    "operator": "equals",
+                    "triggerValue": "ต้องการความช่วยเหลือเร่งด่วน"
+                  }
+                ]
+              },
+              {
+                "id": "rule_req_urgent",
+                "enabled": true,
+                "action": "require",
+                "conditionMatch": "all",
+                "conditions": [
+                  {
+                    "id": "c_req_urg",
+                    "triggerQuestionId": "q_logic_type",
+                    "operator": "equals",
+                    "triggerValue": "ต้องการความช่วยเหลือเร่งด่วน"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "survey_responses": [
+      {
+        "respondentName": "นายสมศักดิ์ รักษาการณ์",
+        "respondentDepartment": "ฝ่ายปฏิบัติการกู้ภัย",
+        "respondentPosition": "เจ้าพนักงานป้องกันและบรรเทาสาธารณภัยชำนาญงาน",
+        "answers": {
+          "q_exam_info": {
+            "name": "นายสมศักดิ์ รักษาการณ์",
+            "dept": "ฝ่ายปฏิบัติการกู้ภัย",
+            "position": "เจ้าพนักงานป้องกันและบรรเทาสาธารณภัยชำนาญงาน"
+          },
+          "q_exam_ics1": "ผู้บัญชาการเหตุการณ์ (Incident Commander: IC)",
+          "q_exam_evac2": "แจ้งเตือนประชาชนกลุ่มเปราะบางเตรียมพร้อมอพยพทันที และเปิดศูนย์พักพิงชั่วคราว",
+          "q_exam_hazmat3": "เหนือลม (Upwind) และอยู่ในที่ดอน/พื้นที่สูงกว่าจุดรั่วไหล",
+          "q_exam_triage4": "ผู้บาดเจ็บขั้นวิกฤต คุกคามต่อชีวิต ต้องช่วยเหลือทันที (Immediate)"
+        },
+        "score": 40,
+        "maxScore": 40,
+        "isPassed": true,
+        "timeSpentSeconds": 145,
+        "id": "resp_1790054717389_muap5",
+        "submittedAt": "2026-09-22T05:25:17.389Z",
+        "surveyId": "survey_official_7",
+        "survey_id": "survey_official_7"
+      },
+      {
+        "id": "resp_demo_1",
+        "surveyId": "survey_official_1",
+        "survey_id": "survey_official_1",
+        "surveyTitle": "แบบประเมินความพึงพอใจการให้บริการประชาชน (ก.พ.ร.)",
+        "respondentName": "นายสมชาย วัฒนกุล",
+        "respondentDepartment": "ประชาชนทั่วไป (อำเภอเมืองระยอง)",
+        "respondentPosition": "ผู้ประกอบการชุมชน",
+        "respondentPhone": "081-234-5678",
+        "respondentEmail": "somchai@email.com",
+        "submittedAt": "2026-09-22T00:25:06.370Z",
+        "timeSpentSeconds": 94,
+        "answers": {
+          "q_service_type": "งานขอรับความช่วยเหลือสงเคราะห์ผู้ประสบภัยพิบัติ",
+          "q_matrix_satisfaction": {
+            "row_step": 5,
+            "row_staff": 5,
+            "row_info": 4,
+            "row_place": 5,
+            "row_overall": 5
+          },
+          "q_nps_score": 10,
+          "q_suggestions": "เจ้าหน้าที่ ปภ. ระยอง บริการด้วยความรวดเร็วและให้ข้อมูลชัดเจนมาก ขอชื่นชมครับ"
+        }
+      },
+      {
+        "id": "resp_demo_2",
+        "surveyId": "survey_official_1",
+        "survey_id": "survey_official_1",
+        "surveyTitle": "แบบประเมินความพึงพอใจการให้บริการประชาชน (ก.พ.ร.)",
+        "respondentName": "นางสาวกานดา ศรีสวัสดิ์",
+        "respondentDepartment": "เทศบาลตำบลทับมา",
+        "respondentPosition": "เจ้าหน้าที่งานป้องกันฯ",
+        "respondentPhone": "089-876-5432",
+        "respondentEmail": "kanda@thapma.go.th",
+        "submittedAt": "2026-09-21T05:25:06.370Z",
+        "timeSpentSeconds": 120,
+        "answers": {
+          "q_service_type": "งานฝึกอบรม/ซ้อมแผนป้องกันและระงับอัคคีภัย",
+          "q_matrix_satisfaction": {
+            "row_step": 4,
+            "row_staff": 5,
+            "row_info": 4,
+            "row_place": 4,
+            "row_overall": 4
+          },
+          "q_nps_score": 9,
+          "q_suggestions": "วิทยากรบรรยายได้เข้าใจง่ายและฝึกปฏิบัติจริงได้ดีมาก อยากให้จัดอบรมเพิ่มเติมเรื่องกู้ภัยทางน้ำ"
+        }
+      },
+      {
+        "id": "resp_demo_3",
+        "surveyId": "survey_official_1",
+        "survey_id": "survey_official_1",
+        "surveyTitle": "แบบประเมินความพึงพอใจการให้บริการประชาชน (ก.พ.ร.)",
+        "respondentName": "นายประสิทธิ์ ชาญชัย",
+        "respondentDepartment": "อบต. ตาขัน",
+        "respondentPosition": "ผู้นำชุมชน / อปพร.",
+        "respondentPhone": "086-555-1234",
+        "respondentEmail": "prasit@gmail.com",
+        "submittedAt": "2026-09-20T05:25:06.370Z",
+        "timeSpentSeconds": 82,
+        "answers": {
+          "q_service_type": "งานขอใช้เครื่องจักรกลสาธารณภัย / ยานพาหนะกู้ภัย",
+          "q_matrix_satisfaction": {
+            "row_step": 4,
+            "row_staff": 4,
+            "row_info": 3,
+            "row_place": 4,
+            "row_overall": 4
+          },
+          "q_nps_score": 8,
+          "q_suggestions": "ขั้นตอนการขออนุมัติเครื่องจักรกลอยากให้ทำผ่านออนไลน์ได้ 100% เพื่อความสะดวกรวดเร็ว"
+        }
+      }
+    ],
+    "survey_question_bank": []
+  }
+}

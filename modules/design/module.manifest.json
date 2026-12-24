@@ -1,0 +1,163 @@
+{
+  "id": "design",
+  "name": "ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์",
+  "shortName": "Graphic Studio",
+  "version": "1.0.0",
+  "description": "สตูดิโอออกแบบกราฟิกและสร้างสื่อประชาสัมพันธ์ออนไลน์ (Canva-style) รองรับ Multi-page, Layer Manager, Typography ไทย/อังกฤษ, Image Editor, Template Library, Version History, Export PNG/JPG/WEBP/SVG/PDF และ AI Design Assistant",
+  "author": "EDMS Core",
+  "icon": "bi-palette2",
+  "category": "ดิจิทัลและเอกสาร",
+  "entryUrl": "/design",
+  "mobileEntryUrl": "/m_design",
+  "apiPrefix": "/api/design",
+  "uiEntry": "public/index.html",
+  "backendEntry": "index.mjs",
+  "requiresAuth": true,
+  "quickLinks": [
+    {
+      "label": "งานของฉัน",
+      "path": "/design?tab=my_designs",
+      "icon": "bi-folder2-open"
+    },
+    {
+      "label": "แชร์กับฉัน",
+      "path": "/design?tab=shared_with_me",
+      "icon": "bi-people"
+    },
+    {
+      "label": "คลังเทมเพลต",
+      "path": "/design?tab=templates",
+      "icon": "bi-layout-text-window-reverse"
+    },
+    {
+      "label": "สร้างงานออกแบบใหม่",
+      "path": "/design?action=new",
+      "icon": "bi-plus-square"
+    }
+  ],
+  "permissions": [
+    {
+      "key": "page_design_studio",
+      "type": "page",
+      "moduleId": "design",
+      "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+      "categoryIcon": "bi-palette2",
+      "label": "เข้าใช้งาน Graphic Design Studio",
+      "description": "เปิดใช้งานแดชบอร์ด คลังเทมเพลต และสตูดิโอออกแบบกราฟิก",
+      "routes": ["/design", "/m_design"],
+      "scope": "/design, /m_design, GET /api/design/*",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "design_create",
+      "type": "feature",
+      "moduleId": "design",
+      "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+      "categoryIcon": "bi-palette2",
+      "label": "สร้างงานออกแบบและอัปโหลดสื่อ",
+      "description": "สร้างโปรเจกต์ใหม่ ทำสำเนา สร้างโฟลเดอร์ และอัปโหลดรูปภาพเข้าคลังสื่อ",
+      "parentPageKeys": ["page_design_studio"],
+      "scope": "POST /api/design/projects, /assets, /folders",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "design_edit",
+      "type": "feature",
+      "moduleId": "design",
+      "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+      "categoryIcon": "bi-palette2",
+      "label": "แก้ไขงานออกแบบและกู้คืนเวอร์ชัน",
+      "description": "บันทึกการแก้ไข ย้ายโฟลเดอร์ และย้อนกลับเวอร์ชันก่อนหน้า",
+      "parentPageKeys": ["page_design_studio"],
+      "scope": "PUT /api/design/projects/:id, POST /versions",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "design_delete",
+      "type": "feature",
+      "moduleId": "design",
+      "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+      "categoryIcon": "bi-palette2",
+      "label": "ลบงานออกแบบและสื่อที่อัปโหลด",
+      "description": "ย้ายลงถังขยะ ลบถาวร และลบไฟล์ออกจากคลังอัปโหลด",
+      "parentPageKeys": ["page_design_studio"],
+      "scope": "DELETE /api/design/projects/:id, /assets/:id",
+      "riskLevel": "elevated",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": false
+      }
+    },
+    {
+      "key": "design_manage_templates",
+      "type": "feature",
+      "moduleId": "design",
+      "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+      "categoryIcon": "bi-palette2",
+      "label": "บันทึกและจัดการเทมเพลตกลาง",
+      "description": "บันทึกงานออกแบบเป็นเทมเพลตกลางและลบเทมเพลตที่สร้างขึ้น",
+      "parentPageKeys": ["page_design_studio"],
+      "scope": "POST/DELETE /api/design/templates",
+      "riskLevel": "elevated",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": false
+      }
+    },
+    {
+      "key": "design_ai_assist",
+      "type": "feature",
+      "moduleId": "design",
+      "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+      "categoryIcon": "bi-palette2",
+      "label": "ใช้งาน AI Design Assistant",
+      "description": "สร้างเลย์เอาต์ แนะนำชุดสี ข้อความ และปรับลำดับตัวอักษรด้วย AI",
+      "parentPageKeys": ["page_design_studio"],
+      "scope": "POST /api/design/ai/*",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    }
+  ],
+  "database": {
+    "engine": "unified_mysql_and_json",
+    "schemaFile": "database/schema.sql",
+    "migrationsSqlFile": "database/migrations.sql",
+    "seedSqlFile": "database/seed.sql",
+    "dropSqlFile": "database/drop.sql",
+    "storeDataFile": "database/data.json",
+    "storeTarget": "design",
+    "tables": [
+      "design_workspaces",
+      "design_folders",
+      "design_projects",
+      "design_document_permissions",
+      "design_document_invitations",
+      "design_document_comments",
+      "design_document_activity_logs",
+      "design_versions",
+      "design_templates",
+      "design_assets"
+    ]
+  }
+}

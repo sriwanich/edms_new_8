@@ -1,0 +1,16 @@
+{
+  "format": "edms-module-db",
+  "moduleId": "qr",
+  "version": "1.2.0",
+  "exportedAt": "2026-12-23T06:26:00.000Z",
+  "stats": {
+    "qr_codes": 0,
+    "qr_scan_logs": 0,
+    "qr_settings": 0
+  },
+  "data": {
+    "qr_codes": [],
+    "qr_scan_logs": [],
+    "qr_settings": []
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Electronic Document Management System (EDMS) — ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์",
+  "description": "ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS Core) สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง รองรับการติดตั้งโมดูลเสริมแบบ .zip",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

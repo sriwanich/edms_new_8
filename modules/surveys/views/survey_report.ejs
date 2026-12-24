@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานผลการสำรวจ: <%= survey ? survey.title : 'ไม่พบข้อมูล' %> — <%= (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand.shortSubtitle : 'สนง.ปภ.จังหวัดระยอง' %></title>
+<% if (!isWordDownload) { %>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<% } %>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: <%= isWordDownload ? '#ffffff' : '#eef2f6' %>;
+    color: #0f172a;
+    font-family: 'Sarabun', 'TH Sarabun New', 'Anuphan', sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .gov-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: #ffffff;
+    border-bottom: 1px solid #cbd5e1;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    padding: 0.7rem 1.25rem;
+  }
+  .gov-toolbar-inner {
+    max-width: 1140px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .gov-tb-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+  .gov-tb-brand img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .gov-tb-title {
+    font-family: 'Anuphan', 'Sarabun', sans-serif;
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 380px;
+  }
+  .gov-tb-sub {
+    font-family: 'Anuphan', 'Sarabun', sans-serif;
+    font-size: 0.76rem;
+    color: #64748b;
+  }
+  .gov-tb-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .gov-orient-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .gov-orient-btn {
+    border: 0;
+    background: transparent;
+    color: #475569;
+    font-family: 'Anuphan', 'Sarabun', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.34rem 0.65rem;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .gov-orient-btn.is-active {
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+  }
+  .gov-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.44rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: 'Anuphan', 'Sarabun', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .gov-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .gov-btn-primary {
+    background: #1e3a8a;
+    border-color: #1e3a8a;
+    color: #ffffff;
+  }
+  .gov-btn-primary:hover { background: #1e40af; border-color: #1e40af; color: #ffffff; }
+  .gov-btn-doc {
+    background: #0f766e;
+    border-color: #0f766e;
+    color: #ffffff;
+  }
+  .gov-btn-doc:hover { background: #115e59; color: #ffffff; }
+  .gov-resp-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 0.2rem 0.5rem;
+  }
+  .gov-resp-picker label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .gov-resp-select {
+    font-family: 'Anuphan', 'Sarabun', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #0f172a;
+    border: none;
+    background: transparent;
+    outline: none;
+    max-width: 280px;
+    cursor: pointer;
+  }
+  .gov-ans-value {
+    font-size: 0.94rem;
+    font-weight: 600;
+    color: #0f172a;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.55;
+  }
+  .gov-ans-empty {
+    font-size: 0.88rem;
+    color: #64748b;
+    font-style: italic;
+  }
+
+  .gov-stage {
+    padding: 1.5rem 1rem 3rem;
+  }
+  .gov-paper {
+    position: relative;
+    width: 100%;
+    max-width: 210mm;
+    min-height: 270mm;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    padding: 16mm 16mm 18mm;
+    overflow: hidden;
+  }
+  .gov-paper.is-landscape {
+    max-width: 297mm;
+    min-height: 195mm;
+  }
+  .gov-watermark {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-content: space-around;
+    justify-items: center;
+    opacity: 0.055;
+  }
+  .gov-watermark span {
+    transform: rotate(-24deg);
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+  .gov-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Official Thai Government Letterhead */
+  .gov-letterhead {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 10px;
+    border-bottom: 2.5px solid #0f172a;
+    margin-bottom: 3px;
+  }
+  .gov-letterhead-rule {
+    border-bottom: 1px solid #0f172a;
+    margin-bottom: 14px;
+  }
+  .gov-lh-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .gov-lh-logo {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .gov-lh-kicker {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    letter-spacing: 0.02em;
+    margin-bottom: 1px;
+  }
+  .gov-lh-doc-title {
+    margin: 0;
+    font-size: 1.38rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.25;
+  }
+  .gov-lh-agency {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #334155;
+    margin-top: 2px;
+  }
+  .gov-lh-right {
+    text-align: right;
+    font-size: 0.84rem;
+    color: #334155;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .gov-doc-badge {
+    display: inline-block;
+    border: 1px solid #0f172a;
+    padding: 2px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+  }
+
+  /* Summary Metadata Table */
+  .gov-meta-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    font-size: 0.94rem;
+  }
+  .gov-meta-table th,
+  .gov-meta-table td {
+    border: 1px solid #94a3b8;
+    padding: 6px 10px;
+    vertical-align: top;
+  }
+  .gov-meta-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    text-align: left;
+    width: 19%;
+    white-space: nowrap;
+  }
+  .gov-meta-table td {
+    width: 31%;
+    color: #0f172a;
+  }
+
+  /* KPI Strip (Clean Institutional Hairline Grid) */
+  .gov-kpi-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 18px;
+  }
+  .gov-kpi-table td {
+    border: 1px solid #94a3b8;
+    padding: 8px 10px;
+    text-align: center;
+    background: #f8fafc;
+  }
+  .gov-kpi-num {
+    font-family: 'JetBrains Mono', 'Sarabun', sans-serif;
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .gov-kpi-lbl {
+    font-size: 0.82rem;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  /* Section Headings */
+  .gov-sec-head {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #0f172a;
+    border-left: 4px solid var(--gov-accent, #1e3a8a);
+    padding: 3px 10px;
+    background: #f1f5f9;
+    margin: 18px 0 10px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  .gov-sec-divider {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: #1e3a8a;
+    border-bottom: 1px dashed #94a3b8;
+    padding-bottom: 4px;
+    margin: 14px 0 8px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+
+  /* Question Analysis Block */
+  .gov-q-block {
+    border: 1px solid #cbd5e1;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .gov-q-head {
+    background: #f8fafc;
+    border-bottom: 1px solid #cbd5e1;
+    padding: 7px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .gov-q-title {
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: #0f172a;
+  }
+  .gov-q-meta {
+    font-size: 0.82rem;
+    color: #475569;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .gov-q-body {
+    padding: 8px 11px;
+  }
+
+  /* Tables */
+  .gov-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .gov-table th,
+  .gov-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
+    vertical-align: middle;
+  }
+  .gov-table th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    text-align: center;
+  }
+  .gov-table td.num {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .gov-bar-bg {
+    width: 100%;
+    height: 9px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  .gov-bar-fg {
+    height: 100%;
+    background: var(--gov-accent, #1e3a8a);
+  }
+  .gov-stat-inline {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.88rem;
+    color: #1e293b;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .gov-text-list {
+    margin: 0;
+    padding-left: 20px;
+    font-size: 0.9rem;
+  }
+  .gov-text-list li {
+    margin-bottom: 3px;
+  }
+
+  /* Signature Block */
+  .gov-sign-grid {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 26px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .gov-sign-grid td {
+    width: 50%;
+    vertical-align: top;
+    text-align: center;
+    padding: 10px 14px;
+    font-size: 0.92rem;
+    color: #0f172a;
+  }
+  .gov-sign-line {
+    margin-top: 34px;
+    margin-bottom: 4px;
+  }
+  .gov-footer-note {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+
+  @media (max-width: 767px) {
+    .gov-paper { padding: 14px; }
+    .gov-letterhead { flex-direction: column; }
+    .gov-lh-right { text-align: left; }
+    .gov-meta-table th, .gov-meta-table td { display: block; width: 100%; }
+  }
+  @media print {
+    @page { size: A4 portrait; margin: 12mm 13mm; }
+    html, body { background: #ffffff !important; }
+    .no-print { display: none !important; }
+    .gov-stage { padding: 0 !important; }
+    .gov-paper {
+      max-width: 100% !important;
+      width: 100% !important;
+      min-height: 0 !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+    .gov-table thead { display: table-header-group; }
+    .gov-table tr { page-break-inside: avoid; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<%
+  const _s = survey || {};
+  const _t = (themeBundle && themeBundle.theme) ? themeBundle.theme : {};
+  const _accent = _t.primaryColor || '#1e3a8a';
+  const _brand = (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand : {
+    title: 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)',
+    subtitle: 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง',
+    shortSubtitle: 'สนง.ปภ.จังหวัดระยอง',
+  };
+  const _agency = (_s.department && String(_s.department).trim()) ? _s.department : _brand.subtitle;
+  const _logoSrc = reportLogoUrl || '/ddpm-logo.svg';
+  const _respList = Array.isArray(responses) ? responses : [];
+  const _resp = (typeof selectedResponse !== 'undefined' && selectedResponse) ? selectedResponse : null;
+  const _indItems = (typeof individualItems !== 'undefined' && Array.isArray(individualItems)) ? individualItems : [];
+  const _statusLabel = _s.status === 'published' ? 'เปิดรับคำตอบ' : (_s.status === 'draft' ? 'ฉบับร่าง' : 'ปิดรับคำตอบ');
+  const _respIdParam = _resp ? ('responseId=' + encodeURIComponent(_resp.id)) : '';
+  const _wordHref = '/saraban/api/surveys/' + encodeURIComponent(_s.id || '') + '/report?' + (_respIdParam ? (_respIdParam + '&') : '') + 'download=doc';
+  const _csvHref = '/saraban/api/surveys/' + encodeURIComponent(_s.id || '') + '/export-csv' + (_respIdParam ? ('?' + _respIdParam) : '');
+
+  function formatDurationThai(sec) {
+    const n = Math.max(0, Number(sec || 0) || 0);
+    if (!n) return '—';
+    const m = Math.floor(n / 60);
+    const s = n % 60;
+    return m > 0 ? (m + ' นาที ' + s + ' วินาที') : (s + ' วินาที');
+  }
+%>
+
+<% if (!isWordDownload) { %>
+<header class="gov-toolbar no-print">
+  <div class="gov-toolbar-inner">
+    <div class="gov-tb-brand">
+      <img src="<%= _logoSrc %>" alt="โลโก้หน่วยงาน" onerror="this.style.display='none'">
+      <div>
+        <div class="gov-tb-title"><%= _s.title || 'รายงานเฉพาะบุคคล' %></div>
+        <div class="gov-tb-sub">รายงานเฉพาะบุคคลมาตรฐานหน่วยงานราชการ (A4)<% if (_resp) { %> · <%= _resp.respondentName || 'ผู้ตอบไม่ระบุชื่อ' %><% } %></div>
+      </div>
+    </div>
+    <div class="gov-tb-actions">
+      <% if (_respList.length > 0) { %>
+      <div class="gov-resp-picker">
+        <label for="govRespSelect"><i class="bi bi-person-check"></i> ผู้ส่งข้อมูล:</label>
+        <select id="govRespSelect" class="gov-resp-select" onchange="selectGovRespondent(this.value)">
+          <% _respList.forEach(function(item, idx) { %>
+            <option value="<%= item.id %>" <%= _resp && String(_resp.id) === String(item.id) ? 'selected' : '' %>>
+              คนที่ <%= idx + 1 %>: <%= item.respondentName || 'ผู้ตอบไม่ระบุชื่อ' %><%= item.respondentDepartment ? (' (' + item.respondentDepartment + ')') : '' %> — <%= item.submittedThai || '' %>
+            </option>
+          <% }); %>
+        </select>
+      </div>
+      <% } %>
+      <div class="gov-orient-group" role="group" aria-label="แนวกระดาษ">
+        <button type="button" class="gov-orient-btn is-active" data-gov-orient="portrait" onclick="setGovOrient('portrait')"><i class="bi bi-file-earmark"></i> แนวตั้ง</button>
+        <button type="button" class="gov-orient-btn" data-gov-orient="landscape" onclick="setGovOrient('landscape')"><i class="bi bi-file-earmark-ruled"></i> แนวนอน</button>
+      </div>
+      <% if (_resp) { %>
+      <button type="button" class="gov-btn gov-btn-primary" onclick="window.print()">
+        <i class="bi bi-printer-fill"></i> พิมพ์รายงาน / PDF
+      </button>
+      <a class="gov-btn gov-btn-doc" href="<%= _wordHref %>">
+        <i class="bi bi-file-earmark-word"></i> ส่งออก Word (.doc)
+      </a>
+      <a class="gov-btn" href="<%= _csvHref %>">
+        <i class="bi bi-file-earmark-spreadsheet"></i> ส่งออก Excel (.csv)
+      </a>
+      <% } %>
+      <a class="gov-btn" href="/public/survey/<%= encodeURIComponent(_s.id || '') %>" target="_blank" rel="noopener">
+        <i class="bi bi-box-arrow-up-right"></i> หน้าฟอร์ม
+      </a>
+      <a class="gov-btn" href="/surveys">
+        <i class="bi bi-arrow-left"></i> กลับ
+      </a>
+    </div>
+  </div>
+</header>
+<% } %>
+
+<main class="gov-stage">
+  <article class="gov-paper" id="govReportPaper" style="--gov-accent:<%= _accent %>;">
+    <% if (_t.watermarkText && !isWordDownload) { %>
+      <div class="gov-watermark" aria-hidden="true">
+        <% for (let wi = 0; wi < 8; wi++) { %><span><%= _t.watermarkText %></span><% } %>
+      </div>
+    <% } %>
+
+    <div class="gov-content">
+      <!-- Official Letterhead -->
+      <div class="gov-letterhead">
+        <div class="gov-lh-left">
+          <% if (_logoSrc) { %>
+            <img src="<%= _logoSrc %>" alt="ตราสัญลักษณ์หน่วยงาน" class="gov-lh-logo" onerror="this.style.display='none'">
+          <% } %>
+          <div>
+            <div class="gov-lh-kicker"><%= _brand.subtitle %></div>
+            <h1 class="gov-lh-doc-title">แบบรายงานผลการตอบแบบสำรวจและประเมินผล (รายบุคคล)</h1>
+            <div class="gov-lh-agency">ฝ่าย / กลุ่มที่รับผิดชอบ: <%= _agency %></div>
+          </div>
+        </div>
+        <div class="gov-lh-right">
+          <div class="gov-doc-badge">รายงานเฉพาะบุคคล</div>
+          <div>วันที่ออกรายงาน: <strong><%= generatedDateThai %></strong></div>
+          <div>เวลา: <strong><%= generatedTimeThai %> น.</strong></div>
+          <div>สถานะแบบสำรวจ: <strong><%= _statusLabel %></strong></div>
+        </div>
+      </div>
+      <div class="gov-letterhead-rule"></div>
+
+      <!-- Survey Reference Metadata -->
+      <table class="gov-meta-table">
+        <tbody>
+          <tr>
+            <th>ชื่อเรื่อง / แบบสำรวจ</th>
+            <td colspan="3"><strong><%= _s.title || '-' %></strong></td>
+          </tr>
+          <tr>
+            <th>หมวดหมู่</th>
+            <td><%= _s.categoryLabel || _s.category || '-' %></td>
+            <th>รหัสแบบสำรวจ</th>
+            <td style="font-family:'JetBrains Mono',monospace;font-size:0.86rem;"><%= _s.id || '-' %></td>
+          </tr>
+          <tr>
+            <th>คำชี้แจง / วัตถุประสงค์</th>
+            <td colspan="3"><%= _s.description || '—' %></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <% if (!_resp) { %>
+        <div style="border:1px dashed #94a3b8;padding:24px;text-align:center;color:#475569;background:#f8fafc;margin-top:14px;">
+          <% if (typeof requestedRespId !== 'undefined' && requestedRespId) { %>
+            ไม่พบข้อมูลคำตอบรายบุคคลตามรหัสอ้างอิงที่ระบุ
+          <% } else { %>
+            ยังไม่มีผู้ส่งข้อมูลตอบแบบสำรวจเข้ามา — กรุณารอผู้ตอบส่งข้อมูลก่อนจึงจะออกรายงานเฉพาะบุคคลได้
+          <% } %>
+        </div>
+      <% } else { %>
+        <!-- Section 1: Respondent Information -->
+        <h2 class="gov-sec-head">ส่วนที่ ๑ ข้อมูลผู้ส่งแบบสำรวจ (เฉพาะบุคคล)</h2>
+        <table class="gov-meta-table">
+          <tbody>
+            <tr>
+              <th>ชื่อ-นามสกุลผู้ตอบ</th>
+              <td><strong><%= _resp.respondentName || 'ผู้ตอบไม่ระบุชื่อ' %></strong></td>
+              <th>หน่วยงาน / สังกัด</th>
+              <td><%= _resp.respondentDepartment || '—' %></td>
+            </tr>
+            <tr>
+              <th>ตำแหน่ง</th>
+              <td><%= _resp.respondentPosition || '—' %></td>
+              <th>รหัสอ้างอิงคำตอบ</th>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:0.86rem;"><%= _resp.id || '—' %></td>
+            </tr>
+            <tr>
+              <th>วันเวลาที่ส่งข้อมูล (พ.ศ.)</th>
+              <td><%= _resp.submittedThai || '—' %></td>
+              <th>เวลาที่ใช้ในการตอบ</th>
+              <td><%= formatDurationThai(_resp.timeSpentSeconds) %></td>
+            </tr>
+            <% if (_resp.respondentPhone || _resp.respondentEmail) { %>
+            <tr>
+              <th>โทรศัพท์</th>
+              <td><%= _resp.respondentPhone || '—' %></td>
+              <th>อีเมล</th>
+              <td><%= _resp.respondentEmail || '—' %></td>
+            </tr>
+            <% } %>
+            <% if (_resp.totalScore !== null && _resp.totalScore !== undefined) { %>
+            <tr>
+              <th>คะแนนที่ได้</th>
+              <td><strong><%= _resp.totalScore %><% if (_resp.maxScore) { %> / <%= _resp.maxScore %><% } %> คะแนน</strong></td>
+              <th>ผลการประเมิน</th>
+              <td><strong><%= _resp.isPassed === true ? 'ผ่านเกณฑ์' : (_resp.isPassed === false ? 'ไม่ผ่านเกณฑ์' : 'บันทึกคะแนนแล้ว') %></strong></td>
+            </tr>
+            <% } %>
+          </tbody>
+        </table>
+
+        <!-- Section 2: Individual Question-by-Question Answers -->
+        <h2 class="gov-sec-head">ส่วนที่ ๒ รายละเอียดคำตอบรายข้อของผู้ส่งข้อมูล</h2>
+        <% if (_indItems.length === 0) { %>
+          <div style="border:1px dashed #94a3b8;padding:16px;text-align:center;color:#64748b;">
+            แบบสำรวจนี้ยังไม่มีรายการคำถาม
+          </div>
+        <% } else { %>
+          <% _indItems.forEach(function(item) { %>
+            <% if (item.isSection) { %>
+              <div class="gov-sec-divider"><%= item.title %></div>
+              <% return; %>
+            <% } %>
+            <div class="gov-q-block">
+              <div class="gov-q-head">
+                <div class="gov-q-title">ข้อ <%= item.num %>. <%= item.title %></div>
+              </div>
+              <div class="gov-q-body">
+                <% if (!item.answered) { %>
+                  <div class="gov-ans-empty">— ไม่ได้ระบุคำตอบ —</div>
+                <% } else if (item.kind === 'image' && item.imageSrc) { %>
+                  <div>
+                    <div style="font-size:0.84rem;color:#475569;margin-bottom:4px;">ลายมือชื่อดิจิทัล:</div>
+                    <img src="<%= item.imageSrc %>" alt="ลายมือชื่อดิจิทัล" style="max-height:95px;max-width:280px;border:1px solid #cbd5e1;background:#ffffff;padding:4px;">
+                  </div>
+                <% } else if (item.kind === 'matrix' && item.matrixRows && item.matrixRows.length > 0) { %>
+                  <table class="gov-table">
+                    <thead>
+                      <tr>
+                        <th style="text-align:left;">ประเด็นการประเมิน</th>
+                        <th style="width:200px;">คำตอบ / ระดับผลการประเมิน</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% item.matrixRows.forEach(function(mr) { %>
+                        <tr>
+                          <td><%= mr.label %></td>
+                          <td class="num"><strong><%= mr.colLabel ? (mr.colLabel + ' (' + mr.value + ')') : mr.value %></strong></td>
+                        </tr>
+                      <% }); %>
+                    </tbody>
+                  </table>
+                <% } else if (item.kind === 'ranking' && item.rankingItems && item.rankingItems.length > 0) { %>
+                  <ol class="gov-text-list">
+                    <% item.rankingItems.forEach(function(rk) { %>
+                      <li><strong><%= rk %></strong></li>
+                    <% }); %>
+                  </ol>
+                <% } else if (item.kind === 'list' && item.selectedList && item.selectedList.length > 0) { %>
+                  <ul class="gov-text-list">
+                    <% item.selectedList.forEach(function(optTxt) { %>
+                      <li><strong><%= optTxt %></strong></li>
+                    <% }); %>
+                  </ul>
+                <% } else { %>
+                  <div class="gov-ans-value"><%= item.displayText %></div>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      <% } %>
+
+      <!-- Section 3: Official Signatory Block -->
+      <h2 class="gov-sec-head">ส่วนที่ ๓ การรับรองความถูกต้องของรายงาน</h2>
+      <table class="gov-sign-grid">
+        <tbody>
+          <tr>
+            <td>
+              <div class="gov-sign-line">(ลงชื่อ)......................................................... ผู้จัดทำรายงาน</div>
+              <div>(.........................................................)</div>
+              <div style="margin-top:4px;">ตำแหน่ง .........................................................</div>
+              <div>วันที่ ........... เดือน ......................... พ.ศ. .............</div>
+            </td>
+            <td>
+              <div class="gov-sign-line">(ลงชื่อ)......................................................... ผู้ตรวจทาน / หัวหน้าหน่วยงาน</div>
+              <div>(.........................................................)</div>
+              <div style="margin-top:4px;">ตำแหน่ง .........................................................</div>
+              <div>วันที่ ........... เดือน ......................... พ.ศ. .............</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <%
+        const _coreReportFooter = (typeof coreFooterText !== 'undefined' && coreFooterText)
+          ? String(coreFooterText).trim()
+          : ((_brand && _brand.footerText) ? String(_brand.footerText).trim() : (_brand.title + ' — ' + _brand.subtitle));
+        const _customReportFooter = (_t.footerText && String(_t.footerText).trim()) ? String(_t.footerText).trim() : '';
+        const _combinedReportFooter = (_customReportFooter && _customReportFooter !== _coreReportFooter)
+          ? (_customReportFooter + ' · ' + _coreReportFooter)
+          : _coreReportFooter;
+      %>
+      <div class="gov-footer-note">
+        <span><%= _combinedReportFooter %></span>
+        <span>พิมพ์เมื่อ <%= generatedDateThai %> เวลา <%= generatedTimeThai %> น.</span>
+      </div>
+    </div>
+  </article>
+</main>
+
+<% if (!isWordDownload) { %>
+<script>
+(function() {
+  function selectGovRespondent(rid) {
+    if (!rid) return;
+    window.location.href = '/saraban/api/surveys/<%= encodeURIComponent(_s.id || "") %>/report?responseId=' + encodeURIComponent(rid);
+  }
+  window.selectGovRespondent = selectGovRespondent;
+
+  function setGovOrient(orient) {
+    var next = orient === 'landscape' ? 'landscape' : 'portrait';
+    var paper = document.getElementById('govReportPaper');
+    if (paper) paper.classList.toggle('is-landscape', next === 'landscape');
+    document.querySelectorAll('[data-gov-orient]').forEach(function(b) {
+      b.classList.toggle('is-active', b.getAttribute('data-gov-orient') === next);
+    });
+    var st = document.getElementById('govPrintOrientStyle');
+    if (!st) {
+      st = document.createElement('style');
+      st.id = 'govPrintOrientStyle';
+      document.head.appendChild(st);
+    }
+    st.textContent = '@media print { @page { size: A4 ' + next + '; margin: 12mm 13mm; } }';
+  }
+  window.setGovOrient = setGovOrient;
+})();
+</script>
+<% } %>
+</body>
+</html>

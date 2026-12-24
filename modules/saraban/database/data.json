@@ -1,0 +1,563 @@
+{
+  "format": "edms-module-database-v1",
+  "moduleId": "saraban",
+  "subsystem": "saraban",
+  "version": "3.6.0",
+  "exportedAt": "2026-12-23T12:28:28.607Z",
+  "stats": {
+    "workflow_templates": 10,
+    "workflow_instances": 0,
+    "folders": 0,
+    "numbering_rules": 6,
+    "custom_numbering": 0,
+    "file_codes": 0,
+    "reserved_numbers": 0,
+    "scheduled_reservations": 0,
+    "inbox_documents": 0,
+    "outbox_documents": 0,
+    "circular_documents": 0,
+    "internal_documents": 0,
+    "admin_documents": 0,
+    "department_receives": 0,
+    "document_tracking": 0,
+    "document_versions": 0,
+    "organizations": 0,
+    "recycle_bin": 0,
+    "user_favorites": 0,
+    "document_reads": 0,
+    "project_summaries": 0,
+    "infographics": 0,
+    "announcements": 0
+  },
+  "attachmentsCount": 1,
+  "data": {
+    "workflow_templates": [
+      {
+        "id": "std_wf_inbox_normal",
+        "name": "หนังสือรับทั่วไป (ชั้นความเร็วปกติ)",
+        "description": "ตามระเบียบสำนักนายกรัฐมนตรี ว่าด้วยงานสารบรรณฯ ข้อ 38–42 (ลงรับ คัดแยก เกษียณหนังสือ เสนอสั่งการ ปฏิบัติและจัดเก็บ)",
+        "category": "inbox",
+        "defaultPriority": "ปกติ",
+        "steps": [
+          {
+            "name": "ลงทะเบียนรับและประทับตรารับหนังสือ",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 4,
+            "order": 1
+          },
+          {
+            "name": "คัดแยกและส่งเรื่องให้กลุ่ม/ฝ่ายที่รับผิดชอบ",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 4,
+            "order": 2
+          },
+          {
+            "name": "ตรวจสอบและเสนอความเห็น (เกษียณหนังสือ)",
+            "role": "หัวหน้ากลุ่ม/ฝ่าย",
+            "department": "",
+            "slaHours": 16,
+            "order": 3
+          },
+          {
+            "name": "เสนอหัวหน้าส่วนราชการพิจารณา/สั่งการ",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 24,
+            "order": 4
+          },
+          {
+            "name": "ปฏิบัติตามคำสั่งการและรายงานผล",
+            "role": "ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 48,
+            "order": 5
+          },
+          {
+            "name": "จัดเก็บเข้าแฟ้มเรื่องและลงบันทึกปิดเรื่อง",
+            "role": "เจ้าหน้าที่สารบรรณ/ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 8,
+            "order": 6
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_inbox_urgent",
+        "name": "หนังสือรับ — ด่วน (เร่งรัดกว่าปกติ)",
+        "description": "ตามระเบียบฯ ข้อ 27(3) และ 38–42 สำหรับหนังสือที่ต้องปฏิบัติโดยเร็วกว่าปกติ",
+        "category": "inbox",
+        "defaultPriority": "ด่วน",
+        "steps": [
+          {
+            "name": "ลงทะเบียนรับและคัดแยกเร่งด่วน",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 2,
+            "order": 1
+          },
+          {
+            "name": "เสนอหัวหน้ากลุ่ม/ฝ่ายพิจารณา",
+            "role": "หัวหน้ากลุ่ม/ฝ่าย",
+            "department": "",
+            "slaHours": 6,
+            "order": 2
+          },
+          {
+            "name": "เสนอผู้บริหารสั่งการ",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 12,
+            "order": 3
+          },
+          {
+            "name": "ดำเนินการ รายงานผล และจัดเก็บ",
+            "role": "ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 16,
+            "order": 4
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_inbox_very_urgent",
+        "name": "หนังสือรับ — ด่วนมาก (ปฏิบัติโดยเร็ว)",
+        "description": "ตามระเบียบฯ ข้อ 27(2) และ 38–42 สำหรับหนังสือที่ต้องปฏิบัติโดยเร็ว",
+        "category": "inbox",
+        "defaultPriority": "ด่วนมาก",
+        "steps": [
+          {
+            "name": "ลงทะเบียนรับและแจ้งผู้เกี่ยวข้องทันที",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 1,
+            "order": 1
+          },
+          {
+            "name": "เสนอหัวหน้าฝ่าย/ผู้บริหารพิจารณา",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 6,
+            "order": 2
+          },
+          {
+            "name": "ดำเนินการตามสั่งการและรายงานผล",
+            "role": "ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 12,
+            "order": 3
+          },
+          {
+            "name": "จัดเก็บเข้าแฟ้มและปิดเรื่อง",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 5,
+            "order": 4
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_inbox_most_urgent",
+        "name": "หนังสือรับ — ด่วนที่สุด (ปฏิบัติในทันที)",
+        "description": "ตามระเบียบฯ ข้อ 27(1) และ 38–42 สำหรับหนังสือที่ต้องปฏิบัติในทันทีที่ได้รับหนังสือนั้น",
+        "category": "inbox",
+        "defaultPriority": "ด่วนที่สุด",
+        "steps": [
+          {
+            "name": "ลงทะเบียนรับทันทีและประสานงานด่วน",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 1,
+            "order": 1
+          },
+          {
+            "name": "เสนอผู้บริหารสั่งการทันที",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 2,
+            "order": 2
+          },
+          {
+            "name": "ปฏิบัติตามคำสั่งการและรายงานผลด่วน",
+            "role": "ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 4,
+            "order": 3
+          },
+          {
+            "name": "บันทึกปิดเรื่องและจัดเก็บสำเนา",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 1,
+            "order": 4
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_outbox_normal",
+        "name": "หนังสือส่ง / หนังสือภายนอก (มาตรฐาน)",
+        "description": "ตามระเบียบฯ ข้อ 11, 20 และ 44–50 (ยกร่าง ตรวจทาน ลงนาม ลงเลขส่ง ส่งออก และเก็บสำเนาคู่ฉบับ)",
+        "category": "outbox",
+        "defaultPriority": "all",
+        "steps": [
+          {
+            "name": "ยกร่างและพิมพ์หนังสือภายนอก",
+            "role": "ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 8,
+            "order": 1
+          },
+          {
+            "name": "ตรวจทานความถูกต้องและรูปแบบหนังสือ",
+            "role": "หัวหน้ากลุ่ม/ฝ่าย",
+            "department": "",
+            "slaHours": 12,
+            "order": 2
+          },
+          {
+            "name": "เสนอผู้มีอำนาจลงนาม",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 24,
+            "order": 3
+          },
+          {
+            "name": "ลงเลขทะเบียนส่ง ประทับตรา และส่งออก",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 4,
+            "order": 4
+          },
+          {
+            "name": "เก็บสำเนาคู่ฉบับเข้าแฟ้มหนังสือส่ง",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 4,
+            "order": 5
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_outbox_most_urgent",
+        "name": "หนังสือส่งเร่งด่วน — ด่วนที่สุด",
+        "description": "ตามระเบียบฯ ข้อ 27(1), 44–50 และฉบับที่ 4 พ.ศ. 2564 (ออกเลขและส่งทันทีทางระบบสารบรรณอิเล็กทรอนิกส์)",
+        "category": "outbox",
+        "defaultPriority": "ด่วนที่สุด",
+        "steps": [
+          {
+            "name": "ยกร่างและตรวจทานเร่งด่วน",
+            "role": "ผู้รับผิดชอบ / หัวหน้าฝ่าย",
+            "department": "",
+            "slaHours": 2,
+            "order": 1
+          },
+          {
+            "name": "เสนอผู้มีอำนาจลงนามทันที",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 2,
+            "order": 2
+          },
+          {
+            "name": "ออกเลขทะเบียนส่งและส่งทางระบบอิเล็กทรอนิกส์ทันที",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 1,
+            "order": 3
+          },
+          {
+            "name": "ยืนยันการรับปลายทางและเก็บสำเนาคู่ฉบับ",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 1,
+            "order": 4
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_internal_normal",
+        "name": "บันทึกข้อความ / หนังสือภายใน",
+        "description": "ตามระเบียบฯ ข้อ 12 สำหรับการติดต่อราชการภายในส่วนราชการเดียวกัน",
+        "category": "internal",
+        "defaultPriority": "all",
+        "steps": [
+          {
+            "name": "จัดทำบันทึกข้อความและแนบเอกสารประกอบ",
+            "role": "ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 4,
+            "order": 1
+          },
+          {
+            "name": "หัวหน้ากลุ่ม/ฝ่ายกลั่นกรองและเสนอความเห็น",
+            "role": "หัวหน้ากลุ่ม/ฝ่าย",
+            "department": "",
+            "slaHours": 8,
+            "order": 2
+          },
+          {
+            "name": "ผู้บริหารพิจารณาอนุมัติ/สั่งการ",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 16,
+            "order": 3
+          },
+          {
+            "name": "แจ้งเวียนผู้เกี่ยวข้องและจัดเก็บ",
+            "role": "เจ้าหน้าที่สารบรรณ/ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 4,
+            "order": 4
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_order_std",
+        "name": "คำสั่ง (มาตรฐานงานสารบรรณ)",
+        "description": "ตามระเบียบฯ ข้อ 17–18 และ 22 สำหรับการออกคำสั่ง ลงทะเบียน และแจ้งเวียนปฏิบัติ",
+        "category": "order",
+        "defaultPriority": "all",
+        "steps": [
+          {
+            "name": "ยกร่างคำสั่งและตรวจสอบข้อระเบียบ/กฎหมาย",
+            "role": "ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 12,
+            "order": 1
+          },
+          {
+            "name": "กลั่นกรองร่างคำสั่งโดยหัวหน้ากลุ่ม/ฝ่าย",
+            "role": "หัวหน้ากลุ่ม/ฝ่าย",
+            "department": "",
+            "slaHours": 12,
+            "order": 2
+          },
+          {
+            "name": "เสนอผู้มีอำนาจลงนามคำสั่ง",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 24,
+            "order": 3
+          },
+          {
+            "name": "ออกเลขทะเบียนคำสั่ง แจ้งเวียนผู้มีรายชื่อ และจัดเก็บต้นฉบับ",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 8,
+            "order": 4
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_announcement_std",
+        "name": "ประกาศ (มาตรฐานงานสารบรรณ)",
+        "description": "ตามระเบียบฯ ข้อ 19 และ 23 สำหรับการออกประกาศ เผยแพร่ และจัดเก็บต้นฉบับ",
+        "category": "announcement",
+        "defaultPriority": "all",
+        "steps": [
+          {
+            "name": "ยกร่างประกาศและตรวจสอบความถูกต้อง",
+            "role": "ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 8,
+            "order": 1
+          },
+          {
+            "name": "หัวหน้ากลุ่ม/ฝ่ายตรวจทานเนื้อหา",
+            "role": "หัวหน้ากลุ่ม/ฝ่าย",
+            "department": "",
+            "slaHours": 8,
+            "order": 2
+          },
+          {
+            "name": "เสนอผู้มีอำนาจลงนามประกาศ",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 16,
+            "order": 3
+          },
+          {
+            "name": "ออกเลขทะเบียนประกาศ เผยแพร่/ปิดประกาศ และจัดเก็บต้นฉบับ",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 8,
+            "order": 4
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      },
+      {
+        "id": "std_wf_certificate_std",
+        "name": "หนังสือรับรอง (มาตรฐานงานสารบรรณ)",
+        "description": "ตามระเบียบฯ ข้อ 20 สำหรับการออกหนังสือรับรองและเก็บสำเนาคู่ฉบับ",
+        "category": "certificate",
+        "defaultPriority": "all",
+        "steps": [
+          {
+            "name": "รับคำร้องและตรวจสอบข้อมูล/หลักฐานอ้างอิง",
+            "role": "เจ้าหน้าที่ผู้รับผิดชอบ",
+            "department": "",
+            "slaHours": 4,
+            "order": 1
+          },
+          {
+            "name": "ยกร่างหนังสือรับรองและตรวจทาน",
+            "role": "หัวหน้ากลุ่ม/ฝ่าย",
+            "department": "",
+            "slaHours": 8,
+            "order": 2
+          },
+          {
+            "name": "เสนอผู้มีอำนาจลงนาม",
+            "role": "ผู้บริหาร",
+            "department": "",
+            "slaHours": 16,
+            "order": 3
+          },
+          {
+            "name": "ลงเลขทะเบียน ส่งมอบหนังสือรับรอง และเก็บสำเนาคู่ฉบับ",
+            "role": "เจ้าหน้าที่สารบรรณกลาง",
+            "department": "",
+            "slaHours": 4,
+            "order": 4
+          }
+        ],
+        "createdAt": "2026-12-23T08:22:14.169Z"
+      }
+    ],
+    "workflow_instances": [],
+    "folders": [],
+    "numbering_rules": [
+      {
+        "id": 1,
+        "ruleName": "หนังสือรับ",
+        "department": "",
+        "divisionCode": "",
+        "docType": "หนังสือรับ",
+        "prefixPattern": "",
+        "suffixPattern": "{seq}",
+        "numberFormat": "{seq}",
+        "runningScope": "global",
+        "currentSeq": 0,
+        "startSeq": 1,
+        "year": "2569",
+        "resetFrequency": "yearly",
+        "isActive": true,
+        "description": "เลขทะเบียนรับหนังสือมาตรฐาน ({seq})"
+      },
+      {
+        "id": 2,
+        "ruleName": "หนังสือส่ง",
+        "department": "",
+        "divisionCode": "0021",
+        "docType": "หนังสือส่ง",
+        "prefixPattern": "รย 0021",
+        "suffixPattern": "/{seq}",
+        "numberFormat": "{prefix}/{seq}",
+        "runningScope": "global",
+        "currentSeq": 0,
+        "startSeq": 1,
+        "year": "2569",
+        "resetFrequency": "yearly",
+        "isActive": true,
+        "description": "เลขทะเบียนหนังสือส่งภายนอกมาตรฐาน (รย 0021/{seq})"
+      },
+      {
+        "id": 3,
+        "ruleName": "หนังสือภายใน-บันทึกข้อความ",
+        "department": "",
+        "divisionCode": "0021.06",
+        "docType": "หนังสือภายใน",
+        "prefixPattern": "รย 0021.06",
+        "suffixPattern": "/{seq}",
+        "numberFormat": "{prefix}/{seq}",
+        "runningScope": "global",
+        "currentSeq": 0,
+        "startSeq": 1,
+        "year": "2569",
+        "resetFrequency": "yearly",
+        "isActive": true,
+        "description": "เลขทะเบียนหนังสือภายใน / บันทึกข้อความมาตรฐาน (รย 0021.06/{seq})"
+      },
+      {
+        "id": 4,
+        "ruleName": "คำสั่ง สนง.ปภ.รย",
+        "department": "",
+        "divisionCode": "สนง.ปภ.รย",
+        "docType": "คำสั่ง",
+        "prefixPattern": "สนง.ปภ.รย",
+        "suffixPattern": " ที่ {seq}/{year}",
+        "numberFormat": "{prefix} ที่ {seq}/{year}",
+        "runningScope": "global",
+        "currentSeq": 0,
+        "startSeq": 1,
+        "year": "2569",
+        "resetFrequency": "yearly",
+        "isActive": true,
+        "description": "เลขทะเบียนคำสั่งมาตรฐาน (สนง.ปภ.รย ที่ {seq}/{year})"
+      },
+      {
+        "id": 5,
+        "ruleName": "หนังสือรับรอง",
+        "department": "",
+        "divisionCode": "",
+        "docType": "หนังสือรับรอง",
+        "prefixPattern": "หนังสือรับรอง",
+        "suffixPattern": " ที่ {seq}/{year}",
+        "numberFormat": "{prefix} ที่ {seq}/{year}",
+        "runningScope": "global",
+        "currentSeq": 0,
+        "startSeq": 1,
+        "year": "2569",
+        "resetFrequency": "yearly",
+        "isActive": true,
+        "description": "เลขทะเบียนหนังสือรับรองมาตรฐาน (หนังสือรับรอง ที่ {seq}/{year})"
+      },
+      {
+        "id": 6,
+        "ruleName": "ประกาศ สนง.ปภ.รย",
+        "department": "",
+        "divisionCode": "สนง.ปภ.รย",
+        "docType": "ประกาศ",
+        "prefixPattern": "ประกาศ สนง.ปภ.รย",
+        "suffixPattern": " ที่{seq}/{year}",
+        "numberFormat": "{prefix} ที่{seq}/{year}",
+        "runningScope": "global",
+        "currentSeq": 0,
+        "startSeq": 1,
+        "year": "2569",
+        "resetFrequency": "yearly",
+        "isActive": true,
+        "description": "เลขทะเบียนประกาศมาตรฐาน (ประกาศ สนง.ปภ.รย ที่{seq}/{year})"
+      }
+    ],
+    "custom_numbering": [],
+    "file_codes": [],
+    "reserved_numbers": [],
+    "scheduled_reservations": [],
+    "inbox_documents": [],
+    "outbox_documents": [],
+    "circular_documents": [],
+    "internal_documents": [],
+    "admin_documents": [],
+    "department_receives": [],
+    "document_tracking": [],
+    "document_versions": [],
+    "organizations": [],
+    "recycle_bin": [],
+    "user_favorites": [],
+    "document_reads": [],
+    "project_summaries": [],
+    "infographics": [],
+    "announcements": []
+  }
+}

@@ -1,0 +1,20 @@
+-- Drop module-owned MySQL tables
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `event_categories`;
+DROP TABLE IF EXISTS `events`;
+DROP TABLE IF EXISTS `dress_options`;
+DROP TABLE IF EXISTS `chairman_options`;
+DROP TABLE IF EXISTS `person_leaves`;
+DROP TABLE IF EXISTS `official_travels`;
+DROP TABLE IF EXISTS `official_travel_members`;
+DROP TABLE IF EXISTS `ceremonial_teams`;
+DROP TABLE IF EXISTS `thai_holidays`;
+DROP TABLE IF EXISTS `line_schedules`;
+DROP TABLE IF EXISTS `line_flex_config`;
+DROP TABLE IF EXISTS `line_reply_config`;
+DROP TABLE IF EXISTS `line_logs`;
+DROP TABLE IF EXISTS `line_discovered_targets`;
+DROP TABLE IF EXISTS `compact_custom_tasks`;
+DROP TABLE IF EXISTS `compact_event_additions`;
+DROP TABLE IF EXISTS `user_notification_states`;
+SET FOREIGN_KEY_CHECKS = 1;

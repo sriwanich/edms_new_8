@@ -1,0 +1,1531 @@
+{
+  "updatedAt": "2026-12-24 08:30:17",
+  "modules": [
+    {
+      "id": "saraban",
+      "name": "ระบบสารบรรณอิเล็กทรอนิกส์",
+      "shortName": "สารบรรณ",
+      "version": "3.6.0",
+      "description": "รับ-ส่งหนังสือราชการ คำสั่ง/ประกาศ หนังสือเวียน บันทึกภายใน แนบไฟล์หลายรายการ ชั้นความลับ กฎรันเลขหนังสืออัตโนมัติ แฟ้มดิจิทัล ผูกสิทธิ์ RBAC และใช้การเข้าสู่ระบบรวมศูนย์ผ่าน EDMS Core (SSO)",
+      "author": "EDMS Core",
+      "icon": "bi-journal-text",
+      "category": "สารบรรณและเอกสาร",
+      "sourceType": "zip",
+      "subsystem": "saraban",
+      "installed": true,
+      "removable": true,
+      "entryUrl": "/edms",
+      "mobileEntryUrl": "/m_edms",
+      "apiPrefix": "/saraban/api",
+      "uiEntry": "public/index.html",
+      "backendEntry": "index.mjs",
+      "requiresAuth": true,
+      "quickLinks": [
+        {
+          "label": "ทะเบียนหนังสือรับ",
+          "path": "/edms?tab=inbox",
+          "icon": "bi-inbox"
+        },
+        {
+          "label": "ทะเบียนหนังสือส่ง",
+          "path": "/edms?tab=outbox",
+          "icon": "bi-send"
+        },
+        {
+          "label": "คำสั่ง",
+          "path": "/edms?tab=orders",
+          "icon": "bi-file-earmark-ruled"
+        },
+        {
+          "label": "ประกาศ",
+          "path": "/edms?tab=announcements",
+          "icon": "bi-megaphone"
+        },
+        {
+          "label": "หนังสือรับรอง",
+          "path": "/edms?tab=certificates",
+          "icon": "bi-patch-check"
+        },
+        {
+          "label": "แฟ้มเอกสารดิจิทัล",
+          "path": "/edms?tab=folders",
+          "icon": "bi-folder2-open"
+        }
+      ],
+      "permissions": [
+        {
+          "key": "page_saraban",
+          "type": "page",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "เข้าใช้งานระบบสารบรรณอิเล็กทรอนิกส์",
+          "description": "เปิดดูภาพรวม ทะเบียนหนังสือรับ-ส่ง บันทึกข้อความ คำสั่ง ประกาศ หนังสือรับรอง แฟ้มเอกสาร จองเลขหนังสือ และเส้นทาง/SLA",
+          "routes": [
+            "/edms",
+            "/m_edms",
+            "/saraban-system"
+          ],
+          "scope": "/edms, /m_edms, /saraban-system, GET /saraban/api/workspace",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "saraban_view_secret",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "เข้าถึงและจัดการเอกสารชั้นความลับ",
+          "description": "เปิดดู ลงทะเบียน แก้ไข ลบ กู้คืน ปักหมุด ส่งออก และเดินเรื่องเอกสารที่มีชั้นความลับ (ลับ / ลับมาก / ลับที่สุด)",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "secrecy != ปกติ ทุกทะเบียนและ API",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "saraban_create_doc",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "ลงทะเบียนเอกสารและแนบไฟล์ใหม่",
+          "description": "ออกเลขหนังสืออัตโนมัติตามกฎประจำทะเบียน บันทึกเอกสารใหม่ และอัปโหลดไฟล์แนบ",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "POST /saraban/api/docs/*, upload",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "saraban_edit_doc",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "แก้ไขข้อมูลเอกสารและไฟล์แนบ",
+          "description": "แก้ไขรายละเอียด สถานะ ชั้นความเร็ว/ความลับ และเพิ่มหรือลบไฟล์แนบในเอกสารที่มีอยู่",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "PUT /saraban/api/docs/*",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "saraban_delete_doc",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "ลบเอกสาร (ย้ายลงคลังกู้คืน)",
+          "description": "ย้ายเอกสารจากทะเบียนต่าง ๆ ลงสู่คลังกู้คืนเอกสาร",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "DELETE /saraban/api/docs/*",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "saraban_manage_recycle",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "เข้าถึงและจัดการคลังกู้คืนเอกสาร",
+          "description": "เปิดดูแท็บคลังกู้คืน กู้คืนเอกสารกลับเข้าสู่ทะเบียน หรือลบเอกสารออกจากระบบอย่างถาวร",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "recycle_bin, POST /recycle/:id/restore, DELETE /recycle/:id",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "saraban_manage_folders",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "จัดการแฟ้มเอกสารดิจิทัล",
+          "description": "สร้างและลบแฟ้มจัดเก็บเอกสารภายในระบบสารบรรณ",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "POST/DELETE /saraban/api/folders",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "saraban_export_csv",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "ส่งออกทะเบียนเอกสารเป็นไฟล์ CSV",
+          "description": "อนุญาตให้ดาวน์โหลดรายการทะเบียนหนังสือรับ-ส่ง คำสั่ง ประกาศ และเอกสารอื่น ๆ เป็นไฟล์ CSV",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "ส่งออก CSV ในหน้าทะเบียนเอกสาร",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "saraban_reserve_numbers",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "จองเลขหนังสือและจัดการรายการจองของตนเอง",
+          "description": "จองเลขหนังสือแบบเดี่ยวหรือแบบชุด แก้ไขรายละเอียด และยกเลิกคืนเลขในรายการจองของตนเอง",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "POST/PUT/cancel /saraban/api/reservations",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "saraban_manage_reservations",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "จัดการรายการจองเลขหนังสือของผู้อื่นและลบประวัติ",
+          "description": "แก้ไข ยกเลิกคืนเลขรายการจองของผู้ใช้อื่น และลบประวัติการจองเลขออกจากระบบ",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "override PUT/cancel, DELETE /saraban/api/reservations/:id",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "saraban_manage_workflow",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "ดำเนินการผังการเดินเอกสาร & SLA",
+          "description": "ส่งเอกสารเข้าผัง ส่งต่อขั้นถัดไป ส่งกลับแก้ไข ปิดจบงาน ยกเลิกเส้นทาง และบันทึกการเร่งรัด SLA",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "POST /saraban/api/workflows/start, /:id/action, /:id/escalate",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "saraban_delete_workflow",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "ลบรายการติดตามผังการเดินเอกสาร",
+          "description": "ลบรายการเดินเอกสารออกจากหน้าติดตามผังการเดินเอกสาร & SLA",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "DELETE /saraban/api/workflows/:id",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "saraban_manage_workflow_rules",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "กำหนดกฎผังการเดินเอกสาร & SLA มาตรฐาน",
+          "description": "เพิ่ม แก้ไข ลบ และโหลดชุดกฎมาตรฐานผังการเดินเอกสาร & กรอบเวลา SLA",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "POST/PUT/DELETE /saraban/api/workflow-templates/*",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "saraban_manage_settings",
+          "type": "feature",
+          "moduleId": "saraban",
+          "category": "ระบบสารบรรณอิเล็กทรอนิกส์",
+          "categoryIcon": "bi-journal-text",
+          "label": "ตั้งค่าระบบสารบรรณและกฎการรันเลขหนังสือ",
+          "description": "เข้าถึงแท็บตั้งค่า กำหนดปี พ.ศ. เพิ่ม แก้ไข ลบ และโหลดกฎการรันเลขหนังสืออัตโนมัติ",
+          "parentPageKeys": [
+            "page_saraban"
+          ],
+          "scope": "settings, PUT /saraban/api/settings, POST/PUT/DELETE /saraban/api/numbering-rules/*",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        }
+      ],
+      "packageSha256": "0c448efb99422ef125c94890e0ff7698b733922827acfdd939459c8eb0d6ae64",
+      "installedAt": "2026-12-24 12:50:49",
+      "installedBy": "sriwanich",
+      "updatedAt": "2026-12-24 12:50:49",
+      "runtimeStatus": "active",
+      "runtimeError": null,
+      "hasDatabasePackage": true,
+      "databaseSummary": {
+        "workflow_templates": 10,
+        "workflow_instances": 0,
+        "folders": 0,
+        "numbering_rules": 6,
+        "custom_numbering": 0,
+        "file_codes": 0,
+        "reserved_numbers": 0,
+        "scheduled_reservations": 0,
+        "inbox_documents": 0,
+        "outbox_documents": 0,
+        "circular_documents": 0,
+        "internal_documents": 0,
+        "admin_documents": 0,
+        "department_receives": 0,
+        "document_tracking": 0,
+        "document_versions": 0,
+        "organizations": 0,
+        "recycle_bin": 0,
+        "user_favorites": 0,
+        "document_reads": 0,
+        "project_summaries": 0,
+        "infographics": 0,
+        "announcements": 0,
+        "saraban_settings": 0
+      }
+    },
+    {
+      "id": "schedule",
+      "name": "ระบบปฏิทินและนัดหมายงาน",
+      "shortName": "ปฏิทินนัดหมาย",
+      "version": "3.1.0",
+      "description": "ตารางวาระงานผู้บริหาร (เปิดเป็น Public ที่ /schedule และ /m_schedule) การ์ดภารกิจ จอ Live Board รายงานราชการ สถานะปฏิบัติราชการ วันหยุด และแจ้งเตือน LINE พร้อมฐานข้อมูลและ RBAC ในโมดูล",
+      "author": "EDMS Core",
+      "icon": "bi-calendar3",
+      "category": "ปฏิทินและนัดหมาย",
+      "sourceType": "zip",
+      "subsystem": "schedule",
+      "installed": true,
+      "removable": true,
+      "entryUrl": "/schedule",
+      "mobileEntryUrl": "/m_schedule",
+      "apiPrefix": "/api",
+      "uiEntry": null,
+      "backendEntry": "index.mjs",
+      "requiresAuth": false,
+      "quickLinks": [
+        {
+          "label": "ตารางวาระงาน",
+          "path": "/schedule",
+          "icon": "bi-calendar-week"
+        },
+        {
+          "label": "แดชบอร์ดสถิติ",
+          "path": "/dashboard",
+          "icon": "bi-speedometer2"
+        },
+        {
+          "label": "จัดการนัดหมาย",
+          "path": "/manage",
+          "icon": "bi-calendar-plus"
+        },
+        {
+          "label": "ปฏิทินรายเดือน",
+          "path": "/calendar",
+          "icon": "bi-calendar3"
+        },
+        {
+          "label": "การ์ดภารกิจ",
+          "path": "/cards",
+          "icon": "bi-grid-3x3-gap"
+        },
+        {
+          "label": "จอ Live Board",
+          "path": "/shows",
+          "icon": "bi-tv"
+        }
+      ],
+      "permissions": [
+        {
+          "key": "page_home",
+          "type": "page",
+          "moduleId": "home_views",
+          "category": "หน้าหลัก ปฏิทิน และมุมมองแสดงผล",
+          "categoryIcon": "bi-calendar2-week-fill",
+          "label": "เข้าใช้งานหน้าแรก (ตารางวาระงานประจำวัน)",
+          "description": "เปิดดูหน้าแรกตารางวาระงาน Desktop / Mobile, ตัวกรองวัน, สรุปแจ้งเตือน และรายละเอียดนัดหมาย",
+          "routes": [
+            "/schedule",
+            "/desktop",
+            "/m_schedule"
+          ],
+          "scope": "/schedule, /desktop, /m_schedule",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "page_calendar",
+          "type": "page",
+          "moduleId": "home_views",
+          "category": "หน้าหลัก ปฏิทิน และมุมมองแสดงผล",
+          "categoryIcon": "bi-calendar2-week-fill",
+          "label": "เข้าใช้งานหน้ามุมมองปฏิทินรายเดือน",
+          "description": "เปิดดูปฏิทินรายเดือน วันหยุดราชการ และรายละเอียดวาระงานตามวันที่",
+          "routes": [
+            "/calendar"
+          ],
+          "scope": "/calendar",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "export_calendar",
+          "type": "feature",
+          "moduleId": "home_views",
+          "category": "หน้าหลัก ปฏิทิน และมุมมองแสดงผล",
+          "categoryIcon": "bi-calendar2-week-fill",
+          "label": "ส่งออกปฏิทินและตารางข้อมูล (.ics / .csv / Google Calendar)",
+          "description": "ดาวน์โหลดไฟล์นัดหมาย (.ics / .csv) และเพิ่มกิจกรรมเข้า Google Calendar",
+          "parentPageKeys": [
+            "page_home",
+            "page_calendar",
+            "page_cards"
+          ],
+          "scope": ".ics / .csv / Google Calendar",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "page_cards",
+          "type": "page",
+          "moduleId": "home_views",
+          "category": "หน้าหลัก ปฏิทิน และมุมมองแสดงผล",
+          "categoryIcon": "bi-calendar2-week-fill",
+          "label": "เข้าใช้งานหน้ามุมมองการ์ดภารกิจ",
+          "description": "เปิดดูวาระงานในรูปแบบการ์ดพร้อมไฟล์แนบและปุ่มส่งเข้าปฏิทิน",
+          "routes": [
+            "/cards"
+          ],
+          "scope": "/cards",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "page_shows",
+          "type": "page",
+          "moduleId": "home_views",
+          "category": "หน้าหลัก ปฏิทิน และมุมมองแสดงผล",
+          "categoryIcon": "bi-calendar2-week-fill",
+          "label": "เข้าใช้งานหน้าจอแสดงผล (Live Display Board)",
+          "description": "เปิดหน้าจอแสดงผลแบบเรียลไทม์สำหรับจอทีวีหรือโหมดฝังหน้าเว็บ",
+          "routes": [
+            "/shows",
+            "/previews"
+          ],
+          "scope": "/shows",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "view_private_live_board",
+          "type": "feature",
+          "moduleId": "home_views",
+          "category": "หน้าหลัก ปฏิทิน และมุมมองแสดงผล",
+          "categoryIcon": "bi-calendar2-week-fill",
+          "label": "ดูวาระงานภายใน ([ลับ]/[ภายใน]) และสถานะลาส่วนตัว",
+          "description": "เปิดดูวาระงานลับ/ภายใน ไฟล์แนบ เบอร์ผู้ประสานงาน และสถานะการลาส่วนตัวในทุกมุมมองและ API",
+          "scope": "ทุกหน้าที่มีข้อมูลภายใน",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "view_dashboard",
+          "type": "page",
+          "moduleId": "dashboard_reports",
+          "category": "แดชบอร์ด รายงาน และสถิติ",
+          "categoryIcon": "bi-speedometer2",
+          "label": "เข้าใช้งานหน้าแดชบอร์ดภาพรวม",
+          "description": "เปิดหน้าแดชบอร์ด Desktop / Mobile เพื่อติดตามวาระงานวันนี้และสถานะกำลังพล",
+          "routes": [
+            "/dashboard",
+            "/m_dashboard"
+          ],
+          "scope": "/dashboard, /m_dashboard",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "view_stats",
+          "type": "feature",
+          "moduleId": "dashboard_reports",
+          "category": "แดชบอร์ด รายงาน และสถิติ",
+          "categoryIcon": "bi-speedometer2",
+          "label": "ดูข้อมูลสถิติ กราฟ และตารางสรุป",
+          "description": "ดูการ์ดสถิติ กราฟวิเคราะห์แนวโน้มรายเดือน และโมดอลสรุปสถิติในแดชบอร์ด/หน้าแรก",
+          "parentPageKeys": [
+            "view_dashboard",
+            "page_home"
+          ],
+          "scope": "Dashboard / Mobile Stats",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "view_report",
+          "type": "page",
+          "moduleId": "dashboard_reports",
+          "category": "แดชบอร์ด รายงาน และสถิติ",
+          "categoryIcon": "bi-speedometer2",
+          "label": "เข้าใช้งานหน้ารายงานราชการเวอร์ชั่นเต็ม (A4)",
+          "description": "เปิดดูรายงานสรุปวาระงานแบบทางการขนาดกระดาษ A4 พร้อมรายละเอียดครบถ้วน",
+          "routes": [
+            "/report"
+          ],
+          "scope": "/report",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "view_report_compact",
+          "type": "page",
+          "moduleId": "dashboard_reports",
+          "category": "แดชบอร์ด รายงาน และสถิติ",
+          "categoryIcon": "bi-speedometer2",
+          "label": "เข้าใช้งานหน้ารายงานกำหนดการเวอร์ชั่นย่อ (7 วัน)",
+          "description": "เปิดดูตารางรายงานกำหนดการแบบย่อล่วงหน้า 7 วัน แยกแถบสีประจำวันและคัดลอกส่ง LINE",
+          "routes": [
+            "/report?format=compact"
+          ],
+          "scope": "/report?format=compact",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "edit_compact_report",
+          "type": "feature",
+          "moduleId": "dashboard_reports",
+          "category": "แดชบอร์ด รายงาน และสถิติ",
+          "categoryIcon": "bi-speedometer2",
+          "label": "เพิ่ม/แก้ไขภารกิจย่อยในรายงานเวอร์ชั่นย่อ",
+          "description": "เพิ่มเวลา ภารกิจย่อย หมายเหตุ และฝ่ายดำเนินการเพิ่มเติมในตารางรายงานเวอร์ชั่นย่อ",
+          "parentPageKeys": [
+            "view_report_compact"
+          ],
+          "scope": "/api/compact-*",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "export_report",
+          "type": "feature",
+          "moduleId": "dashboard_reports",
+          "category": "แดชบอร์ด รายงาน และสถิติ",
+          "categoryIcon": "bi-speedometer2",
+          "label": "ส่งออกรายงาน PDF / รูปภาพ / CSV และสั่งพิมพ์",
+          "description": "ดาวน์โหลดไฟล์รายงานราชการเป็น PDF, PNG, CSV หรือสั่งพิมพ์เอกสาร",
+          "parentPageKeys": [
+            "view_report",
+            "view_report_compact"
+          ],
+          "scope": "/report (Print & Export)",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "view_manage_events",
+          "type": "page",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "เข้าใช้งานหน้าจัดการนัดหมาย",
+          "description": "เปิดดูตารางรายการวาระงานที่กำลังจะมาถึง ค้นหา และกรองรายการในหน้าจัดการ",
+          "routes": [
+            "/manage",
+            "/m_manage"
+          ],
+          "scope": "/manage, /m_manage",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "create_event",
+          "type": "page",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "เข้าหน้าและเพิ่มนัดหมายใหม่",
+          "description": "เปิดหน้าสร้างนัดหมายใหม่ พร้อมแนบเอกสาร เลือกประธาน หน่วยงาน และผู้เข้าร่วม",
+          "routes": [
+            "/addEvent"
+          ],
+          "scope": "/addEvent",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "edit_event",
+          "type": "page",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "เข้าหน้าและแก้ไขรายละเอียดนัดหมาย",
+          "description": "เปิดหน้าแก้ไขรายละเอียดวาระงาน วันเวลา สถานที่ ไฟล์แนบ และซิงค์ข้อมูล",
+          "routes": [
+            "/editEvent"
+          ],
+          "scope": "/editEvent",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "postpone_cancel_event",
+          "type": "feature",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "เลื่อน / ยกเลิก / คืนสถานะนัดหมาย",
+          "description": "เปลี่ยนสถานะนัดหมายเป็นเลื่อนกำหนดการ ยกเลิก หรือคืนสถานะปกติ",
+          "parentPageKeys": [
+            "edit_event",
+            "view_manage_events"
+          ],
+          "scope": "Event Status Actions",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "delete_event",
+          "type": "feature",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "ลบวาระงาน (ย้ายลงถังขยะ)",
+          "description": "ย้ายวาระงานจากหน้าจัดการ, วาระเก่า หรือหน้าแก้ไขเข้าสู่ถังขยะ",
+          "parentPageKeys": [
+            "view_manage_events",
+            "view_old_events",
+            "edit_event"
+          ],
+          "scope": "Move Event to Trash",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "send_line_event",
+          "type": "feature",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "ส่งแจ้งเตือนวาระงานรายรายการเข้า LINE OA",
+          "description": "กดส่งรายละเอียดวาระงานเฉพาะรายการไปยังกลุ่มหรือบัญชี LINE OA ที่กำหนด",
+          "parentPageKeys": [
+            "view_manage_events",
+            "edit_event"
+          ],
+          "scope": "/api/line/send-event/:id",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "view_old_events",
+          "type": "page",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "เข้าใช้งานหน้าประวัติการนัดหมายที่ผ่านมา",
+          "description": "เปิดดูและสืบค้นข้อมูลนัดหมายที่ดำเนินการเสร็จสิ้นหรือผ่านมาแล้ว",
+          "routes": [
+            "/old_events",
+            "/m_old_events"
+          ],
+          "scope": "/old_events, /m_old_events",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "manage_trash",
+          "type": "page",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "เข้าใช้งานหน้าถังขยะวาระงาน",
+          "description": "เปิดดูรายการวาระงานที่ถูกลบชั่วคราวในถังขยะ",
+          "routes": [
+            "/trash"
+          ],
+          "scope": "/trash",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "restore_trash_event",
+          "type": "feature",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "กู้คืนวาระงานจากถังขยะ",
+          "description": "กู้คืนวาระงานในถังขยะกลับมาใช้งานในตารางงานปกติ (เดี่ยว/หลายรายการ)",
+          "parentPageKeys": [
+            "manage_trash"
+          ],
+          "scope": "/trash/restore",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "purge_trash_event",
+          "type": "feature",
+          "moduleId": "events_ops",
+          "category": "การจัดการวาระงานและถังขยะ",
+          "categoryIcon": "bi-calendar-check-fill",
+          "label": "ลบวาระงานถาวร / ล้างถังขยะทั้งหมด",
+          "description": "ลบวาระงานและไฟล์แนบออกจากฐานข้อมูลอย่างถาวร (ไม่สามารถกู้คืนได้)",
+          "parentPageKeys": [
+            "manage_trash"
+          ],
+          "scope": "/trash/delete, /trash/empty",
+          "riskLevel": "critical",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "page_duty_status",
+          "type": "page",
+          "moduleId": "personnel_ops",
+          "category": "บุคลากร ตำแหน่ง และสถานะปฏิบัติราชการ",
+          "categoryIcon": "bi-person-badge-fill",
+          "label": "เข้าดูหน้าสถานะปฏิบัติราชการ (ลา / ไปราชการ)",
+          "description": "เปิดดูตารางและประวัติการลาและการไปราชการของบุคลากร",
+          "routes": [
+            "/duty-status",
+            "/leaves"
+          ],
+          "scope": "/duty-status",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "manage_duty_status",
+          "type": "feature",
+          "moduleId": "personnel_ops",
+          "category": "บุคลากร ตำแหน่ง และสถานะปฏิบัติราชการ",
+          "categoryIcon": "bi-person-badge-fill",
+          "label": "บันทึก แก้ไข ลบสถานะการลา / ไปราชการ",
+          "description": "สร้าง แก้ไข ยุติ หรือลบรายการลาและไปราชการของเจ้าหน้าที่",
+          "parentPageKeys": [
+            "page_duty_status"
+          ],
+          "scope": "CRUD /duty-status",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "page_ceremonial_teams",
+          "type": "page",
+          "moduleId": "personnel_ops",
+          "category": "บุคลากร ตำแหน่ง และสถานะปฏิบัติราชการ",
+          "categoryIcon": "bi-person-badge-fill",
+          "label": "เข้าดูหน้าชุดเวรพิธีการ",
+          "description": "เปิดดูรายชื่อชุดเวร หัวหน้าชุด และสมาชิกปฏิบัติงานรัฐพิธี",
+          "routes": [
+            "/ceremonial-teams"
+          ],
+          "scope": "/ceremonial-teams",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "manage_ceremonial_teams",
+          "type": "feature",
+          "moduleId": "personnel_ops",
+          "category": "บุคลากร ตำแหน่ง และสถานะปฏิบัติราชการ",
+          "categoryIcon": "bi-person-badge-fill",
+          "label": "เพิ่ม แก้ไข ลบชุดเวรพิธีการ",
+          "description": "จัดชุดเวร แต่งตั้งหัวหน้าชุด และปรับเปลี่ยนสมาชิกในหน้า /ceremonial-teams",
+          "parentPageKeys": [
+            "page_ceremonial_teams"
+          ],
+          "scope": "CRUD /ceremonial-teams",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "page_chairman",
+          "type": "page",
+          "moduleId": "master_docs",
+          "category": "ข้อมูลพื้นฐานงานพิธี บันทึกพัฒนา และคู่มือ",
+          "categoryIcon": "bi-database-fill-gear",
+          "label": "เข้าดูหน้ารายชื่อประธานในพิธี",
+          "description": "เปิดดูทำเนียบรายชื่อประธานและผู้แทนประจำงานพิธีการ",
+          "routes": [
+            "/chairman"
+          ],
+          "scope": "/chairman",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "page_dress",
+          "type": "page",
+          "moduleId": "master_docs",
+          "category": "ข้อมูลพื้นฐานงานพิธี บันทึกพัฒนา และคู่มือ",
+          "categoryIcon": "bi-database-fill-gear",
+          "label": "เข้าดูหน้าระเบียบการแต่งกาย",
+          "description": "เปิดดูรูปแบบการแต่งกายมาตรฐานในงานพิธีและประชุมราชการ",
+          "routes": [
+            "/dress"
+          ],
+          "scope": "/dress",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "page_categories",
+          "type": "page",
+          "moduleId": "master_docs",
+          "category": "ข้อมูลพื้นฐานงานพิธี บันทึกพัฒนา และคู่มือ",
+          "categoryIcon": "bi-database-fill-gear",
+          "label": "เข้าดูหน้าประเภทภารกิจและวาระงาน",
+          "description": "เปิดดูหมวดหมู่ สี และไอคอนของประเภทวาระงาน",
+          "routes": [
+            "/categories"
+          ],
+          "scope": "/categories",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        }
+      ],
+      "packageSha256": "b35fbc3c1ef482877bd0ce5dbd8b04ff33db8b245ed748c5c8d5c6f836508bef",
+      "installedAt": "2026-12-24 12:50:52",
+      "installedBy": "sriwanich",
+      "updatedAt": "2026-12-24 12:50:52",
+      "runtimeStatus": "active",
+      "runtimeError": null,
+      "hasDatabasePackage": true,
+      "databaseSummary": {
+        "events": 109,
+        "event_categories": 6,
+        "dress_options": 15,
+        "chairman_options": 37,
+        "person_leaves": 2,
+        "person_travels": 0,
+        "ceremonial_teams": 5,
+        "thai_holidays": 47,
+        "line_logs": 106,
+        "compact_custom_tasks": 0
+      }
+    },
+    {
+      "id": "surveys",
+      "name": "ระบบแบบสำรวจและประเมินผล",
+      "shortName": "แบบสำรวจ",
+      "version": "1.4.0",
+      "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) พร้อมระบบตรรกะและตกแต่งธีมเต็มรูปแบบสไตล์ SurveyKing (10 Presets, ฟอนต์ไทย, แบนเนอร์, โลโก้, พื้นหลัง, การ์ด, ไอคอนให้คะแนน, ลายน้ำ, แบ่งหน้า และ Live Preview) และรายงานสรุปผลมาตรฐานหน่วยงานราชการ A4 (พิมพ์/PDF, Word .doc, Excel .csv)",
+      "author": "EDMS Core",
+      "icon": "bi-clipboard2-check",
+      "category": "แบบสำรวจและประเมินผล",
+      "sourceType": "zip",
+      "subsystem": "surveys",
+      "installed": true,
+      "removable": true,
+      "entryUrl": "/surveys",
+      "mobileEntryUrl": "/m_surveys",
+      "apiPrefix": "/saraban/api/surveys",
+      "uiEntry": "public/index.html",
+      "backendEntry": "index.mjs",
+      "requiresAuth": true,
+      "quickLinks": [
+        {
+          "label": "แบบสำรวจทั้งหมด",
+          "path": "/surveys",
+          "icon": "bi-clipboard2-check"
+        },
+        {
+          "label": "สร้างแบบสำรวจใหม่",
+          "path": "/surveys?action=create",
+          "icon": "bi-plus-circle"
+        },
+        {
+          "label": "แบบตอบรับ & ยืนยัน",
+          "path": "/surveys?cat=rsvp_acknowledgment",
+          "icon": "bi-check2-square"
+        },
+        {
+          "label": "ความพึงพอใจ (ก.พ.ร.)",
+          "path": "/surveys?cat=satisfaction",
+          "icon": "bi-bar-chart-line"
+        }
+      ],
+      "packageSha256": "fedaed1cea45186b2fcf9617c35fea374eb02743b882a01877a158c244125c40",
+      "installedAt": "2026-12-24 12:50:54",
+      "installedBy": "sriwanich",
+      "updatedAt": "2026-12-24 12:50:54",
+      "runtimeStatus": "active",
+      "runtimeError": null,
+      "hasDatabasePackage": true,
+      "databaseSummary": {
+        "surveys": 9,
+        "survey_responses": 4,
+        "survey_question_bank": 0
+      }
+    },
+    {
+      "id": "qr",
+      "name": "ระบบสร้างและตรวจสอบ QR Code",
+      "shortName": "QR Generator",
+      "version": "1.2.0",
+      "description": "สร้างและจัดการ QR เปลี่ยนปลายทางพร้อมสถิติ",
+      "author": "EDMS Core",
+      "icon": "bi-qr-code",
+      "category": "ดิจิทัลและเอกสาร",
+      "sourceType": "zip",
+      "subsystem": null,
+      "installed": true,
+      "removable": true,
+      "entryUrl": "/qr",
+      "mobileEntryUrl": "/m_qr",
+      "apiPrefix": "/api/qr",
+      "uiEntry": "public/index.html",
+      "backendEntry": "index.mjs",
+      "requiresAuth": true,
+      "quickLinks": [
+        {
+          "label": "Dynamic QR ทั้งหมด",
+          "path": "/qr?tab=dynamic",
+          "icon": "bi-qr-code-scan"
+        },
+        {
+          "label": "สร้าง Static QR Code",
+          "path": "/qr?tab=static",
+          "icon": "bi-qr-code"
+        },
+        {
+          "label": "ประวัติการสแกน",
+          "path": "/qr?tab=logs",
+          "icon": "bi-activity"
+        },
+        {
+          "label": "ตั้งค่า Subdomain",
+          "path": "/qr?tab=settings",
+          "icon": "bi-globe2"
+        }
+      ],
+      "permissions": [
+        {
+          "key": "page_qr_generator",
+          "type": "page",
+          "moduleId": "qr",
+          "category": "ระบบสร้างและตรวจสอบ QR Code",
+          "categoryIcon": "bi-qr-code",
+          "label": "เข้าใช้งานระบบ QR Generator",
+          "description": "เปิดดูภาพรวม รายการ Dynamic QR สร้าง Static QR Code และดูสถิติการสแกน",
+          "routes": [
+            "/qr",
+            "/m_qr"
+          ],
+          "scope": "/qr, /m_qr, GET /api/qr/*",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "qr_create",
+          "type": "feature",
+          "moduleId": "qr",
+          "category": "ระบบสร้างและตรวจสอบ QR Code",
+          "categoryIcon": "bi-qr-code",
+          "label": "สร้าง Dynamic QR Code ใหม่",
+          "description": "สร้างรหัส QR แบบเปลี่ยนลิงก์ปลายทาง รหัสเข้ารหัส และตั้งค่าหน้า Verify Page ได้",
+          "parentPageKeys": [
+            "page_qr_generator"
+          ],
+          "scope": "POST /api/qr/codes",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "qr_edit",
+          "type": "feature",
+          "moduleId": "qr",
+          "category": "ระบบสร้างและตรวจสอบ QR Code",
+          "categoryIcon": "bi-qr-code",
+          "label": "แก้ไขปลายทางและสถานะ Dynamic QR",
+          "description": "แก้ไข URL ปลายทาง ข้อมูลหน้า Verify วันหมดอายุ จำนวนสแกน และเปิด/ระงับรหัส QR",
+          "parentPageKeys": [
+            "page_qr_generator"
+          ],
+          "scope": "PUT /api/qr/codes/:id",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "qr_delete",
+          "type": "feature",
+          "moduleId": "qr",
+          "category": "ระบบสร้างและตรวจสอบ QR Code",
+          "categoryIcon": "bi-qr-code",
+          "label": "ลบ Dynamic QR และล้างประวัติสแกน",
+          "description": "ลบรหัส Dynamic QR Code และประวัติการสแกนออกจากระบบ",
+          "parentPageKeys": [
+            "page_qr_generator"
+          ],
+          "scope": "DELETE /api/qr/codes/:id",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "qr_manage_settings",
+          "type": "feature",
+          "moduleId": "qr",
+          "category": "ระบบสร้างและตรวจสอบ QR Code",
+          "categoryIcon": "bi-qr-code",
+          "label": "ตั้งค่า Subdomain และรูปแบบรหัส QR",
+          "description": "กำหนดโดเมน Subdomain เฉพาะสำหรับลิงก์ QR สาธารณะ และค่าเริ่มต้นรหัสเข้ารหัส",
+          "parentPageKeys": [
+            "page_qr_generator"
+          ],
+          "scope": "PUT /api/qr/settings",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        }
+      ],
+      "packageSha256": "e053c226e719efaa36dedd61e2fd9948b51f10bdac45b65a0d6f707abf316782",
+      "installedAt": "2026-12-24 12:39:50",
+      "installedBy": "sriwanich",
+      "updatedAt": "2026-12-24 12:39:50",
+      "runtimeStatus": "active",
+      "runtimeError": null,
+      "hasDatabasePackage": true,
+      "databaseSummary": {
+        "qr_codes": 0,
+        "qr_scan_logs": 0,
+        "qr_settings": 1
+      }
+    },
+    {
+      "id": "design",
+      "name": "ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์",
+      "shortName": "Graphic Studio",
+      "version": "1.0.0",
+      "description": "สตูดิโอออกแบบกราฟิกและสร้างสื่อประชาสัมพันธ์ออนไลน์ (Canva-style) รองรับ Multi-page, Layer Manager, Typography ไทย/อังกฤษ, Image Editor, Template Library, Version History, Export PNG/JPG/WEBP/SVG/PDF และ AI Design Assistant",
+      "author": "EDMS Core",
+      "icon": "bi-palette2",
+      "category": "ดิจิทัลและเอกสาร",
+      "sourceType": "zip",
+      "subsystem": null,
+      "installed": true,
+      "removable": true,
+      "entryUrl": "/design",
+      "mobileEntryUrl": "/m_design",
+      "apiPrefix": "/api/design",
+      "uiEntry": "public/index.html",
+      "backendEntry": "index.mjs",
+      "requiresAuth": true,
+      "quickLinks": [
+        {
+          "label": "งานของฉัน",
+          "path": "/design?tab=my_designs",
+          "icon": "bi-folder2-open"
+        },
+        {
+          "label": "แชร์กับฉัน",
+          "path": "/design?tab=shared_with_me",
+          "icon": "bi-people"
+        },
+        {
+          "label": "คลังเทมเพลต",
+          "path": "/design?tab=templates",
+          "icon": "bi-layout-text-window-reverse"
+        },
+        {
+          "label": "สร้างงานออกแบบใหม่",
+          "path": "/design?action=new",
+          "icon": "bi-plus-square"
+        }
+      ],
+      "permissions": [
+        {
+          "key": "page_design_studio",
+          "type": "page",
+          "moduleId": "design",
+          "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+          "categoryIcon": "bi-palette2",
+          "label": "เข้าใช้งาน Graphic Design Studio",
+          "description": "เปิดใช้งานแดชบอร์ด คลังเทมเพลต และสตูดิโอออกแบบกราฟิก",
+          "routes": [
+            "/design",
+            "/m_design"
+          ],
+          "scope": "/design, /m_design, GET /api/design/*",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "design_create",
+          "type": "feature",
+          "moduleId": "design",
+          "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+          "categoryIcon": "bi-palette2",
+          "label": "สร้างงานออกแบบและอัปโหลดสื่อ",
+          "description": "สร้างโปรเจกต์ใหม่ ทำสำเนา สร้างโฟลเดอร์ และอัปโหลดรูปภาพเข้าคลังสื่อ",
+          "parentPageKeys": [
+            "page_design_studio"
+          ],
+          "scope": "POST /api/design/projects, /assets, /folders",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "design_edit",
+          "type": "feature",
+          "moduleId": "design",
+          "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+          "categoryIcon": "bi-palette2",
+          "label": "แก้ไขงานออกแบบและกู้คืนเวอร์ชัน",
+          "description": "บันทึกการแก้ไข ย้ายโฟลเดอร์ และย้อนกลับเวอร์ชันก่อนหน้า",
+          "parentPageKeys": [
+            "page_design_studio"
+          ],
+          "scope": "PUT /api/design/projects/:id, POST /versions",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "design_delete",
+          "type": "feature",
+          "moduleId": "design",
+          "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+          "categoryIcon": "bi-palette2",
+          "label": "ลบงานออกแบบและสื่อที่อัปโหลด",
+          "description": "ย้ายลงถังขยะ ลบถาวร และลบไฟล์ออกจากคลังอัปโหลด",
+          "parentPageKeys": [
+            "page_design_studio"
+          ],
+          "scope": "DELETE /api/design/projects/:id, /assets/:id",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "design_manage_templates",
+          "type": "feature",
+          "moduleId": "design",
+          "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+          "categoryIcon": "bi-palette2",
+          "label": "บันทึกและจัดการเทมเพลตกลาง",
+          "description": "บันทึกงานออกแบบเป็นเทมเพลตกลางและลบเทมเพลตที่สร้างขึ้น",
+          "parentPageKeys": [
+            "page_design_studio"
+          ],
+          "scope": "POST/DELETE /api/design/templates",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "design_ai_assist",
+          "type": "feature",
+          "moduleId": "design",
+          "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
+          "categoryIcon": "bi-palette2",
+          "label": "ใช้งาน AI Design Assistant",
+          "description": "สร้างเลย์เอาต์ แนะนำชุดสี ข้อความ และปรับลำดับตัวอักษรด้วย AI",
+          "parentPageKeys": [
+            "page_design_studio"
+          ],
+          "scope": "POST /api/design/ai/*",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        }
+      ],
+      "packageSha256": "9231dfd0ea7059f176f1e87c7996211f4aa47b68db1f6d0a045ba444d355044f",
+      "installedAt": "2026-12-24 14:53:51",
+      "installedBy": "sriwanich",
+      "updatedAt": "2026-12-24 08:30:17",
+      "runtimeStatus": "active",
+      "runtimeError": null,
+      "hasDatabasePackage": true,
+      "databaseSummary": null
+    }
+  ]
+}

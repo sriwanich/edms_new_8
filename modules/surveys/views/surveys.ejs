@@ -1,0 +1,2252 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1<%= (typeof isMobile !== 'undefined' && isMobile) ? ', viewport-fit=cover' : '' %>">
+<title>แบบสำรวจและประเมินผล — <%= typeof siteBrand !== 'undefined' ? siteBrand.title : 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)' %> <%= typeof siteBrand !== 'undefined' ? siteBrand.shortSubtitle : 'สนง.ปภ.จังหวัดระยอง' %></title>
+<%- include('partials/seo_meta', {
+  seoTitle: 'ระบบแบบสำรวจและประเมินผล — ' + (typeof siteBrand !== 'undefined' ? siteBrand.title : 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)'),
+  seoDescription: 'ระบบแบบสำรวจและประเมินผล ภายใต้ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS) สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง',
+  seoPath: (typeof isMobile !== 'undefined' && isMobile) ? '/m_surveys' : '/surveys'
+}) %>
+<link rel="icon" href="/favicon.ico">
+<%- include('partials/pwa_head') %>
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="/theme.js"></script>
+<script type="module" src="/device-switch.js?v=20261221b" data-page-mode="<%= (typeof isMobile !== 'undefined' && isMobile) ? 'mobile' : 'desktop' %>" crossorigin="anonymous"></script>
+<link href="<%= (typeof googleFontsHref !== 'undefined' && googleFontsHref) ? googleFontsHref : 'https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap' %>" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<%- include('partials/dashboard_styles') %>
+<style>
+  body.surveys-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--vc-bg);
+    color: var(--vc-text);
+  }
+  .srv-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 2.5rem;
+  }
+  @media (max-width: 768px) {
+    .srv-main { padding: 0.9rem 0.75rem 2rem; }
+  }
+  .srv-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1.1rem;
+  }
+  .srv-page-title {
+    margin: 0;
+    font-size: 1.22rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--vc-text);
+  }
+  .srv-page-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.82rem;
+    color: var(--vc-text-muted);
+  }
+  .srv-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+  .srv-kpi-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+  .srv-kpi-val {
+    font-size: 1.55rem;
+    font-weight: 700;
+    line-height: 1.1;
+    font-family: 'JetBrains Mono', 'Anuphan', monospace;
+    color: var(--vc-text);
+  }
+  .srv-kpi-label {
+    font-size: 0.78rem;
+    color: var(--vc-text-muted);
+    margin-top: 0.25rem;
+  }
+  .srv-kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    background: var(--vc-bg);
+    border: 1px solid var(--vc-border);
+    color: var(--vc-text);
+    flex-shrink: 0;
+  }
+  .srv-toolbar {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 0.8rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+  .srv-toolbar .form-control,
+  .srv-toolbar .form-select {
+    background: var(--vc-bg);
+    color: var(--vc-text);
+    border-color: var(--vc-border-strong);
+    font-size: 0.84rem;
+  }
+  .srv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 0.85rem;
+  }
+  @media (max-width: 576px) {
+    .srv-grid { grid-template-columns: 1fr; }
+  }
+  .srv-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    transition: border-color .15s ease;
+  }
+  .srv-card:hover { border-color: var(--vc-border-strong); }
+  .srv-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .srv-card-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--vc-text);
+    line-height: 1.35;
+  }
+  .srv-card-desc {
+    margin: 0;
+    font-size: 0.81rem;
+    color: var(--vc-text-muted);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .srv-card-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    font-size: 0.78rem;
+    color: var(--vc-text-muted);
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--vc-border);
+  }
+  .srv-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: auto;
+  }
+  .srv-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.16rem 0.5rem;
+    border-radius: 6px;
+    border: 1px solid var(--vc-border-strong);
+    background: var(--vc-bg);
+    color: var(--vc-text);
+    white-space: nowrap;
+  }
+  .srv-tag.is-pub { border-color: #16a34a; color: #15803d; }
+  .srv-tag.is-draft { border-color: #d97706; color: #b45309; }
+  .srv-tag.is-closed { border-color: #dc2626; color: #dc2626; }
+  .srv-tag.is-logic { border-color: #2563eb; color: #2563eb; }
+  [data-theme="dark"] .srv-tag.is-logic { color: #60a5fa; border-color: #3b82f6; }
+  .srv-btn-primary {
+    background: var(--vc-primary-bg);
+    color: var(--vc-primary-text);
+    border: 1px solid var(--vc-primary-border, var(--vc-primary-bg));
+    border-radius: 8px;
+    padding: 0.44rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .srv-btn-primary:hover { opacity: 0.9; color: var(--vc-primary-text); }
+  .srv-btn-ghost {
+    background: var(--vc-bg);
+    color: var(--vc-text);
+    border: 1px solid var(--vc-border-strong);
+    border-radius: 8px;
+    padding: 0.34rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .srv-btn-ghost:hover { border-color: var(--vc-text-muted); color: var(--vc-text); }
+  .srv-btn-ghost.is-danger:hover { color: #dc2626; border-color: #dc2626; }
+  .srv-btn-ghost.is-active { border-color: #2563eb; color: #2563eb; background: rgba(37, 99, 235, 0.08); }
+  .srv-empty {
+    background: var(--vc-surface);
+    border: 1px dashed var(--vc-border-strong);
+    border-radius: 12px;
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--vc-text-muted);
+  }
+  .srv-empty i { font-size: 2.2rem; opacity: 0.45; display: block; margin-bottom: 0.5rem; }
+  .srv-q-row {
+    border: 1px solid var(--vc-border);
+    border-radius: 10px;
+    padding: 0.8rem;
+    background: var(--vc-bg);
+    margin-bottom: 0.65rem;
+  }
+  .srv-logic-panel {
+    margin-top: 0.65rem;
+    border-top: 1px dashed var(--vc-border-strong);
+    padding-top: 0.75rem;
+  }
+  .srv-rule-card {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 9px;
+    padding: 0.65rem 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .srv-cond-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    align-items: center;
+    margin-top: 0.4rem;
+  }
+  .srv-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 0.14rem 0.42rem;
+    border-radius: 5px;
+    border: 1px solid var(--vc-border-strong);
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    cursor: pointer;
+  }
+  .srv-chip:hover { border-color: #2563eb; color: #2563eb; }
+  .srv-flow-node {
+    border: 1px solid var(--vc-border);
+    border-radius: 10px;
+    padding: 0.65rem 0.85rem;
+    background: var(--vc-bg);
+    margin-bottom: 0.55rem;
+  }
+  .srv-flow-edge {
+    font-size: 0.76rem;
+    padding: 0.18rem 0.5rem;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0.2rem 0.25rem 0 0;
+    border: 1px solid var(--vc-border-strong);
+    background: var(--vc-surface);
+  }
+  .srv-flow-edge.e-show { border-color: #16a34a; color: #15803d; }
+  .srv-flow-edge.e-hide { border-color: #dc2626; color: #dc2626; }
+  .srv-flow-edge.e-require { border-color: #d97706; color: #b45309; }
+  .srv-flow-edge.e-jump_to, .srv-flow-edge.e-jumpRule { border-color: #2563eb; color: #2563eb; }
+  .srv-flow-edge.e-finish, .srv-flow-edge.e-finishRule { border-color: #7c3aed; color: #7c3aed; }
+  .srv-flow-edge.e-validate, .srv-flow-edge.e-validateRule { border-color: #e11d48; color: #e11d48; }
+  .srv-flow-edge.e-calculate { border-color: #0284c7; color: #0284c7; }
+  .srv-sim-q {
+    border: 1px solid var(--vc-border);
+    border-radius: 9px;
+    padding: 0.65rem 0.75rem;
+    margin-bottom: 0.5rem;
+    background: var(--vc-bg);
+  }
+  .srv-sim-q.is-sim-hidden { opacity: 0.48; border-style: dashed; }
+  .srv-formula-ok { font-size: 0.72rem; color: #15803d; margin-top: 0.2rem; }
+  .srv-formula-err { font-size: 0.72rem; color: #dc2626; margin-top: 0.2rem; }
+  .srv-modal-tabs { display: flex; gap: 0.35rem; border-bottom: 1px solid var(--vc-border); margin-bottom: 1rem; flex-wrap: wrap; }
+  .srv-modal-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.48rem 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--vc-text-muted);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .srv-modal-tab.active { color: var(--vc-text); border-bottom-color: var(--vc-text); }
+  .modal-content {
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    border: 1px solid var(--vc-border-strong);
+  }
+  .modal-header, .modal-footer { border-color: var(--vc-border); }
+  .modal-body .form-control, .modal-body .form-select, .modal-body textarea {
+    background: var(--vc-bg);
+    color: var(--vc-text);
+    border-color: var(--vc-border-strong);
+  }
+  [data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+  .srv-bar-track {
+    height: 8px;
+    background: var(--vc-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .srv-bar-fill {
+    height: 100%;
+    background: var(--vc-text);
+    border-radius: 4px;
+  }
+  .srv-card-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, 0.16);
+    flex-shrink: 0;
+  }
+  /* SurveyKing Theme Designer Studio */
+  .sk-theme-studio {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(300px, 0.95fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 991px) {
+    .sk-theme-studio { grid-template-columns: 1fr; }
+  }
+  .sk-theme-controls { display: flex; flex-direction: column; gap: 0.85rem; }
+  .sk-theme-sec {
+    background: var(--vc-bg);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 0.85rem 0.95rem;
+  }
+  .sk-theme-sec-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--vc-text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+  }
+  .sk-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 0.5rem;
+  }
+  .sk-preset-card {
+    text-align: left;
+    border: 1.5px solid var(--vc-border);
+    background: var(--vc-surface);
+    border-radius: 10px;
+    padding: 0;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color .14s ease, transform .12s ease;
+  }
+  .sk-preset-card:hover { transform: translateY(-1px); border-color: var(--vc-text-muted); }
+  .sk-preset-card.is-active { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18); }
+  .sk-preset-swatch { height: 34px; position: relative; display: flex; align-items: flex-end; padding: 4px 6px; gap: 4px; }
+  .sk-preset-dot { width: 10px; height: 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.6); }
+  .sk-preset-meta { padding: 0.4rem 0.5rem; }
+  .sk-preset-name { font-size: 0.74rem; font-weight: 700; color: var(--vc-text); line-height: 1.25; }
+  .sk-preset-desc { font-size: 0.66rem; color: var(--vc-text-muted); line-height: 1.25; margin-top: 2px; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .sk-color-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 0.5rem; }
+  .sk-color-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface);
+    border-radius: 8px;
+    padding: 0.3rem 0.45rem;
+  }
+  .sk-color-item input[type="color"] {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--vc-border-strong);
+    border-radius: 5px;
+    cursor: pointer;
+    background: transparent;
+    flex-shrink: 0;
+  }
+  .sk-color-item label { font-size: 0.7rem; color: var(--vc-text-muted); line-height: 1.15; margin: 0; cursor: pointer; }
+  .sk-color-item span { display: block; font-size: 0.68rem; font-family: 'JetBrains Mono', monospace; color: var(--vc-text); }
+  .sk-preview-sticky { position: sticky; top: 0.25rem; }
+  .sk-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .sk-preview-frame {
+    position: relative;
+    border: 1px solid var(--vc-border-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    min-height: 520px;
+    max-height: 68vh;
+    overflow-y: auto;
+    margin: 0 auto;
+    transition: width .2s ease;
+    width: 100%;
+    background-color: var(--sk-bg, #eff6ff);
+  }
+  .sk-preview-frame.is-mobile { width: 340px; max-width: 100%; border-width: 6px; border-radius: 26px; }
+  .sk-pv-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--sk-bg);
+    background-image: var(--sk-bg-image);
+    background-repeat: repeat;
+    background-position: center top;
+    filter: blur(var(--sk-bg-blur));
+    pointer-events: none;
+  }
+  .sk-pv-bg.is-gradient, .sk-pv-bg.is-image { background-repeat: no-repeat; background-size: cover; background-position: center; }
+  .sk-pv-overlay { position: absolute; inset: 0; z-index: 1; background: var(--sk-bg-overlay); pointer-events: none; }
+  .sk-pv-wm {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    align-content: space-around;
+    justify-items: center;
+    opacity: 0.07;
+  }
+  .sk-pv-wm span { transform: rotate(-22deg); font-weight: 700; font-size: 0.9rem; color: var(--sk-text); white-space: nowrap; }
+  .sk-pv-inner {
+    position: relative;
+    z-index: 3;
+    padding: 0.95rem 0.85rem 1.2rem;
+    font-family: var(--sk-font);
+    font-size: calc(var(--sk-font-size) * 0.92);
+    color: var(--sk-text);
+  }
+  .sk-pv-card {
+    background: var(--sk-card-bg);
+    border: 1px solid var(--sk-border);
+    border-radius: var(--sk-radius);
+    padding: 0.85rem 0.95rem;
+    margin-bottom: 0.65rem;
+    box-shadow: var(--sk-shadow);
+    color: var(--sk-text);
+  }
+  .sk-pv-card.cs-bordered { border-width: 1.5px; box-shadow: none; }
+  .sk-pv-card.cs-flat { border-color: transparent; box-shadow: none; }
+  .sk-pv-card.cs-glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-color: rgba(255,255,255,0.35); }
+  .sk-pv-head { position: relative; overflow: hidden; padding: 0; }
+  .sk-pv-head-bar { height: 5px; background: linear-gradient(90deg, var(--sk-header-from), var(--sk-header-to)); }
+  .sk-pv-head.hs-solid { background: var(--sk-primary); border-color: transparent; }
+  .sk-pv-head.hs-gradient { background: linear-gradient(135deg, var(--sk-header-from), var(--sk-header-to)); border-color: transparent; }
+  .sk-pv-head.hs-image { min-height: 110px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(135deg, var(--sk-header-from), var(--sk-header-to)); border-color: transparent; }
+  .sk-pv-head.hs-minimal { background: transparent !important; border: none !important; box-shadow: none !important; border-bottom: 2px solid var(--sk-primary-soft) !important; border-radius: 0 !important; }
+  .sk-pv-head-img { position: absolute; inset: 0; background-image: var(--sk-header-image); background-size: cover; background-position: center; z-index: 0; }
+  .sk-pv-head-scrim { position: absolute; inset: 0; background: var(--sk-header-overlay); z-index: 1; }
+  .sk-pv-head-pat { position: absolute; inset: 0; background-image: var(--sk-header-pattern); background-repeat: repeat; z-index: 1; }
+  .sk-pv-head-body { position: relative; z-index: 2; padding: 0.95rem 1rem; }
+  .sk-pv-opt-grid { display: grid; gap: 0.32rem; }
+  .sk-pv-opt-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .sk-pv-opt-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .sk-pv-opt-grid.cols-inline { display: flex; flex-wrap: wrap; }
+  .sk-pv-opt {
+    display: flex; align-items: center; gap: 0.38rem;
+    border: 1px solid var(--sk-border);
+    background: var(--sk-input-bg);
+    border-radius: calc(var(--sk-radius) * 0.6);
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8em;
+  }
+  .sk-pv-opt.is-sel { border-color: var(--sk-primary); background: var(--sk-primary-soft); }
+  .sk-pv-dot { width: 12px; height: 12px; border-radius: 999px; border: 1.5px solid var(--sk-border); flex-shrink: 0; }
+  .sk-pv-opt.is-sel .sk-pv-dot { border-color: var(--sk-primary); background: var(--sk-primary); box-shadow: inset 0 0 0 2px var(--sk-card-solid); }
+  .sk-pv-btn {
+    border: 1.5px solid transparent;
+    border-radius: var(--sk-btn-radius);
+    background: var(--sk-primary);
+    color: var(--sk-btn-text);
+    padding: 0.42rem 1rem;
+    font-size: 0.82em;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+  }
+  .sk-pv-btn.bs-gradient { background: linear-gradient(135deg, var(--sk-header-from), var(--sk-accent)); color: #fff; }
+  .sk-pv-btn.bs-pill { border-radius: 999px; }
+  .sk-pv-btn.bs-outline { background: transparent; color: var(--sk-primary); border-color: var(--sk-primary); }
+  .sk-pv-btn.is-full { width: 100%; }
+  .sk-img-row { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
+  .sk-img-thumb { width: 38px; height: 28px; object-fit: cover; border-radius: 5px; border: 1px solid var(--vc-border-strong); background: #fff; }
+</style>
+</head>
+<body class="surveys-page">
+<%- include('partials/dashboard_header', {
+  pageTitle: 'ระบบแบบสำรวจและประเมินผล',
+  pageIcon: 'bi-clipboard2-check',
+  activeNav: 'surveys',
+  activeSubsystem: 'surveys'
+}) %>
+
+<% const _initCat = typeof initialCat !== 'undefined' ? String(initialCat) : 'all'; %>
+<nav class="subsystem-subnav" aria-label="เมนูย่อยระบบแบบสำรวจและประเมินผล">
+  <div class="subsystem-subnav-label">
+    <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+    <span>แบบสำรวจ &amp; ประเมินผล</span>
+  </div>
+  <div class="subsystem-subnav-links" id="srvSubnavLinks">
+    <a href="?cat=all" class="subsystem-subnav-link <%= _initCat === 'all' ? 'active' : '' %>" data-srv-cat="all"><i class="bi bi-grid"></i> ทั้งหมด</a>
+    <a href="?cat=rsvp_acknowledgment" class="subsystem-subnav-link <%= _initCat === 'rsvp_acknowledgment' ? 'active' : '' %>" data-srv-cat="rsvp_acknowledgment"><i class="bi bi-check2-square"></i> แบบตอบรับ &amp; ยืนยัน</a>
+    <a href="?cat=satisfaction" class="subsystem-subnav-link <%= _initCat === 'satisfaction' ? 'active' : '' %>" data-srv-cat="satisfaction"><i class="bi bi-bar-chart-line"></i> ความพึงพอใจ (ก.พ.ร.)</a>
+    <a href="?cat=disaster_readiness" class="subsystem-subnav-link <%= _initCat === 'disaster_readiness' ? 'active' : '' %>" data-srv-cat="disaster_readiness"><i class="bi bi-shield-exclamation"></i> ความพร้อมรับมือภัย</a>
+    <a href="?cat=training_quiz" class="subsystem-subnav-link <%= _initCat === 'training_quiz' ? 'active' : '' %>" data-srv-cat="training_quiz"><i class="bi bi-mortarboard"></i> แบบทดสอบ/อบรม</a>
+    <a href="?cat=general" class="subsystem-subnav-link <%= _initCat === 'general' ? 'active' : '' %>" data-srv-cat="general"><i class="bi bi-ui-checks"></i> ทั่วไป</a>
+  </div>
+</nav>
+
+<main class="srv-main" id="surveysWorkspace" aria-label="พื้นที่ทำงานระบบแบบสำรวจและประเมินผล">
+  <div id="srvApp"></div>
+</main>
+
+<!-- Create / Edit Survey Modal (with SurveyKing Logic Engine Builder) -->
+<div class="modal fade" id="srvEditModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="srvEditForm">
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2"><i class="bi bi-clipboard2-check"></i><span id="srvEditTitle">สร้างแบบสำรวจใหม่</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="srvId">
+        <div class="srv-modal-tabs" id="srvEditorTabs">
+          <button type="button" class="srv-modal-tab active" data-etab="questions"><i class="bi bi-list-check"></i> คำถาม &amp; ตรรกะ</button>
+          <button type="button" class="srv-modal-tab" data-etab="theme"><i class="bi bi-palette2"></i> ตกแต่ง / ธีม</button>
+          <button type="button" class="srv-modal-tab" data-etab="flow"><i class="bi bi-diagram-3"></i> แผนผังตรรกะ</button>
+          <button type="button" class="srv-modal-tab" data-etab="post"><i class="bi bi-box-arrow-up-right"></i> หลังส่ง &amp; Redirect</button>
+          <button type="button" class="srv-modal-tab" data-etab="sim"><i class="bi bi-play-circle"></i> จำลองการทำงาน</button>
+        </div>
+
+        <!-- TAB 1: Questions & Per-Question Logic Builder -->
+        <div id="srvTabQuestions">
+          <div class="row g-3 mb-3">
+            <div class="col-12">
+              <label class="form-label small fw-semibold">ชื่อแบบสำรวจ <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="srvTitle" required placeholder="เช่น แบบประเมินความพึงพอใจการให้บริการ">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">คำชี้แจง / รายละเอียด</label>
+              <textarea class="form-control form-control-sm" id="srvDesc" rows="2"></textarea>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">หมวดหมู่</label>
+              <select class="form-select form-select-sm" id="srvCategory">
+                <option value="satisfaction">ความพึงพอใจ (ก.พ.ร.)</option>
+                <option value="rsvp_acknowledgment">แบบตอบรับ &amp; ยืนยัน</option>
+                <option value="disaster_readiness">ความพร้อมรับมือภัย</option>
+                <option value="training_quiz">แบบทดสอบ / อบรม</option>
+                <option value="general">แบบสำรวจทั่วไป</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold">สถานะ</label>
+              <select class="form-select form-select-sm" id="srvStatus">
+                <option value="published">เปิดรับคำตอบ (Published)</option>
+                <option value="draft">ฉบับร่าง (Draft)</option>
+                <option value="closed">ปิดรับคำตอบ (Closed)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label small fw-semibold" for="srvDept">ฝ่าย / กลุ่มที่รับผิดชอบ</label>
+              <select class="form-select form-select-sm" id="srvDept">
+                <option value="">-- เลือกฝ่าย / กลุ่มงาน --</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <div class="fw-semibold small"><i class="bi bi-list-check me-1"></i>รายการคำถามและตรรกะเงื่อนไข (SurveyKing Logic)</div>
+            <div class="d-flex gap-2">
+              <button type="button" class="srv-btn-ghost" id="srvAddQuestionBtn"><i class="bi bi-plus-lg"></i> เพิ่มคำถาม</button>
+            </div>
+          </div>
+          <div id="srvQuestionsContainer"></div>
+        </div>
+
+        <!-- TAB 2: SurveyKing Theme & Decoration Designer -->
+        <div id="srvTabTheme" class="d-none"></div>
+
+        <!-- TAB 3: Logic Flow Visualizer & Diagnostics -->
+        <div id="srvTabFlow" class="d-none"></div>
+
+        <!-- TAB 3: Post-Submit Thank You Piping & Conditional Redirect Rules -->
+        <div id="srvTabPost" class="d-none">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">หัวข้อข้อความขอบคุณ (รองรับ <code>{{q_id}}</code>)</label>
+              <input type="text" class="form-control form-control-sm" id="srvThankTitle" placeholder="บันทึกคำตอบของท่านเรียบร้อยแล้ว">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">ลิงก์ Redirect เริ่มต้นหลังส่ง (ไม่บังคับ)</label>
+              <input type="text" class="form-control form-control-sm" id="srvRedirectUrl" placeholder="https://example.com/done?name={{q_name}}">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold">รายละเอียดข้อความขอบคุณ (รองรับ <code>{{q_id}}</code>)</label>
+              <textarea class="form-control form-control-sm" id="srvThankMsg" rows="2" placeholder="ขอบคุณคุณ {{q_name}} ที่ร่วมตอบแบบสำรวจ"></textarea>
+            </div>
+            <div class="col-12">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="fw-semibold small"><i class="bi bi-signpost-split me-1"></i>กฎเปลี่ยนเส้นทางแบบมีเงื่อนไข (Redirect Rules)</div>
+                <button type="button" class="srv-btn-ghost" id="srvAddRedirectRuleBtn"><i class="bi bi-plus-lg"></i> เพิ่มกฎ Redirect</button>
+              </div>
+              <div id="srvRedirectRulesBox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Live Interactive Logic Simulator -->
+        <div id="srvTabSim" class="d-none"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="srv-btn-primary"><i class="bi bi-check2-circle"></i> บันทึกแบบสำรวจ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Responses & Analytics Modal -->
+<div class="modal fade" id="srvRespModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="srvRespTitle">ผลการตอบกลับ &amp; สรุปสถิติ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body" id="srvRespBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ปิด</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal fade" id="srvDelModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title">ยืนยันการลบแบบสำรวจ</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body small" id="srvDelText">ต้องการลบแบบสำรวจนี้พร้อมผลการตอบกลับทั้งหมดหรือไม่?</div>
+      <div class="modal-footer">
+        <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="button" class="btn btn-sm btn-danger" id="srvDelConfirmBtn">ลบแบบสำรวจ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/dashboard_footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer crossorigin="anonymous"></script>
+<script src="/saraban/api/surveys/logic-engine.js"></script>
+<script src="/saraban/api/surveys/theme-engine.js"></script>
+<script>
+(function() {
+  var engine = window.SurveyLogicEngine;
+  var themeEngine = window.SurveyThemeEngine;
+  var state = {
+    data: <%- typeof surveysDataJson !== 'undefined' ? surveysDataJson : '{"summary":{},"surveys":[],"mode":"local_json"}' %>,
+    workgroups: <%- typeof workgroupsJson !== 'undefined' ? workgroupsJson : '[]' %>,
+    departments: <%- typeof departmentsJson !== 'undefined' ? departmentsJson : '[]' %>,
+    cat: <%- JSON.stringify(_initCat) %> || 'all',
+    initialAction: <%- JSON.stringify(typeof initialAction !== 'undefined' ? String(initialAction) : '') %>,
+    statusFilter: '',
+    deptFilter: '',
+    search: '',
+    editorTab: 'questions',
+    editSettings: {},
+    editTheme: {},
+    previewDevice: 'desktop',
+    editQuestions: [],
+    openLogicIdx: {},
+    simAnswers: {},
+    pendingDeleteId: null,
+    coreFooterText: <%- typeof coreFooterText !== 'undefined' ? JSON.stringify(String(coreFooterText)) : JSON.stringify((typeof siteBrand !== 'undefined' && siteBrand && siteBrand.footerText) ? String(siteBrand.footerText) : ('© ' + (new Date().getFullYear() + 543) + ' สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง')) %>
+  };
+
+  var LOGIC_OPS = (engine && engine.LOGIC_OPERATORS) || [
+    { value: 'equals', label: 'เท่ากับ (=)' },
+    { value: 'not_equals', label: 'ไม่เท่ากับ (≠)' },
+    { value: 'contains', label: 'มีข้อความ / เลือกตัวเลือก' },
+    { value: 'not_contains', label: 'ไม่มีข้อความ / ไม่ได้เลือก' },
+    { value: 'gt', label: 'มากกว่า (>)' },
+    { value: 'gte', label: 'มากกว่าหรือเท่ากับ (≥)' },
+    { value: 'lt', label: 'น้อยกว่า (<)' },
+    { value: 'lte', label: 'น้อยกว่าหรือเท่ากับ (≤)' },
+    { value: 'is_empty', label: 'เว้นว่าง' },
+    { value: 'is_not_empty', label: 'มีคำตอบแล้ว' }
+  ];
+
+  var LOGIC_ACTS = (engine && engine.LOGIC_ACTIONS) || [
+    { value: 'show', label: 'แสดงคำถามนี้ (Show)' },
+    { value: 'hide', label: 'ซ่อนคำถามนี้ (Hide)' },
+    { value: 'require', label: 'บังคับให้ตอบ (Require)' },
+    { value: 'jump_to', label: 'กระโดดไปข้ออื่น (Jump To)' },
+    { value: 'finish', label: 'จบแบบสำรวจทันที (Finish)' },
+    { value: 'validate', label: 'ตรวจสอบเงื่อนไข (Validate)' },
+    { value: 'calculate', label: 'คำนวณค่าอัตโนมัติ (Calculate)' }
+  ];
+
+  var QUESTION_TYPES = [
+    { value: 'single_choice', label: 'เลือกตอบข้อเดียว' },
+    { value: 'multiple_choice', label: 'เลือกได้หลายข้อ' },
+    { value: 'dropdown', label: 'รายการดรอปดาวน์' },
+    { value: 'yes_no', label: 'ใช่ / ไม่ใช่' },
+    { value: 'rsvp_status', label: 'สถานะตอบรับ (RSVP)' },
+    { value: 'rating', label: 'ให้คะแนน (1-5)' },
+    { value: 'nps', label: 'NPS (0-10)' },
+    { value: 'slider_score', label: 'สไลเดอร์คะแนน' },
+    { value: 'number', label: 'ตัวเลข / สูตรคำนวณ' },
+    { value: 'text_short', label: 'ข้อความสั้น' },
+    { value: 'text_long', label: 'ข้อความยาว' },
+    { value: 'date', label: 'วันที่' },
+    { value: 'matrix_rating', label: 'ตารางประเมิน (Matrix)' },
+    { value: 'ranking', label: 'จัดลำดับความสำคัญ (Ranking)' },
+    { value: 'cascading_dropdown', label: 'ดรอปดาวน์ลำดับขั้น' },
+    { value: 'contact_info', label: 'ข้อมูลติดต่อผู้ตอบ' },
+    { value: 'signature', label: 'ลายมือชื่อดิจิทัล' },
+    { value: 'file_upload', label: 'แนบไฟล์' },
+    { value: 'section', label: 'หัวข้อแบ่งส่วน' }
+  ];
+
+  var ACTION_BADGE_MAP = {
+    show: 'แสดง',
+    hide: 'ซ่อน',
+    require: 'บังคับตอบ',
+    jump_to: 'กระโดดไป',
+    finish: 'จบแบบสำรวจ',
+    validate: 'ตรวจสอบ',
+    calculate: 'คำนวณสูตร',
+    visibleRule: 'สูตรแสดง/ซ่อน',
+    requiredRule: 'สูตรบังคับตอบ',
+    jumpRule: 'สูตรกระโดด',
+    finishRule: 'สูตรจบแบบสำรวจ',
+    validateRule: 'สูตรตรวจสอบ'
+  };
+
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function toast(msg, type) {
+    if (typeof window.showToast === 'function') window.showToast(msg, type || 'info');
+  }
+
+  function statusTag(st) {
+    if (st === 'published') return '<span class="srv-tag is-pub"><i class="bi bi-check-circle-fill"></i> เปิดรับคำตอบ</span>';
+    if (st === 'draft') return '<span class="srv-tag is-draft"><i class="bi bi-pencil-square"></i> ฉบับร่าง</span>';
+    return '<span class="srv-tag is-closed"><i class="bi bi-lock-fill"></i> ปิดรับคำตอบ</span>';
+  }
+
+  function optLabel(o) {
+    if (typeof o === 'string') return o;
+    return String((o && (o.label || o.text || o.value)) || '');
+  }
+
+  function countQLRules(q) {
+    return engine ? engine.countQuestionLogicRules(q) : (Array.isArray(q.logicRules) ? q.logicRules.length : 0);
+  }
+
+  function syncNav() {
+    document.querySelectorAll('#srvSubnavLinks [data-srv-cat]').forEach(function(el) {
+      el.classList.toggle('active', el.getAttribute('data-srv-cat') === state.cat);
+    });
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set('cat', state.cat);
+      u.searchParams.delete('action');
+      window.history.replaceState({}, '', u.pathname + u.search);
+    } catch (e) {}
+    window.dispatchEvent(new CustomEvent('surveys:catChange', { detail: { cat: state.cat } }));
+  }
+
+  function getWorkgroupNames() {
+    var seen = {};
+    var out = [];
+    var pushName = function(val) {
+      var name = String(val && typeof val === 'object' ? (val.name || val.group_name || '') : (val || '')).trim();
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      out.push(name);
+    };
+    (state.workgroups || []).forEach(pushName);
+    (state.departments || []).forEach(pushName);
+    return out;
+  }
+
+  async function refresh() {
+    var res = await fetch('/saraban/api/surveys', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('โหลดข้อมูลไม่สำเร็จ');
+    state.data = await res.json();
+    if (Array.isArray(state.data.workgroups)) {
+      state.workgroups = state.data.workgroups;
+      state.departments = state.data.workgroups.map(function(g) { return g && g.name ? g.name : String(g || ''); }).filter(Boolean);
+    }
+    render();
+  }
+
+  async function restoreSamples() {
+    var res = await fetch('/saraban/api/surveys/restore-samples', { method: 'POST', credentials: 'same-origin' });
+    var j = await res.json().catch(function() { return {}; });
+    if (!res.ok) throw new Error(j.error || 'โหลดตัวอย่างไม่สำเร็จ');
+    await refresh();
+    toast('โหลดแบบสำรวจตัวอย่างเพิ่ม ' + (j.addedSurveys || 0) + ' รายการ (รวม ' + (j.totalSurveys || 0) + ')', 'success');
+  }
+
+  function filteredSurveys() {
+    var arr = (state.data && state.data.surveys) || [];
+    var q = state.search.trim().toLowerCase();
+    return arr.filter(function(s) {
+      if (state.cat !== 'all' && s.category !== state.cat) return false;
+      if (state.statusFilter && s.status !== state.statusFilter) return false;
+      if (state.deptFilter && String(s.department || '').trim() !== state.deptFilter) return false;
+      if (q && (s.title + ' ' + s.description + ' ' + s.categoryLabel + ' ' + s.department).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  function render() {
+    syncNav();
+    var sum = (state.data && state.data.summary) || {};
+    var items = filteredSurveys();
+    var wgList = getWorkgroupNames();
+    var html = '<div class="srv-page-head">' +
+      '<div><h1 class="srv-page-title"><i class="bi bi-clipboard2-check"></i> ระบบแบบสำรวจและประเมินผล</h1>' +
+      '<p class="srv-page-sub">จัดการแบบฟอร์มออนไลน์ ระบบตรรกะเงื่อนไข (SurveyKing Engine) สรุปผล และลิงก์แชร์ · ' + esc(state.data.mode === 'unified_mysql' ? 'MySQL' : 'Local JSON') + '</p></div>' +
+      '<div class="d-flex gap-2 flex-wrap">' +
+        '<button type="button" class="srv-btn-ghost" data-act="restore-samples"><i class="bi bi-cloud-download"></i> โหลดตัวอย่าง</button>' +
+        '<button type="button" class="srv-btn-ghost" data-act="refresh"><i class="bi bi-arrow-clockwise"></i> รีเฟรช</button>' +
+        '<button type="button" class="srv-btn-primary" data-act="create"><i class="bi bi-plus-lg"></i> สร้างแบบสำรวจใหม่</button>' +
+      '</div></div>' +
+
+      '<div class="srv-kpi-grid">' +
+        kpi(sum.totalSurveys || 0, 'แบบสำรวจทั้งหมด', 'bi-collection') +
+        kpi(sum.publishedSurveys || 0, 'กำลังเปิดรับคำตอบ', 'bi-broadcast') +
+        kpi(sum.totalResponses || 0, 'จำนวนคำตอบรวม (' + (sum.completionRate || 0) + '%)', 'bi-people-fill') +
+      '</div>' +
+
+      '<div class="srv-toolbar">' +
+        '<div class="d-flex gap-2 flex-wrap align-items-center">' +
+          '<input type="search" class="form-control form-control-sm" id="srvSearch" style="min-width:220px;" placeholder="ค้นหาชื่อแบบสำรวจ..." value="' + esc(state.search) + '">' +
+          '<select class="form-select form-select-sm" id="srvStatusFilter" style="width:auto;">' +
+            '<option value="">ทุกสถานะ</option>' +
+            '<option value="published"' + (state.statusFilter === 'published' ? ' selected' : '') + '>เปิดรับคำตอบ</option>' +
+            '<option value="draft"' + (state.statusFilter === 'draft' ? ' selected' : '') + '>ฉบับร่าง</option>' +
+            '<option value="closed"' + (state.statusFilter === 'closed' ? ' selected' : '') + '>ปิดรับคำตอบ</option>' +
+          '</select>' +
+          '<select class="form-select form-select-sm" id="srvDeptFilter" style="width:auto;max-width:240px;">' +
+            '<option value="">ทุกฝ่าย / กลุ่มงาน</option>' +
+            wgList.map(function(name) {
+              return '<option value="' + esc(name) + '"' + (state.deptFilter === name ? ' selected' : '') + '>' + esc(name) + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+        '<span class="small" style="color:var(--vc-text-muted);">แสดง ' + items.length + ' รายการ</span>' +
+      '</div>';
+
+    if (items.length === 0) {
+      html += '<div class="srv-empty"><i class="bi bi-clipboard2"></i>ยังไม่มีแบบสำรวจในหมวดที่เลือก' +
+        '<div class="mt-3 d-flex justify-content-center gap-2 flex-wrap">' +
+          '<button type="button" class="srv-btn-ghost" data-act="restore-samples"><i class="bi bi-cloud-download"></i> โหลดแบบสำรวจตัวอย่าง</button>' +
+          '<button type="button" class="srv-btn-primary" data-act="create"><i class="bi bi-plus-lg"></i> สร้างแบบสำรวจแรก</button>' +
+        '</div></div>';
+    } else {
+      html += '<div class="srv-grid">';
+      items.forEach(function(s) {
+        var pubUrl = '/public/survey/' + encodeURIComponent(s.id);
+        var lc = Number(s.logicRulesCount || (engine ? engine.countSurveyLogicRules(s) : 0));
+        var cardPrimary = (s.settings && s.settings.themeConfig && s.settings.themeConfig.primaryColor) || (s.settings && s.settings.themeColor) || '#2563eb';
+        html += '<div class="srv-card">' +
+          '<div class="srv-card-top">' +
+            '<div class="d-flex gap-1 flex-wrap align-items-center">' +
+              '<span class="srv-card-swatch" style="background:' + esc(cardPrimary) + ';" title="สีธีมแบบสำรวจ"></span>' +
+              '<span class="srv-tag">' + esc(s.categoryLabel || s.category) + '</span>' +
+              (lc > 0 ? '<span class="srv-tag is-logic"><i class="bi bi-diagram-3"></i> มีตรรกะ</span>' : '') +
+            '</div>' +
+            statusTag(s.status) +
+          '</div>' +
+          '<h2 class="srv-card-title">' + esc(s.title) + '</h2>' +
+          '<p class="srv-card-desc">' + esc(s.description || 'ไม่มีคำอธิบายเพิ่มเติม') + '</p>' +
+          '<div class="srv-card-stats">' +
+            '<span><i class="bi bi-list-check me-1"></i>' + ((s.questions || []).length) + ' ข้อ</span>' +
+            '<span><i class="bi bi-chat-square-text me-1"></i>' + (s.responseCount || 0) + ' คำตอบ</span>' +
+            '<span><i class="bi bi-eye me-1"></i>' + (s.viewCount || 0) + ' เข้าชม</span>' +
+            (s.department ? '<span><i class="bi bi-diagram-2 me-1"></i>' + esc(s.department) + '</span>' : '') +
+          '</div>' +
+          '<div class="srv-card-actions">' +
+            '<a class="srv-btn-ghost" href="' + pubUrl + '" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> เปิดแบบฟอร์ม</a>' +
+            '<button type="button" class="srv-btn-ghost" data-act="copy" data-id="' + esc(s.id) + '"><i class="bi bi-link-45deg"></i> คัดลอกลิงก์</button>' +
+            '<button type="button" class="srv-btn-ghost" data-act="responses" data-id="' + esc(s.id) + '"><i class="bi bi-bar-chart"></i> ดูผล (' + (s.responseCount || 0) + ')</button>' +
+            '<a class="srv-btn-ghost" href="/saraban/api/surveys/' + encodeURIComponent(s.id) + '/report" target="_blank" rel="noopener" title="พิมพ์และส่งออกรายงานเฉพาะบุคคล"><i class="bi bi-printer"></i> รายงาน</a>' +
+            '<button type="button" class="srv-btn-ghost" data-act="edit" data-id="' + esc(s.id) + '"><i class="bi bi-diagram-3"></i> แก้ไข</button>' +
+            '<button type="button" class="srv-btn-ghost is-danger" data-act="del" data-id="' + esc(s.id) + '" title="ลบ"><i class="bi bi-trash3"></i></button>' +
+          '</div>' +
+        '</div>';
+      });
+      html += '</div>';
+    }
+
+    document.getElementById('srvApp').innerHTML = html;
+
+    var sIn = document.getElementById('srvSearch');
+    if (sIn) {
+      sIn.addEventListener('input', function() {
+        var pos = sIn.selectionStart;
+        state.search = sIn.value;
+        render();
+        var next = document.getElementById('srvSearch');
+        if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (e) {} }
+      });
+    }
+    var stSel = document.getElementById('srvStatusFilter');
+    if (stSel) {
+      stSel.addEventListener('change', function() {
+        state.statusFilter = stSel.value;
+        render();
+      });
+    }
+    var deptSel = document.getElementById('srvDeptFilter');
+    if (deptSel) {
+      deptSel.addEventListener('change', function() {
+        state.deptFilter = deptSel.value;
+        render();
+      });
+    }
+  }
+
+  function kpi(val, label, icon) {
+    return '<div class="srv-kpi-card"><div><div class="srv-kpi-val">' + esc(val) + '</div><div class="srv-kpi-label">' + esc(label) + '</div></div><span class="srv-kpi-icon"><i class="bi ' + esc(icon) + '"></i></span></div>';
+  }
+
+  function questionOptionsForTrigger(qid) {
+    var q = state.editQuestions.find(function(item) { return item.id === qid; });
+    if (!q) return [];
+    if (q.type === 'yes_no') return ['ใช่', 'ไม่ใช่'];
+    if (Array.isArray(q.options)) return q.options.map(optLabel).filter(Boolean);
+    return [];
+  }
+
+  function formulaCheckBadge(expr) {
+    if (!engine || !String(expr || '').trim()) return '';
+    var ids = state.editQuestions.map(function(q) { return q.id; });
+    var chk = engine.validateFormula(expr, ids);
+    if (!chk.ok) return '<div class="srv-formula-err"><i class="bi bi-x-circle me-1"></i>' + esc(chk.error) + '</div>';
+    if (chk.unknownRefs && chk.unknownRefs.length) return '<div class="srv-formula-err"><i class="bi bi-exclamation-triangle me-1"></i>ไม่พบตัวแปร: ' + esc(chk.unknownRefs.join(', ')) + '</div>';
+    return '<div class="srv-formula-ok"><i class="bi bi-check-circle me-1"></i>สูตรถูกต้อง' + (chk.references.length ? ' · อ้างอิง ' + esc(chk.references.join(', ')) : '') + '</div>';
+  }
+
+  function renderConditionRow(qIdx, rIdx, cIdx, cond) {
+    var qOptsHtml = state.editQuestions.map(function(item, ii) {
+      return '<option value="' + esc(item.id) + '"' + (cond.triggerQuestionId === item.id ? ' selected' : '') + '>ข้อ ' + (ii + 1) + ': ' + esc((item.title || item.id).slice(0, 32)) + '</option>';
+    }).join('');
+    var opHtml = LOGIC_OPS.map(function(op) {
+      return '<option value="' + esc(op.value) + '"' + ((cond.operator || 'equals') === op.value ? ' selected' : '') + '>' + esc(op.label) + '</option>';
+    }).join('');
+    var hideVal = cond.operator === 'is_empty' || cond.operator === 'is_not_empty';
+    var trigOpts = questionOptionsForTrigger(cond.triggerQuestionId);
+    var dlId = 'dl_' + qIdx + '_' + rIdx + '_' + cIdx;
+    var valHtml = hideVal ? '' :
+      '<input type="text" class="form-control form-control-sm" style="min-width:140px;flex:1;" list="' + dlId + '" placeholder="ค่าที่เปรียบเทียบ" value="' + esc(cond.triggerValue || '') + '" data-lf="cval" data-qi="' + qIdx + '" data-ri="' + rIdx + '" data-ci="' + cIdx + '">' +
+      '<datalist id="' + dlId + '">' + trigOpts.map(function(o) { return '<option value="' + esc(o) + '">'; }).join('') + '</datalist>';
+
+    return '<div class="srv-cond-row">' +
+      '<select class="form-select form-select-sm" style="max-width:230px;" data-lf="cqid" data-qi="' + qIdx + '" data-ri="' + rIdx + '" data-ci="' + cIdx + '">' +
+        '<option value="">— เลือกคำถามต้นทาง —</option>' + qOptsHtml +
+      '</select>' +
+      '<select class="form-select form-select-sm" style="width:auto;" data-lf="cop" data-qi="' + qIdx + '" data-ri="' + rIdx + '" data-ci="' + cIdx + '">' + opHtml + '</select>' +
+      valHtml +
+      '<button type="button" class="srv-btn-ghost is-danger px-2" data-lact="del-cond" data-qi="' + qIdx + '" data-ri="' + rIdx + '" data-ci="' + cIdx + '" title="ลบเงื่อนไข"><i class="bi bi-x"></i></button>' +
+    '</div>';
+  }
+
+  function renderRuleCard(qIdx, rIdx, rule) {
+    var actOpts = LOGIC_ACTS.map(function(a) {
+      return '<option value="' + esc(a.value) + '"' + (rule.action === a.value ? ' selected' : '') + '>' + esc(a.label) + '</option>';
+    }).join('');
+    var targetHtml = '';
+    if (rule.action === 'jump_to') {
+      var tgtOpts = state.editQuestions.map(function(item, ii) {
+        if (ii === qIdx) return '';
+        return '<option value="' + esc(item.id) + '"' + (rule.targetQuestionId === item.id ? ' selected' : '') + '>ข้อ ' + (ii + 1) + ': ' + esc((item.title || item.id).slice(0, 32)) + '</option>';
+      }).join('');
+      targetHtml = '<div class="mt-2 d-flex align-items-center gap-2 flex-wrap">' +
+        '<span class="small fw-semibold">ไปยัง:</span>' +
+        '<select class="form-select form-select-sm" style="max-width:300px;" data-lf="rtarget" data-qi="' + qIdx + '" data-ri="' + rIdx + '">' +
+          '<option value="">— เลือกปลายทาง —</option>' +
+          '<option value="__END__"' + (rule.targetQuestionId === '__END__' ? ' selected' : '') + '>จบแบบสำรวจทันที (End)</option>' +
+          tgtOpts +
+        '</select></div>';
+    } else if (rule.action === 'finish') {
+      targetHtml = '<div class="mt-2"><input type="text" class="form-control form-control-sm" placeholder="ข้อความแจ้งเมื่อจบแบบสำรวจตามเงื่อนไขนี้" value="' + esc(rule.finishMessage || '') + '" data-lf="rfmsg" data-qi="' + qIdx + '" data-ri="' + rIdx + '"></div>';
+    } else if (rule.action === 'validate') {
+      targetHtml = '<div class="mt-2"><input type="text" class="form-control form-control-sm" placeholder="ข้อความแจ้งเตือนเมื่อเงื่อนไขเป็นจริง (Error Message)" value="' + esc(rule.errorMessage || '') + '" data-lf="remsg" data-qi="' + qIdx + '" data-ri="' + rIdx + '"></div>';
+    }
+
+    var isCalc = rule.action === 'calculate';
+    var condsHtml = isCalc ? '' : (
+      '<div class="mt-2">' +
+        '<div class="d-flex justify-content-between align-items-center">' +
+          '<div class="d-flex align-items-center gap-2">' +
+            '<span class="small text-muted">ตรงกับเงื่อนไข:</span>' +
+            '<select class="form-select form-select-sm" style="width:auto;" data-lf="rmatch" data-qi="' + qIdx + '" data-ri="' + rIdx + '">' +
+              '<option value="all"' + ((rule.conditionMatch || 'all') === 'all' ? ' selected' : '') + '>ทั้งหมด (AND)</option>' +
+              '<option value="any"' + (rule.conditionMatch === 'any' ? ' selected' : '') + '>อย่างใดอย่างหนึ่ง (OR)</option>' +
+              '<option value="none"' + (rule.conditionMatch === 'none' ? ' selected' : '') + '>ไม่ตรงข้อใดเลย (NOT)</option>' +
+            '</select>' +
+          '</div>' +
+          '<button type="button" class="srv-btn-ghost py-0 px-2" data-lact="add-cond" data-qi="' + qIdx + '" data-ri="' + rIdx + '"><i class="bi bi-plus"></i> เงื่อนไข</button>' +
+        '</div>' +
+        (rule.conditions || []).map(function(c, ci) { return renderConditionRow(qIdx, rIdx, ci, c); }).join('') +
+      '</div>'
+    );
+
+    return '<div class="srv-rule-card">' +
+      '<div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">' +
+        '<div class="d-flex flex-wrap gap-2 align-items-center">' +
+          '<div class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox"' + (rule.enabled !== false ? ' checked' : '') + ' data-lf="renabled" data-qi="' + qIdx + '" data-ri="' + rIdx + '" title="เปิด/ปิดกฎนี้"></div>' +
+          '<select class="form-select form-select-sm" style="width:auto;" data-lf="ract" data-qi="' + qIdx + '" data-ri="' + rIdx + '">' + actOpts + '</select>' +
+        '</div>' +
+        '<button type="button" class="srv-btn-ghost is-danger py-0 px-2" data-lact="del-rule" data-qi="' + qIdx + '" data-ri="' + rIdx + '"><i class="bi bi-trash3"></i></button>' +
+      '</div>' +
+      targetHtml +
+      condsHtml +
+      '<div class="mt-2">' +
+        '<input type="text" class="form-control form-control-sm" style="font-family:\'JetBrains Mono\',monospace;font-size:0.76rem;" placeholder="' + (isCalc ? 'สูตรคำนวณ เช่น ROUND({q_weight}/(({q_height}/100)*({q_height}/100)), 2)' : 'หรือระบุสูตร SurveyKing แทนเงื่อนไข (ไม่บังคับ) เช่น AND({q_1}=="ใช่", {q_2}>=3)') + '" value="' + esc(rule.formula || '') + '" data-lf="rformula" data-qi="' + qIdx + '" data-ri="' + rIdx + '">' +
+        formulaCheckBadge(rule.formula) +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderLogicPanel(q, idx) {
+    var rules = Array.isArray(q.logicRules) ? q.logicRules : [];
+    var varChips = state.editQuestions.filter(function(x) { return x.id; }).map(function(item, ii) {
+      return '<button type="button" class="srv-chip" data-insert-var="{' + esc(item.id) + '}" data-qi="' + idx + '" title="' + esc(item.title || '') + '">Q' + (ii + 1) + ':{' + esc(item.id) + '}</button>';
+    }).join(' ');
+    var fnChips = ['IF(, , )', 'AND(, )', 'OR(, )', 'SUM(, )', 'AVERAGE(, )', 'ROUND(, 2)', 'CONTAINS(, "")', 'ISEMPTY()'].map(function(fn) {
+      return '<button type="button" class="srv-chip" data-insert-fn="' + esc(fn) + '" data-qi="' + idx + '">' + esc(fn.split('(')[0]) + '</button>';
+    }).join(' ');
+
+    return '<div class="srv-logic-panel">' +
+      '<div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">' +
+        '<div class="small fw-semibold"><i class="bi bi-diagram-3 me-1 text-primary"></i>กฎตรรกะแบบเงื่อนไข (Show / Hide / Require / Jump / Finish / Validate / Calculate)</div>' +
+        '<button type="button" class="srv-btn-ghost py-0 px-2" data-lact="add-rule" data-qi="' + idx + '"><i class="bi bi-plus-lg"></i> เพิ่มกฎตรรกะ</button>' +
+      '</div>' +
+      (rules.length === 0 ? '<div class="small text-muted mb-2">ยังไม่มีกฎเงื่อนไข กด "+ เพิ่มกฎตรรกะ" เพื่อตั้งค่า</div>' : rules.map(function(r, ri) { return renderRuleCard(idx, ri, r); }).join('')) +
+
+      '<details class="mt-2"' + ((q.visibleRule || q.requiredRule || q.jumpRule || q.finishRule || q.validateRule || q.calculate) ? ' open' : '') + '>' +
+        '<summary class="small fw-semibold" style="cursor:pointer;color:var(--vc-text-muted);"><i class="bi bi-code-slash me-1"></i>โหมดสูตรขั้นสูง (SurveyKing Formula Attributes)</summary>' +
+        '<div class="p-2 mt-2 rounded-3" style="border:1px solid var(--vc-border);background:var(--vc-surface);">' +
+          '<div class="mb-2"><span class="small text-muted d-block mb-1">คลิกแทรกตัวแปร / ฟังก์ชันลงช่องสูตรที่กำลังเลือก:</span>' +
+            '<div class="d-flex flex-wrap gap-1 mb-1">' + varChips + '</div>' +
+            '<div class="d-flex flex-wrap gap-1">' + fnChips + '</div>' +
+          '</div>' +
+          '<div class="row g-2">' +
+            '<div class="col-md-6"><label class="small text-muted">visibleRule (แสดง/ซ่อน)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="visibleRule" data-idx="' + idx + '" value="' + esc(q.visibleRule || '') + '" placeholder="เช่น {q_status}==&quot;ใช่&quot;">' + formulaCheckBadge(q.visibleRule) + '</div>' +
+            '<div class="col-md-6"><label class="small text-muted">requiredRule (บังคับตอบเมื่อเป็นจริง)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="requiredRule" data-idx="' + idx + '" value="' + esc(q.requiredRule || '') + '" placeholder="เช่น {q_score}<=2">' + formulaCheckBadge(q.requiredRule) + '</div>' +
+            '<div class="col-md-6"><label class="small text-muted">jumpRule (คืนค่า ID ข้อที่จะข้ามไป หรือ __END__)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="jumpRule" data-idx="' + idx + '" value="' + esc(q.jumpRule || '') + '" placeholder="เช่น IF({q_skip}==&quot;ใช่&quot;, &quot;__END__&quot;, &quot;&quot;)">' + formulaCheckBadge(q.jumpRule) + '</div>' +
+            '<div class="col-md-6"><label class="small text-muted">finishRule (จบแบบสำรวจ + ข้อความ)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="finishRule" data-idx="' + idx + '" value="' + esc(q.finishRule || '') + '" placeholder="เช่น IF({q_age}<18, &quot;อายุไม่ถึงเกณฑ์&quot;, &quot;&quot;)">' + formulaCheckBadge(q.finishRule) + '</div>' +
+            '<div class="col-md-6"><label class="small text-muted">validateRule (คืนข้อความ Error ถ้าไม่ผ่าน)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="validateRule" data-idx="' + idx + '" value="' + esc(q.validateRule || '') + '" placeholder="เช่น IF({q_a}!={q_b}+{q_c}, &quot;ยอดรวมไม่ตรง&quot;, &quot;&quot;)">' + formulaCheckBadge(q.validateRule) + '</div>' +
+            '<div class="col-md-6"><label class="small text-muted">calculate (คำนวณคำตอบอัตโนมัติ)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="calculate" data-idx="' + idx + '" value="' + esc(q.calculate || '') + '" placeholder="เช่น ROUND({q_w}/(({q_h}/100)*({q_h}/100)), 2)">' + formulaCheckBadge(q.calculate) + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</details>' +
+    '</div>';
+  }
+
+  function renderQuestionEditor() {
+    var box = document.getElementById('srvQuestionsContainer');
+    if (!box) return;
+    if (state.editQuestions.length === 0) {
+      box.innerHTML = '<div class="text-center small py-3 rounded-3" style="border:1px dashed var(--vc-border-strong);color:var(--vc-text-muted);">ยังไม่มีคำถาม กดปุ่ม "เพิ่มคำถาม" ด้านบน</div>';
+      return;
+    }
+    box.innerHTML = state.editQuestions.map(function(q, idx) {
+      var needOpts = q.type === 'single_choice' || q.type === 'multiple_choice' || q.type === 'dropdown' || q.type === 'rsvp_status';
+      var needRange = q.type === 'slider_score' || q.type === 'number';
+      var optsText = Array.isArray(q.options) ? q.options.map(optLabel).join('\n') : '';
+      var lc = countQLRules(q);
+      var isLogicOpen = Boolean(state.openLogicIdx[idx]);
+      var typeOpts = QUESTION_TYPES.map(function(t) {
+        return '<option value="' + esc(t.value) + '"' + (q.type === t.value ? ' selected' : '') + '>' + esc(t.label) + '</option>';
+      }).join('');
+      return '<div class="srv-q-row" data-q-idx="' + idx + '">' +
+        '<div class="d-flex flex-wrap gap-2 align-items-center mb-2">' +
+          '<span class="srv-tag">ข้อ ' + (idx + 1) + '</span>' +
+          '<input type="text" class="form-control form-control-sm flex-grow-1" style="min-width:180px;" data-qf="title" data-idx="' + idx + '" placeholder="หัวข้อคำถาม (รองรับ {{q_id}})" value="' + esc(q.title || '') + '">' +
+          '<select class="form-select form-select-sm" style="width:auto;" data-qf="type" data-idx="' + idx + '">' + typeOpts + '</select>' +
+          '<button type="button" class="srv-btn-ghost' + (isLogicOpen || lc > 0 ? ' is-active' : '') + '" data-qf="toggle-logic" data-idx="' + idx + '" title="ตั้งค่าตรรกะ"><i class="bi bi-diagram-3"></i> ตรรกะ</button>' +
+          '<button type="button" class="srv-btn-ghost px-2" data-qf="move-up" data-idx="' + idx + '"' + (idx === 0 ? ' disabled' : '') + ' title="เลื่อนขึ้น"><i class="bi bi-arrow-up"></i></button>' +
+          '<button type="button" class="srv-btn-ghost px-2" data-qf="move-down" data-idx="' + idx + '"' + (idx === state.editQuestions.length - 1 ? ' disabled' : '') + ' title="เลื่อนลง"><i class="bi bi-arrow-down"></i></button>' +
+          '<button type="button" class="srv-btn-ghost is-danger px-2" data-qf="remove" data-idx="' + idx + '" title="ลบคำถาม"><i class="bi bi-x-lg"></i></button>' +
+        '</div>' +
+        '<div class="d-flex flex-wrap gap-3 align-items-center mb-2 small">' +
+          '<label class="d-inline-flex align-items-center gap-1" style="color:var(--vc-text-muted);">ID: <input type="text" class="form-control form-control-sm font-monospace py-0 px-2" style="width:140px;font-size:0.74rem;" data-qf="id" data-idx="' + idx + '" value="' + esc(q.id || '') + '"></label>' +
+          '<label class="form-check form-switch mb-0 d-inline-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-qf="required" data-idx="' + idx + '"' + (q.required ? ' checked' : '') + '><span>จำเป็นต้องตอบ</span></label>' +
+          (needRange ? '<label class="d-inline-flex align-items-center gap-1" style="color:var(--vc-text-muted);">ต่ำสุด <input type="number" class="form-control form-control-sm py-0 px-1" style="width:64px;" data-qf="minScore" data-idx="' + idx + '" value="' + esc(q.minScore != null ? q.minScore : '') + '"></label>' +
+            '<label class="d-inline-flex align-items-center gap-1" style="color:var(--vc-text-muted);">สูงสุด <input type="number" class="form-control form-control-sm py-0 px-1" style="width:64px;" data-qf="maxScore" data-idx="' + idx + '" value="' + esc(q.maxScore != null ? q.maxScore : '') + '"></label>' : '') +
+        '</div>' +
+        (needOpts ? '<textarea class="form-control form-control-sm" rows="2" data-qf="options" data-idx="' + idx + '" placeholder="ตัวเลือก (บรรทัดละ 1 ตัวเลือก)">' + esc(optsText) + '</textarea>' : '') +
+        (isLogicOpen ? renderLogicPanel(q, idx) : '') +
+      '</div>';
+    }).join('');
+  }
+
+  function renderFlowTab() {
+    var box = document.getElementById('srvTabFlow');
+    if (!box || !engine) return;
+    var surveyDraft = { questions: state.editQuestions, settings: state.editSettings };
+    var analysis = engine.analyzeSurveyLogic(surveyDraft);
+    var html = '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">' +
+      '<div class="small text-muted">แผนผังความเชื่อมโยงเงื่อนไขของแบบสำรวจ</div>' +
+      (analysis.warnings.length === 0 ? '<span class="srv-tag is-pub"><i class="bi bi-check-circle"></i> ไม่พบข้อผิดพลาดในตรรกะ</span>' : '<span class="srv-tag is-closed"><i class="bi bi-exclamation-triangle"></i> พบคำเตือน ' + analysis.warnings.length + ' รายการ</span>') +
+    '</div>';
+
+    if (analysis.warnings.length > 0) {
+      html += '<div class="p-3 rounded-3 mb-3" style="background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.3);color:#dc2626;font-size:0.82rem;">' +
+        '<div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle-fill me-1"></i>ข้อสังเกตและคำเตือน</div><ul class="mb-0 ps-3">' +
+        analysis.warnings.map(function(w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul></div>';
+    }
+
+    analysis.nodes.forEach(function(n) {
+      var incoming = analysis.edges.filter(function(e) { return e.to === n.id; });
+      var outgoing = analysis.edges.filter(function(e) { return e.from === n.id; });
+      html += '<div class="srv-flow-node">' +
+        '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2">' +
+          '<div><span class="srv-tag me-1">ข้อ ' + n.index + '</span><strong>' + esc(n.title) + '</strong> <code class="small ms-1" style="color:var(--vc-text-muted);">' + esc(n.id) + '</code></div>' +
+          '<div class="d-flex gap-1">' +
+            (n.required ? '<span class="srv-tag is-draft">จำเป็น</span>' : '') +
+            (n.ruleCount > 0 ? '<span class="srv-tag is-logic">มีเงื่อนไข</span>' : '<span class="srv-tag">ปกติ</span>') +
+          '</div>' +
+        '</div>' +
+        (incoming.length ? '<div class="mt-2"><span class="small text-muted me-1">รับเงื่อนไขจาก:</span>' + incoming.map(function(e) {
+          return '<span class="srv-flow-edge e-' + esc(e.type) + '"><i class="bi bi-arrow-right"></i>' + esc(e.from) + ' · ' + esc(ACTION_BADGE_MAP[e.type] || e.type) + '</span>';
+        }).join('') + '</div>' : '') +
+        (outgoing.length ? '<div class="mt-1"><span class="small text-muted me-1">ส่งผลไปยัง:</span>' + outgoing.map(function(e) {
+          return '<span class="srv-flow-edge e-' + esc(e.type) + '"><i class="bi bi-signpost-split"></i>' + esc(e.to === '__END__' ? 'จบแบบสำรวจ' : e.to) + ' (' + esc(e.label || e.type) + ')</span>';
+        }).join('') + '</div>' : '') +
+      '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function renderRedirectRulesBox() {
+    var box = document.getElementById('srvRedirectRulesBox');
+    if (!box) return;
+    var rules = Array.isArray(state.editSettings.redirectRules) ? state.editSettings.redirectRules : [];
+    if (rules.length === 0) {
+      box.innerHTML = '<div class="small text-muted py-2">ยังไม่มีกฎ Redirect แบบมีเงื่อนไข</div>';
+      return;
+    }
+    box.innerHTML = rules.map(function(r, ri) {
+      var cond = (Array.isArray(r.conditions) && r.conditions[0]) ? r.conditions[0] : { triggerQuestionId: '', operator: 'equals', triggerValue: '' };
+      var qOpts = state.editQuestions.map(function(item, ii) {
+        return '<option value="' + esc(item.id) + '"' + (cond.triggerQuestionId === item.id ? ' selected' : '') + '>ข้อ ' + (ii + 1) + ': ' + esc((item.title || item.id).slice(0, 28)) + '</option>';
+      }).join('');
+      var opOpts = LOGIC_OPS.map(function(op) {
+        return '<option value="' + esc(op.value) + '"' + ((cond.operator || 'equals') === op.value ? ' selected' : '') + '>' + esc(op.label) + '</option>';
+      }).join('');
+      return '<div class="srv-rule-card">' +
+        '<div class="d-flex flex-wrap gap-2 align-items-center mb-2">' +
+          '<select class="form-select form-select-sm" style="max-width:210px;" data-rr="qid" data-ri="' + ri + '"><option value="">— คำถาม —</option>' + qOpts + '</select>' +
+          '<select class="form-select form-select-sm" style="width:auto;" data-rr="op" data-ri="' + ri + '">' + opOpts + '</select>' +
+          '<input type="text" class="form-control form-control-sm" style="min-width:130px;flex:1;" placeholder="ค่าที่เปรียบเทียบ" value="' + esc(cond.triggerValue || '') + '" data-rr="val" data-ri="' + ri + '">' +
+          '<button type="button" class="srv-btn-ghost is-danger px-2" data-rr-del="' + ri + '"><i class="bi bi-trash3"></i></button>' +
+        '</div>' +
+        '<input type="text" class="form-control form-control-sm" placeholder="Redirect URL เช่น https://example.com/result?name={{q_name}}" value="' + esc(r.targetUrl || '') + '" data-rr="url" data-ri="' + ri + '">' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderSimTab() {
+    var box = document.getElementById('srvTabSim');
+    if (!box || !engine) return;
+    var surveyDraft = { questions: state.editQuestions, settings: Object.assign({}, state.editSettings, {
+      thankYouTitle: document.getElementById('srvThankTitle').value,
+      thankYouMessage: document.getElementById('srvThankMsg').value,
+      redirectUrl: document.getElementById('srvRedirectUrl').value
+    }) };
+    var ev = engine.evaluateSurveyLogic(surveyDraft, state.simAnswers);
+    var html = '<div class="d-flex justify-content-between align-items-center mb-2">' +
+      '<div class="small text-muted">ทดลองกรอกคำตอบเพื่อตรวจสอบการทำงานของเงื่อนไขทั้งหมดแบบเรียลไทม์</div>' +
+      '<button type="button" class="srv-btn-ghost py-0 px-2" id="srvSimResetBtn"><i class="bi bi-arrow-counterclockwise"></i> ล้างคำตอบจำลอง</button>' +
+    '</div>';
+
+    if (ev.finishTriggered) {
+      html += '<div class="p-2 rounded-3 mb-2 small" style="background:rgba(124,58,237,0.1);border:1px solid #7c3aed;color:#7c3aed;"><i class="bi bi-flag-fill me-1"></i><strong>จบแบบสำรวจก่อนกำหนด:</strong> ' + esc(ev.finishTriggered.message) + '</div>';
+    }
+    if (ev.redirectUrl) {
+      html += '<div class="p-2 rounded-3 mb-2 small" style="background:rgba(37,99,235,0.08);border:1px solid #2563eb;color:#2563eb;"><i class="bi bi-box-arrow-up-right me-1"></i><strong>Redirect ปลายทาง:</strong> ' + esc(ev.redirectUrl) + '</div>';
+    }
+
+    state.editQuestions.forEach(function(q, i) {
+      var isVis = Boolean(ev.visibleMap[q.id]);
+      var isReq = Boolean(ev.requiredMap[q.id]);
+      var isCalc = Object.prototype.hasOwnProperty.call(ev.calculatedValues || {}, q.id);
+      var errMsg = ev.validationErrors[q.id] || '';
+      var val = state.simAnswers[q.id] != null ? state.simAnswers[q.id] : '';
+      var ctrl = '';
+      if (isCalc) {
+        ctrl = '<div class="font-monospace small fw-bold">ผลคำนวณ: ' + esc(ev.calculatedValues[q.id] === '' ? '—' : ev.calculatedValues[q.id]) + '</div>';
+      } else if (q.type === 'single_choice' || q.type === 'dropdown' || q.type === 'rsvp_status' || q.type === 'yes_no') {
+        var opts = q.type === 'yes_no' ? ['ใช่', 'ไม่ใช่'] : (Array.isArray(q.options) ? q.options.map(optLabel) : []);
+        ctrl = '<select class="form-select form-select-sm" data-sim-qid="' + esc(q.id) + '"><option value="">— ยังไม่เลือก —</option>' +
+          opts.map(function(o) { return '<option value="' + esc(o) + '"' + (String(val) === o ? ' selected' : '') + '>' + esc(o) + '</option>'; }).join('') + '</select>';
+      } else if (q.type === 'rating' || q.type === 'nps' || q.type === 'slider_score' || q.type === 'number') {
+        ctrl = '<input type="number" class="form-control form-control-sm" data-sim-qid="' + esc(q.id) + '" value="' + esc(val) + '" placeholder="ระบุตัวเลข">';
+      } else {
+        ctrl = '<input type="text" class="form-control form-control-sm" data-sim-qid="' + esc(q.id) + '" value="' + esc(val) + '" placeholder="พิมพ์คำตอบทดสอบ">';
+      }
+
+      html += '<div class="srv-sim-q' + (isVis ? '' : ' is-sim-hidden') + '">' +
+        '<div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-1">' +
+          '<span class="small fw-semibold">ข้อ ' + (i + 1) + ': ' + esc(ev.pipedTitles[q.id] || q.title || q.id) + (isReq ? ' <span class="text-danger">*</span>' : '') + '</span>' +
+          '<span class="d-flex gap-1">' +
+            (isVis ? '<span class="srv-tag is-pub">แสดง</span>' : '<span class="srv-tag is-closed">' + (ev.skippedByJump[q.id] ? 'ถูกข้าม' : 'ซ่อน') + '</span>') +
+            (isReq && isVis ? '<span class="srv-tag is-draft">บังคับตอบ</span>' : '') +
+            (isCalc ? '<span class="srv-tag is-logic">คำนวณ</span>' : '') +
+          '</span>' +
+        '</div>' +
+        ctrl +
+        (errMsg && isVis ? '<div class="srv-formula-err mt-1"><i class="bi bi-exclamation-circle me-1"></i>' + esc(errMsg) + '</div>' : '') +
+      '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  var SUBMIT_ICON_OPTIONS = [
+    { value: 'bi-send-check', label: 'ส่งและยืนยัน (Send Check)' },
+    { value: 'bi-send', label: 'จรวดกระดาษ (Send)' },
+    { value: 'bi-check2-circle', label: 'เครื่องหมายถูกวงกลม' },
+    { value: 'bi-check-lg', label: 'เครื่องหมายถูก' },
+    { value: 'bi-hand-thumbs-up', label: 'ถูกใจ (Thumbs Up)' },
+    { value: 'bi-heart', label: 'หัวใจ (Heart)' },
+    { value: 'bi-arrow-right-circle', label: 'ลูกศรไปต่อ' },
+    { value: '', label: 'ไม่แสดงไอคอน' }
+  ];
+
+  function getNormalizedTheme() {
+    if (themeEngine) return themeEngine.normalizeThemeConfig(state.editTheme, state.editSettings.themeColor);
+    return state.editTheme || {};
+  }
+
+  function themeSelectOpts(list, selectedKey) {
+    return (list || []).map(function(item) {
+      return '<option value="' + esc(item.key) + '"' + (String(selectedKey) === String(item.key) ? ' selected' : '') + '>' + esc(item.label) + '</option>';
+    }).join('');
+  }
+
+  function themeColorInput(field, label, val) {
+    var safeVal = (themeEngine ? themeEngine.sanitizeColor(val, '#2563eb') : (val || '#2563eb'));
+    return '<div class="sk-color-item">' +
+      '<input type="color" data-tf="' + esc(field) + '" id="tc_' + esc(field) + '" value="' + esc(safeVal) + '">' +
+      '<label for="tc_' + esc(field) + '">' + esc(label) + '<span data-tchex="' + esc(field) + '">' + esc(safeVal) + '</span></label>' +
+    '</div>';
+  }
+
+  function renderThemePreviewHtml() {
+    if (!themeEngine) return '';
+    var bundle = themeEngine.buildThemeCssVars(state.editTheme, state.editSettings.themeColor);
+    var t = bundle.theme;
+    var title = (document.getElementById('srvTitle') && document.getElementById('srvTitle').value.trim()) || 'ตัวอย่างชื่อแบบสำรวจออนไลน์';
+    var desc = (document.getElementById('srvDesc') && document.getElementById('srvDesc').value.trim()) || 'คำชี้แจงหรือรายละเอียดสั้น ๆ ของแบบสำรวจ';
+    var catSel = document.getElementById('srvCategory');
+    var catLabel = (catSel && catSel.options[catSel.selectedIndex]) ? catSel.options[catSel.selectedIndex].text : 'ความพึงพอใจ';
+    var cardCls = 'sk-pv-card cs-' + t.cardStyle;
+    var onColor = t.headerStyle === 'solid' || t.headerStyle === 'gradient' || t.headerStyle === 'image';
+    var headCls = cardCls + ' sk-pv-head hs-' + t.headerStyle;
+    var showQNums = state.editSettings.showQuestionNumbers !== false;
+    var showProg = state.editSettings.showProgressBar !== false;
+
+    var wmHtml = '';
+    if (t.watermarkText) {
+      wmHtml = '<div class="sk-pv-wm">';
+      for (var w = 0; w < 6; w++) wmHtml += '<span>' + esc(t.watermarkText) + '</span>';
+      wmHtml += '</div>';
+    }
+
+    var scoreIcons = '';
+    if (t.scoreStyle === 'star') scoreIcons = [1,2,3,4,5].map(function(n) { return '<i class="bi bi-star-fill" style="font-size:1.15rem;color:' + (n <= 4 ? '#f59e0b' : 'var(--sk-border)') + ';"></i>'; }).join('');
+    else if (t.scoreStyle === 'heart') scoreIcons = [1,2,3,4,5].map(function(n) { return '<i class="bi bi-heart-fill" style="font-size:1.1rem;color:' + (n <= 4 ? '#e11d48' : 'var(--sk-border)') + ';"></i>'; }).join('');
+    else if (t.scoreStyle === 'thumb') scoreIcons = [1,2,3,4,5].map(function(n) { return '<i class="bi bi-hand-thumbs-up-fill" style="font-size:1.1rem;color:' + (n <= 4 ? 'var(--sk-primary)' : 'var(--sk-border)') + ';"></i>'; }).join('');
+    else if (t.scoreStyle === 'smile') scoreIcons = ['bi-emoji-frown-fill','bi-emoji-neutral-fill','bi-emoji-smile-fill','bi-emoji-laughing-fill'].map(function(ic, i) { return '<i class="bi ' + ic + '" style="font-size:1.15rem;color:' + (i === 3 ? '#10b981' : 'var(--sk-border)') + ';"></i>'; }).join('');
+    else scoreIcons = [1,2,3,4,5].map(function(n) { return '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;font-size:0.78em;font-weight:700;border:1px solid ' + (n === 4 ? 'var(--sk-primary)' : 'var(--sk-border)') + ';background:' + (n === 4 ? 'var(--sk-primary)' : 'var(--sk-input-bg)') + ';color:' + (n === 4 ? 'var(--sk-btn-text)' : 'var(--sk-text)') + ';">' + n + '</span>'; }).join('');
+
+    var progHtml = '';
+    if (showProg) {
+      if (t.progressBarStyle === 'segmented') {
+        progHtml = '<div style="margin-top:0.65rem;display:flex;gap:3px;">' +
+          [1,2,3,4,5].map(function(s) { return '<div style="flex:1;height:5px;border-radius:99px;background:' + (s <= 3 ? (onColor ? '#fff' : 'var(--sk-primary)') : 'rgba(148,163,184,0.32)') + ';"></div>'; }).join('') +
+        '</div>';
+      } else {
+        progHtml = '<div style="margin-top:0.65rem;height:5px;border-radius:99px;background:rgba(148,163,184,0.3);overflow:hidden;"><div style="width:60%;height:100%;border-radius:99px;background:' + (onColor ? '#fff' : 'linear-gradient(90deg,var(--sk-primary),var(--sk-accent))') + ';"></div></div>';
+      }
+    }
+
+    var align = t.titleAlign === 'center' ? 'center' : 'left';
+    var logoJustify = t.logoPosition === 'center' ? 'center' : (t.logoPosition === 'right' ? 'flex-end' : 'flex-start');
+    var pvLogo = t.logoUrl || (themeEngine.resolvePresetLogoUrl ? themeEngine.resolvePresetLogoUrl(state.editSettings.headerLogoType) : '');
+    return '<div class="sk-preview-frame' + (state.previewDevice === 'mobile' ? ' is-mobile' : '') + '" style="' + esc(bundle.cssText) + '">' +
+      '<div class="sk-pv-bg' + (t.bgStyle === 'gradient' ? ' is-gradient' : (t.bgStyle === 'image' && t.backgroundImage ? ' is-image' : '')) + '"></div>' +
+      (t.bgStyle === 'image' && t.backgroundImage ? '<div class="sk-pv-overlay"></div>' : '') +
+      wmHtml +
+      '<div class="sk-pv-inner">' +
+        '<div class="' + headCls + '">' +
+          (t.headerStyle === 'accent_bar' ? '<div class="sk-pv-head-bar"></div>' : '') +
+          (t.headerStyle === 'image' && t.headerImage ? '<div class="sk-pv-head-img"></div><div class="sk-pv-head-scrim"></div>' : '') +
+          (t.headerPattern && t.headerPattern !== 'none' ? '<div class="sk-pv-head-pat"></div>' : '') +
+          '<div class="sk-pv-head-body" style="text-align:' + align + ';">' +
+            (pvLogo ? '<div style="display:flex;justify-content:' + logoJustify + ';margin-bottom:0.45rem;"><img src="' + esc(pvLogo) + '" style="max-height:34px;max-width:120px;border-radius:5px;background:rgba(255,255,255,0.92);padding:2px 5px;" alt="logo"></div>' : '') +
+            '<div style="display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.35rem;justify-content:' + (align === 'center' ? 'center' : 'flex-start') + ';">' +
+              (t.showCategoryBadge !== false ? '<span style="font-size:0.68em;font-weight:600;padding:0.12rem 0.48rem;border-radius:999px;background:' + (onColor ? 'rgba(255,255,255,0.22)' : 'var(--sk-primary-soft)') + ';color:' + (onColor ? 'var(--sk-header-title)' : 'var(--sk-primary)') + ';">' + esc(catLabel) + '</span>' : '') +
+              (t.headerBadgeText ? '<span style="font-size:0.68em;font-weight:600;padding:0.12rem 0.48rem;border-radius:999px;background:var(--sk-accent);color:#fff;">' + esc(t.headerBadgeText) + '</span>' : '') +
+            '</div>' +
+            '<div style="font-weight:700;font-size:1.12em;line-height:1.3;color:var(--sk-header-title);">' + esc(title) + '</div>' +
+            '<div style="font-size:0.78em;margin-top:0.2rem;color:' + (onColor ? 'var(--sk-header-title)' : 'var(--sk-muted)') + ';opacity:0.88;">' + esc(desc.slice(0, 120)) + '</div>' +
+            progHtml +
+          '</div>' +
+        '</div>' +
+        (t.showRespondentInfo !== false ? '<div class="' + cardCls + '"><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;">' +
+          '<div style="height:26px;border:1px solid var(--sk-border);border-radius:calc(var(--sk-radius)*0.5);background:var(--sk-input-bg);padding:0 0.45rem;display:flex;align-items:center;font-size:0.72em;color:var(--sk-muted);">ชื่อ-นามสกุล</div>' +
+          '<div style="height:26px;border:1px solid var(--sk-border);border-radius:calc(var(--sk-radius)*0.5);background:var(--sk-input-bg);padding:0 0.45rem;display:flex;align-items:center;font-size:0.72em;color:var(--sk-muted);">หน่วยงาน</div>' +
+        '</div></div>' : '') +
+        '<div class="' + cardCls + '">' +
+          '<div style="font-weight:600;font-size:0.88em;margin-bottom:0.45rem;display:flex;gap:0.35rem;align-items:center;">' +
+            (showQNums ? '<span style="font-size:0.72em;padding:0.06rem 0.34rem;border-radius:5px;background:var(--sk-primary-soft);color:var(--sk-primary);font-family:\'JetBrains Mono\',monospace;">1</span>' : '') +
+            '<span>ท่านพึงพอใจการให้บริการในระดับใด</span><span style="color:#dc2626;">*</span></div>' +
+          '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' + scoreIcons + '</div>' +
+        '</div>' +
+        '<div class="' + cardCls + '">' +
+          '<div style="font-weight:600;font-size:0.88em;margin-bottom:0.45rem;display:flex;gap:0.35rem;align-items:center;">' +
+            (showQNums ? '<span style="font-size:0.72em;padding:0.06rem 0.34rem;border-radius:5px;background:var(--sk-primary-soft);color:var(--sk-primary);font-family:\'JetBrains Mono\',monospace;">2</span>' : '') +
+            '<span>ช่องทางที่ท่านได้รับข่าวสาร</span></div>' +
+          '<div class="sk-pv-opt-grid cols-' + esc(t.optionColumns) + '">' +
+            '<div class="sk-pv-opt is-sel"><span class="sk-pv-dot"></span><span>เว็บไซต์ / LINE</span></div>' +
+            '<div class="sk-pv-opt"><span class="sk-pv-dot"></span><span>Facebook</span></div>' +
+            '<div class="sk-pv-opt"><span class="sk-pv-dot"></span><span>ป้ายประชาสัมพันธ์</span></div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="display:flex;justify-content:' + (t.submitButtonWidth === 'full' ? 'stretch' : 'flex-end') + ';margin-top:0.5rem;">' +
+          '<div class="sk-pv-btn bs-' + esc(t.buttonStyle) + (t.submitButtonWidth === 'full' ? ' is-full' : '') + '">' +
+            (t.submitButtonIcon ? '<i class="bi ' + esc(t.submitButtonIcon) + '"></i>' : '') +
+            '<span>' + esc(t.submitButtonText || 'ส่งคำตอบ') + '</span>' +
+          '</div>' +
+        '</div>' +
+        (function() {
+          var cf = state.coreFooterText || '© สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง';
+          var uf = String(t.footerText || '').trim();
+          return '<div style="text-align:center;font-size:0.68em;color:var(--sk-muted);margin-top:0.85rem;padding-top:0.5rem;border-top:1px solid var(--sk-border);line-height:1.5;">' +
+            (uf && uf !== cf ? '<div style="color:var(--sk-text);font-weight:500;">' + esc(uf) + '</div>' : '') +
+            '<div>' + esc(cf) + '</div>' +
+            '<div style="font-size:0.9em;opacity:0.78;">นโยบายคุ้มครองข้อมูลส่วนบุคคล · ข้อกำหนดการใช้งาน · ประกาศการใช้คุกกี้</div>' +
+          '</div>';
+        })() +
+      '</div>' +
+    '</div>';
+  }
+
+  function updateThemePreviewOnly() {
+    var pv = document.getElementById('skLivePreviewMount');
+    if (pv) pv.innerHTML = renderThemePreviewHtml();
+  }
+
+  function renderThemeTab() {
+    var box = document.getElementById('srvTabTheme');
+    if (!box || !themeEngine) return;
+    var t = getNormalizedTheme();
+    state.editTheme = t;
+
+    var presetsHtml = themeEngine.THEME_PRESETS.map(function(p) {
+      var c = p.config;
+      var active = t.presetId === p.id;
+      return '<button type="button" class="sk-preset-card' + (active ? ' is-active' : '') + '" data-preset-id="' + esc(p.id) + '">' +
+        '<div class="sk-preset-swatch" style="background:linear-gradient(135deg,' + esc(c.headerGradientFrom) + ',' + esc(c.headerGradientTo) + ');">' +
+          '<span class="sk-preset-dot" style="background:' + esc(c.bgColor) + ';"></span>' +
+          '<span class="sk-preset-dot" style="background:' + esc(c.primaryColor) + ';"></span>' +
+          '<span class="sk-preset-dot" style="background:' + esc(c.accentColor) + ';"></span>' +
+        '</div>' +
+        '<div class="sk-preset-meta"><div class="sk-preset-name">' + esc(p.name) + '</div><div class="sk-preset-desc">' + esc(p.desc) + '</div></div>' +
+      '</button>';
+    }).join('');
+
+    var submitIconOpts = SUBMIT_ICON_OPTIONS.map(function(it) {
+      return '<option value="' + esc(it.value) + '"' + (String(t.submitButtonIcon) === String(it.value) ? ' selected' : '') + '>' + esc(it.label) + '</option>';
+    }).join('');
+
+    var leftHtml = '<div class="sk-theme-controls">' +
+      // 1. Presets
+      '<div class="sk-theme-sec">' +
+        '<div class="sk-theme-sec-title"><span><i class="bi bi-stars me-1 text-primary"></i>ธีมสำเร็จรูป (SurveyKing Presets)</span>' +
+        '<button type="button" class="srv-btn-ghost py-0 px-2" id="skThemeResetBtn"><i class="bi bi-arrow-counterclockwise"></i> รีเซ็ต</button></div>' +
+        '<div class="sk-preset-grid">' + presetsHtml + '</div>' +
+      '</div>' +
+
+      // 2. Header & Branding
+      '<div class="sk-theme-sec">' +
+        '<div class="sk-theme-sec-title"><span><i class="bi bi-layout-text-window-reverse me-1 text-primary"></i>ส่วนหัว แบนเนอร์ และโลโก้</span></div>' +
+        '<div class="row g-2 mb-2">' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">รูปแบบส่วนหัว</label><select class="form-select form-select-sm" data-tf="headerStyle">' + themeSelectOpts(themeEngine.THEME_HEADER_STYLES, t.headerStyle) + '</select></div>' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">ความสูงส่วนหัว</label><select class="form-select form-select-sm" data-tf="headerHeight">' + themeSelectOpts(themeEngine.THEME_HEADER_HEIGHTS, t.headerHeight) + '</select></div>' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">ลวดลายส่วนหัว</label><select class="form-select form-select-sm" data-tf="headerPattern">' + themeSelectOpts(themeEngine.THEME_HEADER_PATTERNS, t.headerPattern) + '</select></div>' +
+        '</div>' +
+        '<div class="sk-color-grid mb-2">' +
+          themeColorInput('headerGradientFrom', 'สีเริ่มต้นหัว', t.headerGradientFrom) +
+          themeColorInput('headerGradientTo', 'สีสิ้นสุดหัว', t.headerGradientTo) +
+          themeColorInput('headerTitleColor', 'สีตัวอักษรหัว', t.headerTitleColor) +
+        '</div>' +
+        '<div class="row g-2 mb-2">' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">ป้ายกำกับเสริม (Header Badge)</label><input type="text" class="form-control form-control-sm" data-tf="headerBadgeText" value="' + esc(t.headerBadgeText) + '" placeholder="เช่น ประจำปี 2569"></div>' +
+          '<div class="col-sm-3"><label class="form-label small mb-1">จัดตำแหน่งหัวข้อ</label><select class="form-select form-select-sm" data-tf="titleAlign">' + themeSelectOpts(themeEngine.THEME_TITLE_ALIGNS, t.titleAlign) + '</select></div>' +
+          '<div class="col-sm-3"><label class="form-label small mb-1">ตำแหน่งโลโก้</label><select class="form-select form-select-sm" data-tf="logoPosition">' + themeSelectOpts(themeEngine.THEME_LOGO_POSITIONS, t.logoPosition) + '</select></div>' +
+        '</div>' +
+        '<div class="mb-2"><label class="form-label small mb-1">รูปแบนเนอร์ส่วนหัว (PNG/JPG/WEBP ≤ 2MB)</label>' +
+          '<div class="sk-img-row">' +
+            (t.headerImage ? '<img src="' + esc(t.headerImage) + '" class="sk-img-thumb" alt="banner">' : '') +
+            '<input type="text" class="form-control form-control-sm flex-grow-1" style="min-width:140px;" data-tf="headerImage" value="' + esc(t.headerImage) + '" placeholder="วาง URL รูปภาพ หรือกดอัปโหลด">' +
+            '<label class="srv-btn-ghost mb-0"><i class="bi bi-upload"></i> อัปโหลด<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-tupload="headerImage"></label>' +
+            (t.headerImage ? '<button type="button" class="srv-btn-ghost is-danger px-2" data-tclear="headerImage" title="ลบรูป"><i class="bi bi-x-lg"></i></button>' : '') +
+          '</div>' +
+          '<div class="d-flex align-items-center gap-2 mt-1"><span class="small text-muted">ความเข้มฉากทึบแบนเนอร์:</span><input type="range" class="form-range flex-grow-1" min="0" max="85" data-tf="headerOverlayOpacity" value="' + esc(t.headerOverlayOpacity) + '"><span class="small font-monospace" data-trval="headerOverlayOpacity">' + esc(t.headerOverlayOpacity) + '%</span></div>' +
+        '</div>' +
+        '<div><label class="form-label small mb-1">โลโก้หน่วยงาน (แสดงบนหน้าฟอร์มและหัวรายงานราชการ)</label>' +
+          '<div class="sk-img-row">' +
+            (t.logoUrl ? '<img src="' + esc(t.logoUrl) + '" class="sk-img-thumb" alt="logo">' : '') +
+            '<input type="text" class="form-control form-control-sm flex-grow-1" style="min-width:140px;" data-tf="logoUrl" value="' + esc(t.logoUrl) + '" placeholder="วาง URL โลโก้ หรือกดอัปโหลด">' +
+            '<label class="srv-btn-ghost mb-0"><i class="bi bi-upload"></i> อัปโหลด<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-tupload="logoUrl"></label>' +
+            (t.logoUrl ? '<button type="button" class="srv-btn-ghost is-danger px-2" data-tclear="logoUrl" title="ลบโลโก้"><i class="bi bi-x-lg"></i></button>' : '') +
+          '</div>' +
+          '<div class="d-flex flex-wrap gap-1 mt-1 align-items-center">' +
+            '<span class="small text-muted me-1">โลโก้มาตรฐาน:</span>' +
+            '<button type="button" class="srv-btn-ghost py-0 px-2' + (t.logoUrl === '/ddpm-logo.svg' ? ' is-active' : '') + '" data-tlogo-preset="/ddpm-logo.svg">โลโก้ ปภ.</button>' +
+            '<button type="button" class="srv-btn-ghost py-0 px-2' + (t.logoUrl === '/images/logo.webp' ? ' is-active' : '') + '" data-tlogo-preset="/images/logo.webp">โลโก้ ปภ.ระยอง</button>' +
+            '<button type="button" class="srv-btn-ghost py-0 px-2' + (t.logoUrl === '/garuda-authentic-clean.png' ? ' is-active' : '') + '" data-tlogo-preset="/garuda-authentic-clean.png">ตราครุฑ</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+
+      // 3. Background
+      '<div class="sk-theme-sec">' +
+        '<div class="sk-theme-sec-title"><span><i class="bi bi-image me-1 text-primary"></i>พื้นหลังหน้าเว็บ (Background)</span></div>' +
+        '<div class="row g-2 mb-2">' +
+          '<div class="col-sm-5"><label class="form-label small mb-1">รูปแบบพื้นหลัง</label><select class="form-select form-select-sm" data-tf="bgStyle">' + themeSelectOpts(themeEngine.THEME_BG_STYLES, t.bgStyle) + '</select></div>' +
+          '<div class="col-sm-7 sk-color-grid">' +
+            themeColorInput('bgColor', 'สีพื้นหลัง', t.bgColor) +
+            themeColorInput('bgGradientTo', 'สีไล่เฉด', t.bgGradientTo) +
+          '</div>' +
+        '</div>' +
+        '<div class="mb-2"><label class="form-label small mb-1">รูปภาพพื้นหลัง (PNG/JPG/WEBP ≤ 2MB)</label>' +
+          '<div class="sk-img-row">' +
+            (t.backgroundImage ? '<img src="' + esc(t.backgroundImage) + '" class="sk-img-thumb" alt="bg">' : '') +
+            '<input type="text" class="form-control form-control-sm flex-grow-1" style="min-width:140px;" data-tf="backgroundImage" value="' + esc(t.backgroundImage) + '" placeholder="วาง URL รูปภาพ หรือกดอัปโหลด">' +
+            '<label class="srv-btn-ghost mb-0"><i class="bi bi-upload"></i> อัปโหลด<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-tupload="backgroundImage"></label>' +
+            (t.backgroundImage ? '<button type="button" class="srv-btn-ghost is-danger px-2" data-tclear="backgroundImage" title="ลบรูป"><i class="bi bi-x-lg"></i></button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="row g-2">' +
+          '<div class="col-sm-6 d-flex align-items-center gap-2"><span class="small text-muted text-nowrap">ม่านทึบ</span><input type="range" class="form-range flex-grow-1" min="0" max="90" data-tf="bgOverlayOpacity" value="' + esc(t.bgOverlayOpacity) + '"><span class="small font-monospace" data-trval="bgOverlayOpacity">' + esc(t.bgOverlayOpacity) + '%</span></div>' +
+          '<div class="col-sm-6 d-flex align-items-center gap-2"><span class="small text-muted text-nowrap">เบลอ</span><input type="range" class="form-range flex-grow-1" min="0" max="20" data-tf="bgBlur" value="' + esc(t.bgBlur) + '"><span class="small font-monospace" data-trval="bgBlur">' + esc(t.bgBlur) + 'px</span></div>' +
+        '</div>' +
+      '</div>' +
+
+      // 4. Colors & Typography
+      '<div class="sk-theme-sec">' +
+        '<div class="sk-theme-sec-title"><span><i class="bi bi-fonts me-1 text-primary"></i>ชุดสีหลักและแบบอักษรไทย</span></div>' +
+        '<div class="sk-color-grid mb-2">' +
+          themeColorInput('primaryColor', 'สีหลัก (Primary)', t.primaryColor) +
+          themeColorInput('accentColor', 'สีเน้น (Accent)', t.accentColor) +
+          themeColorInput('cardBgColor', 'พื้นการ์ด', t.cardBgColor) +
+          themeColorInput('textColor', 'ตัวอักษรหลัก', t.textColor) +
+          themeColorInput('mutedTextColor', 'ตัวอักษรรอง', t.mutedTextColor) +
+          themeColorInput('borderColor', 'สีเส้นขอบ', t.borderColor) +
+          themeColorInput('buttonTextColor', 'ตัวอักษรปุ่ม', t.buttonTextColor) +
+        '</div>' +
+        '<div class="row g-2">' +
+          '<div class="col-sm-8"><label class="form-label small mb-1">ฟอนต์ภาษาไทย (Google Fonts)</label><select class="form-select form-select-sm" data-tf="fontFamily">' + themeSelectOpts(themeEngine.THEME_FONT_OPTIONS, t.fontFamily) + '</select></div>' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">ขนาดตัวอักษร</label><select class="form-select form-select-sm" data-tf="fontSize">' + themeSelectOpts(themeEngine.THEME_FONT_SIZES, t.fontSize) + '</select></div>' +
+        '</div>' +
+      '</div>' +
+
+      // 5. Cards & Layout
+      '<div class="sk-theme-sec">' +
+        '<div class="sk-theme-sec-title"><span><i class="bi bi-grid-1x2 me-1 text-primary"></i>สไตล์การ์ด เค้าโครง และตัวเลือก</span></div>' +
+        '<div class="row g-2 mb-2">' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">สไตล์การ์ด</label><select class="form-select form-select-sm" data-tf="cardStyle">' + themeSelectOpts(themeEngine.THEME_CARD_STYLES, t.cardStyle) + '</select></div>' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">ความมนขอบ</label><select class="form-select form-select-sm" data-tf="borderRadius">' + themeSelectOpts(themeEngine.THEME_RADIUS_OPTIONS, t.borderRadius) + '</select></div>' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">เงาการ์ด</label><select class="form-select form-select-sm" data-tf="cardShadow">' + themeSelectOpts(themeEngine.THEME_SHADOW_OPTIONS, t.cardShadow) + '</select></div>' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">ความกว้างฟอร์ม</label><select class="form-select form-select-sm" data-tf="cardWidth">' + themeSelectOpts(themeEngine.THEME_CARD_WIDTHS, t.cardWidth) + '</select></div>' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">ระยะห่างการ์ด</label><select class="form-select form-select-sm" data-tf="spacing">' + themeSelectOpts(themeEngine.THEME_SPACING_OPTIONS, t.spacing) + '</select></div>' +
+          '<div class="col-sm-4"><label class="form-label small mb-1">จัดคอลัมน์ตัวเลือก</label><select class="form-select form-select-sm" data-tf="optionColumns">' + themeSelectOpts(themeEngine.THEME_OPTION_COLUMNS, t.optionColumns) + '</select></div>' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">ไอคอนให้คะแนน (Rating)</label><select class="form-select form-select-sm" data-tf="scoreStyle">' + themeSelectOpts(themeEngine.THEME_SCORE_STYLES, t.scoreStyle) + '</select></div>' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">แถบความคืบหน้า</label><select class="form-select form-select-sm" data-tf="progressBarStyle">' + themeSelectOpts(themeEngine.THEME_PROGRESS_STYLES, t.progressBarStyle) + '</select></div>' +
+        '</div>' +
+        '<div class="d-flex align-items-center gap-2"><span class="small text-muted text-nowrap">ความทึบการ์ด</span><input type="range" class="form-range flex-grow-1" min="40" max="100" data-tf="cardOpacity" value="' + esc(t.cardOpacity) + '"><span class="small font-monospace" data-trval="cardOpacity">' + esc(t.cardOpacity) + '%</span></div>' +
+      '</div>' +
+
+      // 6. Button, Paging, Watermark, Footer
+      '<div class="sk-theme-sec">' +
+        '<div class="sk-theme-sec-title"><span><i class="bi bi-sliders me-1 text-primary"></i>ปุ่มส่ง การแบ่งหน้า และข้อความเสริม</span></div>' +
+        '<div class="row g-2 mb-2">' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">ข้อความปุ่มส่ง</label><input type="text" class="form-control form-control-sm" data-tf="submitButtonText" value="' + esc(t.submitButtonText) + '" placeholder="ส่งคำตอบ"></div>' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">ไอคอนปุ่มส่ง</label><select class="form-select form-select-sm" data-tf="submitButtonIcon">' + submitIconOpts + '</select></div>' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">สไตล์ปุ่มส่ง</label><select class="form-select form-select-sm" data-tf="buttonStyle">' + themeSelectOpts(themeEngine.THEME_BUTTON_STYLES, t.buttonStyle) + '</select></div>' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">ความกว้างปุ่มส่ง</label><select class="form-select form-select-sm" data-tf="submitButtonWidth"><option value="auto"' + (t.submitButtonWidth !== 'full' ? ' selected' : '') + '>พอดีข้อความ</option><option value="full"' + (t.submitButtonWidth === 'full' ? ' selected' : '') + '>เต็มความกว้าง (Full)</option></select></div>' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">ลายน้ำ (Watermark)</label><input type="text" class="form-control form-control-sm" data-tf="watermarkText" value="' + esc(t.watermarkText) + '" placeholder="เช่น เอกสารภายใน สนง.ปภ."></div>' +
+          '<div class="col-sm-6"><label class="form-label small mb-1">ข้อความท้ายฟอร์ม (ใช้ร่วมกับ Footer ของ EDMS Core)</label><input type="text" class="form-control form-control-sm" data-tf="footerText" value="' + esc(t.footerText) + '" placeholder="' + esc(state.coreFooterText || 'ใช้ค่าจาก EDMS Core อัตโนมัติ') + '"><div class="form-text" style="font-size:0.71rem;">ค่าหลักจาก EDMS Core: ' + esc(state.coreFooterText || '—') + '</div></div>' +
+        '</div>' +
+        '<div class="d-flex flex-wrap gap-3 small pt-1">' +
+          '<label class="form-check form-switch mb-0 d-inline-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-tf="showCategoryBadge"' + (t.showCategoryBadge !== false ? ' checked' : '') + '><span>แสดงป้ายหมวดหมู่</span></label>' +
+          '<label class="form-check form-switch mb-0 d-inline-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-tf="showRespondentInfo"' + (t.showRespondentInfo !== false ? ' checked' : '') + '><span>กล่องชื่อผู้ตอบ</span></label>' +
+          '<label class="form-check form-switch mb-0 d-inline-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-sf="showQuestionNumbers"' + (state.editSettings.showQuestionNumbers !== false ? ' checked' : '') + '><span>เลขข้อคำถาม</span></label>' +
+          '<label class="form-check form-switch mb-0 d-inline-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-sf="showProgressBar"' + (state.editSettings.showProgressBar !== false ? ' checked' : '') + '><span>แถบความคืบหน้า</span></label>' +
+        '</div>' +
+        '<div class="d-flex flex-wrap gap-3 align-items-center small pt-2 mt-2 border-top" style="border-color:var(--vc-border)!important;">' +
+          '<label class="form-check form-switch mb-0 d-inline-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-sf="onePageOneQuestion"' + (state.editSettings.onePageOneQuestion ? ' checked' : '') + '><span>หน้าละ 1 คำถาม</span></label>' +
+          '<label class="form-check form-switch mb-0 d-inline-flex align-items-center gap-1"><input class="form-check-input" type="checkbox" data-sf="enablePaging"' + (state.editSettings.enablePaging ? ' checked' : '') + '><span>แบ่งหน้า</span></label>' +
+          '<label class="d-inline-flex align-items-center gap-1 text-muted">ข้อ/หน้า <input type="number" min="1" max="50" class="form-control form-control-sm py-0 px-1" style="width:60px;" data-sf="questionsPerPage" value="' + esc(state.editSettings.questionsPerPage || 5) + '"></label>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    var rightHtml = '<div class="sk-preview-sticky">' +
+      '<div class="sk-preview-bar">' +
+        '<div class="small fw-semibold"><i class="bi bi-eye me-1 text-primary"></i>ตัวอย่างแสดงผลจริง (Live Preview)</div>' +
+        '<div class="d-flex gap-1">' +
+          '<button type="button" class="srv-btn-ghost py-0 px-2' + (state.previewDevice === 'desktop' ? ' is-active' : '') + '" data-pvdev="desktop"><i class="bi bi-display"></i> คอมพิวเตอร์</button>' +
+          '<button type="button" class="srv-btn-ghost py-0 px-2' + (state.previewDevice === 'mobile' ? ' is-active' : '') + '" data-pvdev="mobile"><i class="bi bi-phone"></i> มือถือ</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="skLivePreviewMount">' + renderThemePreviewHtml() + '</div>' +
+    '</div>';
+
+    box.innerHTML = '<div class="sk-theme-studio">' + leftHtml + rightHtml + '</div>';
+  }
+
+  function switchEditorTab(tab) {
+    state.editorTab = tab;
+    document.querySelectorAll('#srvEditorTabs [data-etab]').forEach(function(el) {
+      el.classList.toggle('active', el.getAttribute('data-etab') === tab);
+    });
+    document.getElementById('srvTabQuestions').classList.toggle('d-none', tab !== 'questions');
+    document.getElementById('srvTabTheme').classList.toggle('d-none', tab !== 'theme');
+    document.getElementById('srvTabFlow').classList.toggle('d-none', tab !== 'flow');
+    document.getElementById('srvTabPost').classList.toggle('d-none', tab !== 'post');
+    document.getElementById('srvTabSim').classList.toggle('d-none', tab !== 'sim');
+    if (tab === 'theme') renderThemeTab();
+    if (tab === 'flow') renderFlowTab();
+    if (tab === 'post') renderRedirectRulesBox();
+    if (tab === 'sim') renderSimTab();
+  }
+
+  function openEditModal(survey, startTab) {
+    var wgNames = getWorkgroupNames();
+    var currentDept = survey ? String(survey.department || '').trim() : '';
+    var deptOptsHtml = '<option value="">-- เลือกฝ่าย / กลุ่มงาน --</option>' +
+      wgNames.map(function(name) { return '<option value="' + esc(name) + '">' + esc(name) + '</option>'; }).join('');
+    if (currentDept && wgNames.indexOf(currentDept) === -1) {
+      deptOptsHtml += '<option value="' + esc(currentDept) + '">' + esc(currentDept) + ' (ค่าเดิม)</option>';
+    }
+    var deptEl = document.getElementById('srvDept');
+    deptEl.innerHTML = deptOptsHtml;
+    document.getElementById('srvId').value = survey ? survey.id : '';
+    document.getElementById('srvTitle').value = survey ? (survey.title || '') : '';
+    document.getElementById('srvDesc').value = survey ? (survey.description || '') : '';
+    document.getElementById('srvCategory').value = survey ? (survey.category || 'general') : (state.cat !== 'all' ? state.cat : 'satisfaction');
+    document.getElementById('srvStatus').value = survey ? (survey.status || 'published') : 'published';
+    deptEl.value = currentDept;
+    state.editSettings = survey && survey.settings ? JSON.parse(JSON.stringify(survey.settings)) : {};
+    if (!Array.isArray(state.editSettings.redirectRules)) state.editSettings.redirectRules = [];
+    state.editTheme = themeEngine
+      ? themeEngine.normalizeThemeConfig(state.editSettings.themeConfig, state.editSettings.themeColor)
+      : (state.editSettings.themeConfig || {});
+    if (!state.editTheme.logoUrl && state.editSettings.headerLogoType && state.editSettings.headerLogoType !== 'none' && themeEngine && themeEngine.resolveHeaderLogoUrl) {
+      state.editTheme.logoUrl = themeEngine.resolveHeaderLogoUrl(state.editTheme, state.editSettings);
+    }
+    document.getElementById('srvThankTitle').value = state.editSettings.thankYouTitle || '';
+    document.getElementById('srvThankMsg').value = state.editSettings.thankYouMessage || '';
+    document.getElementById('srvRedirectUrl').value = state.editSettings.redirectUrl || '';
+    document.getElementById('srvEditTitle').textContent = survey ? 'แก้ไขแบบสำรวจ ตกแต่ง & ตรรกะ' : 'สร้างแบบสำรวจใหม่';
+    state.editQuestions = survey && Array.isArray(survey.questions)
+      ? JSON.parse(JSON.stringify(survey.questions))
+      : [{ id: 'q_' + Date.now(), type: 'rating', title: 'ความพึงพอใจโดยรวมต่อการให้บริการ', required: true, logicRules: [] }];
+    state.openLogicIdx = {};
+    state.simAnswers = {};
+    renderQuestionEditor();
+    switchEditorTab(startTab || 'questions');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('srvEditModal')).show();
+  }
+
+  function formatRespValue(val) {
+    if (val === undefined || val === null || val === '') return '';
+    if (typeof val === 'string') {
+      if (val.indexOf('data:image/') === 0) return '[ลายมือชื่อดิจิทัล]';
+      return val;
+    }
+    if (typeof val === 'object' && !Array.isArray(val)) {
+      if (val.district || val.subdistrict) return [val.district, val.subdistrict].filter(Boolean).join(' / ');
+      if (val.name || val.dept || val.phone) return [val.name, val.position, val.dept, val.phone].filter(Boolean).join(' · ');
+      return Object.keys(val).map(function(k) { return k + ': ' + val[k]; }).join(', ');
+    }
+    return String(val);
+  }
+
+  async function openResponsesModal(surveyId) {
+    var survey = ((state.data && state.data.surveys) || []).find(function(s) { return s.id === surveyId; });
+    if (!survey) return;
+    document.getElementById('srvRespTitle').textContent = 'ผลการตอบกลับ: ' + survey.title;
+    document.getElementById('srvRespBody').innerHTML = '<div class="text-center py-4 text-muted">กำลังโหลดผลตอบกลับ...</div>';
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('srvRespModal')).show();
+    var res = await fetch('/saraban/api/surveys/' + encodeURIComponent(surveyId) + '/responses', { credentials: 'same-origin' });
+    var j = await res.json().catch(function() { return { responses: [] }; });
+    var responses = j.responses || [];
+    var reportBaseUrl = '/saraban/api/surveys/' + encodeURIComponent(surveyId) + '/report';
+    var csvBaseUrl = '/saraban/api/surveys/' + encodeURIComponent(surveyId) + '/export-csv';
+    var logoSrc = (themeEngine && themeEngine.resolveReportLogoUrl)
+      ? themeEngine.resolveReportLogoUrl(survey, { logo: '/ddpm-logo.svg' })
+      : ((survey.settings && survey.settings.themeConfig && survey.settings.themeConfig.logoUrl) || '/ddpm-logo.svg');
+
+    var firstRid = responses.length > 0 ? String(responses[0].id || '') : '';
+    var firstReportUrl = firstRid ? (reportBaseUrl + '?responseId=' + encodeURIComponent(firstRid)) : reportBaseUrl;
+    var firstWordUrl = firstReportUrl + (firstReportUrl.indexOf('?') >= 0 ? '&' : '?') + 'download=doc';
+    var firstCsvUrl = firstRid ? (csvBaseUrl + '?responseId=' + encodeURIComponent(firstRid)) : csvBaseUrl;
+
+    var reportBarHtml = '<div class="p-3 rounded-3 mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2" style="border:1px solid var(--vc-border);background:var(--vc-surface);">' +
+      '<div class="d-flex align-items-center gap-2">' +
+        (logoSrc ? '<img src="' + esc(logoSrc) + '" alt="โลโก้หน่วยงาน" style="width:40px;height:40px;object-fit:contain;border-radius:6px;background:#fff;padding:2px;border:1px solid var(--vc-border);">' : '') +
+        '<div>' +
+          '<div class="fw-semibold small">' + esc(survey.title) + '</div>' +
+          '<div class="small text-muted">' + esc(survey.department ? ('ฝ่าย / กลุ่มที่รับผิดชอบ: ' + survey.department) : 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง') + ' · <span class="srv-tag is-pub">ผู้ตอบ ' + responses.length + ' คน</span></div>' +
+        '</div>' +
+      '</div>' +
+      (responses.length > 0
+        ? '<div class="d-flex gap-2 flex-wrap align-items-center">' +
+            '<select class="form-select form-select-sm" id="srvRespPrintSelect" style="width:auto;max-width:250px;">' +
+              responses.map(function(r, idx) {
+                var lbl = 'คนที่ ' + (idx + 1) + ': ' + (r.respondentName || 'ผู้ตอบไม่ระบุชื่อ') + (r.respondentDepartment ? ' (' + r.respondentDepartment + ')' : '');
+                return '<option value="' + esc(r.id) + '">' + esc(lbl) + '</option>';
+              }).join('') +
+            '</select>' +
+            '<a class="srv-btn-primary text-decoration-none" id="srvRespPrintLink" href="' + firstReportUrl + '" target="_blank" rel="noopener"><i class="bi bi-printer-fill"></i> พิมพ์รายงานเฉพาะบุคคล</a>' +
+            '<a class="srv-btn-ghost text-decoration-none" id="srvRespWordLink" href="' + firstWordUrl + '"><i class="bi bi-file-earmark-word"></i> Word (.doc)</a>' +
+            '<a class="srv-btn-ghost text-decoration-none" id="srvRespCsvLink" href="' + firstCsvUrl + '"><i class="bi bi-file-earmark-spreadsheet"></i> Excel (.csv)</a>' +
+          '</div>'
+        : '<span class="small text-muted">ยังไม่มีข้อมูลผู้ตอบสำหรับออกรายงานเฉพาะบุคคล</span>') +
+    '</div>';
+
+    if (responses.length === 0) {
+      document.getElementById('srvRespBody').innerHTML = reportBarHtml +
+        '<div class="srv-empty"><i class="bi bi-inbox"></i>ยังไม่มีผู้ตอบแบบสำรวจนี้ — เมื่อมีผู้ส่งข้อมูลเข้ามา สามารถพิมพ์หรือส่งออกรายงานเฉพาะบุคคลได้จากหน้านี้</div>';
+      return;
+    }
+
+    var summaryHtml = reportBarHtml +
+      '<div class="table-responsive"><table class="table table-sm align-middle mb-0" style="color:var(--vc-text);">' +
+      '<thead><tr><th style="width:52px;">ลำดับ</th><th>ผู้ตอบ</th><th>หน่วยงาน / สังกัด</th><th>เวลาที่ส่ง</th><th>คะแนน</th><th class="text-end">รายงานเฉพาะบุคคล</th></tr></thead><tbody>' +
+      responses.map(function(r, idx) {
+        var rPrintUrl = reportBaseUrl + '?responseId=' + encodeURIComponent(r.id);
+        var rWordUrl = rPrintUrl + '&download=doc';
+        var rCsvUrl = csvBaseUrl + '?responseId=' + encodeURIComponent(r.id);
+        return '<tr>' +
+          '<td class="small text-muted">' + (idx + 1) + '</td>' +
+          '<td class="fw-semibold">' + esc(r.respondentName || 'ผู้ตอบไม่ระบุชื่อ') + '</td>' +
+          '<td>' + esc(r.respondentDepartment || '—') + '</td>' +
+          '<td class="small text-muted">' + esc(String(r.submittedAt || '').slice(0, 16).replace('T', ' ')) + '</td>' +
+          '<td>' + esc(r.totalScore != null ? r.totalScore : '—') + '</td>' +
+          '<td class="text-end">' +
+            '<div class="d-inline-flex gap-1 flex-wrap justify-content-end">' +
+              '<a class="srv-btn-primary text-decoration-none" style="padding:0.24rem 0.55rem;font-size:0.74rem;" href="' + rPrintUrl + '" target="_blank" rel="noopener"><i class="bi bi-printer-fill"></i> พิมพ์ / PDF</a>' +
+              '<a class="srv-btn-ghost text-decoration-none" style="padding:0.24rem 0.55rem;font-size:0.74rem;" href="' + rWordUrl + '"><i class="bi bi-file-earmark-word"></i> Word</a>' +
+              '<a class="srv-btn-ghost text-decoration-none" style="padding:0.24rem 0.55rem;font-size:0.74rem;" href="' + rCsvUrl + '"><i class="bi bi-file-earmark-spreadsheet"></i> CSV</a>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      }).join('') + '</tbody></table></div>';
+
+    document.getElementById('srvRespBody').innerHTML = summaryHtml;
+
+    var selEl = document.getElementById('srvRespPrintSelect');
+    if (selEl) {
+      selEl.addEventListener('change', function() {
+        var rid = selEl.value;
+        var pUrl = reportBaseUrl + '?responseId=' + encodeURIComponent(rid);
+        var wUrl = pUrl + '&download=doc';
+        var cUrl = csvBaseUrl + '?responseId=' + encodeURIComponent(rid);
+        var pLink = document.getElementById('srvRespPrintLink');
+        var wLink = document.getElementById('srvRespWordLink');
+        var cLink = document.getElementById('srvRespCsvLink');
+        if (pLink) pLink.href = pUrl;
+        if (wLink) wLink.href = wUrl;
+        if (cLink) cLink.href = cUrl;
+      });
+    }
+  }
+
+  // Editor Tab switching
+  document.getElementById('srvEditorTabs').addEventListener('click', function(e) {
+    var btn = e.target.closest && e.target.closest('[data-etab]');
+    if (!btn) return;
+    switchEditorTab(btn.getAttribute('data-etab'));
+  });
+
+  // Add Question
+  document.getElementById('srvAddQuestionBtn').addEventListener('click', function() {
+    var nid = 'q_' + (state.editQuestions.length + 1) + '_' + Date.now().toString(36).slice(-4);
+    state.editQuestions.push({ id: nid, type: 'single_choice', title: '', required: true, options: ['ตัวเลือกที่ 1', 'ตัวเลือกที่ 2'], logicRules: [] });
+    renderQuestionEditor();
+  });
+
+  // Redirect rule add/edit/delete
+  document.getElementById('srvAddRedirectRuleBtn').addEventListener('click', function() {
+    if (!Array.isArray(state.editSettings.redirectRules)) state.editSettings.redirectRules = [];
+    state.editSettings.redirectRules.push({
+      id: 'rr_' + Date.now(),
+      enabled: true,
+      conditionMatch: 'all',
+      conditions: [{ id: 'rc_' + Date.now(), triggerQuestionId: '', operator: 'equals', triggerValue: '' }],
+      targetUrl: ''
+    });
+    renderRedirectRulesBox();
+  });
+
+  document.getElementById('srvRedirectRulesBox').addEventListener('input', function(e) {
+    var ri = Number(e.target.getAttribute('data-ri'));
+    var f = e.target.getAttribute('data-rr');
+    if (isNaN(ri) || !state.editSettings.redirectRules[ri]) return;
+    var r = state.editSettings.redirectRules[ri];
+    if (!Array.isArray(r.conditions) || !r.conditions[0]) r.conditions = [{ id: 'rc_' + Date.now(), triggerQuestionId: '', operator: 'equals', triggerValue: '' }];
+    if (f === 'val') r.conditions[0].triggerValue = e.target.value;
+    if (f === 'url') r.targetUrl = e.target.value;
+  });
+  document.getElementById('srvRedirectRulesBox').addEventListener('change', function(e) {
+    var ri = Number(e.target.getAttribute('data-ri'));
+    var f = e.target.getAttribute('data-rr');
+    if (isNaN(ri) || !state.editSettings.redirectRules[ri]) return;
+    var r = state.editSettings.redirectRules[ri];
+    if (!Array.isArray(r.conditions) || !r.conditions[0]) r.conditions = [{ id: 'rc_' + Date.now(), triggerQuestionId: '', operator: 'equals', triggerValue: '' }];
+    if (f === 'qid') r.conditions[0].triggerQuestionId = e.target.value;
+    if (f === 'op') r.conditions[0].operator = e.target.value;
+  });
+  document.getElementById('srvRedirectRulesBox').addEventListener('click', function(e) {
+    var btn = e.target.closest && e.target.closest('[data-rr-del]');
+    if (!btn) return;
+    state.editSettings.redirectRules.splice(Number(btn.getAttribute('data-rr-del')), 1);
+    renderRedirectRulesBox();
+  });
+
+  // Track last focused formula input for chip insertion
+  var lastFormulaEl = null;
+  document.getElementById('srvQuestionsContainer').addEventListener('focusin', function(e) {
+    var el = e.target;
+    if (el.getAttribute('data-lf') === 'rformula' || ['visibleRule', 'requiredRule', 'jumpRule', 'finishRule', 'validateRule', 'calculate'].indexOf(el.getAttribute('data-qf')) >= 0) {
+      lastFormulaEl = el;
+    }
+  });
+
+  // Questions container input/change/click
+  document.getElementById('srvQuestionsContainer').addEventListener('input', function(e) {
+    var t = e.target;
+    var qf = t.getAttribute('data-qf');
+    if (qf) {
+      var idx = Number(t.getAttribute('data-idx'));
+      if (isNaN(idx) || !state.editQuestions[idx]) return;
+      var q = state.editQuestions[idx];
+      if (qf === 'title') q.title = t.value;
+      else if (qf === 'id') q.id = t.value.replace(/[^A-Za-z0-9_-]/g, '_');
+      else if (qf === 'minScore') q.minScore = t.value === '' ? undefined : Number(t.value);
+      else if (qf === 'maxScore') q.maxScore = t.value === '' ? undefined : Number(t.value);
+      else if (qf === 'options') {
+        var lines = t.value.split('\n').map(function(s) { return s.trim(); }).filter(Boolean);
+        q.options = lines.map(function(txt, li) {
+          var prev = Array.isArray(q.options) ? q.options[li] : null;
+          if (prev && typeof prev === 'object' && prev.id) return Object.assign({}, prev, { text: txt });
+          return txt;
+        });
+      } else if (['visibleRule', 'requiredRule', 'jumpRule', 'finishRule', 'validateRule', 'calculate'].indexOf(qf) >= 0) {
+        q[qf] = t.value;
+        var oldBadge = t.parentElement && t.parentElement.querySelector('.srv-formula-ok, .srv-formula-err');
+        if (oldBadge) oldBadge.remove();
+        var nb = formulaCheckBadge(t.value);
+        if (nb && t.parentElement) t.insertAdjacentHTML('afterend', nb);
+      }
+      return;
+    }
+
+    var lf = t.getAttribute('data-lf');
+    if (lf) {
+      var qi = Number(t.getAttribute('data-qi'));
+      var ri = Number(t.getAttribute('data-ri'));
+      var ci = Number(t.getAttribute('data-ci'));
+      var rule = state.editQuestions[qi] && state.editQuestions[qi].logicRules && state.editQuestions[qi].logicRules[ri];
+      if (!rule) return;
+      if (lf === 'cval' && rule.conditions && rule.conditions[ci]) rule.conditions[ci].triggerValue = t.value;
+      else if (lf === 'rformula') {
+        rule.formula = t.value;
+        var oldB2 = t.parentElement && t.parentElement.querySelector('.srv-formula-ok, .srv-formula-err');
+        if (oldB2) oldB2.remove();
+        var nb2 = formulaCheckBadge(t.value);
+        if (nb2 && t.parentElement) t.insertAdjacentHTML('afterend', nb2);
+      }
+      else if (lf === 'rfmsg') rule.finishMessage = t.value;
+      else if (lf === 'remsg') rule.errorMessage = t.value;
+    }
+  });
+
+  document.getElementById('srvQuestionsContainer').addEventListener('change', function(e) {
+    var t = e.target;
+    var qf = t.getAttribute('data-qf');
+    if (qf) {
+      var idx = Number(t.getAttribute('data-idx'));
+      if (isNaN(idx) || !state.editQuestions[idx]) return;
+      if (qf === 'type') {
+        state.editQuestions[idx].type = t.value;
+        if (['single_choice', 'multiple_choice', 'dropdown', 'rsvp_status'].indexOf(t.value) >= 0 && !Array.isArray(state.editQuestions[idx].options)) {
+          state.editQuestions[idx].options = ['ตัวเลือกที่ 1', 'ตัวเลือกที่ 2'];
+        }
+        renderQuestionEditor();
+      } else if (qf === 'required') {
+        state.editQuestions[idx].required = t.checked;
+      }
+      return;
+    }
+
+    var lf = t.getAttribute('data-lf');
+    if (lf) {
+      var qi = Number(t.getAttribute('data-qi'));
+      var ri = Number(t.getAttribute('data-ri'));
+      var ci = Number(t.getAttribute('data-ci'));
+      var rule = state.editQuestions[qi] && state.editQuestions[qi].logicRules && state.editQuestions[qi].logicRules[ri];
+      if (!rule) return;
+      if (lf === 'renabled') { rule.enabled = t.checked; }
+      else if (lf === 'ract') { rule.action = t.value; renderQuestionEditor(); }
+      else if (lf === 'rmatch') { rule.conditionMatch = t.value; }
+      else if (lf === 'rtarget') { rule.targetQuestionId = t.value; }
+      else if (lf === 'cqid' && rule.conditions && rule.conditions[ci]) { rule.conditions[ci].triggerQuestionId = t.value; renderQuestionEditor(); }
+      else if (lf === 'cop' && rule.conditions && rule.conditions[ci]) { rule.conditions[ci].operator = t.value; renderQuestionEditor(); }
+    }
+  });
+
+  document.getElementById('srvQuestionsContainer').addEventListener('click', function(e) {
+    // Variable / Function chip insert
+    var vChip = e.target.closest && e.target.closest('[data-insert-var], [data-insert-fn]');
+    if (vChip) {
+      var qi = Number(vChip.getAttribute('data-qi'));
+      var snippet = vChip.getAttribute('data-insert-var') || vChip.getAttribute('data-insert-fn') || '';
+      var target = (lastFormulaEl && document.body.contains(lastFormulaEl)) ? lastFormulaEl : document.querySelector('[data-qf="visibleRule"][data-idx="' + qi + '"]');
+      if (target) {
+        var pos = target.selectionStart != null ? target.selectionStart : target.value.length;
+        target.value = target.value.slice(0, pos) + snippet + target.value.slice(pos);
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.focus();
+      }
+      return;
+    }
+
+    var lactBtn = e.target.closest && e.target.closest('[data-lact]');
+    if (lactBtn) {
+      var lact = lactBtn.getAttribute('data-lact');
+      var qi2 = Number(lactBtn.getAttribute('data-qi'));
+      var ri2 = Number(lactBtn.getAttribute('data-ri'));
+      var ci2 = Number(lactBtn.getAttribute('data-ci'));
+      var qObj = state.editQuestions[qi2];
+      if (!qObj) return;
+      if (!Array.isArray(qObj.logicRules)) qObj.logicRules = [];
+      if (lact === 'add-rule') {
+        var prevQid = qi2 > 0 && state.editQuestions[qi2 - 1] ? state.editQuestions[qi2 - 1].id : '';
+        qObj.logicRules.push({
+          id: 'rule_' + Date.now() + '_' + qObj.logicRules.length,
+          enabled: true,
+          action: 'show',
+          conditionMatch: 'all',
+          conditions: [{ id: 'cond_' + Date.now(), triggerQuestionId: prevQid, operator: 'equals', triggerValue: '' }]
+        });
+        renderQuestionEditor();
+      } else if (lact === 'del-rule') {
+        qObj.logicRules.splice(ri2, 1);
+        renderQuestionEditor();
+      } else if (lact === 'add-cond' && qObj.logicRules[ri2]) {
+        if (!Array.isArray(qObj.logicRules[ri2].conditions)) qObj.logicRules[ri2].conditions = [];
+        qObj.logicRules[ri2].conditions.push({ id: 'cond_' + Date.now(), triggerQuestionId: '', operator: 'equals', triggerValue: '' });
+        renderQuestionEditor();
+      } else if (lact === 'del-cond' && qObj.logicRules[ri2] && Array.isArray(qObj.logicRules[ri2].conditions)) {
+        qObj.logicRules[ri2].conditions.splice(ci2, 1);
+        renderQuestionEditor();
+      }
+      return;
+    }
+
+    var btn = e.target.closest && e.target.closest('[data-qf]');
+    if (!btn || btn.tagName !== 'BUTTON') return;
+    var act = btn.getAttribute('data-qf');
+    var idx = Number(btn.getAttribute('data-idx'));
+    if (act === 'remove') {
+      state.editQuestions.splice(idx, 1);
+      state.openLogicIdx = {};
+      renderQuestionEditor();
+    } else if (act === 'toggle-logic') {
+      state.openLogicIdx[idx] = !state.openLogicIdx[idx];
+      renderQuestionEditor();
+    } else if (act === 'move-up' && idx > 0) {
+      var tmp = state.editQuestions[idx];
+      state.editQuestions[idx] = state.editQuestions[idx - 1];
+      state.editQuestions[idx - 1] = tmp;
+      state.openLogicIdx = {};
+      renderQuestionEditor();
+    } else if (act === 'move-down' && idx < state.editQuestions.length - 1) {
+      var tmp2 = state.editQuestions[idx];
+      state.editQuestions[idx] = state.editQuestions[idx + 1];
+      state.editQuestions[idx + 1] = tmp2;
+      state.openLogicIdx = {};
+      renderQuestionEditor();
+    }
+  });
+
+  // Simulator tab interactivity
+  document.getElementById('srvTabSim').addEventListener('input', function(e) {
+    var qid = e.target.getAttribute('data-sim-qid');
+    if (!qid) return;
+    state.simAnswers[qid] = e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value;
+    var pos = e.target.selectionStart;
+    renderSimTab();
+    var el = document.querySelector('#srvTabSim [data-sim-qid="' + qid + '"]');
+    if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (er) {} }
+  });
+  document.getElementById('srvTabSim').addEventListener('change', function(e) {
+    var qid = e.target.getAttribute('data-sim-qid');
+    if (!qid || e.target.tagName !== 'SELECT') return;
+    state.simAnswers[qid] = e.target.value;
+    renderSimTab();
+  });
+  document.getElementById('srvTabSim').addEventListener('click', function(e) {
+    if (e.target.closest && e.target.closest('#srvSimResetBtn')) {
+      state.simAnswers = {};
+      renderSimTab();
+    }
+  });
+
+  // Theme Designer Studio events
+  document.getElementById('srvTabTheme').addEventListener('click', function(e) {
+    var presetBtn = e.target.closest && e.target.closest('[data-preset-id]');
+    if (presetBtn && themeEngine) {
+      var pid = presetBtn.getAttribute('data-preset-id');
+      var preset = themeEngine.findThemePreset(pid);
+      if (preset) {
+        var keep = {
+          headerImage: state.editTheme.headerImage || '',
+          backgroundImage: state.editTheme.backgroundImage || '',
+          logoUrl: state.editTheme.logoUrl || '',
+          logoPosition: state.editTheme.logoPosition || 'left',
+          titleAlign: state.editTheme.titleAlign || 'left',
+          headerBadgeText: state.editTheme.headerBadgeText || '',
+          submitButtonText: state.editTheme.submitButtonText || 'ส่งคำตอบ',
+          submitButtonIcon: state.editTheme.submitButtonIcon != null ? state.editTheme.submitButtonIcon : 'bi-send-check',
+          submitButtonWidth: state.editTheme.submitButtonWidth || 'auto',
+          scoreStyle: state.editTheme.scoreStyle || 'number',
+          optionColumns: state.editTheme.optionColumns || '1',
+          progressBarStyle: state.editTheme.progressBarStyle || 'bar',
+          showCategoryBadge: state.editTheme.showCategoryBadge !== false,
+          showRespondentInfo: state.editTheme.showRespondentInfo !== false,
+          watermarkText: state.editTheme.watermarkText || '',
+          footerText: state.editTheme.footerText || '',
+          cardWidth: state.editTheme.cardWidth || 'medium',
+          spacing: state.editTheme.spacing || 'normal',
+          headerHeight: state.editTheme.headerHeight || 'medium'
+        };
+        state.editTheme = themeEngine.normalizeThemeConfig(Object.assign({}, keep, preset.config));
+        renderThemeTab();
+      }
+      return;
+    }
+
+    if (e.target.closest && e.target.closest('#skThemeResetBtn') && themeEngine) {
+      state.editTheme = themeEngine.normalizeThemeConfig(themeEngine.DEFAULT_THEME_CONFIG);
+      renderThemeTab();
+      toast('รีเซ็ตธีมเป็นค่าเริ่มต้นแล้ว', 'info');
+      return;
+    }
+
+    var pvBtn = e.target.closest && e.target.closest('[data-pvdev]');
+    if (pvBtn) {
+      state.previewDevice = pvBtn.getAttribute('data-pvdev') || 'desktop';
+      document.querySelectorAll('#srvTabTheme [data-pvdev]').forEach(function(b) {
+        b.classList.toggle('is-active', b.getAttribute('data-pvdev') === state.previewDevice);
+      });
+      updateThemePreviewOnly();
+      return;
+    }
+
+    var logoPresetBtn = e.target.closest && e.target.closest('[data-tlogo-preset]');
+    if (logoPresetBtn) {
+      var lUrl = logoPresetBtn.getAttribute('data-tlogo-preset') || '';
+      state.editTheme.logoUrl = lUrl;
+      state.editSettings.headerLogoType = lUrl === '/ddpm-logo.svg' ? 'ddpm' : (lUrl === '/images/logo.webp' ? 'rayong' : 'garuda');
+      renderThemeTab();
+      return;
+    }
+
+    var clrBtn = e.target.closest && e.target.closest('[data-tclear]');
+    if (clrBtn) {
+      var fld = clrBtn.getAttribute('data-tclear');
+      state.editTheme[fld] = '';
+      if (fld === 'logoUrl') state.editSettings.headerLogoType = 'none';
+      if (fld === 'headerImage' && state.editTheme.headerStyle === 'image') state.editTheme.headerStyle = 'gradient';
+      if (fld === 'backgroundImage' && state.editTheme.bgStyle === 'image') state.editTheme.bgStyle = 'gradient';
+      renderThemeTab();
+    }
+  });
+
+  document.getElementById('srvTabTheme').addEventListener('input', function(e) {
+    var t = e.target;
+    var tf = t.getAttribute('data-tf');
+    if (tf) {
+      if (t.type === 'color') {
+        state.editTheme[tf] = t.value;
+        state.editTheme.presetId = 'custom';
+        var hexLbl = document.querySelector('#srvTabTheme [data-tchex="' + tf + '"]');
+        if (hexLbl) hexLbl.textContent = t.value;
+        document.querySelectorAll('#srvTabTheme [data-preset-id]').forEach(function(el) { el.classList.remove('is-active'); });
+      } else if (t.type === 'range') {
+        state.editTheme[tf] = Number(t.value);
+        var rv = document.querySelector('#srvTabTheme [data-trval="' + tf + '"]');
+        if (rv) rv.textContent = t.value + (tf === 'bgBlur' ? 'px' : '%');
+      } else if (t.type === 'text') {
+        state.editTheme[tf] = t.value;
+      }
+      updateThemePreviewOnly();
+      return;
+    }
+    var sf = t.getAttribute('data-sf');
+    if (sf === 'questionsPerPage') {
+      state.editSettings.questionsPerPage = Math.max(1, Math.min(50, Number(t.value) || 5));
+    }
+  });
+
+  document.getElementById('srvTabTheme').addEventListener('change', async function(e) {
+    var t = e.target;
+    var upField = t.getAttribute('data-tupload');
+    if (upField && t.files && t.files[0]) {
+      var file = t.files[0];
+      if (file.size > 2 * 1024 * 1024) {
+        toast('ไฟล์รูปภาพต้องมีขนาดไม่เกิน 2 MB', 'danger');
+        t.value = '';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = async function() {
+        try {
+          var res = await fetch('/saraban/api/surveys/theme/upload-image', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dataUrl: String(reader.result || '') })
+          });
+          var j = await res.json().catch(function() { return {}; });
+          if (!res.ok || !j.url) throw new Error(j.error || 'อัปโหลดรูปภาพไม่สำเร็จ');
+          state.editTheme[upField] = j.url;
+          if (upField === 'headerImage') state.editTheme.headerStyle = 'image';
+          if (upField === 'backgroundImage') state.editTheme.bgStyle = 'image';
+          renderThemeTab();
+          toast('อัปโหลดรูปภาพสำเร็จแล้ว', 'success');
+        } catch (err) {
+          toast(err.message || 'อัปโหลดรูปภาพไม่สำเร็จ', 'danger');
+        }
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    var tf = t.getAttribute('data-tf');
+    if (tf) {
+      if (t.type === 'checkbox') state.editTheme[tf] = t.checked;
+      else if (t.tagName === 'SELECT') state.editTheme[tf] = t.value;
+      if (tf === 'headerStyle' || tf === 'bgStyle') {
+        state.editTheme.presetId = 'custom';
+        document.querySelectorAll('#srvTabTheme [data-preset-id]').forEach(function(el) { el.classList.remove('is-active'); });
+      }
+      if (tf === 'headerImage' && t.value.trim()) state.editTheme.headerStyle = 'image';
+      if (tf === 'backgroundImage' && t.value.trim()) state.editTheme.bgStyle = 'image';
+      updateThemePreviewOnly();
+      return;
+    }
+
+    var sf = t.getAttribute('data-sf');
+    if (sf && t.type === 'checkbox') {
+      state.editSettings[sf] = t.checked;
+      updateThemePreviewOnly();
+    }
+  });
+
+  document.addEventListener('click', async function(e) {
+    var catLink = e.target.closest && e.target.closest('#srvSubnavLinks [data-srv-cat]');
+    if (catLink) {
+      e.preventDefault();
+      state.cat = catLink.getAttribute('data-srv-cat') || 'all';
+      render();
+      return;
+    }
+    var btn = e.target.closest && e.target.closest('[data-act]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-act');
+    var id = btn.getAttribute('data-id');
+    if (act === 'refresh') {
+      try { await refresh(); toast('อัปเดตข้อมูลแล้ว', 'success'); } catch (err) { toast(err.message, 'danger'); }
+    } else if (act === 'restore-samples') {
+      try { await restoreSamples(); } catch (err) { toast(err.message, 'danger'); }
+    } else if (act === 'create') {
+      openEditModal(null);
+    } else if (act === 'edit') {
+      var found = ((state.data && state.data.surveys) || []).find(function(s) { return s.id === id; });
+      if (found) openEditModal(found, 'questions');
+    } else if (act === 'copy') {
+      var link = window.location.origin + '/public/survey/' + encodeURIComponent(id);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(function() { toast('คัดลอกลิงก์แบบสำรวจแล้ว', 'success'); }).catch(function() { toast(link, 'info'); });
+      } else {
+        toast(link, 'info');
+      }
+    } else if (act === 'responses') {
+      openResponsesModal(id);
+    } else if (act === 'del') {
+      state.pendingDeleteId = id;
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('srvDelModal')).show();
+    }
+  });
+
+  document.getElementById('srvDelConfirmBtn').addEventListener('click', async function() {
+    if (!state.pendingDeleteId) return;
+    var res = await fetch('/saraban/api/surveys/' + encodeURIComponent(state.pendingDeleteId), { method: 'DELETE', credentials: 'same-origin' });
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('srvDelModal')).hide();
+    state.pendingDeleteId = null;
+    if (res.ok) { await refresh(); toast('ลบแบบสำรวจเรียบร้อย', 'success'); }
+    else toast('ไม่สามารถลบแบบสำรวจได้', 'danger');
+  });
+
+  document.getElementById('srvEditForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    var id = document.getElementById('srvId').value;
+    var finalTheme = themeEngine ? themeEngine.normalizeThemeConfig(state.editTheme, state.editSettings.themeColor) : state.editTheme;
+    var mergedSettings = Object.assign({}, state.editSettings, {
+      themeColor: finalTheme.primaryColor || state.editSettings.themeColor || '#2563eb',
+      themeConfig: finalTheme,
+      thankYouTitle: document.getElementById('srvThankTitle').value.trim(),
+      thankYouMessage: document.getElementById('srvThankMsg').value.trim(),
+      redirectUrl: document.getElementById('srvRedirectUrl').value.trim(),
+      redirectRules: Array.isArray(state.editSettings.redirectRules) ? state.editSettings.redirectRules : []
+    });
+    var payload = {
+      title: document.getElementById('srvTitle').value,
+      description: document.getElementById('srvDesc').value,
+      category: document.getElementById('srvCategory').value,
+      status: document.getElementById('srvStatus').value,
+      department: document.getElementById('srvDept').value,
+      settings: mergedSettings,
+      questions: state.editQuestions.filter(function(q) { return String(q.title || '').trim(); })
+    };
+    var url = id ? ('/saraban/api/surveys/' + encodeURIComponent(id)) : '/saraban/api/surveys';
+    var res = await fetch(url, {
+      method: id ? 'PUT' : 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    var j = await res.json().catch(function() { return {}; });
+    if (!res.ok) { toast(j.error || 'บันทึกไม่สำเร็จ', 'danger'); return; }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('srvEditModal')).hide();
+    await refresh();
+    toast(id ? 'อัปเดตแบบสำรวจ ธีม และตรรกะแล้ว' : 'สร้างแบบสำรวจเรียบร้อย', 'success');
+  });
+
+  window.addEventListener('surveys:navigate', function(e) {
+    if (!e || !e.detail) return;
+    if (e.detail.cat) {
+      state.cat = e.detail.cat;
+      render();
+    }
+    if (e.detail.action === 'create') {
+      openEditModal(null);
+    }
+  });
+
+  render();
+  if (state.initialAction === 'create') {
+    openEditModal(null);
+  }
+})();
+</script>
+</body>
+</html>

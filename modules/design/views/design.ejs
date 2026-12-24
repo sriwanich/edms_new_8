@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1<%= (typeof isMobile !== 'undefined' && isMobile) ? ', viewport-fit=cover' : '' %>">
+<title>ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์ — <%= typeof siteBrand !== 'undefined' ? siteBrand.title : 'EDMS Core' %></title>
+<%- include('partials/seo_meta', {
+  seoTitle: 'ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์ — ' + (typeof siteBrand !== 'undefined' ? siteBrand.title : 'EDMS Core'),
+  seoDescription: 'สตูดิโอออกแบบกราฟิกและสร้างสื่อประชาสัมพันธ์ออนไลน์ ภายใต้ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)',
+  seoPath: (typeof isMobile !== 'undefined' && isMobile) ? '/m_design' : '/design'
+}) %>
+<link rel="icon" href="/favicon.ico">
+<%- include('partials/pwa_head') %>
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="/theme.js"></script>
+<script>
+  (function () {
+    try {
+      if (window.self !== window.top && window.parent.location.pathname.indexOf('/modules/') === 0) {
+        window.top.location.replace(window.location.href);
+      }
+    } catch (_) {}
+  })();
+</script>
+<script type="module" src="/device-switch.js?v=20261221b" data-page-mode="<%= (typeof isMobile !== 'undefined' && isMobile) ? 'mobile' : 'desktop' %>" crossorigin="anonymous"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<%- include('partials/dashboard_styles') %>
+<style>
+  body.design-studio-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--vc-bg);
+    color: var(--vc-text);
+  }
+  .dgn-subnav-actions {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+  }
+  .dgn-subnav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.34rem 0.7rem;
+    border-radius: 7px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1.25;
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .dgn-subnav-btn:hover {
+    background: var(--vc-bg-hover, rgba(0, 0, 0, 0.04));
+    border-color: var(--vc-border-strong, var(--vc-border));
+  }
+  [data-theme="dark"] .dgn-subnav-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .dgn-subnav-btn.primary {
+    background: var(--vc-text);
+    color: var(--vc-bg);
+    border-color: var(--vc-text);
+  }
+  .dgn-subnav-btn.primary:hover {
+    opacity: 0.9;
+    background: var(--vc-text);
+  }
+  .dgn-main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+  }
+  .dgn-frame-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    height: var(--dgn-frame-h, calc(100vh - 122px));
+    min-height: 320px;
+    position: relative;
+    overflow: hidden;
+    background: var(--vc-bg);
+    border-bottom: 1px solid var(--vc-border);
+  }
+  #designStudioFrame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+  .app-footer {
+    flex-shrink: 0;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+  }
+  body.dgn-fullscreen .app-header {
+    display: none !important;
+  }
+  body.dgn-fullscreen .subsystem-subnav {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+  }
+  @media (max-width: 768px) {
+    .dgn-subnav-actions .dgn-btn-label { display: none; }
+    .dgn-frame-wrap { min-height: 300px; }
+    body.dgn-editor-active .subsystem-subnav { display: none !important; }
+  }
+</style>
+</head>
+<body class="design-studio-page">
+<%- include('partials/dashboard_header', {
+  pageTitle: 'ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์',
+  pageIcon: 'bi-palette2',
+  activeNav: 'module_design',
+  activeSubsystem: 'design'
+}) %>
+
+<%
+  const _initTab = typeof initialTab !== 'undefined' ? String(initialTab) : 'my_designs';
+  const _perms = (typeof designPerms !== 'undefined' && designPerms) ? designPerms : { create: false };
+%>
+<nav class="subsystem-subnav" id="dgnSubnav" aria-label="เมนูย่อยระบบออกแบบกราฟิก">
+  <div class="subsystem-subnav-label">
+    <i class="bi bi-palette2" aria-hidden="true"></i>
+    <span>Graphic Studio</span>
+  </div>
+  <div class="subsystem-subnav-links" id="dgnSubnavLinks">
+    <a href="?tab=my_designs" class="subsystem-subnav-link <%= _initTab === 'my_designs' ? 'active' : '' %>" data-dgn-tab="my_designs"><i class="bi bi-grid-1x2"></i> งานของฉัน</a>
+    <a href="?tab=recent" class="subsystem-subnav-link <%= _initTab === 'recent' ? 'active' : '' %>" data-dgn-tab="recent"><i class="bi bi-clock-history"></i> ล่าสุด</a>
+    <a href="?tab=shared_with_me" class="subsystem-subnav-link <%= _initTab === 'shared_with_me' ? 'active' : '' %>" data-dgn-tab="shared_with_me"><i class="bi bi-people"></i> แชร์กับฉัน</a>
+    <a href="?tab=shared_by_me" class="subsystem-subnav-link <%= _initTab === 'shared_by_me' ? 'active' : '' %>" data-dgn-tab="shared_by_me"><i class="bi bi-share"></i> แชร์ให้ผู้อื่น</a>
+    <a href="?tab=favorites" class="subsystem-subnav-link <%= _initTab === 'favorites' ? 'active' : '' %>" data-dgn-tab="favorites"><i class="bi bi-star"></i> รายการโปรด</a>
+    <a href="?tab=templates" class="subsystem-subnav-link <%= _initTab === 'templates' ? 'active' : '' %>" data-dgn-tab="templates"><i class="bi bi-layout-text-window-reverse"></i> เทมเพลต</a>
+    <a href="?tab=archived" class="subsystem-subnav-link <%= _initTab === 'archived' ? 'active' : '' %>" data-dgn-tab="archived"><i class="bi bi-archive"></i> จัดเก็บ</a>
+    <a href="?tab=trash" class="subsystem-subnav-link <%= _initTab === 'trash' ? 'active' : '' %>" data-dgn-tab="trash"><i class="bi bi-trash3"></i> ถังขยะ</a>
+  </div>
+  <div class="dgn-subnav-actions">
+    <% if (_perms.create) { %>
+    <button type="button" class="dgn-subnav-btn primary" id="dgnNewDesignBtn" title="สร้างงานออกแบบใหม่">
+      <i class="bi bi-plus-lg"></i>
+      <span class="dgn-btn-label">สร้างงานใหม่</span>
+    </button>
+    <% } %>
+    <button type="button" class="dgn-subnav-btn" id="dgnFullscreenBtn" title="ขยายพื้นที่ทำงานเต็มจอ">
+      <i class="bi bi-arrows-fullscreen" id="dgnFullscreenIcon"></i>
+      <span class="dgn-btn-label" id="dgnFullscreenLabel">เต็มจอ</span>
+    </button>
+  </div>
+</nav>
+
+<main class="dgn-main" aria-label="พื้นที่ทำงานระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์">
+  <div class="dgn-frame-wrap" id="dgnFrameWrap">
+    <iframe
+      id="designStudioFrame"
+      src="<%= embedSrc %>"
+      title="Graphic Design Studio"
+      allow="clipboard-read; clipboard-write"
+      loading="eager"
+    ></iframe>
+  </div>
+</main>
+
+<%- include('partials/dashboard_footer') %>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function () {
+  var frame = document.getElementById('designStudioFrame');
+  var frameWrap = document.getElementById('dgnFrameWrap');
+  var subnav = document.getElementById('dgnSubnav');
+  var subnavLinks = document.querySelectorAll('[data-dgn-tab]');
+  var newBtn = document.getElementById('dgnNewDesignBtn');
+  var fsBtn = document.getElementById('dgnFullscreenBtn');
+  var fsIcon = document.getElementById('dgnFullscreenIcon');
+  var fsLabel = document.getElementById('dgnFullscreenLabel');
+  var basePath = window.location.pathname;
+  var currentOrigin = window.location.origin;
+
+  function getCurrentTheme() {
+    var t = document.documentElement.getAttribute('data-theme');
+    return t === 'dark' ? 'dark' : 'light';
+  }
+
+  function postToStudio(payload) {
+    if (!frame || !frame.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage(payload, currentOrigin);
+    } catch (_) {}
+  }
+
+  function syncThemeToStudio() {
+    postToStudio({ type: 'EDMS_THEME_CHANGE', theme: getCurrentTheme() });
+  }
+
+  function measureFrameHeight() {
+    if (!frameWrap) return;
+    var header = document.querySelector('.app-header');
+    var headerH = (header && header.offsetParent !== null) ? header.getBoundingClientRect().height : 0;
+    var subnavH = (subnav && subnav.offsetParent !== null) ? subnav.getBoundingClientRect().height : 0;
+    var footer = document.querySelector('footer.app-footer') || document.querySelector('.app-footer');
+    var footerH = (footer && footer.offsetParent !== null) ? footer.getBoundingClientRect().height : 0;
+    var viewportH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    var reserved = headerH + subnavH + footerH;
+    var avail = Math.max(300, Math.floor(viewportH - reserved));
+    frameWrap.style.setProperty('--dgn-frame-h', avail + 'px');
+    frameWrap.style.height = avail + 'px';
+  }
+
+  function setActiveSubnavTab(tab) {
+    subnavLinks.forEach(function (el) {
+      el.classList.toggle('active', el.getAttribute('data-dgn-tab') === tab);
+    });
+  }
+
+  subnavLinks.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var tab = link.getAttribute('data-dgn-tab');
+      if (!tab) return;
+      setActiveSubnavTab(tab);
+      postToStudio({ type: 'EDMS_DESIGN_NAV', tab: tab });
+    });
+  });
+
+  if (newBtn) {
+    newBtn.addEventListener('click', function () {
+      postToStudio({ type: 'EDMS_DESIGN_NAV', action: 'new' });
+    });
+  }
+
+  if (fsBtn) {
+    fsBtn.addEventListener('click', function () {
+      var isFull = document.body.classList.toggle('dgn-fullscreen');
+      if (fsIcon) fsIcon.className = isFull ? 'bi bi-fullscreen-exit' : 'bi bi-arrows-fullscreen';
+      if (fsLabel) fsLabel.textContent = isFull ? 'ออกจากเต็มจอ' : 'เต็มจอ';
+      fsBtn.title = isFull ? 'กลับแสดงแถบเมนู EDMS Core' : 'ขยายพื้นที่ทำงานเต็มจอ';
+      measureFrameHeight();
+    });
+  }
+
+  window.addEventListener('message', function (event) {
+    if (event.origin !== currentOrigin) return;
+    var msg = event.data;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'EDMS_DESIGN_STATE') {
+      var inEditor = msg.mode === 'editor';
+      document.body.classList.toggle('dgn-editor-active', inEditor);
+      if (msg.tab && !inEditor) {
+        setActiveSubnavTab(msg.tab);
+      }
+      try {
+        var params = new URLSearchParams();
+        if (inEditor && msg.projectId) {
+          params.set('project', String(msg.projectId));
+        } else if (msg.tab && msg.tab !== 'my_designs') {
+          params.set('tab', String(msg.tab));
+        }
+        var nextQs = params.toString();
+        var nextUrl = basePath + (nextQs ? '?' + nextQs : '');
+        if (window.location.pathname + window.location.search !== nextUrl) {
+          window.history.replaceState(null, '', nextUrl);
+        }
+      } catch (_) {}
+      measureFrameHeight();
+    }
+  });
+
+  if (frame) {
+    frame.addEventListener('load', function () {
+      syncThemeToStudio();
+      measureFrameHeight();
+    });
+  }
+
+  // Watch EDMS Core theme changes (<html data-theme="...">) and sync immediately
+  var themeObserver = new MutationObserver(function (mutations) {
+    for (var i = 0; i < mutations.length; i++) {
+      if (mutations[i].attributeName === 'data-theme') {
+        syncThemeToStudio();
+        break;
+      }
+    }
+  });
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  window.addEventListener('themechange', syncThemeToStudio);
+  window.addEventListener('resize', measureFrameHeight);
+  window.addEventListener('orientationchange', measureFrameHeight);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', measureFrameHeight);
+  }
+
+  measureFrameHeight();
+  setTimeout(measureFrameHeight, 150);
+})();
+</script>
+</body>
+</html>

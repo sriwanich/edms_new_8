@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<%
+  const _qr = (typeof qr !== 'undefined' && qr) ? qr : null;
+  const _lookupMode = typeof lookupMode !== 'undefined' ? Boolean(lookupMode) : false;
+  const _isSubdomain = typeof isSubdomain !== 'undefined' ? Boolean(isSubdomain) : false;
+  const _avail = (typeof avail !== 'undefined' && avail) ? avail : { state: 'not_found', label: 'ไม่พบรหัส QR', usable: false };
+  const _brand = (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand : { title: 'EDMS Core', subtitle: '' };
+  const _verifyUrl = typeof verifyUrl !== 'undefined' ? String(verifyUrl || '') : '';
+  const _agencyLabel = String((_qr && _qr.issuer) || _brand.subtitle || _brand.title || 'EDMS').trim();
+  const _pageTitle = _lookupMode
+    ? 'ตรวจสอบรหัส QR Code'
+    : (_qr ? ('ตรวจสอบความถูกต้อง: ' + _qr.title) : 'ไม่พบรหัส QR Code');
+
+  let _safeTargetUrl = '';
+  if (_qr && _avail.usable && _qr.targetUrl) {
+    const _rawT = String(_qr.targetUrl).trim();
+    if (/^https?:\/\//i.test(_rawT) || (_rawT.startsWith('/') && !_rawT.startsWith('//'))) {
+      _safeTargetUrl = _rawT;
+    }
+  }
+
+  const _safeRedirectJson = JSON.stringify(_safeTargetUrl)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+
+  const _stateMeta = {
+    active: {
+      icon: 'bi-check-lg',
+      heading: 'ผ่านการตรวจสอบความถูกต้อง',
+      pillIcon: 'bi-shield-check',
+      pillText: 'QR CODE VERIFIED & SECURE',
+      desc: '',
+      cls: 'is-active'
+    },
+    paused: {
+      icon: 'bi-pause-fill',
+      heading: 'ระงับการใช้งานชั่วคราว',
+      pillIcon: 'bi-shield-exclamation',
+      pillText: 'QR CODE TEMPORARILY PAUSED',
+      desc: 'ผู้ดูแลระบบได้พักการใช้งานรหัส QR Code นี้ชั่วคราว กรุณาติดต่อหน่วยงานผู้ออก',
+      cls: 'is-paused'
+    },
+    expired: {
+      icon: 'bi-clock-history',
+      heading: 'รหัส QR หมดอายุแล้ว',
+      pillIcon: 'bi-shield-x',
+      pillText: 'QR CODE EXPIRED',
+      desc: 'รหัส QR Code นี้เกินกำหนดระยะเวลาการใช้งานที่หน่วยงานกำหนดไว้',
+      cls: 'is-expired'
+    },
+    limit_reached: {
+      icon: 'bi-slash-circle',
+      heading: 'ครบจำนวนสแกนที่กำหนด',
+      pillIcon: 'bi-shield-exclamation',
+      pillText: 'SCAN LIMIT REACHED',
+      desc: 'รหัส QR Code นี้ถูกเปิดใช้งานครบจำนวนสูงสุดที่กำหนดไว้แล้ว',
+      cls: 'is-limit'
+    },
+    revoked: {
+      icon: 'bi-x-lg',
+      heading: 'ถูกยกเลิกการใช้งานแล้ว',
+      pillIcon: 'bi-shield-x',
+      pillText: 'QR CODE REVOKED',
+      desc: 'รหัส QR Code นี้ถูกเพิกถอนโดยหน่วยงานผู้ออกแล้ว ไม่สามารถใช้อ้างอิงได้',
+      cls: 'is-revoked'
+    },
+    not_found: {
+      icon: 'bi-question-lg',
+      heading: 'ไม่พบรหัส QR ในระบบ',
+      pillIcon: 'bi-shield-slash',
+      pillText: 'QR CODE NOT FOUND',
+      desc: 'ไม่พบข้อมูลของรหัสนี้ หรือรหัสอาจถูกลบออกจากระบบแล้ว กรุณาตรวจสอบลิงก์อีกครั้ง',
+      cls: 'is-missing'
+    },
+    lookup: {
+      icon: 'bi-qr-code-scan',
+      heading: 'ตรวจสอบความถูกต้อง QR Code',
+      pillIcon: 'bi-shield-check',
+      pillText: 'EDMS VERIFY PORTAL',
+      desc: 'กรอกรหัส QR Code หรือรหัสจากท้ายลิงก์เพื่อตรวจสอบข้อมูลเอกสาร',
+      cls: 'is-active'
+    }
+  };
+  const _sm = _stateMeta[_avail.state] || _stateMeta.not_found;
+  const _fmtDate = function (iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return String(iso);
+    try {
+      return d.toLocaleString('th-TH', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    } catch {
+      return d.toISOString().slice(0, 16).replace('T', ' ');
+    }
+  };
+%>
+<title><%= _pageTitle %> — <%= _brand.title %></title>
+<meta name="description" content="หน้าตรวจสอบความถูกต้องของเอกสารและรหัส QR Code ผ่านระบบ <%= _brand.title %>">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="/theme.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<%- include('partials/dashboard_styles') %>
+<style>
+  body.qrv-page {
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem 2rem;
+    background: #f8fafc;
+    color: #0f172a;
+    font-family: 'Anuphan', 'Sarabun', system-ui, -apple-system, sans-serif;
+  }
+  html[data-theme="dark"] body.qrv-page {
+    background: var(--vc-bg, #0f172a);
+    color: var(--vc-text, #f8fafc);
+  }
+  .qrv-shell {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+  .qrv-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 22px;
+    padding: 2rem 1.45rem 1.5rem;
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+  }
+  html[data-theme="dark"] .qrv-card {
+    background: var(--vc-surface, #1e293b);
+    border-color: var(--vc-border, #334155);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+  }
+  .qrv-hero {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .qrv-icon-box {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 1.1rem;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.1rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .is-active .qrv-icon-box {
+    background: #e6faf3;
+    border-color: #c2f0df;
+    color: #059669;
+  }
+  .is-paused .qrv-icon-box {
+    background: #fef3c7;
+    border-color: #fde68a;
+    color: #d97706;
+  }
+  .is-expired .qrv-icon-box,
+  .is-revoked .qrv-icon-box {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #dc2626;
+  }
+  .is-limit .qrv-icon-box {
+    background: #ffedd5;
+    border-color: #fed7aa;
+    color: #ea580c;
+  }
+  .is-missing .qrv-icon-box {
+    background: #f1f5f9;
+    border-color: #e2e8f0;
+    color: #64748b;
+  }
+  html[data-theme="dark"] .is-active .qrv-icon-box {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.30);
+    color: #34d399;
+  }
+  html[data-theme="dark"] .is-paused .qrv-icon-box {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.30);
+    color: #fbbf24;
+  }
+  html[data-theme="dark"] .is-expired .qrv-icon-box,
+  html[data-theme="dark"] .is-revoked .qrv-icon-box {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.30);
+    color: #f87171;
+  }
+  html[data-theme="dark"] .is-limit .qrv-icon-box {
+    background: rgba(249, 115, 22, 0.14);
+    border-color: rgba(249, 115, 22, 0.30);
+    color: #fb923c;
+  }
+  html[data-theme="dark"] .is-missing .qrv-icon-box {
+    background: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #cbd5e1;
+  }
+  .qrv-heading {
+    margin: 0 0 0.55rem;
+    font-size: 1.48rem;
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+  }
+  html[data-theme="dark"] .qrv-heading {
+    color: var(--vc-text, #f8fafc);
+  }
+  .qrv-status-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', 'Anuphan', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    border: 1px solid transparent;
+  }
+  .is-active .qrv-status-tag {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+  }
+  .is-paused .qrv-status-tag {
+    background: #fffbeb;
+    border-color: #fde68a;
+    color: #b45309;
+  }
+  .is-expired .qrv-status-tag,
+  .is-revoked .qrv-status-tag {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+  .is-limit .qrv-status-tag {
+    background: #fff7ed;
+    border-color: #fed7aa;
+    color: #c2410c;
+  }
+  .is-missing .qrv-status-tag {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+    color: #475569;
+  }
+  html[data-theme="dark"] .is-active .qrv-status-tag {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.32);
+    color: #6ee7b7;
+  }
+  html[data-theme="dark"] .is-paused .qrv-status-tag {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.32);
+    color: #fcd34d;
+  }
+  html[data-theme="dark"] .is-expired .qrv-status-tag,
+  html[data-theme="dark"] .is-revoked .qrv-status-tag {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.32);
+    color: #fca5a5;
+  }
+  html[data-theme="dark"] .is-limit .qrv-status-tag {
+    background: rgba(249, 115, 22, 0.14);
+    border-color: rgba(249, 115, 22, 0.32);
+    color: #fdba74;
+  }
+  html[data-theme="dark"] .is-missing .qrv-status-tag {
+    background: rgba(148, 163, 184, 0.12);
+    border-color: rgba(148, 163, 184, 0.28);
+    color: #cbd5e1;
+  }
+  .qrv-hero-desc {
+    margin: 0.7rem auto 0;
+    max-width: 360px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #64748b;
+  }
+  html[data-theme="dark"] .qrv-hero-desc {
+    color: var(--vc-text-muted, #94a3b8);
+  }
+  .qrv-info-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 1.15rem 1.1rem;
+    margin-bottom: 1.15rem;
+  }
+  html[data-theme="dark"] .qrv-info-card {
+    background: rgba(15, 23, 42, 0.45);
+    border-color: var(--vc-border, #334155);
+  }
+  .qrv-section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: #64748b;
+    margin-bottom: 0.38rem;
+  }
+  html[data-theme="dark"] .qrv-section-label {
+    color: var(--vc-text-muted, #94a3b8);
+  }
+  .qrv-content-title {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.48;
+    color: #0f172a;
+    word-break: break-word;
+  }
+  html[data-theme="dark"] .qrv-content-title {
+    color: var(--vc-text, #f8fafc);
+  }
+  .qrv-content-sub {
+    margin: 0.45rem 0 0;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: #64748b;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  html[data-theme="dark"] .qrv-content-sub {
+    color: var(--vc-text-muted, #94a3b8);
+  }
+  .qrv-divider {
+    border: 0;
+    border-top: 1px solid #f1f5f9;
+    margin: 0.95rem 0;
+  }
+  html[data-theme="dark"] .qrv-divider {
+    border-top-color: var(--vc-border, #334155);
+  }
+  .qrv-url-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .qrv-url-head .qrv-section-label {
+    margin-bottom: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.01em;
+  }
+  .qrv-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #334155;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .qrv-copy-btn:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+  }
+  .qrv-copy-btn.is-copied {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+  }
+  html[data-theme="dark"] .qrv-copy-btn {
+    background: var(--vc-surface, #1e293b);
+    border-color: var(--vc-border-strong, #475569);
+    color: var(--vc-text, #f8fafc);
+  }
+  html[data-theme="dark"] .qrv-copy-btn.is-copied {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.35);
+    color: #6ee7b7;
+  }
+  .qrv-url-box {
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 0.85rem 0.9rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: #0f172a;
+    word-break: break-all;
+  }
+  html[data-theme="dark"] .qrv-url-box {
+    background: rgba(15, 23, 42, 0.7);
+    border-color: var(--vc-border, #334155);
+    color: #e2e8f0;
+  }
+  .qrv-cta-btn {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.88rem 1.2rem;
+    border-radius: 12px;
+    border: 1px solid #111827;
+    background: #111827;
+    color: #ffffff;
+    font-size: 0.98rem;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .qrv-cta-btn:hover {
+    background: #1f2937;
+    color: #ffffff;
+  }
+  .qrv-cta-btn:active {
+    transform: translateY(1px);
+  }
+  html[data-theme="dark"] .qrv-cta-btn {
+    background: #f8fafc;
+    border-color: #f8fafc;
+    color: #0f172a;
+  }
+  html[data-theme="dark"] .qrv-cta-btn:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+  .qrv-btn-outline {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.76rem 1.1rem;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .qrv-btn-outline:hover {
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  html[data-theme="dark"] .qrv-btn-outline {
+    background: transparent;
+    border-color: var(--vc-border-strong, #475569);
+    color: var(--vc-text, #f8fafc);
+  }
+  .qrv-redirect-card {
+    margin-top: 0.85rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 0.85rem 0.95rem;
+    background: #fbfcfd;
+  }
+  html[data-theme="dark"] .qrv-redirect-card {
+    background: rgba(15, 23, 42, 0.45);
+    border-color: var(--vc-border, #334155);
+  }
+  .qrv-redirect-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.68rem;
+  }
+  .qrv-redirect-msg {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: #475569;
+    min-width: 0;
+  }
+  html[data-theme="dark"] .qrv-redirect-msg {
+    color: var(--vc-text-muted, #cbd5e1);
+  }
+  .qrv-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #10b981;
+    flex-shrink: 0;
+  }
+  .qrv-dot.is-paused {
+    background: #94a3b8;
+  }
+  .qrv-countdown-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    color: #059669;
+  }
+  html[data-theme="dark"] .qrv-countdown-num {
+    color: #34d399;
+  }
+  .qrv-pause-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.32rem 0.72rem;
+    border-radius: 9px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .qrv-pause-btn:hover {
+    background: #f1f5f9;
+  }
+  html[data-theme="dark"] .qrv-pause-btn {
+    background: var(--vc-surface, #1e293b);
+    border-color: var(--vc-border-strong, #475569);
+    color: var(--vc-text, #f8fafc);
+  }
+  .qrv-progress-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  html[data-theme="dark"] .qrv-progress-track {
+    background: rgba(148, 163, 184, 0.22);
+  }
+  .qrv-progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: #10b981;
+    transition: width 0.25s linear;
+  }
+  .qrv-meta-compact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+    margin-top: 0.75rem;
+    font-size: 0.76rem;
+    color: #64748b;
+  }
+  html[data-theme="dark"] .qrv-meta-compact {
+    color: var(--vc-text-muted, #94a3b8);
+  }
+  .qrv-meta-compact .qrv-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+  }
+  .qrv-footer-brand {
+    margin-top: 1.15rem;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.42rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: #64748b;
+    padding: 0 0.5rem;
+  }
+  html[data-theme="dark"] .qrv-footer-brand {
+    color: var(--vc-text-muted, #94a3b8);
+  }
+  .qrv-lookup-input {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.92rem;
+    padding: 0.72rem 0.9rem;
+    border-radius: 12px;
+  }
+  @media print {
+    body.qrv-page {
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 0;
+    }
+    .qrv-card {
+      box-shadow: none;
+      border-color: #cbd5e1;
+    }
+    .qrv-redirect-card,
+    .qrv-copy-btn {
+      display: none !important;
+    }
+  }
+</style>
+</head>
+<body class="qrv-page">
+  <main class="qrv-shell" aria-label="ผลการตรวจสอบ QR Code">
+    <section class="qrv-card <%= _sm.cls %>">
+      <div class="qrv-hero">
+        <div class="qrv-icon-box" aria-hidden="true">
+          <i class="bi <%= _sm.icon %>"></i>
+        </div>
+        <h1 class="qrv-heading"><%= _sm.heading %></h1>
+        <div>
+          <span class="qrv-status-tag">
+            <i class="bi <%= _sm.pillIcon %>" aria-hidden="true"></i>
+            <span><%= _sm.pillText %></span>
+          </span>
+        </div>
+        <% if (_sm.desc) { %>
+          <p class="qrv-hero-desc"><%= _sm.desc %></p>
+        <% } %>
+      </div>
+
+      <% if (_lookupMode) { %>
+        <form id="qrvLookupForm">
+          <div class="qrv-info-card">
+            <label for="qrvLookupCode" class="qrv-section-label">
+              <i class="bi bi-qr-code"></i>
+              <span>รหัส QR Code / Token เข้ารหัส</span>
+            </label>
+            <input type="text" id="qrvLookupCode" class="form-control qrv-lookup-input" placeholder="กรอกรหัส เช่น Xk9mP2vQ8rLw4nZa" required autocomplete="off">
+          </div>
+          <button type="submit" class="qrv-cta-btn">
+            <i class="bi bi-search"></i>
+            <span>ตรวจสอบรหัส</span>
+          </button>
+        </form>
+      <% } else if (!_qr) { %>
+        <div class="qrv-info-card">
+          <div class="qrv-section-label">
+            <i class="bi bi-link-45deg"></i>
+            <span>ลิงก์ที่ตรวจสอบ</span>
+          </div>
+          <div class="qrv-url-box"><%= _verifyUrl || '—' %></div>
+        </div>
+        <a href="/" class="qrv-btn-outline">
+          <i class="bi bi-house"></i>
+          <span>กลับหน้าหลัก</span>
+        </a>
+      <% } else { %>
+        <div class="qrv-info-card">
+          <div class="qrv-section-label">
+            <i class="bi bi-file-text"></i>
+            <span>เนื้อหา / ชื่อเรื่อง</span>
+          </div>
+          <h2 class="qrv-content-title"><%= _qr.title %></h2>
+          <% if (_qr.description) { %>
+            <p class="qrv-content-sub"><%= _qr.description %></p>
+          <% } %>
+
+          <% if (_safeTargetUrl) { %>
+            <hr class="qrv-divider">
+            <div class="qrv-url-head">
+              <span class="qrv-section-label">
+                <i class="bi bi-globe2"></i>
+                <span>ลิงก์ปลายทาง (TARGET WEBSITE)</span>
+              </span>
+              <button type="button" class="qrv-copy-btn" id="qrvCopyBtn" data-copy-url="<%= _safeTargetUrl %>">
+                <i class="bi bi-copy"></i>
+                <span id="qrvCopyBtnText">คัดลอกลิงก์</span>
+              </button>
+            </div>
+            <div class="qrv-url-box"><%= _safeTargetUrl %></div>
+          <% } else { %>
+            <hr class="qrv-divider">
+            <div class="qrv-meta-compact mt-0">
+              <span>รหัสอ้างอิง: <strong class="qrv-mono"><%= _qr.code %></strong></span>
+              <% if (_qr.refNumber) { %>
+                <span>เลขหนังสือ: <strong><%= _qr.refNumber %></strong></span>
+              <% } %>
+              <% if (_qr.expiresAt) { %>
+                <span>หมดอายุ: <strong><%= _fmtDate(_qr.expiresAt) %></strong></span>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+
+        <% if (_safeTargetUrl) { %>
+          <a href="<%= _safeTargetUrl %>" class="qrv-cta-btn" id="qrvGoBtn" rel="noopener noreferrer">
+            <span>เข้าสู่ลิงก์ที่ระบุ</span>
+            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+          </a>
+
+          <div class="qrv-redirect-card" id="qrvRedirectCard" role="status" aria-live="polite">
+            <div class="qrv-redirect-top">
+              <div class="qrv-redirect-msg">
+                <span class="qrv-dot" id="qrvDot" aria-hidden="true"></span>
+                <span id="qrvRedirectText">ระบบจะนำทางอัตโนมัติใน <span class="qrv-countdown-num" id="qrvSeconds">5</span> วินาที</span>
+              </div>
+              <button type="button" class="qrv-pause-btn" id="qrvPauseBtn">
+                <i class="bi bi-pause-fill" id="qrvPauseIcon"></i>
+                <span id="qrvPauseLabel">หยุดชั่วคราว</span>
+              </button>
+            </div>
+            <div class="qrv-progress-track">
+              <div class="qrv-progress-fill" id="qrvProgressFill"></div>
+            </div>
+          </div>
+        <% } else { %>
+          <button type="button" class="qrv-copy-btn w-100 justify-content-center py-2" id="qrvCopyBtn" data-copy-url="<%= _verifyUrl %>">
+            <i class="bi bi-copy"></i>
+            <span id="qrvCopyBtnText">คัดลอกลิงก์ตรวจสอบ</span>
+          </button>
+        <% } %>
+      <% } %>
+    </section>
+
+    <footer class="qrv-footer-brand">
+      <i class="bi bi-bank" aria-hidden="true"></i>
+      <span><%= _agencyLabel %> · EDMS VERIFY</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var copyBtn = document.getElementById('qrvCopyBtn');
+      var copyText = document.getElementById('qrvCopyBtnText');
+      if (copyBtn) {
+        var origLabel = copyText ? copyText.textContent : 'คัดลอกลิงก์';
+        copyBtn.addEventListener('click', function () {
+          var url = copyBtn.getAttribute('data-copy-url') || window.location.href;
+          var done = function () {
+            copyBtn.classList.add('is-copied');
+            if (copyText) copyText.textContent = 'คัดลอกแล้ว';
+            clearTimeout(window.__qrvCopyTimer);
+            window.__qrvCopyTimer = setTimeout(function () {
+              copyBtn.classList.remove('is-copied');
+              if (copyText) copyText.textContent = origLabel;
+            }, 2200);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done).catch(function () { fallbackCopy(url, done); });
+          } else {
+            fallbackCopy(url, done);
+          }
+        });
+      }
+
+      function fallbackCopy(text, cb) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (_) {}
+        document.body.removeChild(ta);
+        cb();
+      }
+
+      var targetUrl = <%- _safeRedirectJson %>;
+      var redirectCard = document.getElementById('qrvRedirectCard');
+      var secEl = document.getElementById('qrvSeconds');
+      var txtEl = document.getElementById('qrvRedirectText');
+      var dotEl = document.getElementById('qrvDot');
+      var pauseBtn = document.getElementById('qrvPauseBtn');
+      var pauseIcon = document.getElementById('qrvPauseIcon');
+      var pauseLabel = document.getElementById('qrvPauseLabel');
+      var fillEl = document.getElementById('qrvProgressFill');
+
+      function isSafeHref(u) {
+        if (!u || typeof u !== 'string') return false;
+        var t = u.trim();
+        return /^https?:\/\//i.test(t) || (t.indexOf('/') === 0 && t.indexOf('//') !== 0);
+      }
+
+      if (targetUrl && isSafeHref(targetUrl) && redirectCard && pauseBtn && fillEl) {
+        var params = new URLSearchParams(window.location.search || '');
+        var stayFlag = params.get('stay') === '1' || params.get('noredirect') === '1';
+        var totalMs = 5000;
+        var remainingMs = totalMs;
+        var paused = stayFlag;
+        var lastTick = Date.now();
+        var navigated = false;
+
+        function renderCountdown() {
+          var pct = Math.max(0, Math.min(100, ((totalMs - remainingMs) / totalMs) * 100));
+          fillEl.style.width = pct.toFixed(1) + '%';
+          var secs = Math.max(0, Math.ceil(remainingMs / 1000));
+          if (paused) {
+            if (dotEl) dotEl.classList.add('is-paused');
+            if (txtEl) txtEl.textContent = 'หยุดการนำทางอัตโนมัติชั่วคราว';
+            if (pauseIcon) pauseIcon.className = 'bi bi-play-fill';
+            if (pauseLabel) pauseLabel.textContent = 'ดำเนินการต่อ';
+          } else {
+            if (dotEl) dotEl.classList.remove('is-paused');
+            if (remainingMs <= 0) {
+              if (txtEl) txtEl.textContent = 'กำลังนำทางไปยังลิงก์ปลายทาง...';
+            } else {
+              if (txtEl) {
+                txtEl.innerHTML = 'ระบบจะนำทางอัตโนมัติใน <span class="qrv-countdown-num" id="qrvSeconds">' + secs + '</span> วินาที';
+              }
+            }
+            if (pauseIcon) pauseIcon.className = 'bi bi-pause-fill';
+            if (pauseLabel) pauseLabel.textContent = 'หยุดชั่วคราว';
+          }
+        }
+
+        renderCountdown();
+
+        var timer = setInterval(function () {
+          var now = Date.now();
+          var dt = now - lastTick;
+          lastTick = now;
+          if (paused || navigated) return;
+          remainingMs = Math.max(0, remainingMs - dt);
+          renderCountdown();
+          if (remainingMs <= 0) {
+            navigated = true;
+            clearInterval(timer);
+            window.location.href = targetUrl;
+          }
+        }, 100);
+
+        pauseBtn.addEventListener('click', function () {
+          paused = !paused;
+          lastTick = Date.now();
+          if (!paused && remainingMs <= 0) {
+            remainingMs = 2000;
+          }
+          renderCountdown();
+        });
+      }
+
+      var lookupForm = document.getElementById('qrvLookupForm');
+      if (lookupForm) {
+        lookupForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = document.getElementById('qrvLookupCode');
+          var raw = input ? String(input.value || '').trim() : '';
+          if (!raw) return;
+          var clean = raw
+            .replace(/^https?:\/\/[^/]+\//i, '')
+            .replace(/^(qr\/v|qr\/go|v)\//i, '')
+            .replace(/[^a-zA-Z0-9_-]/g, '');
+          if (!clean) return;
+          var prefix = <%= _isSubdomain ? '"/v/"' : '"/qr/v/"' %>;
+          window.location.href = prefix + encodeURIComponent(clean);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

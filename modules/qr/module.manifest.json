@@ -1,0 +1,140 @@
+{
+  "id": "qr",
+  "name": "ระบบสร้างและตรวจสอบ QR Code",
+  "shortName": "QR Generator",
+  "version": "1.2.0",
+  "description": "สร้างและจัดการ QR เปลี่ยนปลายทางพร้อมสถิติ",
+  "author": "EDMS Core",
+  "icon": "bi-qr-code",
+  "category": "ดิจิทัลและเอกสาร",
+  "entryUrl": "/qr",
+  "mobileEntryUrl": "/m_qr",
+  "apiPrefix": "/api/qr",
+  "uiEntry": null,
+  "backendEntry": "index.mjs",
+  "requiresAuth": true,
+  "quickLinks": [
+    {
+      "label": "Dynamic QR ทั้งหมด",
+      "path": "/qr?tab=dynamic",
+      "icon": "bi-qr-code-scan"
+    },
+    {
+      "label": "สร้าง Static QR Code",
+      "path": "/qr?tab=static",
+      "icon": "bi-qr-code"
+    },
+    {
+      "label": "ประวัติการสแกน",
+      "path": "/qr?tab=logs",
+      "icon": "bi-activity"
+    },
+    {
+      "label": "ตั้งค่า Subdomain",
+      "path": "/qr?tab=settings",
+      "icon": "bi-globe2"
+    }
+  ],
+  "permissions": [
+    {
+      "key": "page_qr_generator",
+      "type": "page",
+      "moduleId": "qr",
+      "category": "ระบบสร้างและตรวจสอบ QR Code",
+      "categoryIcon": "bi-qr-code",
+      "label": "เข้าใช้งานระบบ QR Generator",
+      "description": "เปิดดูภาพรวม รายการ Dynamic QR สร้าง Static QR Code และดูสถิติการสแกน",
+      "routes": ["/qr", "/m_qr"],
+      "scope": "/qr, /m_qr, GET /api/qr/*",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": true
+      }
+    },
+    {
+      "key": "qr_create",
+      "type": "feature",
+      "moduleId": "qr",
+      "category": "ระบบสร้างและตรวจสอบ QR Code",
+      "categoryIcon": "bi-qr-code",
+      "label": "สร้าง Dynamic QR Code ใหม่",
+      "description": "สร้างรหัส QR แบบเปลี่ยนลิงก์ปลายทาง รหัสเข้ารหัส และตั้งค่าหน้า Verify Page ได้",
+      "parentPageKeys": ["page_qr_generator"],
+      "scope": "POST /api/qr/codes",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": false
+      }
+    },
+    {
+      "key": "qr_edit",
+      "type": "feature",
+      "moduleId": "qr",
+      "category": "ระบบสร้างและตรวจสอบ QR Code",
+      "categoryIcon": "bi-qr-code",
+      "label": "แก้ไขปลายทางและสถานะ Dynamic QR",
+      "description": "แก้ไข URL ปลายทาง ข้อมูลหน้า Verify วันหมดอายุ จำนวนสแกน และเปิด/ระงับรหัส QR",
+      "parentPageKeys": ["page_qr_generator"],
+      "scope": "PUT /api/qr/codes/:id",
+      "riskLevel": "standard",
+      "defaults": {
+        "admin": true,
+        "editor": true,
+        "user": false
+      }
+    },
+    {
+      "key": "qr_delete",
+      "type": "feature",
+      "moduleId": "qr",
+      "category": "ระบบสร้างและตรวจสอบ QR Code",
+      "categoryIcon": "bi-qr-code",
+      "label": "ลบ Dynamic QR และล้างประวัติสแกน",
+      "description": "ลบรหัส Dynamic QR Code และประวัติการสแกนออกจากระบบ",
+      "parentPageKeys": ["page_qr_generator"],
+      "scope": "DELETE /api/qr/codes/:id",
+      "riskLevel": "elevated",
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
+    },
+    {
+      "key": "qr_manage_settings",
+      "type": "feature",
+      "moduleId": "qr",
+      "category": "ระบบสร้างและตรวจสอบ QR Code",
+      "categoryIcon": "bi-qr-code",
+      "label": "ตั้งค่า Subdomain และรูปแบบรหัส QR",
+      "description": "กำหนดโดเมน Subdomain เฉพาะสำหรับลิงก์ QR สาธารณะ และค่าเริ่มต้นรหัสเข้ารหัส",
+      "parentPageKeys": ["page_qr_generator"],
+      "scope": "PUT /api/qr/settings",
+      "riskLevel": "elevated",
+      "sensitive": true,
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
+    }
+  ],
+  "database": {
+    "engine": "unified_mysql_and_json",
+    "schemaFile": "database/schema.sql",
+    "migrationsSqlFile": "database/migrations.sql",
+    "seedSqlFile": "database/seed.sql",
+    "dropSqlFile": "database/drop.sql",
+    "storeDataFile": "database/data.json",
+    "storeTarget": "qr",
+    "tables": [
+      "qr_codes",
+      "qr_scan_logs",
+      "qr_settings"
+    ]
+  }
+}
