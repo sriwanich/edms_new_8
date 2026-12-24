@@ -2,7 +2,7 @@
   "id": "qr",
   "name": "ระบบสร้างและตรวจสอบ QR Code",
   "shortName": "QR Generator",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "สร้างและจัดการ QR เปลี่ยนปลายทางพร้อมสถิติ",
   "author": "EDMS Core",
   "icon": "bi-qr-code",
@@ -32,7 +32,8 @@
     {
       "label": "ตั้งค่า Subdomain",
       "path": "/qr?tab=settings",
-      "icon": "bi-globe2"
+      "icon": "bi-globe2",
+      "requiredPermission": "qr_manage_settings"
     }
   ],
   "permissions": [

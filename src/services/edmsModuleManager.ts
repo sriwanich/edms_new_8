@@ -94,6 +94,7 @@ export interface EdmsModuleQuickLink {
   label: string;
   path: string;
   icon: string;
+  requiredPermission?: string;
 }
 
 export interface EdmsModuleDatabaseSpec {
@@ -705,10 +706,13 @@ function sanitizeQuickLinks(raw: unknown, moduleId: string): EdmsModuleQuickLink
     const resolvedHref = linkPath.startsWith('?') || linkPath.startsWith('#')
       ? `/modules/${moduleId}${linkPath}`
       : (linkPath || `/modules/${moduleId}`);
+    const rawPerm = String(obj.requiredPermission || '').trim();
+    const requiredPermission = /^[a-zA-Z0-9_:-]{1,80}$/.test(rawPerm) ? rawPerm : undefined;
     out.push({
       label,
       path: resolvedHref,
       icon: sanitizeIconClass(obj.icon, 'bi-arrow-right-circle'),
+      ...(requiredPermission ? { requiredPermission } : {}),
     });
   }
   return out;

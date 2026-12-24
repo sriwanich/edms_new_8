@@ -212,6 +212,16 @@ export function createModule(ctx, { Router }) {
     return { currentVersion, currentYearBE, siteBrand };
   };
 
+  const sanitizeWorkspaceSettingsForPerms = (settings, canManageSettings) => {
+    const s = settings && typeof settings === 'object' ? settings : {};
+    if (canManageSettings) return s;
+    return {
+      subdomainEnabled: Boolean(s.subdomainEnabled),
+      publicBaseUrl: String(s.publicBaseUrl || ''),
+      defaultCodeFormat: s.defaultCodeFormat === 'short' ? 'short' : 'encrypted',
+    };
+  };
+
   // Shared public handlers (used by both /qr/* and subdomain short paths)
   async function handleQrImage(req, res) {
     try {
@@ -355,7 +365,7 @@ export function createModule(ctx, { Router }) {
   // Module proxy router (/api/modules/ext/qr/*)
   router.get('/health', (_req, res) => {
     const st = db.getDbStatus();
-    res.json({ ok: true, moduleId: 'qr', version: '1.3.1', mode: st.mode });
+    res.json({ ok: true, moduleId: 'qr', version: '1.3.2', mode: st.mode });
   });
 
   // ── Subdomain Short-URL Dispatchers (only active when Host matches configured subdomainHost) ──
@@ -534,10 +544,17 @@ export function createModule(ctx, { Router }) {
   // ── Protected Management REST APIs ──
   rootRouter.get('/api/qr/workspace', requireApiAuth, requirePerm('page_qr_generator', 'ไม่มีสิทธิ์เข้าใช้งานระบบ QR Generator'), async (req, res) => {
     const snap = await db.getWorkspaceSnapshot();
-    res.json({ ok: true, success: true, baseUrl: getBaseUrl(req), ...snap });
+    const canManageSettings = auth.hasPermission(res.locals.currentUser?.role, 'qr_manage_settings');
+    res.json({
+      ok: true,
+      success: true,
+      baseUrl: getBaseUrl(req),
+      ...snap,
+      settings: sanitizeWorkspaceSettingsForPerms(snap.settings, canManageSettings),
+    });
   });
 
-  rootRouter.get('/api/qr/settings', requireApiAuth, requirePerm('page_qr_generator', 'ไม่มีสิทธิ์ดูการตั้งค่า QR Generator'), async (_req, res) => {
+  rootRouter.get('/api/qr/settings', requireApiAuth, requirePerm('qr_manage_settings', 'ไม่มีสิทธิ์เข้าถึงการตั้งค่า Subdomain ของระบบ QR'), async (_req, res) => {
     const settings = await db.getSettings(true);
     res.json({ ok: true, success: true, data: settings });
   });
@@ -624,7 +641,20 @@ export function createModule(ctx, { Router }) {
       const pairedPath = expectedDevice === 'mobile' ? '/qr' : '/m_qr';
       if (auth.redirectIfWrongDevice(req, res, expectedDevice, pairedPath)) return;
 
+      const rawTab = String(req.query?.tab || 'overview').toLowerCase();
+      if (rawTab === 'settings' && !qrPerms.settings) {
+        res.status(403).render('error', {
+          message: 'คุณไม่มีสิทธิ์เข้าถึงการตั้งค่า Subdomain ของระบบ QR Code',
+          isMobile: expectedDevice === 'mobile',
+        });
+        return;
+      }
+
       const snap = await db.getWorkspaceSnapshot();
+      const safeSnap = {
+        ...snap,
+        settings: sanitizeWorkspaceSettingsForPerms(snap.settings, qrPerms.settings),
+      };
       const coreData = ctx.store?.getData?.() || {};
       const rawGroups = Array.isArray(coreData.group_options) ? coreData.group_options : [];
       const issuerGroups = rawGroups
@@ -636,8 +666,10 @@ export function createModule(ctx, { Router }) {
         sysSettings.site_subtitle || sysSettings.org_name || footerLocals.siteBrand?.subtitle || ''
       ).trim();
 
-      const rawTab = String(req.query?.tab || 'overview').toLowerCase();
-      const initialTab = ['overview', 'dynamic', 'static', 'logs', 'settings'].includes(rawTab) ? rawTab : 'overview';
+      const allowedTabs = qrPerms.settings
+        ? ['overview', 'dynamic', 'static', 'logs', 'settings']
+        : ['overview', 'dynamic', 'static', 'logs'];
+      const initialTab = allowedTabs.includes(rawTab) ? rawTab : 'overview';
 
       await ctx.renderModuleView(req, res, 'qr', {
         isMobile: expectedDevice === 'mobile',
@@ -650,7 +682,7 @@ export function createModule(ctx, { Router }) {
         categoryLabelsJson: serializeInlineJson(CATEGORY_LABELS),
         qrPerms,
         qrPermsJson: serializeInlineJson(qrPerms),
-        workspaceJson: serializeInlineJson(snap),
+        workspaceJson: serializeInlineJson(safeSnap),
         ...footerLocals,
         generationTime: formatGenerationTime(startNs),
       });
@@ -672,6 +704,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreDatabase,
       purgeDatabase: db.purgeDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'QR Generator v1.3.1 (Dynamic QR + Subdomain + Verify Page + Static QR) active (/qr)' }),
+    healthCheck: () => ({ ok: true, detail: 'QR Generator v1.3.2 (Dynamic QR + Subdomain + Verify Page + Static QR) active (/qr)' }),
   };
 }

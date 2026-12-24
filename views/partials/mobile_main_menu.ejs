@@ -795,7 +795,9 @@ body.mobile-drawer-open .mobile-drawer-panel {
     <!-- Group 3B: ระบบเพิ่มเติม (แสดงเมนูหลักและเมนูย่อย quickLinks ของโมดูลที่ติดตั้ง) -->
     <% _mCustomMods.forEach(function(mod) {
          const _modEntry = mod.mobileEntryUrl || mod.entryUrl || ('/modules/' + mod.id);
-         const _modQuickLinks = Array.isArray(mod.quickLinks) ? mod.quickLinks.slice(0, 8) : [];
+         const _modQuickLinks = Array.isArray(mod.quickLinks)
+           ? mod.quickLinks.filter(function(ql) { return ql && (!ql.requiredPermission || _can(ql.requiredPermission)); }).slice(0, 8)
+           : [];
     %>
     <div class="m-menu-group">
       <div class="m-menu-group-title">

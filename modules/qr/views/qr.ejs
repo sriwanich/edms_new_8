@@ -751,6 +751,7 @@
 }) %>
 
 <% const _initTab = typeof initialTab !== 'undefined' ? String(initialTab) : 'overview'; %>
+<% const _canQrSettings = Boolean(typeof qrPerms !== 'undefined' && qrPerms && qrPerms.settings); %>
 <nav class="subsystem-subnav" aria-label="เมนูย่อยระบบสร้างและตรวจสอบ QR Code">
   <div class="subsystem-subnav-label">
     <i class="bi bi-qr-code" aria-hidden="true"></i>
@@ -761,7 +762,9 @@
     <a href="?tab=dynamic" class="subsystem-subnav-link <%= _initTab === 'dynamic' ? 'active' : '' %>" data-qr-tab="dynamic"><i class="bi bi-qr-code-scan"></i> Dynamic QR</a>
     <a href="?tab=static" class="subsystem-subnav-link <%= _initTab === 'static' ? 'active' : '' %>" data-qr-tab="static"><i class="bi bi-qr-code"></i> Static QR Code</a>
     <a href="?tab=logs" class="subsystem-subnav-link <%= _initTab === 'logs' ? 'active' : '' %>" data-qr-tab="logs"><i class="bi bi-activity"></i> ประวัติการสแกน</a>
+    <% if (_canQrSettings) { %>
     <a href="?tab=settings" class="subsystem-subnav-link <%= _initTab === 'settings' ? 'active' : '' %>" data-qr-tab="settings"><i class="bi bi-globe2"></i> ตั้งค่า Subdomain</a>
+    <% } %>
   </div>
 </nav>
 
@@ -999,8 +1002,13 @@
     verify: 'ตรวจสอบอย่างเดียว'
   };
 
+  var CAN_MANAGE_SETTINGS = Boolean(PERMS && PERMS.settings);
+  var ALLOWED_TABS = CAN_MANAGE_SETTINGS
+    ? ['overview', 'dynamic', 'static', 'logs', 'settings']
+    : ['overview', 'dynamic', 'static', 'logs'];
+
   var state = {
-    tab: ['overview', 'dynamic', 'static', 'logs', 'settings'].indexOf(INITIAL_TAB) >= 0 ? INITIAL_TAB : 'overview',
+    tab: ALLOWED_TABS.indexOf(INITIAL_TAB) >= 0 ? INITIAL_TAB : 'overview',
     baseUrl: BASE_URL || window.location.origin,
     workspace: INITIAL_WORKSPACE || { qrCodes: [], scanLogs: [], summary: {}, settings: {} },
     search: '',
@@ -1399,7 +1407,12 @@
   }
 
   function switchTab(nextTab) {
-    if (['overview', 'dynamic', 'static', 'logs', 'settings'].indexOf(nextTab) < 0) return;
+    if (ALLOWED_TABS.indexOf(nextTab) < 0) {
+      if (nextTab === 'settings') {
+        toast('คุณไม่มีสิทธิ์เข้าถึงการตั้งค่า Subdomain ของระบบ QR', 'warning');
+      }
+      return;
+    }
     state.tab = nextTab;
     renderSubnavActive();
     try {
@@ -1563,10 +1576,11 @@
     var domainHint = (st.subdomainEnabled && st.publicBaseUrl)
       ? ('<div class="qr-notice is-active">'
         + '<div><i class="bi bi-globe2 me-1"></i>ใช้งาน Subdomain: <strong class="qr-mono">' + esc(st.publicBaseUrl) + '/&lt;รหัส&gt;</strong> · รูปแบบเริ่มต้น: ' + (st.defaultCodeFormat === 'short' ? 'Short Code' : 'Encrypted Token') + '</div>'
-        + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-nav-tab="settings">ตั้งค่า</button></div>')
+        + (CAN_MANAGE_SETTINGS ? '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-nav-tab="settings">ตั้งค่า</button>' : '') + '</div>')
       : ('<div class="qr-notice">'
-        + '<div><i class="bi bi-link-45deg me-1"></i>ใช้งานโดเมนหลัก: <span class="qr-code-inline">' + esc(state.baseUrl) + '/qr/go/&lt;รหัส&gt;</span> (เปิดใช้ Subdomain เช่น <span class="qr-mono">https://qrcode.dpmpry.online</span> ได้ที่ตั้งค่า)</div>'
-        + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-nav-tab="settings">ตั้งค่า Subdomain</button></div>');
+        + '<div><i class="bi bi-link-45deg me-1"></i>ใช้งานโดเมนหลัก: <span class="qr-code-inline">' + esc(state.baseUrl) + '/qr/go/&lt;รหัส&gt;</span>'
+        + (CAN_MANAGE_SETTINGS ? ' (เปิดใช้ Subdomain เช่น <span class="qr-mono">https://qrcode.dpmpry.online</span> ได้ที่ตั้งค่า)' : '') + '</div>'
+        + (CAN_MANAGE_SETTINGS ? '<button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-nav-tab="settings">ตั้งค่า Subdomain</button>' : '') + '</div>');
 
     return ''
       + '<div class="qr-page-head">'
@@ -1766,9 +1780,10 @@
   }
 
   function renderSettings() {
+    if (!CAN_MANAGE_SETTINGS) return '';
     var st = getQrSettings();
-    var canEdit = Boolean(PERMS.settings);
-    var disabledAttr = canEdit ? '' : ' disabled';
+    var canEdit = true;
+    var disabledAttr = '';
     var sampleToken = (st.defaultCodeFormat === 'short') ? 'PREVIEW1' : 'Xk9mP2vQ8rLw4nZa7c';
     var previewBase = (st.subdomainEnabled && st.publicBaseUrl) ? st.publicBaseUrl : (st.publicBaseUrl || state.baseUrl);
     var goSample = (st.subdomainEnabled && st.publicBaseUrl)
@@ -2144,6 +2159,10 @@
       });
       sForm.addEventListener('submit', async function (e) {
         e.preventDefault();
+        if (!CAN_MANAGE_SETTINGS) {
+          toast('คุณไม่มีสิทธิ์แก้ไขการตั้งค่า Subdomain ของระบบ QR', 'danger');
+          return;
+        }
         var saveBtn = document.getElementById('qsSaveBtn');
         if (saveBtn) saveBtn.disabled = true;
         try {
@@ -2170,11 +2189,12 @@
   function render() {
     var root = document.getElementById('qrApp');
     if (!root) return;
+    if (ALLOWED_TABS.indexOf(state.tab) < 0) state.tab = 'overview';
     renderSubnavActive();
     if (state.tab === 'overview') root.innerHTML = renderOverview();
     else if (state.tab === 'dynamic') root.innerHTML = renderDynamic();
     else if (state.tab === 'static') root.innerHTML = renderStatic();
-    else if (state.tab === 'settings') root.innerHTML = renderSettings();
+    else if (state.tab === 'settings' && CAN_MANAGE_SETTINGS) root.innerHTML = renderSettings();
     else root.innerHTML = renderLogs();
     bindViewEvents();
   }

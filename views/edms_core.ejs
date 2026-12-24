@@ -1588,7 +1588,9 @@
         <%
           const _modRestricted = Boolean(mod.requiresAuth && !_hasUserCore);
           const _modEntryHref = _isMobCore ? (mod.mobileEntryUrl || mod.entryUrl) : mod.entryUrl;
-          const _modLinks = Array.isArray(mod.quickLinks) ? mod.quickLinks.slice(0, 6) : [];
+          const _modLinks = Array.isArray(mod.quickLinks)
+            ? mod.quickLinks.filter((ql) => ql && (!ql.requiredPermission || _canCore(ql.requiredPermission))).slice(0, 6)
+            : [];
           const _modHasErr = mod.runtimeStatus === 'error';
         %>
         <!-- Custom Installed .zip Module: <%= mod.id %> -->
