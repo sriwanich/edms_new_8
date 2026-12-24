@@ -22,11 +22,13 @@ CREATE TABLE IF NOT EXISTS `qr_codes` (
   `verifyHash` VARCHAR(64) NULL,
   `styleJson` JSON NULL,
   `createdBy` VARCHAR(120) NULL,
+  `sharedWithJson` JSON NULL,
   `createdAt` VARCHAR(40) NOT NULL,
   `updatedAt` VARCHAR(40) NOT NULL,
   INDEX `idx_qr_status` (`status`),
   INDEX `idx_qr_category` (`category`),
-  INDEX `idx_qr_created` (`createdAt`)
+  INDEX `idx_qr_created` (`createdAt`),
+  INDEX `idx_qr_createdBy` (`createdBy`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `qr_scan_logs` (

@@ -200,11 +200,62 @@ export function evaluateQrAvailability(qr, nowMs = Date.now()) {
   return { state: 'active', label: 'ถูกต้อง · ใช้งานได้', usable: true };
 }
 
+export function sanitizeSharedWith(raw, ownerUsername = '') {
+  const ownerNorm = String(ownerUsername || '').trim().toLowerCase();
+  const parsed = Array.isArray(raw) ? raw : safeJsonParse(raw, []);
+  if (!Array.isArray(parsed)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const entry of parsed) {
+    const val = typeof entry === 'string'
+      ? entry
+      : (entry && typeof entry === 'object' ? (entry.username || entry.id || '') : '');
+    const norm = String(val || '').trim().toLowerCase().slice(0, 120);
+    if (!norm || norm === ownerNorm || /[\x00-\x1f\x7f\s]/.test(norm)) continue;
+    if (!seen.has(norm)) {
+      seen.add(norm);
+      out.push(norm);
+      if (out.length >= 100) break;
+    }
+  }
+  return out;
+}
+
+export function computeQrWorkspaceSummary(qrCodes = [], scanLogs = []) {
+  const list = Array.isArray(qrCodes) ? qrCodes : [];
+  const logs = Array.isArray(scanLogs) ? scanLogs : [];
+  const totalScans = list.reduce((s, q) => s + Number(q?.scanCount || 0), 0);
+  const totalVerifies = list.reduce((s, q) => s + Number(q?.verifyCount || 0), 0);
+  const activeCount = list.filter((q) => q?.effectiveStatus === 'active').length;
+  const pausedCount = list.filter((q) => q?.effectiveStatus === 'paused').length;
+  const expiredOrLimitCount = list.filter(
+    (q) => q?.effectiveStatus === 'expired' || q?.effectiveStatus === 'limit_reached' || q?.effectiveStatus === 'revoked'
+  ).length;
+  const deviceBreakdown = { mobile: 0, desktop: 0, tablet: 0, bot: 0 };
+  for (const lg of logs) {
+    const dt = String(lg?.deviceType || 'desktop');
+    if (dt in deviceBreakdown) deviceBreakdown[dt] += 1;
+    else deviceBreakdown.desktop += 1;
+  }
+  return {
+    totalCount: list.length,
+    activeCount,
+    pausedCount,
+    expiredOrLimitCount,
+    totalScans,
+    totalVerifies,
+    logsCount: logs.length,
+    deviceBreakdown,
+  };
+}
+
 function normalizeQrRow(row) {
   if (!row || typeof row !== 'object') return null;
   const createdAt = String(row.createdAt || new Date().toISOString());
   const refNumber = String(row.refNumber || '').trim();
   const code = String(row.code || '').trim();
+  const createdBy = String(row.createdBy || '').trim();
+  const sharedWith = sanitizeSharedWith(row.sharedWithJson ?? row.sharedWith, createdBy);
   const item = {
     id: String(row.id || ''),
     code,
@@ -223,7 +274,8 @@ function normalizeQrRow(row) {
     lastScannedAt: String(row.lastScannedAt || '').trim(),
     verifyHash: String(row.verifyHash || '').trim() || computeVerifyHash(code, refNumber, createdAt),
     style: sanitizeQrStyle(row.styleJson ?? row.style),
-    createdBy: String(row.createdBy || '').trim(),
+    createdBy,
+    sharedWith,
     createdAt,
     updatedAt: String(row.updatedAt || createdAt),
   };
@@ -274,11 +326,13 @@ CREATE TABLE IF NOT EXISTS \`qr_codes\` (
   \`verifyHash\` VARCHAR(64) NULL,
   \`styleJson\` JSON NULL,
   \`createdBy\` VARCHAR(120) NULL,
+  \`sharedWithJson\` JSON NULL,
   \`createdAt\` VARCHAR(40) NOT NULL,
   \`updatedAt\` VARCHAR(40) NOT NULL,
   INDEX \`idx_qr_status\` (\`status\`),
   INDEX \`idx_qr_category\` (\`category\`),
-  INDEX \`idx_qr_created\` (\`createdAt\`)
+  INDEX \`idx_qr_created\` (\`createdAt\`),
+  INDEX \`idx_qr_createdBy\` (\`createdBy\`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS \`qr_scan_logs\` (
@@ -363,6 +417,7 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
     { table: 'qr_codes', column: 'verifyHash', sql: 'ALTER TABLE `qr_codes` ADD COLUMN `verifyHash` VARCHAR(64) NULL' },
     { table: 'qr_codes', column: 'styleJson', sql: 'ALTER TABLE `qr_codes` ADD COLUMN `styleJson` JSON NULL' },
     { table: 'qr_codes', column: 'createdBy', sql: 'ALTER TABLE `qr_codes` ADD COLUMN `createdBy` VARCHAR(120) NULL' },
+    { table: 'qr_codes', column: 'sharedWithJson', sql: 'ALTER TABLE `qr_codes` ADD COLUMN `sharedWithJson` JSON NULL' },
     { table: 'qr_codes', column: 'createdAt', sql: "ALTER TABLE `qr_codes` ADD COLUMN `createdAt` VARCHAR(40) NOT NULL DEFAULT ''" },
     { table: 'qr_codes', column: 'updatedAt', sql: "ALTER TABLE `qr_codes` ADD COLUMN `updatedAt` VARCHAR(40) NOT NULL DEFAULT ''" },
     { table: 'qr_scan_logs', column: 'action', sql: "ALTER TABLE `qr_scan_logs` ADD COLUMN `action` VARCHAR(20) NOT NULL DEFAULT 'redirect'" },
@@ -377,6 +432,7 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
     { table: 'qr_codes', index: 'idx_qr_status', sql: 'CREATE INDEX `idx_qr_status` ON `qr_codes` (`status`)' },
     { table: 'qr_codes', index: 'idx_qr_category', sql: 'CREATE INDEX `idx_qr_category` ON `qr_codes` (`category`)' },
     { table: 'qr_codes', index: 'idx_qr_created', sql: 'CREATE INDEX `idx_qr_created` ON `qr_codes` (`createdAt`)' },
+    { table: 'qr_codes', index: 'idx_qr_createdBy', sql: 'CREATE INDEX `idx_qr_createdBy` ON `qr_codes` (`createdBy`)' },
     { table: 'qr_scan_logs', index: 'idx_qrlog_qrId', sql: 'CREATE INDEX `idx_qrlog_qrId` ON `qr_scan_logs` (`qrId`)' },
     { table: 'qr_scan_logs', index: 'idx_qrlog_code', sql: 'CREATE INDEX `idx_qrlog_code` ON `qr_scan_logs` (`code`)' },
     { table: 'qr_scan_logs', index: 'idx_qrlog_scannedAt', sql: 'CREATE INDEX `idx_qrlog_scannedAt` ON `qr_scan_logs` (`scannedAt`)' },
@@ -600,32 +656,13 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
         .slice(0, 200);
     }
 
-    const totalScans = qrCodes.reduce((s, q) => s + q.scanCount, 0);
-    const totalVerifies = qrCodes.reduce((s, q) => s + q.verifyCount, 0);
-    const activeCount = qrCodes.filter((q) => q.effectiveStatus === 'active').length;
-    const pausedCount = qrCodes.filter((q) => q.effectiveStatus === 'paused').length;
-    const expiredOrLimitCount = qrCodes.filter((q) => q.effectiveStatus === 'expired' || q.effectiveStatus === 'limit_reached' || q.effectiveStatus === 'revoked').length;
-    const deviceBreakdown = { mobile: 0, desktop: 0, tablet: 0, bot: 0 };
-    for (const lg of scanLogs) {
-      const dt = lg.deviceType;
-      if (dt in deviceBreakdown) deviceBreakdown[dt] += 1;
-      else deviceBreakdown.desktop += 1;
-    }
+    const summary = computeQrWorkspaceSummary(qrCodes, scanLogs);
 
     return {
       mode,
       dbStatus: { ...status, mode },
       settings,
-      summary: {
-        totalCount: qrCodes.length,
-        activeCount,
-        pausedCount,
-        expiredOrLimitCount,
-        totalScans,
-        totalVerifies,
-        logsCount: scanLogs.length,
-        deviceBreakdown,
-      },
+      summary,
       qrCodes,
       scanLogs,
     };
@@ -730,6 +767,7 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
     const id = `qr_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`;
     const verifyHash = computeVerifyHash(code, refNumber, nowIso);
     const createdBy = String(actor || '').trim().slice(0, 120);
+    const sharedWith = sanitizeSharedWith(input.sharedWith, createdBy);
 
     const record = {
       id,
@@ -750,6 +788,7 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
       verifyHash,
       styleJson: style,
       createdBy,
+      sharedWithJson: sharedWith,
       createdAt: nowIso,
       updatedAt: nowIso,
     };
@@ -765,14 +804,14 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
           throw new Error(`รหัสย่อ "${code}" ถูกใช้งานแล้ว กรุณาใช้รหัสอื่น`);
         }
         await conn.query(
-          `INSERT INTO \`qr_codes\` (id, code, title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, scanCount, verifyCount, lastScannedAt, verifyHash, styleJson, createdBy, createdAt, updatedAt)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO \`qr_codes\` (id, code, title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, scanCount, verifyCount, lastScannedAt, verifyHash, styleJson, createdBy, sharedWithJson, createdAt, updatedAt)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           [
             record.id, record.code, record.title, record.mode, record.category,
             record.targetUrl, record.refNumber, record.issuer, record.description,
             record.status, record.expiresAt, record.maxScans, 0, 0, '',
             record.verifyHash, JSON.stringify(record.styleJson), record.createdBy,
-            record.createdAt, record.updatedAt,
+            JSON.stringify(record.sharedWithJson), record.createdAt, record.updatedAt,
           ]
         );
         return normalizeQrRow(record);
@@ -793,7 +832,7 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
     return normalizeQrRow(record);
   }
 
-  async function updateQrCode(rawId, input = {}) {
+  async function updateQrCode(rawId, input = {}, opts = {}) {
     const id = String(rawId || '').trim();
     if (!id) throw new Error('ไม่พบรหัสรายการ QR Code');
     const existing = await getQrById(id);
@@ -833,20 +872,24 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
       ? Math.max(0, Math.min(10000000, Math.round(Number(input.maxScans || 0) || 0)))
       : existing.maxScans;
     const style = input.style !== undefined ? sanitizeQrStyle(input.style) : existing.style;
+    const sharedWith = (opts && opts.allowShareUpdate === true && input.sharedWith !== undefined)
+      ? sanitizeSharedWith(input.sharedWith, existing.createdBy)
+      : sanitizeSharedWith(existing.sharedWith, existing.createdBy);
     const updatedAt = new Date().toISOString();
     const verifyHash = computeVerifyHash(existing.code, refNumber, existing.createdAt);
 
     const dbStatus = getDbStatus();
     if (dbStatus.online && ctx.db?.isMysqlConfigured?.()) {
+      await ensureSchemaOnce();
       let conn = null;
       try {
         conn = await ctx.db.openMysqlConnection();
         await conn.query(
-          `UPDATE \`qr_codes\` SET title=?, mode=?, category=?, targetUrl=?, refNumber=?, issuer=?, description=?, status=?, expiresAt=?, maxScans=?, verifyHash=?, styleJson=?, updatedAt=? WHERE id=?`,
-          [title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, verifyHash, JSON.stringify(style), updatedAt, id]
+          `UPDATE \`qr_codes\` SET title=?, mode=?, category=?, targetUrl=?, refNumber=?, issuer=?, description=?, status=?, expiresAt=?, maxScans=?, verifyHash=?, styleJson=?, sharedWithJson=?, updatedAt=? WHERE id=?`,
+          [title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, verifyHash, JSON.stringify(style), JSON.stringify(sharedWith), updatedAt, id]
         );
         return normalizeQrRow({
-          ...existing, title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, verifyHash, styleJson: style, updatedAt,
+          ...existing, title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, verifyHash, styleJson: style, sharedWithJson: sharedWith, updatedAt,
         });
       } catch (err) {
         console.warn('[QrDb] updateQrCode MySQL fallback:', err instanceof Error ? err.message : String(err));
@@ -860,7 +903,49 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
     if (idx < 0) return null;
     local.qr_codes[idx] = {
       ...local.qr_codes[idx],
-      title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, verifyHash, styleJson: style, updatedAt,
+      title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, verifyHash, styleJson: style, sharedWithJson: sharedWith, updatedAt,
+    };
+    writeLocalStore(local);
+    return normalizeQrRow(local.qr_codes[idx]);
+  }
+
+  async function updateQrShares(rawId, sharedWithInput) {
+    const id = String(rawId || '').trim();
+    if (!id) throw new Error('ไม่พบรหัสรายการ QR Code');
+    const existing = await getQrById(id);
+    if (!existing) return null;
+    const sharedWith = sanitizeSharedWith(sharedWithInput, existing.createdBy);
+    const updatedAt = new Date().toISOString();
+
+    const dbStatus = getDbStatus();
+    if (dbStatus.online && ctx.db?.isMysqlConfigured?.()) {
+      await ensureSchemaOnce();
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await conn.query(
+          'UPDATE `qr_codes` SET sharedWithJson = ?, updatedAt = ? WHERE id = ?',
+          [JSON.stringify(sharedWith), updatedAt, id]
+        );
+        return normalizeQrRow({
+          ...existing,
+          sharedWithJson: sharedWith,
+          updatedAt,
+        });
+      } catch (err) {
+        console.warn('[QrDb] updateQrShares MySQL fallback:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+
+    const local = readLocalStore();
+    const idx = local.qr_codes.findIndex((r) => String(r?.id || '') === id);
+    if (idx < 0) return null;
+    local.qr_codes[idx] = {
+      ...local.qr_codes[idx],
+      sharedWithJson: sharedWith,
+      updatedAt,
     };
     writeLocalStore(local);
     return normalizeQrRow(local.qr_codes[idx]);
@@ -950,8 +1035,15 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
     writeLocalStore(local);
   }
 
-  async function clearScanLogs(rawQrId) {
+  async function clearScanLogs(rawQrId, allowedQrIds = null) {
     const qrId = String(rawQrId || '').trim();
+    const idList = Array.isArray(allowedQrIds)
+      ? Array.from(new Set(allowedQrIds.map((x) => String(x || '').trim()).filter(Boolean)))
+      : null;
+    if (!qrId && idList && idList.length === 0) {
+      return true;
+    }
+
     const dbStatus = getDbStatus();
     if (dbStatus.online && ctx.db?.isMysqlConfigured?.()) {
       let conn = null;
@@ -959,6 +1051,9 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
         conn = await ctx.db.openMysqlConnection();
         if (qrId) {
           await conn.query('DELETE FROM `qr_scan_logs` WHERE `qrId` = ?', [qrId]);
+        } else if (idList && idList.length > 0) {
+          const placeholders = idList.map(() => '?').join(',');
+          await conn.query(`DELETE FROM \`qr_scan_logs\` WHERE \`qrId\` IN (${placeholders})`, idList);
         } else {
           await conn.query('DELETE FROM `qr_scan_logs`');
         }
@@ -970,7 +1065,14 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
       }
     }
     const local = readLocalStore();
-    local.qr_scan_logs = qrId ? local.qr_scan_logs.filter((l) => String(l?.qrId || '') !== qrId) : [];
+    if (qrId) {
+      local.qr_scan_logs = local.qr_scan_logs.filter((l) => String(l?.qrId || '') !== qrId);
+    } else if (idList) {
+      const idSet = new Set(idList);
+      local.qr_scan_logs = local.qr_scan_logs.filter((l) => !idSet.has(String(l?.qrId || '')));
+    } else {
+      local.qr_scan_logs = [];
+    }
     writeLocalStore(local);
     return true;
   }
@@ -1017,6 +1119,7 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
           verifyHash: q.verifyHash,
           styleJson: q.style,
           createdBy: q.createdBy,
+          sharedWithJson: q.sharedWith,
           createdAt: q.createdAt,
           updatedAt: q.updatedAt,
         })),
@@ -1062,8 +1165,8 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
           for (const q of qList) {
             if (!q?.id || !q?.code) continue;
             await conn.query(
-              `INSERT IGNORE INTO \`qr_codes\` (id, code, title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, scanCount, verifyCount, lastScannedAt, verifyHash, styleJson, createdBy, createdAt, updatedAt)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+              `INSERT IGNORE INTO \`qr_codes\` (id, code, title, mode, category, targetUrl, refNumber, issuer, description, status, expiresAt, maxScans, scanCount, verifyCount, lastScannedAt, verifyHash, styleJson, createdBy, sharedWithJson, createdAt, updatedAt)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
               [
                 String(q.id), String(q.code), String(q.title || ''), String(q.mode || 'both'),
                 String(q.category || 'document'), String(q.targetUrl || ''), String(q.refNumber || ''),
@@ -1071,6 +1174,7 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
                 String(q.expiresAt || ''), Number(q.maxScans || 0), Number(q.scanCount || 0),
                 Number(q.verifyCount || 0), String(q.lastScannedAt || ''), String(q.verifyHash || ''),
                 JSON.stringify(sanitizeQrStyle(q.styleJson ?? q.style)), String(q.createdBy || ''),
+                JSON.stringify(sanitizeSharedWith(q.sharedWithJson ?? q.sharedWith, q.createdBy)),
                 String(q.createdAt || new Date().toISOString()), String(q.updatedAt || new Date().toISOString()),
               ]
             );
@@ -1148,6 +1252,7 @@ CREATE TABLE IF NOT EXISTS \`qr_settings\` (
     getQrById,
     createQrCode,
     updateQrCode,
+    updateQrShares,
     deleteQrCode,
     recordScan,
     clearScanLogs,

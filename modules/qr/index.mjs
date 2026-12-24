@@ -4,12 +4,14 @@ import QRCode from 'qrcode';
 const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get('v') || String(Date.now()));
 const dbMod = await import(`./db.mjs?v=${_reloadTag}`);
 const {
+  computeQrWorkspaceSummary,
   createQrDb,
   evaluateQrAvailability,
   generateEncryptedCode,
   generateShortCode,
   sanitizeHexColor,
   sanitizeQrStyle,
+  sanitizeSharedWith,
   sanitizeShortCode,
 } = dbMod;
 
@@ -222,6 +224,144 @@ export function createModule(ctx, { Router }) {
     };
   };
 
+  const getShareableUsersDirectory = () => {
+    try {
+      const rawUsers = ctx.store?.getData?.()?.users;
+      if (!Array.isArray(rawUsers)) return [];
+      const seen = new Set();
+      const out = [];
+      for (const u of rawUsers) {
+        if (!u || u.is_active === false || !u.username) continue;
+        const username = String(u.username).trim().toLowerCase();
+        if (!username || seen.has(username)) continue;
+        seen.add(username);
+        const fullName = (`${u.first_name || ''} ${u.last_name || ''}`.trim() || String(u.username).trim());
+        out.push({
+          username,
+          firstName: String(u.first_name || '').trim().toLowerCase(),
+          fullName,
+          position: String(u.position || '').trim(),
+          department: String(u.department || '').trim(),
+        });
+      }
+      return out.sort((a, b) => a.fullName.localeCompare(b.fullName, 'th'));
+    } catch {
+      return [];
+    }
+  };
+
+  const getActorIdentity = (res) => {
+    const u = res?.locals?.currentUser;
+    const username = String(u?.username || '').trim().toLowerCase();
+    const firstName = String(u?.first_name || '').trim().toLowerCase();
+    const fullName = (`${u?.first_name || ''} ${u?.last_name || ''}`.trim() || String(u?.username || '')).trim();
+    return {
+      username,
+      firstName,
+      fullName,
+      role: String(u?.role || 'user'),
+    };
+  };
+
+  const isQrOwner = (qr, actor, usersDir = []) => {
+    if (!qr || !actor?.username) return false;
+    const ownerNorm = String(qr.createdBy || '').trim().toLowerCase();
+    if (!ownerNorm) return false;
+    if (ownerNorm === actor.username) return true;
+    // Backwards-compatibility for records created before canonical username storage
+    const matchesKnownUsername = Array.isArray(usersDir) && usersDir.some((u) => u.username === ownerNorm);
+    if (!matchesKnownUsername && actor.firstName && ownerNorm === actor.firstName) {
+      return true;
+    }
+    return false;
+  };
+
+  const resolveQrAccess = (qr, actor, qrPerms, usersDir = []) => {
+    const isOwner = isQrOwner(qr, actor, usersDir);
+    const sharedList = Array.isArray(qr?.sharedWith)
+      ? qr.sharedWith.map((x) => String(x || '').trim().toLowerCase())
+      : [];
+    const isShared = !isOwner && Boolean(actor?.username) && sharedList.includes(actor.username);
+    const canView = Boolean(isOwner || isShared);
+    const canEdit = Boolean((isOwner && qrPerms?.edit) || (isShared && qrPerms?.view));
+    const canDelete = Boolean(isOwner && qrPerms?.delete);
+    const canShare = Boolean(isOwner && qrPerms?.view);
+    return { isOwner, isShared, canView, canEdit, canDelete, canShare };
+  };
+
+  const decorateQrForActor = (qr, actor, qrPerms, usersDir = []) => {
+    if (!qr) return null;
+    const userByUsername = new Map(usersDir.map((u) => [u.username, u]));
+    const ownerNorm = String(qr.createdBy || '').trim().toLowerCase();
+    const ownerEntry = userByUsername.get(ownerNorm)
+      || usersDir.find((u) => u.firstName && u.firstName === ownerNorm)
+      || null;
+    const ownerName = ownerEntry ? ownerEntry.fullName : (qr.createdBy || 'ไม่ระบุ');
+    const sharedList = Array.isArray(qr.sharedWith) ? qr.sharedWith : [];
+    const sharedUsers = sharedList.map((uname) => {
+      const info = userByUsername.get(uname);
+      return {
+        username: uname,
+        fullName: info ? info.fullName : uname,
+        position: info ? info.position : '',
+        department: info ? info.department : '',
+      };
+    });
+    const access = resolveQrAccess(qr, actor, qrPerms, usersDir);
+    return {
+      ...qr,
+      ownerName,
+      sharedUsers,
+      isOwner: access.isOwner,
+      isShared: access.isShared,
+      canEdit: access.canEdit,
+      canDelete: access.canDelete,
+      canShare: access.canShare,
+    };
+  };
+
+  const validateShareUsernames = (rawList, ownerUsername, usersDir = []) => {
+    const allowed = new Set(usersDir.map((u) => u.username));
+    const sanitized = sanitizeSharedWith(rawList, ownerUsername);
+    if (allowed.size === 0) return sanitized;
+    return sanitized.filter((u) => allowed.has(u));
+  };
+
+  const buildScopedWorkspaceForActor = (snap, actor, qrPerms) => {
+    const usersDir = getShareableUsersDirectory();
+    const allCodes = Array.isArray(snap?.qrCodes) ? snap.qrCodes : [];
+    const allLogs = Array.isArray(snap?.scanLogs) ? snap.scanLogs : [];
+    const visibleQrs = [];
+    for (const q of allCodes) {
+      const access = resolveQrAccess(q, actor, qrPerms, usersDir);
+      if (access.canView) {
+        visibleQrs.push(decorateQrForActor(q, actor, qrPerms, usersDir));
+      }
+    }
+    const visibleIdSet = new Set(visibleQrs.map((q) => q.id));
+    const visibleCodeSet = new Set(visibleQrs.map((q) => q.code));
+    const visibleLogs = allLogs.filter(
+      (l) => visibleIdSet.has(String(l?.qrId || '')) || visibleCodeSet.has(String(l?.code || ''))
+    );
+    const summary = computeQrWorkspaceSummary(visibleQrs, visibleLogs);
+    const publicUsers = usersDir.map(({ username, fullName, position, department }) => ({
+      username,
+      fullName,
+      position,
+      department,
+    }));
+    return {
+      workspace: {
+        ...snap,
+        summary,
+        qrCodes: visibleQrs,
+        scanLogs: visibleLogs,
+      },
+      usersDir,
+      shareableUsers: publicUsers,
+    };
+  };
+
   // Shared public handlers (used by both /qr/* and subdomain short paths)
   async function handleQrImage(req, res) {
     try {
@@ -365,7 +505,7 @@ export function createModule(ctx, { Router }) {
   // Module proxy router (/api/modules/ext/qr/*)
   router.get('/health', (_req, res) => {
     const st = db.getDbStatus();
-    res.json({ ok: true, moduleId: 'qr', version: '1.3.2', mode: st.mode });
+    res.json({ ok: true, moduleId: 'qr', version: '1.3.3', mode: st.mode });
   });
 
   // ── Subdomain Short-URL Dispatchers (only active when Host matches configured subdomainHost) ──
@@ -543,15 +683,29 @@ export function createModule(ctx, { Router }) {
 
   // ── Protected Management REST APIs ──
   rootRouter.get('/api/qr/workspace', requireApiAuth, requirePerm('page_qr_generator', 'ไม่มีสิทธิ์เข้าใช้งานระบบ QR Generator'), async (req, res) => {
-    const snap = await db.getWorkspaceSnapshot();
-    const canManageSettings = auth.hasPermission(res.locals.currentUser?.role, 'qr_manage_settings');
+    const actor = getActorIdentity(res);
+    const qrPerms = buildQrPerms(actor.role);
+    const rawSnap = await db.getWorkspaceSnapshot();
+    const { workspace, shareableUsers } = buildScopedWorkspaceForActor(rawSnap, actor, qrPerms);
     res.json({
       ok: true,
       success: true,
       baseUrl: getBaseUrl(req),
-      ...snap,
-      settings: sanitizeWorkspaceSettingsForPerms(snap.settings, canManageSettings),
+      currentUsername: actor.username,
+      shareableUsers,
+      ...workspace,
+      settings: sanitizeWorkspaceSettingsForPerms(workspace.settings, qrPerms.settings),
     });
+  });
+
+  rootRouter.get('/api/qr/users', requireApiAuth, requirePerm('page_qr_generator', 'ไม่มีสิทธิ์เข้าใช้งานระบบ QR Generator'), (_req, res) => {
+    const shareableUsers = getShareableUsersDirectory().map(({ username, fullName, position, department }) => ({
+      username,
+      fullName,
+      position,
+      department,
+    }));
+    res.json({ ok: true, success: true, users: shareableUsers });
   });
 
   rootRouter.get('/api/qr/settings', requireApiAuth, requirePerm('qr_manage_settings', 'ไม่มีสิทธิ์เข้าถึงการตั้งค่า Subdomain ของระบบ QR'), async (_req, res) => {
@@ -587,41 +741,147 @@ export function createModule(ctx, { Router }) {
 
   rootRouter.post('/api/qr/codes', requireApiAuth, requirePerm('qr_create', 'ไม่มีสิทธิ์สร้าง Dynamic QR Code'), async (req, res) => {
     try {
-      const actor = String(res.locals.currentUser?.first_name || res.locals.currentUser?.username || '');
-      const created = await db.createQrCode(req.body || {}, actor);
+      const actor = getActorIdentity(res);
+      const qrPerms = buildQrPerms(actor.role);
+      const usersDir = getShareableUsersDirectory();
+      const body = req.body && typeof req.body === 'object' ? { ...req.body } : {};
+      if (body.sharedWith !== undefined) {
+        body.sharedWith = validateShareUsernames(body.sharedWith, actor.username, usersDir);
+      }
+      const created = await db.createQrCode(body, actor.username);
+      const decorated = decorateQrForActor(created, actor, qrPerms, usersDir);
       logQrAudit(res, 'QR_CREATE', created?.id ?? created?.code ?? null, `สร้าง Dynamic QR Code: ${created?.title || created?.code || ''} (${created?.code || ''})`);
-      res.status(201).json({ ok: true, success: true, data: created });
+      res.status(201).json({ ok: true, success: true, data: decorated });
     } catch (err) {
       res.status(400).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถสร้าง QR Code ได้' });
     }
   });
 
-  rootRouter.put('/api/qr/codes/:id', requireApiAuth, requirePerm('qr_edit', 'ไม่มีสิทธิ์แก้ไข Dynamic QR Code'), async (req, res) => {
+  rootRouter.put('/api/qr/codes/:id', requireApiAuth, requirePerm('page_qr_generator', 'ไม่มีสิทธิ์ใช้งานระบบ QR Generator'), async (req, res) => {
     try {
       const qrId = String(req.params.id || '');
-      const updated = await db.updateQrCode(qrId, req.body || {});
+      const existing = await db.getQrById(qrId);
+      if (!existing) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบรายการ QR Code ที่ต้องการแก้ไข' });
+        return;
+      }
+      const actor = getActorIdentity(res);
+      const qrPerms = buildQrPerms(actor.role);
+      const usersDir = getShareableUsersDirectory();
+      const access = resolveQrAccess(existing, actor, qrPerms, usersDir);
+      if (!access.canEdit) {
+        res.status(403).json({
+          ok: false,
+          success: false,
+          error: access.canView
+            ? 'คุณไม่มีสิทธิ์แก้ไข Dynamic QR Code'
+            : 'คุณไม่มีสิทธิ์แก้ไข QR Code ของผู้อื่น (ต้องเป็นเจ้าของหรือได้รับสิทธิ์แชร์)',
+        });
+        return;
+      }
+      const body = req.body && typeof req.body === 'object' ? { ...req.body } : {};
+      if (body.sharedWith !== undefined) {
+        if (!access.isOwner) {
+          res.status(403).json({ ok: false, success: false, error: 'เฉพาะเจ้าของรายการเท่านั้นที่สามารถจัดการสิทธิ์การแชร์ได้' });
+          return;
+        }
+        body.sharedWith = validateShareUsernames(body.sharedWith, existing.createdBy || actor.username, usersDir);
+      }
+      const updated = await db.updateQrCode(qrId, body, { allowShareUpdate: access.isOwner });
       if (!updated) {
         res.status(404).json({ ok: false, success: false, error: 'ไม่พบรายการ QR Code ที่ต้องการแก้ไข' });
         return;
       }
+      const decorated = decorateQrForActor(updated, actor, qrPerms, usersDir);
       logQrAudit(res, 'QR_UPDATE', updated?.id ?? qrId, `แก้ไข Dynamic QR Code: ${updated?.title || updated?.code || qrId} (${updated?.code || qrId})`);
-      res.json({ ok: true, success: true, data: updated });
+      res.json({ ok: true, success: true, data: decorated });
     } catch (err) {
       res.status(400).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถแก้ไข QR Code ได้' });
     }
   });
 
+  rootRouter.put('/api/qr/codes/:id/share', requireApiAuth, requirePerm('page_qr_generator', 'ไม่มีสิทธิ์ใช้งานระบบ QR Generator'), async (req, res) => {
+    try {
+      const qrId = String(req.params.id || '');
+      const existing = await db.getQrById(qrId);
+      if (!existing) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบรายการ QR Code ที่ต้องการแชร์' });
+        return;
+      }
+      const actor = getActorIdentity(res);
+      const qrPerms = buildQrPerms(actor.role);
+      const usersDir = getShareableUsersDirectory();
+      const access = resolveQrAccess(existing, actor, qrPerms, usersDir);
+      if (!access.canShare) {
+        res.status(403).json({ ok: false, success: false, error: 'เฉพาะเจ้าของรายการเท่านั้นที่สามารถแชร์สิทธิ์แก้ไขให้ผู้อื่นได้' });
+        return;
+      }
+      const sharedList = validateShareUsernames(req.body?.sharedWith, existing.createdBy || actor.username, usersDir);
+      const updated = await db.updateQrShares(qrId, sharedList);
+      if (!updated) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบรายการ QR Code ที่ต้องการแชร์' });
+        return;
+      }
+      const decorated = decorateQrForActor(updated, actor, qrPerms, usersDir);
+      logQrAudit(
+        res,
+        'QR_SHARE',
+        updated?.id ?? qrId,
+        sharedList.length > 0
+          ? `แชร์สิทธิ์แก้ไข QR Code ${updated?.code || qrId} ให้: ${sharedList.join(', ')}`
+          : `ยกเลิกการแชร์ QR Code ${updated?.code || qrId} ทั้งหมด`
+      );
+      res.json({ ok: true, success: true, data: decorated });
+    } catch (err) {
+      res.status(400).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถอัปเดตสิทธิ์การแชร์ได้' });
+    }
+  });
+
   rootRouter.delete('/api/qr/codes/:id', requireApiAuth, requirePerm('qr_delete', 'ไม่มีสิทธิ์ลบ Dynamic QR Code'), async (req, res) => {
     const qrId = String(req.params.id || '');
+    const existing = await db.getQrById(qrId);
+    if (!existing) {
+      res.status(404).json({ ok: false, success: false, error: 'ไม่พบรายการ QR Code ที่ต้องการลบ' });
+      return;
+    }
+    const actor = getActorIdentity(res);
+    const qrPerms = buildQrPerms(actor.role);
+    const usersDir = getShareableUsersDirectory();
+    const access = resolveQrAccess(existing, actor, qrPerms, usersDir);
+    if (!access.isOwner) {
+      res.status(403).json({ ok: false, success: false, error: 'เฉพาะเจ้าของรายการเท่านั้นที่สามารถลบ Dynamic QR Code ได้' });
+      return;
+    }
     await db.deleteQrCode(qrId);
     logQrAudit(res, 'QR_DELETE', qrId, `ลบ Dynamic QR Code #${qrId}`);
     res.json({ ok: true, success: true });
   });
 
   rootRouter.delete('/api/qr/logs', requireApiAuth, requirePerm('qr_delete', 'ไม่มีสิทธิ์ล้างประวัติการสแกน'), async (req, res) => {
-    const qrId = String(req.query?.qrId || '');
-    await db.clearScanLogs(qrId);
-    logQrAudit(res, 'QR_CLEAR_LOGS', qrId || null, qrId ? `ล้างประวัติการสแกน QR Code #${qrId}` : 'ล้างประวัติการสแกน QR Code ทั้งหมด');
+    const qrId = String(req.query?.qrId || '').trim();
+    const actor = getActorIdentity(res);
+    const usersDir = getShareableUsersDirectory();
+    if (qrId) {
+      const existing = await db.getQrById(qrId);
+      if (!existing) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบรายการ QR Code ที่ระบุ' });
+        return;
+      }
+      if (!isQrOwner(existing, actor, usersDir)) {
+        res.status(403).json({ ok: false, success: false, error: 'เฉพาะเจ้าของรายการเท่านั้นที่สามารถล้างประวัติการสแกนของ QR นี้ได้' });
+        return;
+      }
+      await db.clearScanLogs(qrId);
+      logQrAudit(res, 'QR_CLEAR_LOGS', qrId, `ล้างประวัติการสแกน QR Code #${qrId}`);
+      res.json({ ok: true, success: true });
+      return;
+    }
+    const rawSnap = await db.getWorkspaceSnapshot();
+    const ownedIds = rawSnap.qrCodes
+      .filter((q) => isQrOwner(q, actor, usersDir))
+      .map((q) => q.id);
+    await db.clearScanLogs('', ownedIds);
+    logQrAudit(res, 'QR_CLEAR_LOGS', null, `ล้างประวัติการสแกน QR Code ของตนเอง (${ownedIds.length} รายการ)`);
     res.json({ ok: true, success: true });
   });
 
@@ -629,8 +889,8 @@ export function createModule(ctx, { Router }) {
   const renderQrWorkspace = (expectedDevice) => async (req, res) => {
     const startNs = process.hrtime.bigint();
     try {
-      const role = res.locals.currentUser?.role;
-      const qrPerms = buildQrPerms(role);
+      const actor = getActorIdentity(res);
+      const qrPerms = buildQrPerms(actor.role);
       if (!qrPerms.view) {
         res.status(403).render('error', {
           message: 'คุณไม่มีสิทธิ์เข้าใช้งานระบบสร้างและตรวจสอบ QR Code',
@@ -650,10 +910,11 @@ export function createModule(ctx, { Router }) {
         return;
       }
 
-      const snap = await db.getWorkspaceSnapshot();
+      const rawSnap = await db.getWorkspaceSnapshot();
+      const { workspace, shareableUsers } = buildScopedWorkspaceForActor(rawSnap, actor, qrPerms);
       const safeSnap = {
-        ...snap,
-        settings: sanitizeWorkspaceSettingsForPerms(snap.settings, qrPerms.settings),
+        ...workspace,
+        settings: sanitizeWorkspaceSettingsForPerms(workspace.settings, qrPerms.settings),
       };
       const coreData = ctx.store?.getData?.() || {};
       const rawGroups = Array.isArray(coreData.group_options) ? coreData.group_options : [];
@@ -677,6 +938,8 @@ export function createModule(ctx, { Router }) {
         initialTab,
         baseUrl: getBaseUrl(req),
         agencyName,
+        currentUsername: actor.username,
+        shareableUsersJson: serializeInlineJson(shareableUsers),
         issuerGroupsJson: serializeInlineJson(issuerGroups),
         logoPresetsJson: serializeInlineJson(LOGO_PRESETS),
         categoryLabelsJson: serializeInlineJson(CATEGORY_LABELS),

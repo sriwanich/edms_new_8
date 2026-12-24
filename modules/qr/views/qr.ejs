@@ -323,7 +323,8 @@
   .qr-panel .form-select,
   #qrFormModal .form-control,
   #qrFormModal .form-select,
-  #qrPreviewModal .form-control {
+  #qrPreviewModal .form-control,
+  #qrShareModal .form-control {
     background: var(--vc-bg);
     color: var(--vc-text);
     border: 1px solid var(--vc-border-strong);
@@ -338,7 +339,8 @@
   .qr-panel .form-select:focus,
   #qrFormModal .form-control:focus,
   #qrFormModal .form-select:focus,
-  #qrPreviewModal .form-control:focus {
+  #qrPreviewModal .form-control:focus,
+  #qrShareModal .form-control:focus {
     border-color: var(--vc-border-focus);
     box-shadow: var(--vc-ring-input);
     background: var(--vc-surface);
@@ -659,37 +661,84 @@
 
   /* ── Obsidian-Safe Modals ── */
   #qrFormModal .modal-content,
-  #qrPreviewModal .modal-content {
+  #qrPreviewModal .modal-content,
+  #qrShareModal .modal-content {
     background: var(--vc-surface-elevated);
     color: var(--vc-text);
     border: 1px solid var(--vc-border-strong);
     border-radius: 12px;
   }
   #qrFormModal .modal-header,
-  #qrPreviewModal .modal-header {
+  #qrPreviewModal .modal-header,
+  #qrShareModal .modal-header {
     border-bottom: 1px solid var(--vc-border);
     padding: 1rem 1.25rem;
   }
   #qrFormModal .modal-footer,
-  #qrPreviewModal .modal-footer {
+  #qrPreviewModal .modal-footer,
+  #qrShareModal .modal-footer {
     border-top: 1px solid var(--vc-border);
     padding: 0.85rem 1.25rem;
   }
   #qrFormModal .modal-title,
-  #qrPreviewModal .modal-title {
+  #qrPreviewModal .modal-title,
+  #qrShareModal .modal-title {
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: -0.015em;
   }
   #qrFormModal .form-text,
   #qrFormModal .form-label,
-  #qrPreviewModal .form-label {
+  #qrPreviewModal .form-label,
+  #qrShareModal .form-label {
     color: var(--vc-text-secondary);
   }
   #qrFormModal hr,
   .qr-panel hr {
     border-color: var(--vc-border);
     opacity: 1;
+  }
+  .qr-owner-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.08rem 0.42rem;
+    border-radius: 5px;
+    font-size: 0.71rem;
+    font-weight: 500;
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface-subtle);
+    color: var(--vc-text-secondary);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .qr-owner-tag.is-shared {
+    border-color: var(--vc-success-border);
+    background: var(--vc-success-bg);
+    color: var(--vc-success);
+  }
+  .qr-share-user-list {
+    max-height: 310px;
+    overflow-y: auto;
+    border: 1px solid var(--vc-border);
+    border-radius: 8px;
+    background: var(--vc-surface);
+  }
+  .qr-share-user-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.62rem 0.85rem;
+    border-bottom: 1px solid var(--vc-border);
+    cursor: pointer;
+    margin: 0;
+    transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .qr-share-user-item:last-child { border-bottom: 0; }
+  .qr-share-user-item:hover { background: var(--vc-surface-subtle); }
+  .qr-share-user-item input[type="checkbox"] {
+    flex-shrink: 0;
+    margin: 0;
   }
   .qr-toast-host {
     position: fixed;
@@ -952,6 +1001,38 @@
   </div>
 </div>
 
+<!-- Share Editors Modal -->
+<div class="modal fade" id="qrShareModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-md modal-dialog-centered">
+    <form class="modal-content" id="qrShareForm">
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2"><i class="bi bi-people"></i><span>แชร์สิทธิ์แก้ไข Dynamic QR</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3 p-2.5 rounded-2" style="padding:0.65rem 0.8rem;border:1px solid var(--vc-border);background:var(--vc-surface-subtle);">
+          <div class="fw-semibold small text-truncate" id="qsShareItemTitle" style="color:var(--vc-text)"></div>
+          <div class="qr-mono" style="font-size:0.74rem;color:var(--vc-text-muted)" id="qsShareItemCode"></div>
+        </div>
+        <p class="small mb-2" style="color:var(--vc-text-muted)">
+          ผู้ใช้งานที่เลือกจะสามารถมองเห็น แก้ไขปลายทาง/สถานะ และดูสถิติของ QR นี้ได้ (เฉพาะเจ้าของเท่านั้นที่ลบหรือเปลี่ยนสิทธิ์การแชร์ได้)
+        </p>
+        <div class="mb-2">
+          <input type="search" class="form-control form-control-sm" id="qsShareUserSearch" placeholder="ค้นหาชื่อ-สกุล, ตำแหน่ง หรือ username...">
+        </div>
+        <div class="qr-share-user-list" id="qsShareUsersList"></div>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <span class="small qr-mono" id="qsShareCountLabel" style="color:var(--vc-text-muted)">เลือก 0 คน</span>
+        <div class="d-flex gap-2">
+          <button type="button" class="qr-btn qr-btn-secondary qr-btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="submit" class="qr-btn qr-btn-primary qr-btn-sm" id="qsShareSaveBtn"><i class="bi bi-check2-circle"></i>บันทึกสิทธิ์การแชร์</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Dedicated Print Area -->
 <div id="qrPrintCardArea" class="qr-print-only"></div>
 
@@ -974,6 +1055,8 @@
   var LOGO_PRESETS = <%- logoPresetsJson %>;
   var CATEGORY_LABELS = <%- categoryLabelsJson %>;
   var PERMS = <%- qrPermsJson %>;
+  var CURRENT_USERNAME = <%- JSON.stringify(typeof currentUsername !== 'undefined' ? currentUsername : '').replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026') %>;
+  var SHAREABLE_USERS = <%- typeof shareableUsersJson !== 'undefined' ? shareableUsersJson : '[]' %>;
   var INITIAL_WORKSPACE = <%- workspaceJson %>;
 
   var COLOR_PRESETS = [
@@ -1010,13 +1093,19 @@
   var state = {
     tab: ALLOWED_TABS.indexOf(INITIAL_TAB) >= 0 ? INITIAL_TAB : 'overview',
     baseUrl: BASE_URL || window.location.origin,
+    currentUsername: String(CURRENT_USERNAME || '').toLowerCase(),
+    shareableUsers: Array.isArray(SHAREABLE_USERS) ? SHAREABLE_USERS : [],
     workspace: INITIAL_WORKSPACE || { qrCodes: [], scanLogs: [], summary: {}, settings: {} },
     search: '',
     filterCat: 'all',
     filterStatus: 'all',
+    filterOwnership: 'all',
     logFilterCode: 'all',
     logFilterDevice: 'all',
     previewQr: null,
+    shareQrId: '',
+    shareSelected: [],
+    shareSearch: '',
     staticType: 'url',
     staticStyle: {
       fgColor: '#0f172a',
@@ -1153,6 +1242,8 @@
       qrCodes: Array.isArray(j.qrCodes) ? j.qrCodes : [],
       scanLogs: Array.isArray(j.scanLogs) ? j.scanLogs : []
     };
+    if (j.currentUsername) state.currentUsername = String(j.currentUsername).toLowerCase();
+    if (Array.isArray(j.shareableUsers)) state.shareableUsers = j.shareableUsers;
     if (j.baseUrl) state.baseUrl = j.baseUrl;
     render();
   }
@@ -1390,10 +1481,12 @@
     var list = Array.isArray(state.workspace.qrCodes) ? state.workspace.qrCodes : [];
     var kw = state.search.trim().toLowerCase();
     return list.filter(function (q) {
+      if (state.filterOwnership === 'mine' && !q.isOwner) return false;
+      if (state.filterOwnership === 'shared' && !q.isShared) return false;
       if (state.filterCat !== 'all' && q.category !== state.filterCat) return false;
       if (state.filterStatus !== 'all' && q.effectiveStatus !== state.filterStatus) return false;
       if (kw) {
-        var hay = [q.title, q.code, q.refNumber, q.issuer, q.targetUrl].join(' ').toLowerCase();
+        var hay = [q.title, q.code, q.refNumber, q.issuer, q.targetUrl, q.ownerName].join(' ').toLowerCase();
         if (hay.indexOf(kw) < 0) return false;
       }
       return true;
@@ -1454,7 +1547,9 @@
         + '<div class="d-flex align-items-center gap-2 min-w-0">'
         + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '" style="width:40px;height:40px"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
         + '<div class="min-w-0">'
-        + '<div class="fw-medium small text-truncate" style="color:var(--vc-text)">' + esc(q.title) + '</div>'
+        + '<div class="fw-medium small text-truncate" style="color:var(--vc-text)">' + esc(q.title)
+        + (q.isShared ? ' <span class="qr-owner-tag is-shared"><i class="bi bi-people"></i> แชร์จาก ' + esc(q.ownerName || q.createdBy) + '</span>' : '')
+        + '</div>'
         + '<div class="qr-mono" style="font-size:0.74rem;color:var(--vc-text-muted)">' + esc(q.code) + ' · ' + esc(CATEGORY_LABELS[q.category] || q.category) + '</div>'
         + '</div></div>'
         + '<div class="text-end flex-shrink-0">'
@@ -1479,13 +1574,13 @@
     return ''
       + '<div class="qr-page-head">'
       + '<div><h1 class="qr-page-title"><i class="bi bi-qr-code"></i>ระบบสร้างและตรวจสอบ QR Code</h1>'
-      + '<p class="qr-page-sub">จัดการ Dynamic QR Code, หน้าตรวจสอบความถูกต้อง (Verify Page) และ Static QR Code Studio</p></div>'
+      + '<p class="qr-page-sub">จัดการ Dynamic QR Code ของคุณและรายการที่ได้รับแชร์สิทธิ์แก้ไข พร้อมหน้า Verify Page และ Static QR Studio</p></div>'
       + '<div class="d-flex flex-wrap gap-2">'
       + '<button type="button" class="qr-btn qr-btn-secondary" data-nav-tab="static"><i class="bi bi-qr-code"></i>สร้าง Static QR</button>'
       + (PERMS.create ? '<button type="button" class="qr-btn qr-btn-primary" data-action="create"><i class="bi bi-plus-lg"></i>สร้าง Dynamic QR</button>' : '')
       + '</div></div>'
       + '<div class="qr-kpi-grid">'
-      + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>Dynamic QR ทั้งหมด</span><i class="bi bi-qr-code-scan"></i></div><div class="qr-kpi-val">' + (sum.totalCount || 0) + '</div><div class="qr-kpi-label">รายการในระบบ</div></div>'
+      + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>Dynamic QR ของคุณ</span><i class="bi bi-qr-code-scan"></i></div><div class="qr-kpi-val">' + (sum.totalCount || 0) + '</div><div class="qr-kpi-label">ของฉันและที่แชร์มา</div></div>'
       + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>กำลังเปิดใช้งาน</span><i class="bi bi-check2-circle"></i></div><div class="qr-kpi-val">' + (sum.activeCount || 0) + '</div><div class="qr-kpi-label">สถานะพร้อมสแกน</div></div>'
       + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>ยอดสแกนปลายทาง</span><i class="bi bi-cursor"></i></div><div class="qr-kpi-val">' + (sum.totalScans || 0) + '</div><div class="qr-kpi-label">ครั้งรวมทั้งหมด</div></div>'
       + '<div class="qr-kpi-card"><div class="qr-kpi-head"><span>ยอดเปิดหน้า Verify</span><i class="bi bi-shield-check"></i></div><div class="qr-kpi-val">' + (sum.totalVerifies || 0) + '</div><div class="qr-kpi-label">การตรวจสอบทั้งหมด</div></div>'
@@ -1498,8 +1593,27 @@
       + '</div></div>';
   }
 
+  function renderAccessTag(q) {
+    if (q.isShared) {
+      return '<span class="qr-owner-tag is-shared" title="แชร์สิทธิ์แก้ไขโดย ' + esc(q.ownerName || q.createdBy) + '"><i class="bi bi-people"></i> แชร์จาก ' + esc(q.ownerName || q.createdBy) + '</span>';
+    }
+    var count = Array.isArray(q.sharedWith) ? q.sharedWith.length : 0;
+    if (count > 0) {
+      var names = Array.isArray(q.sharedUsers) ? q.sharedUsers.map(function (u) { return u.fullName || u.username; }).join(', ') : '';
+      return '<span class="qr-owner-tag" title="แชร์ให้แก้ไข: ' + esc(names) + '"><i class="bi bi-share"></i> แชร์แก้ไข ' + count + ' คน</span>';
+    }
+    return '';
+  }
+
   function renderDynamic() {
     var rows = getFilteredQrCodes();
+    var ownOpts = [
+      ['all', 'ทั้งหมด (ของฉัน + แชร์มา)'],
+      ['mine', 'งานของฉันเท่านั้น'],
+      ['shared', 'ที่แชร์ให้ฉันแก้ไข']
+    ].map(function (pair) {
+      return '<option value="' + pair[0] + '"' + (state.filterOwnership === pair[0] ? ' selected' : '') + '>' + pair[1] + '</option>';
+    }).join('');
     var catOpts = '<option value="all">ทุกหมวดหมู่</option>' + Object.keys(CATEGORY_LABELS).map(function (k) {
       return '<option value="' + esc(k) + '"' + (state.filterCat === k ? ' selected' : '') + '>' + esc(CATEGORY_LABELS[k]) + '</option>';
     }).join('');
@@ -1519,11 +1633,15 @@
       var stIcon = q.effectiveStatus === 'active' ? 'bi-check-circle' : (q.effectiveStatus === 'paused' ? 'bi-pause-circle' : 'bi-x-circle');
       var toggleIcon = q.status === 'active' ? 'bi-pause-circle' : 'bi-play-circle';
       var toggleTitle = q.status === 'active' ? 'ระงับชั่วคราว' : 'เปิดใช้งาน';
+      var accessTag = renderAccessTag(q);
       return '<tr>'
         + '<td><div class="d-flex align-items-center gap-3">'
         + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '" title="คลิกเพื่อพรีวิวและดาวน์โหลด"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
         + '<div class="min-w-0">'
-        + '<div class="fw-medium" style="color:var(--vc-text)">' + esc(q.title) + '</div>'
+        + '<div class="d-flex flex-wrap align-items-center gap-2">'
+        + '<span class="fw-medium" style="color:var(--vc-text)">' + esc(q.title) + '</span>'
+        + accessTag
+        + '</div>'
         + '<div style="font-size:0.75rem;color:var(--vc-text-muted)">'
         + '<span class="qr-mono">' + esc(q.code) + '</span>'
         + (q.refNumber ? (' · ' + esc(q.refNumber)) : '')
@@ -1543,20 +1661,25 @@
         + '<button type="button" class="qr-row-btn" data-action="preview" data-id="' + esc(q.id) + '" title="พรีวิว / ดาวน์โหลด"><i class="bi bi-download"></i></button>'
         + '<button type="button" class="qr-row-btn" data-action="copy-go" data-code="' + esc(q.code) + '" title="คัดลอก Go URL"><i class="bi bi-link-45deg"></i></button>'
         + '<a class="qr-row-btn" href="' + esc(getVerifyUrl(q.code)) + '" target="_blank" rel="noopener noreferrer" title="เปิดหน้า Verify"><i class="bi bi-box-arrow-up-right"></i></a>'
-        + (PERMS.edit ? '<button type="button" class="qr-row-btn" data-action="toggle-status" data-id="' + esc(q.id) + '" title="' + toggleTitle + '"><i class="bi ' + toggleIcon + '"></i></button>' : '')
-        + (PERMS.edit ? '<button type="button" class="qr-row-btn" data-action="edit" data-id="' + esc(q.id) + '" title="แก้ไข"><i class="bi bi-pencil"></i></button>' : '')
-        + (PERMS.delete ? '<button type="button" class="qr-row-btn is-danger" data-action="delete" data-id="' + esc(q.id) + '" title="ลบ"><i class="bi bi-trash"></i></button>' : '')
+        + (q.canShare ? '<button type="button" class="qr-row-btn" data-action="share" data-id="' + esc(q.id) + '" title="แชร์สิทธิ์แก้ไข"><i class="bi bi-people"></i></button>' : '')
+        + (q.canEdit ? '<button type="button" class="qr-row-btn" data-action="toggle-status" data-id="' + esc(q.id) + '" title="' + toggleTitle + '"><i class="bi ' + toggleIcon + '"></i></button>' : '')
+        + (q.canEdit ? '<button type="button" class="qr-row-btn" data-action="edit" data-id="' + esc(q.id) + '" title="แก้ไข"><i class="bi bi-pencil"></i></button>' : '')
+        + (q.canDelete ? '<button type="button" class="qr-row-btn is-danger" data-action="delete" data-id="' + esc(q.id) + '" title="ลบ"><i class="bi bi-trash"></i></button>' : '')
         + '</div></td></tr>';
     }).join('') : '<tr><td colspan="5" class="text-center py-5" style="color:var(--vc-text-muted)">ไม่พบรายการ Dynamic QR Code ที่ตรงเงื่อนไข</td></tr>';
 
     var cardsHtml = rows.length ? rows.map(function (q) {
       var stCls = 'st-' + (q.effectiveStatus || 'active');
       var stIcon = q.effectiveStatus === 'active' ? 'bi-check-circle' : (q.effectiveStatus === 'paused' ? 'bi-pause-circle' : 'bi-x-circle');
+      var accessTag = renderAccessTag(q);
       return '<div class="qr-m-card">'
         + '<div class="d-flex gap-3 align-items-start">'
         + '<div class="qr-thumb" data-action="preview" data-id="' + esc(q.id) + '"><img src="/qr/img/' + encodeURIComponent(q.code) + '.svg?size=128" alt=""></div>'
         + '<div class="min-w-0 flex-grow-1">'
-        + '<div class="fw-medium small" style="color:var(--vc-text)">' + esc(q.title) + '</div>'
+        + '<div class="d-flex flex-wrap align-items-center gap-1">'
+        + '<span class="fw-medium small" style="color:var(--vc-text)">' + esc(q.title) + '</span>'
+        + accessTag
+        + '</div>'
         + '<div class="qr-mono" style="font-size:0.73rem;color:var(--vc-text-muted)">' + esc(q.code) + (q.refNumber ? (' · ' + esc(q.refNumber)) : '') + '</div>'
         + '<div class="d-flex flex-wrap align-items-center gap-2 mt-1" style="font-size:0.75rem;color:var(--vc-text-muted)">'
         + '<span class="qr-status-inline ' + esc(stCls) + '"><i class="bi ' + stIcon + '"></i>' + esc(q.effectiveLabel || q.status) + '</span>'
@@ -1567,8 +1690,9 @@
         + '<div class="qr-row-actions">'
         + '<button type="button" class="qr-row-btn" data-action="preview" data-id="' + esc(q.id) + '" title="ดาวน์โหลด"><i class="bi bi-download"></i></button>'
         + '<a class="qr-row-btn" href="' + esc(getVerifyUrl(q.code)) + '" target="_blank" rel="noopener noreferrer" title="หน้า Verify"><i class="bi bi-box-arrow-up-right"></i></a>'
-        + (PERMS.edit ? '<button type="button" class="qr-row-btn" data-action="edit" data-id="' + esc(q.id) + '" title="แก้ไข"><i class="bi bi-pencil"></i></button>' : '')
-        + (PERMS.delete ? '<button type="button" class="qr-row-btn is-danger" data-action="delete" data-id="' + esc(q.id) + '" title="ลบ"><i class="bi bi-trash"></i></button>' : '')
+        + (q.canShare ? '<button type="button" class="qr-row-btn" data-action="share" data-id="' + esc(q.id) + '" title="แชร์สิทธิ์แก้ไข"><i class="bi bi-people"></i></button>' : '')
+        + (q.canEdit ? '<button type="button" class="qr-row-btn" data-action="edit" data-id="' + esc(q.id) + '" title="แก้ไข"><i class="bi bi-pencil"></i></button>' : '')
+        + (q.canDelete ? '<button type="button" class="qr-row-btn is-danger" data-action="delete" data-id="' + esc(q.id) + '" title="ลบ"><i class="bi bi-trash"></i></button>' : '')
         + '</div></div></div>';
     }).join('') : '<div class="qr-panel text-center py-4 small" style="color:var(--vc-text-muted)">ไม่พบรายการ Dynamic QR Code</div>';
 
@@ -1585,7 +1709,7 @@
     return ''
       + '<div class="qr-page-head">'
       + '<div><h1 class="qr-page-title"><i class="bi bi-qr-code-scan"></i>จัดการ Dynamic QR Code</h1>'
-      + '<p class="qr-page-sub">เปลี่ยนลิงก์ปลายทางได้ตลอดเวลา พร้อมหน้า Verify Page, วันหมดอายุ, จำกัดจำนวนสแกน และสถิติ</p></div>'
+      + '<p class="qr-page-sub">แสดงเฉพาะรายการที่คุณสร้างและรายการที่ได้รับแชร์สิทธิ์แก้ไข พร้อมระบบแชร์สิทธิ์เฉพาะบุคคล</p></div>'
       + '<div class="d-flex flex-wrap gap-2">'
       + '<button type="button" class="qr-btn qr-btn-secondary" id="qrExportCsvBtn"><i class="bi bi-file-earmark-spreadsheet"></i>ส่งออก CSV</button>'
       + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-icon" id="qrRefreshBtn" title="รีเฟรช"><i class="bi bi-arrow-clockwise"></i></button>'
@@ -1594,9 +1718,10 @@
       + domainHint
       + '<div class="qr-toolbar">'
       + '<div class="d-flex flex-wrap gap-2 flex-grow-1">'
-      + '<input type="search" class="form-control form-control-sm" id="qrSearchInput" style="max-width:290px" placeholder="ค้นหาชื่อ, รหัสย่อ, เลขที่อ้างอิง..." value="' + esc(state.search) + '">'
-      + '<select class="form-select form-select-sm" id="qrCatFilter" style="max-width:185px">' + catOpts + '</select>'
-      + '<select class="form-select form-select-sm" id="qrStatusFilter" style="max-width:165px">' + statusOpts + '</select>'
+      + '<input type="search" class="form-control form-control-sm" id="qrSearchInput" style="max-width:250px" placeholder="ค้นหาชื่อ, รหัสย่อ, เลขที่อ้างอิง..." value="' + esc(state.search) + '">'
+      + '<select class="form-select form-select-sm" id="qrOwnershipFilter" style="max-width:205px">' + ownOpts + '</select>'
+      + '<select class="form-select form-select-sm" id="qrCatFilter" style="max-width:165px">' + catOpts + '</select>'
+      + '<select class="form-select form-select-sm" id="qrStatusFilter" style="max-width:155px">' + statusOpts + '</select>'
       + '</div>'
       + '<div class="small qr-mono" style="color:var(--vc-text-muted)">แสดง ' + rows.length + ' รายการ</div>'
       + '</div>'
@@ -1758,13 +1883,14 @@
         + '</tr>';
     }).join('') : '<tr><td colspan="6" class="text-center py-5" style="color:var(--vc-text-muted)">ยังไม่มีประวัติการสแกนที่ตรงเงื่อนไข</td></tr>';
 
+    var hasOwnedQr = qrList.some(function (q) { return Boolean(q.isOwner); });
     return ''
       + '<div class="qr-page-head">'
       + '<div><h1 class="qr-page-title"><i class="bi bi-activity"></i>ประวัติการสแกนและตรวจสอบ</h1>'
-      + '<p class="qr-page-sub">บันทึกเฉพาะค่าแฮช IP แบบไม่ระบุตัวตนเพื่อความเป็นส่วนตัว (สูงสุด 200 รายการล่าสุด)</p></div>'
+      + '<p class="qr-page-sub">แสดงประวัติการสแกนของ QR ที่คุณเป็นเจ้าของหรือได้รับแชร์ (สูงสุด 200 รายการล่าสุด)</p></div>'
       + '<div class="d-flex gap-2">'
       + '<button type="button" class="qr-btn qr-btn-secondary qr-btn-icon" id="qrLogsRefresh" title="รีเฟรช"><i class="bi bi-arrow-clockwise"></i></button>'
-      + (PERMS.delete ? '<button type="button" class="qr-btn qr-btn-danger-outline" id="qrLogsClear"><i class="bi bi-trash"></i>ล้างประวัติ</button>' : '')
+      + (PERMS.delete && hasOwnedQr ? '<button type="button" class="qr-btn qr-btn-danger-outline" id="qrLogsClear"><i class="bi bi-trash"></i>ล้างประวัติของฉัน</button>' : '')
       + '</div></div>'
       + '<div class="qr-toolbar">'
       + '<div class="d-flex flex-wrap gap-2">'
@@ -2008,6 +2134,52 @@
     bootstrap.Modal.getOrCreateInstance(document.getElementById('qrPreviewModal')).show();
   }
 
+  function renderShareModalList() {
+    var listEl = document.getElementById('qsShareUsersList');
+    var countEl = document.getElementById('qsShareCountLabel');
+    if (!listEl) return;
+    var qr = findQrById(state.shareQrId);
+    var ownerUname = qr ? String(qr.createdBy || '').toLowerCase() : state.currentUsername;
+    var kw = String(state.shareSearch || '').trim().toLowerCase();
+    var users = (Array.isArray(state.shareableUsers) ? state.shareableUsers : []).filter(function (u) {
+      if (!u || !u.username) return false;
+      if (u.username === ownerUname || u.username === state.currentUsername) return false;
+      if (!kw) return true;
+      var hay = [u.fullName, u.username, u.position, u.department].join(' ').toLowerCase();
+      return hay.indexOf(kw) >= 0;
+    });
+    if (countEl) countEl.textContent = 'เลือก ' + state.shareSelected.length + ' คน';
+    if (!users.length) {
+      listEl.innerHTML = '<div class="text-center py-4 small" style="color:var(--vc-text-muted)">ไม่พบผู้ใช้งานอื่นที่ตรงเงื่อนไข</div>';
+      return;
+    }
+    listEl.innerHTML = users.map(function (u) {
+      var checked = state.shareSelected.indexOf(u.username) >= 0;
+      var sub = [ '@' + u.username, u.position, u.department ].filter(Boolean).join(' · ');
+      return '<label class="qr-share-user-item">'
+        + '<input type="checkbox" class="form-check-input" data-share-user="' + esc(u.username) + '"' + (checked ? ' checked' : '') + '>'
+        + '<div class="min-w-0 flex-grow-1">'
+        + '<div class="fw-medium small text-truncate" style="color:var(--vc-text)">' + esc(u.fullName) + '</div>'
+        + '<div class="qr-mono text-truncate" style="font-size:0.73rem;color:var(--vc-text-muted)">' + esc(sub) + '</div>'
+        + '</div></label>';
+    }).join('');
+  }
+
+  function openShareModal(qr) {
+    if (!qr || !qr.canShare) return;
+    state.shareQrId = qr.id;
+    state.shareSelected = Array.isArray(qr.sharedWith) ? qr.sharedWith.slice() : [];
+    state.shareSearch = '';
+    var titleEl = document.getElementById('qsShareItemTitle');
+    var codeEl = document.getElementById('qsShareItemCode');
+    var searchEl = document.getElementById('qsShareUserSearch');
+    if (titleEl) titleEl.textContent = qr.title || qr.code;
+    if (codeEl) codeEl.textContent = 'CODE: ' + qr.code;
+    if (searchEl) searchEl.value = '';
+    renderShareModalList();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('qrShareModal')).show();
+  }
+
   function findQrById(id) {
     return (state.workspace.qrCodes || []).find(function (q) { return q.id === id; }) || null;
   }
@@ -2023,6 +2195,8 @@
         if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (_) {} }
       });
     }
+    var ownSel = document.getElementById('qrOwnershipFilter');
+    if (ownSel) ownSel.addEventListener('change', function () { state.filterOwnership = ownSel.value; render(); });
     var catSel = document.getElementById('qrCatFilter');
     if (catSel) catSel.addEventListener('change', function () { state.filterCat = catSel.value; render(); });
     var stSel = document.getElementById('qrStatusFilter');
@@ -2040,10 +2214,21 @@
     if (lRef) lRef.addEventListener('click', refreshWorkspace);
     var lClr = document.getElementById('qrLogsClear');
     if (lClr) lClr.addEventListener('click', async function () {
-      if (!confirm('ยืนยันล้างประวัติการสแกนทั้งหมด?')) return;
-      var q = state.logFilterCode !== 'all' ? ('?qrId=' + encodeURIComponent((state.workspace.qrCodes.find(function (x) { return x.code === state.logFilterCode; }) || {}).id || '')) : '';
+      var targetQr = state.logFilterCode !== 'all'
+        ? (state.workspace.qrCodes || []).find(function (x) { return x.code === state.logFilterCode; })
+        : null;
+      if (targetQr && !targetQr.isOwner) {
+        toast('เฉพาะเจ้าของรายการเท่านั้นที่สามารถล้างประวัติการสแกนของ QR นี้ได้', 'warning');
+        return;
+      }
+      var msg = targetQr
+        ? ('ยืนยันล้างประวัติการสแกนของ "' + targetQr.title + '"?')
+        : 'ยืนยันล้างประวัติการสแกนของ QR ทั้งหมดที่คุณเป็นเจ้าของ?';
+      if (!confirm(msg)) return;
+      var q = targetQr ? ('?qrId=' + encodeURIComponent(targetQr.id)) : '';
       var res = await apiFetch('/api/qr/logs' + q, { method: 'DELETE' });
-      if (!res.ok) { toast('ล้างประวัติไม่สำเร็จ', 'danger'); return; }
+      var lj = await res.json().catch(function () { return {}; });
+      if (!res.ok) { toast(lj.error || 'ล้างประวัติไม่สำเร็จ', 'danger'); return; }
       toast('ล้างประวัติการสแกนแล้ว', 'success');
       await refreshWorkspace();
     });
@@ -2221,6 +2406,8 @@
       openFormModal(null);
     } else if (act === 'edit') {
       openFormModal(findQrById(id));
+    } else if (act === 'share') {
+      openShareModal(findQrById(id));
     } else if (act === 'preview') {
       openPreviewModal(findQrById(id));
     } else if (act === 'copy-go') {
@@ -2240,6 +2427,10 @@
     } else if (act === 'delete') {
       var dq = findQrById(id);
       if (!dq) return;
+      if (!dq.canDelete) {
+        toast('เฉพาะเจ้าของรายการเท่านั้นที่สามารถลบ Dynamic QR ได้', 'warning');
+        return;
+      }
       if (!confirm('ยืนยันลบ Dynamic QR "' + dq.title + '" และประวัติการสแกนทั้งหมด?')) return;
       var delRes = await apiFetch('/api/qr/codes/' + encodeURIComponent(dq.id), { method: 'DELETE' });
       var dj = await delRes.json().catch(function () { return {}; });
@@ -2248,6 +2439,50 @@
       await refreshWorkspace();
     }
   });
+
+  // Share modal search, selection & submit
+  var shareSearchEl = document.getElementById('qsShareUserSearch');
+  if (shareSearchEl) {
+    shareSearchEl.addEventListener('input', function () {
+      state.shareSearch = shareSearchEl.value;
+      renderShareModalList();
+    });
+  }
+  var shareUsersListEl = document.getElementById('qsShareUsersList');
+  if (shareUsersListEl) {
+    shareUsersListEl.addEventListener('change', function (e) {
+      var cb = e.target.closest('[data-share-user]');
+      if (!cb) return;
+      var uname = cb.getAttribute('data-share-user');
+      var idx = state.shareSelected.indexOf(uname);
+      if (cb.checked && idx < 0) state.shareSelected.push(uname);
+      else if (!cb.checked && idx >= 0) state.shareSelected.splice(idx, 1);
+      var countEl = document.getElementById('qsShareCountLabel');
+      if (countEl) countEl.textContent = 'เลือก ' + state.shareSelected.length + ' คน';
+    });
+  }
+  var shareFormEl = document.getElementById('qrShareForm');
+  if (shareFormEl) {
+    shareFormEl.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!state.shareQrId) return;
+      var btn = document.getElementById('qsShareSaveBtn');
+      if (btn) btn.disabled = true;
+      try {
+        var res = await apiFetch('/api/qr/codes/' + encodeURIComponent(state.shareQrId) + '/share', {
+          method: 'PUT',
+          body: JSON.stringify({ sharedWith: state.shareSelected })
+        });
+        var j = await res.json().catch(function () { return {}; });
+        if (!res.ok) { toast(j.error || 'บันทึกสิทธิ์การแชร์ไม่สำเร็จ', 'danger'); return; }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('qrShareModal')).hide();
+        toast('อัปเดตสิทธิ์การแชร์เรียบร้อย', 'success');
+        await refreshWorkspace();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
 
   // Form modal live preview & submit
   ['qfCode', 'qfCodeMode', 'qfMode', 'qfFg', 'qfBg', 'qfEcc', 'qfMargin', 'qfLogo', 'qfCaption'].forEach(function (elId) {

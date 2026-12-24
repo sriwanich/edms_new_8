@@ -21,6 +21,7 @@ ALTER TABLE `qr_codes` ADD COLUMN `lastScannedAt` VARCHAR(40) NULL;
 ALTER TABLE `qr_codes` ADD COLUMN `verifyHash` VARCHAR(64) NULL;
 ALTER TABLE `qr_codes` ADD COLUMN `styleJson` JSON NULL;
 ALTER TABLE `qr_codes` ADD COLUMN `createdBy` VARCHAR(120) NULL;
+ALTER TABLE `qr_codes` ADD COLUMN `sharedWithJson` JSON NULL;
 
 ALTER TABLE `qr_scan_logs` ADD COLUMN `action` VARCHAR(20) NOT NULL DEFAULT 'redirect';
 ALTER TABLE `qr_scan_logs` ADD COLUMN `deviceType` VARCHAR(20) NOT NULL DEFAULT 'desktop';
@@ -35,6 +36,7 @@ ALTER TABLE `qr_settings` ADD COLUMN `updatedAt` VARCHAR(40) NOT NULL;
 CREATE INDEX `idx_qr_status` ON `qr_codes` (`status`);
 CREATE INDEX `idx_qr_category` ON `qr_codes` (`category`);
 CREATE INDEX `idx_qr_created` ON `qr_codes` (`createdAt`);
+CREATE INDEX `idx_qr_createdBy` ON `qr_codes` (`createdBy`);
 CREATE INDEX `idx_qrlog_qrId` ON `qr_scan_logs` (`qrId`);
 CREATE INDEX `idx_qrlog_code` ON `qr_scan_logs` (`code`);
 CREATE INDEX `idx_qrlog_scannedAt` ON `qr_scan_logs` (`scannedAt`);
