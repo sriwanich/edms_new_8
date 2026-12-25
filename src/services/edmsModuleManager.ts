@@ -492,7 +492,7 @@ const DETACHABLE_SUBSYSTEM_SPECS: Record<
     id: 'saraban',
     name: 'ระบบสารบรรณอิเล็กทรอนิกส์',
     shortName: 'สารบรรณ',
-    version: '3.6.0',
+    version: '3.7.1',
     description: 'รับ-ส่งหนังสือราชการ คำสั่ง/ประกาศ หนังสือเวียน บันทึกภายใน แนบไฟล์หลายรายการ ชั้นความลับ กฎรันเลขหนังสืออัตโนมัติ แฟ้มดิจิทัล ผูกสิทธิ์ RBAC และใช้การเข้าสู่ระบบรวมศูนย์ผ่าน EDMS Core (SSO)',
     author: 'EDMS Core',
     icon: 'bi-journal-text',

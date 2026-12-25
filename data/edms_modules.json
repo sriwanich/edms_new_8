@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-25 12:18:29",
+  "updatedAt": "2026-12-25 12:38:26",
   "modules": [
     {
       "id": "saraban",
       "name": "ระบบสารบรรณอิเล็กทรอนิกส์",
       "shortName": "สารบรรณ",
-      "version": "3.7.0",
+      "version": "3.7.1",
       "description": "รับ-ส่งหนังสือราชการ คำสั่ง/ประกาศ หนังสือเวียน บันทึกภายใน แนบไฟล์หลายรายการ ชั้นความลับ กฎรันเลขหนังสืออัตโนมัติ การจองเลขและตั้งเวลาจองเลขอัตโนมัติ แฟ้มดิจิทัล ผูกสิทธิ์ RBAC และใช้การเข้าสู่ระบบรวมศูนย์ผ่าน EDMS Core (SSO)",
       "author": "EDMS Core",
       "icon": "bi-journal-text",
@@ -364,7 +364,7 @@
           }
         }
       ],
-      "packageSha256": "0c448efb99422ef125c94890e0ff7698b733922827acfdd939459c8eb0d6ae64",
+      "packageSha256": "f9fb41681e3c9917872d7bd14c407590d923a4075dc530099a1f81532e6e0dc7",
       "installedAt": "2026-12-24 12:50:49",
       "installedBy": "sriwanich",
       "updatedAt": "2026-12-24 12:50:49",
@@ -1228,18 +1228,17 @@
           }
         }
       ],
-      "packageSha256": "0c275e567b74434b5e484e7580c85c632153a9a1ba7b2b72787c00bf6343a4a4",
+      "packageSha256": "337eda8bc0020f50ccd3b0bdebb80658b7b5c53a373968cfce3fe3df552cea23",
       "installedAt": "2026-12-24 12:50:54",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-25 12:19:00",
+      "updatedAt": "2026-12-25 10:06:07",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,
       "databaseSummary": {
         "surveys": 11,
         "survey_responses": 7,
-        "survey_question_bank": 16,
-        "survey_settings": 6
+        "survey_question_bank": 16
       }
     },
     {

@@ -1724,8 +1724,8 @@
             <i class="bi bi-folder2-open"></i>
             <span>การจัดเก็บและเอกสารแนบ</span>
           </div>
-          <div class="row g-3">
-            <div class="col-12">
+          <div class="row g-3" id="srbFilingRowWrap">
+            <div class="col-12" id="srbDocFolderWrap">
               <label class="form-label small fw-semibold">แฟ้มเอกสารจัดเก็บ</label>
               <select class="form-select form-select-sm" id="srbDocFolder"></select>
             </div>
@@ -4722,6 +4722,10 @@
     var secrecyWrap = document.getElementById('srbSecrecyWrap');
     var statusWrap = document.getElementById('srbStatusWrap');
     var orgFieldsWrap = document.getElementById('srbOrgFieldsWrap');
+    var filingTitle = document.getElementById('srbFilingSectionTitle');
+    var filingRowWrap = document.getElementById('srbFilingRowWrap');
+    var folderWrap = document.getElementById('srbDocFolderWrap');
+    var wfTplWrap = document.getElementById('srbDocWorkflowTplWrap');
     var docNumInput = document.getElementById('srbDocNumber');
     var recvNumInput = document.getElementById('srbReceiveNumber');
     var docNumLabel = document.getElementById('srbDocNumberLabel');
@@ -4755,12 +4759,19 @@
     if (titleEl) titleEl.innerHTML = '<i class="bi ' + esc(heading.icon) + '"></i><span>' + esc(heading.title) + '</span>';
     if (subEl) subEl.textContent = heading.sub;
 
-    // Hide priority, secrecy, and section-2 organization/responsible fields for orders, announcements & certificates
+    // Hide priority, secrecy, status, org/responsible fields, filing heading, folder & workflow/SLA for orders, announcements & certificates
     if (priorityWrap) priorityWrap.classList.toggle('d-none', isMinimalAdminDoc);
     if (secrecyWrap) secrecyWrap.classList.toggle('d-none', isMinimalAdminDoc);
     if (orgFieldsWrap) orgFieldsWrap.classList.toggle('d-none', isMinimalAdminDoc);
-    if (dateWrap) dateWrap.className = isMinimalAdminDoc ? 'col-md-6 col-6 order-4' : 'col-md-3 col-6 order-4';
-    if (statusWrap) statusWrap.className = isMinimalAdminDoc ? 'col-md-6 col-6 order-4' : 'col-md-3 col-6 order-4';
+    if (filingTitle) filingTitle.classList.toggle('d-none', isMinimalAdminDoc);
+    if (filingRowWrap) filingRowWrap.classList.toggle('mt-1', isMinimalAdminDoc);
+    if (folderWrap) folderWrap.classList.toggle('d-none', isMinimalAdminDoc);
+    if (wfTplWrap) {
+      var tpls = (state.workspace && state.workspace.workflowTemplates) || [];
+      wfTplWrap.classList.toggle('d-none', isEditing || isMinimalAdminDoc || tpls.length === 0);
+    }
+    if (dateWrap) dateWrap.className = isMinimalAdminDoc ? 'col-12 order-4' : 'col-md-3 col-6 order-4';
+    if (statusWrap) statusWrap.className = isMinimalAdminDoc ? 'col-md-3 col-6 order-4 d-none' : 'col-md-3 col-6 order-4';
 
     // Date label
     if (dateLabel) dateLabel.textContent = getDocDateLabel(docType, effectiveCategory);
@@ -5784,18 +5795,18 @@
       date: document.getElementById('srbDocDate').value,
       priority: isMinimalAdmin ? (existingDoc ? (existingDoc.priority || 'ปกติ') : 'ปกติ') : document.getElementById('srbDocPriority').value,
       secrecy: isMinimalAdmin ? (existingDoc ? (existingDoc.secrecy || 'ปกติ') : 'ปกติ') : document.getElementById('srbDocSecrecy').value,
-      status: document.getElementById('srbDocStatus').value,
+      status: isMinimalAdmin ? (existingDoc ? (existingDoc.status || 'ลงทะเบียน') : 'ลงทะเบียน') : document.getElementById('srbDocStatus').value,
       fromDept: isMinimalAdmin ? (existingDoc ? (existingDoc.fromDept || '') : '') : document.getElementById('srbDocFrom').value,
       toDept: isMinimalAdmin ? (existingDoc ? (existingDoc.toDept || '') : '') : document.getElementById('srbDocTo').value,
       department: isMinimalAdmin ? (existingDoc ? (existingDoc.department || '') : '') : document.getElementById('srbDocDepartment').value,
       assignee: isMinimalAdmin ? (existingDoc ? (existingDoc.assignee || '') : '') : document.getElementById('srbDocAssignee').value,
-      folderId: document.getElementById('srbDocFolder').value || null,
+      folderId: isMinimalAdmin ? (existingDoc && existingDoc.folderId ? existingDoc.folderId : null) : (document.getElementById('srbDocFolder').value || null),
       note: document.getElementById('srbDocNote').value,
       attachments: docAttachments,
       useAutoNumber: useAuto,
       ruleId: useAuto ? Number(ruleSelVal) : undefined,
       reservationId: selectedResvId > 0 ? selectedResvId : undefined,
-      workflowTemplateId: (!id && document.getElementById('srbDocWorkflowTpl')) ? document.getElementById('srbDocWorkflowTpl').value : 'none'
+      workflowTemplateId: (!id && !isMinimalAdmin && document.getElementById('srbDocWorkflowTpl')) ? document.getElementById('srbDocWorkflowTpl').value : 'none'
     };
     var url = id ? ('/saraban/api/docs/' + encodeURIComponent(docType) + '/' + encodeURIComponent(id)) : ('/saraban/api/docs/' + encodeURIComponent(docType));
     var res = await fetch(url, {
