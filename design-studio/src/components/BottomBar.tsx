@@ -40,9 +40,14 @@ export const BottomBar: React.FC<BottomBarProps> = ({ onFitZoom, onBeforePageCha
   const layers = useStudioStore((s) => s.layers);
 
   const showGrid = useStudioStore((s) => s.showGrid);
+  const showRulers = useStudioStore((s) => s.showRulers);
+  const rulerUnit = useStudioStore((s) => s.rulerUnit);
+  const manualGuides = useStudioStore((s) => s.manualGuides);
   const snapToGrid = useStudioStore((s) => s.snapToGrid);
   const snapGuides = useStudioStore((s) => s.snapGuides);
   const toggleGrid = useStudioStore((s) => s.toggleGrid);
+  const toggleRulers = useStudioStore((s) => s.toggleRulers);
+  const clearManualGuides = useStudioStore((s) => s.clearManualGuides);
   const toggleSnapToGrid = useStudioStore((s) => s.toggleSnapToGrid);
   const toggleSnapGuides = useStudioStore((s) => s.toggleSnapGuides);
 
@@ -179,7 +184,7 @@ export const BottomBar: React.FC<BottomBarProps> = ({ onFitZoom, onBeforePageCha
         </div>
       </div>
 
-      {/* Tools, Grid, Layers & Zoom */}
+      {/* Tools, Grid, Rulers, Layers & Zoom */}
       <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <div className="flex items-center border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5">
           <button
@@ -208,7 +213,26 @@ export const BottomBar: React.FC<BottomBarProps> = ({ onFitZoom, onBeforePageCha
           </button>
         </div>
 
-        <div className="hidden lg:flex items-center gap-0.5 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5">
+        <div className="hidden md:flex items-center gap-0.5 border border-zinc-200 dark:border-zinc-800 rounded-lg p-0.5">
+          <button
+            type="button"
+            onClick={toggleRulers}
+            className={`px-1.5 py-1 rounded-md flex items-center gap-1 text-[10px] font-semibold uppercase ${showRulers ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-500'}`}
+            title={`ไม้บรรทัด (${rulerUnit})`}
+          >
+            <Ruler className="w-3.5 h-3.5" />
+            <span>{rulerUnit}</span>
+          </button>
+          {manualGuides.length > 0 && (
+            <button
+              type="button"
+              onClick={clearManualGuides}
+              className="px-1.5 py-1 rounded-md text-[10px] font-medium text-sky-600 dark:text-sky-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 whitespace-nowrap"
+              title="ล้างเส้นไกด์ทั้งหมด"
+            >
+              ล้างไกด์ ({manualGuides.length})
+            </button>
+          )}
           <button
             type="button"
             onClick={toggleGrid}
@@ -228,10 +252,10 @@ export const BottomBar: React.FC<BottomBarProps> = ({ onFitZoom, onBeforePageCha
           <button
             type="button"
             onClick={toggleSnapGuides}
-            className={`p-1.5 rounded-md ${snapGuides ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-500'}`}
-            title="เส้นช่วยจัดแนวอัจฉริยะ"
+            className={`px-1.5 py-1 rounded-md text-[10px] font-medium whitespace-nowrap ${snapGuides ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100' : 'text-zinc-500'}`}
+            title="เส้นช่วยจัดแนวอัจฉริยะ (Snap to Objects)"
           >
-            <Ruler className="w-3.5 h-3.5" />
+            Snap
           </button>
         </div>
 

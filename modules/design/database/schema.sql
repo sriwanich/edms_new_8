@@ -1,4 +1,4 @@
--- Graphic Design Studio Module — Unified MySQL Schema (Personal Workspace & Collaboration)
+-- Graphic Design Studio Pro Module v2.0.0 — Unified MySQL Schema
 
 CREATE TABLE IF NOT EXISTS design_workspaces (
   id VARCHAR(80) PRIMARY KEY,
@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS design_projects (
   id VARCHAR(80) PRIMARY KEY,
   workspace_id VARCHAR(80) NULL,
   name VARCHAR(255) NOT NULL,
-  category VARCHAR(100) NOT NULL DEFAULT 'Social Media',
+  category VARCHAR(100) NOT NULL DEFAULT 'Facebook Post',
   width INT NOT NULL DEFAULT 1080,
   height INT NOT NULL DEFAULT 1080,
   unit VARCHAR(16) NOT NULL DEFAULT 'px',
@@ -37,6 +37,10 @@ CREATE TABLE IF NOT EXISTS design_projects (
   folder_id VARCHAR(80) NULL,
   access_mode VARCHAR(32) NOT NULL DEFAULT 'private',
   link_token_hash CHAR(64) NULL,
+  review_status VARCHAR(32) NOT NULL DEFAULT 'draft',
+  review_note VARCHAR(500) NULL,
+  reviewed_by VARCHAR(120) NULL,
+  reviewed_at DATETIME NULL,
   is_favorite TINYINT(1) NOT NULL DEFAULT 0,
   is_archived TINYINT(1) NOT NULL DEFAULT 0,
   archived_at DATETIME NULL,
@@ -52,6 +56,7 @@ CREATE TABLE IF NOT EXISTS design_projects (
   INDEX idx_design_projects_owner (owner_id),
   INDEX idx_design_projects_ws (workspace_id),
   INDEX idx_design_projects_access (access_mode),
+  INDEX idx_design_projects_review (review_status),
   INDEX idx_design_projects_archived (is_archived),
   INDEX idx_design_projects_deleted (is_deleted),
   INDEX idx_design_projects_updated (updated_at)
@@ -148,8 +153,10 @@ CREATE TABLE IF NOT EXISTS design_versions (
 CREATE TABLE IF NOT EXISTS design_templates (
   id VARCHAR(80) PRIMARY KEY,
   name VARCHAR(255) NOT NULL,
-  category VARCHAR(100) NOT NULL DEFAULT 'Social Media',
+  category VARCHAR(100) NOT NULL DEFAULT 'Facebook Post',
   description VARCHAR(500) NOT NULL DEFAULT '',
+  scope VARCHAR(32) NOT NULL DEFAULT 'organization',
+  owner_id VARCHAR(120) NOT NULL DEFAULT 'system',
   width INT NOT NULL DEFAULT 1080,
   height INT NOT NULL DEFAULT 1080,
   unit VARCHAR(16) NOT NULL DEFAULT 'px',
@@ -159,7 +166,10 @@ CREATE TABLE IF NOT EXISTS design_templates (
   is_builtin TINYINT(1) NOT NULL DEFAULT 0,
   created_by VARCHAR(120) NOT NULL DEFAULT 'system',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_design_templates_cat (category)
+  updated_at DATETIME NULL,
+  INDEX idx_design_templates_cat (category),
+  INDEX idx_design_templates_scope (scope),
+  INDEX idx_design_templates_owner (owner_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS design_assets (
@@ -174,4 +184,22 @@ CREATE TABLE IF NOT EXISTS design_assets (
   owner_id VARCHAR(120) NOT NULL DEFAULT 'system',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_design_assets_owner (owner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS design_brand_kits (
+  id VARCHAR(80) PRIMARY KEY,
+  scope VARCHAR(32) NOT NULL DEFAULT 'organization',
+  owner_id VARCHAR(120) NOT NULL DEFAULT 'system',
+  name VARCHAR(200) NOT NULL,
+  colors_json LONGTEXT NULL,
+  palettes_json LONGTEXT NULL,
+  fonts_json LONGTEXT NULL,
+  logos_json LONGTEXT NULL,
+  assets_json LONGTEXT NULL,
+  styles_json LONGTEXT NULL,
+  components_json LONGTEXT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_design_bk_scope (scope),
+  INDEX idx_design_bk_owner (owner_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

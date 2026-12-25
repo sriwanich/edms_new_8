@@ -1,6 +1,8 @@
 import { Canvas as FabricCanvas, StaticCanvas } from 'fabric';
 import { jsPDF } from 'jspdf';
-import type { DesignPage, ExportOptions } from '../types';
+import JSZip from 'jszip';
+import { SERIALIZE_PROPS } from './canvasHelpers';
+import type { DesignPage, DesignProject, ExportOptions } from '../types';
 
 function triggerDownload(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -20,6 +22,14 @@ function dataUrlToBlob(dataUrl: string): Blob {
   const arr = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
   return new Blob([arr], { type: mime });
+}
+
+function dataUrlToUint8Array(dataUrl: string): Uint8Array {
+  const [, b64] = dataUrl.split(',');
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
 }
 
 function sanitizeFilename(name: string): string {
@@ -91,7 +101,6 @@ function getPdfDimensionsMm(
   if (pdfSize === 'a4') return widthPx >= heightPx ? [297, 210] : [210, 297];
   if (pdfSize === 'a3') return widthPx >= heightPx ? [420, 297] : [297, 420];
   if (pdfSize === 'letter') return widthPx >= heightPx ? [279.4, 215.9] : [215.9, 279.4];
-  // match design proportions in mm
   const wMm = (widthPx / effDpi) * 25.4;
   const hMm = (heightPx / effDpi) * 25.4;
   return [Math.max(40, wMm), Math.max(40, hMm)];
@@ -103,39 +112,79 @@ function drawCropMarks(pdf: jsPDF, trimX: number, trimY: number, trimW: number, 
   pdf.setDrawColor(20, 20, 20);
   pdf.setLineWidth(0.2);
 
-  // Top-left
   pdf.line(trimX - offset - markLen, trimY, trimX - offset, trimY);
   pdf.line(trimX, trimY - offset - markLen, trimX, trimY - offset);
-  // Top-right
   pdf.line(trimX + trimW + offset, trimY, trimX + trimW + offset + markLen, trimY);
   pdf.line(trimX + trimW, trimY - offset - markLen, trimX + trimW, trimY - offset);
-  // Bottom-left
   pdf.line(trimX - offset - markLen, trimY + trimH, trimX - offset, trimY + trimH);
   pdf.line(trimX, trimY + trimH + offset, trimX, trimY + trimH + offset + markLen);
-  // Bottom-right
   pdf.line(trimX + trimW + offset, trimY + trimH, trimX + trimW + offset + markLen, trimY + trimH);
   pdf.line(trimX + trimW, trimY + trimH + offset, trimX + trimW, trimY + trimH + offset + markLen);
 }
 
+export function downloadProjectEdmsJson(project: DesignProject, syncedPages?: DesignPage[]): string {
+  const baseName = sanitizeFilename(project.name);
+  const payload = {
+    schema: 'edms.graphic-studio.project/v2',
+    exportedAt: new Date().toISOString(),
+    project: {
+      name: project.name,
+      category: project.category,
+      width: project.width,
+      height: project.height,
+      unit: project.unit || 'px',
+      background: project.background || '#ffffff',
+      pages: syncedPages || project.pages || [],
+    },
+  };
+  const filename = `${baseName}.edmsdesign.json`;
+  triggerDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' }), filename);
+  return filename;
+}
+
 export async function executeExport(params: {
   canvas: FabricCanvas;
-  projectName: string;
+  project: DesignProject;
   pages: DesignPage[];
   activePageIndex: number;
   width: number;
   height: number;
   options: ExportOptions;
 }): Promise<string> {
-  const { canvas, projectName, pages, activePageIndex, width, height, options } = params;
+  const { canvas, project, pages, activePageIndex, width, height, options } = params;
+  const projectName = project.name;
   const baseName = sanitizeFilename(projectName);
 
-  // Flush current canvas JSON into active page snapshot
-  const liveJson = canvas.toObject(['id', 'customName', 'locked', 'maskShape', 'assetId']);
+  const liveJson = canvas.toObject(SERIALIZE_PROPS);
   const syncedPages = pages.map((p, idx) =>
     idx === activePageIndex
       ? { ...p, background: String(canvas.backgroundColor || p.background || '#ffffff'), objects: liveJson.objects || [] }
       : p
   );
+
+  if (options.format === 'edmsjson') {
+    return downloadProjectEdmsJson(project, syncedPages);
+  }
+
+  // Multi-page ZIP bundle via JSZip
+  if (options.format === 'zip') {
+    const zip = new JSZip();
+    const imgExt = options.zipImageFormat || 'png';
+    const rasterFmt = imgExt === 'jpg' ? 'jpeg' : imgExt;
+    for (let i = 0; i < syncedPages.length; i++) {
+      const dataUrl = await renderPageToDataUrl(syncedPages[i], width, height, {
+        format: rasterFmt,
+        scale: options.scale,
+        quality: options.quality,
+        transparentBg: imgExt === 'jpg' ? false : options.transparentBg,
+      });
+      zip.file(`${String(i + 1).padStart(2, '0')}_${sanitizeFilename(syncedPages[i].name)}.${imgExt}`, dataUrlToUint8Array(dataUrl));
+    }
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    const filename = `${baseName}_all_pages.zip`;
+    triggerDownload(blob, filename);
+    return filename;
+  }
 
   // Selection-only export
   if (options.scope === 'selection') {
@@ -162,11 +211,18 @@ export async function executeExport(params: {
   const targetPages = options.scope === 'all' ? syncedPages : [syncedPages[activePageIndex] || syncedPages[0]];
 
   if (options.format === 'svg') {
-    for (let i = 0; i < targetPages.length; i++) {
-      const svg = await renderPageToSvg(targetPages[i], width, height, options.transparentBg);
-      const suffix = targetPages.length > 1 ? `_page${i + 1}` : '';
-      triggerDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${baseName}${suffix}.svg`);
+    if (targetPages.length > 1) {
+      const zip = new JSZip();
+      for (let i = 0; i < targetPages.length; i++) {
+        const svg = await renderPageToSvg(targetPages[i], width, height, options.transparentBg);
+        zip.file(`${String(i + 1).padStart(2, '0')}_${sanitizeFilename(targetPages[i].name)}.svg`, svg);
+      }
+      const blob = await zip.generateAsync({ type: 'blob' });
+      triggerDownload(blob, `${baseName}_svg_bundle.zip`);
+      return `${baseName}_svg_bundle.zip`;
     }
+    const svg = await renderPageToSvg(targetPages[0], width, height, options.transparentBg);
+    triggerDownload(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `${baseName}.svg`);
     return `${baseName}.svg`;
   }
 
@@ -211,7 +267,6 @@ export async function executeExport(params: {
     return filename;
   }
 
-  // Raster formats: PNG / JPG / WEBP
   const rasterFmt = options.format === 'jpg' ? 'jpeg' : (options.format === 'webp' ? 'webp' : 'png');
   const ext = options.format;
   for (let i = 0; i < targetPages.length; i++) {

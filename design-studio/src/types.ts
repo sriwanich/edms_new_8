@@ -4,20 +4,34 @@ export type DocumentRole = 'owner' | 'editor' | 'commenter' | 'viewer';
 export type ShareableRole = 'editor' | 'commenter' | 'viewer';
 export type AccessMode = 'private' | 'link_view' | 'link_comment' | 'link_edit';
 export type InvitationStatus = 'pending' | 'accepted' | 'declined' | 'expired' | 'revoked';
+export type ReviewStatus = 'draft' | 'in_review' | 'approved' | 'changes_requested';
+export type TemplateScope = 'personal' | 'organization';
+export type BlendMode =
+  | 'source-over'
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'soft-light'
+  | 'color-dodge'
+  | 'difference';
 
 export type TemplateCategory =
-  | 'Infographics'
-  | 'Posters'
-  | 'Presentations'
-  | 'Social Media'
-  | 'Reports'
-  | 'Documents'
-  | 'Certificates'
-  | 'Banners'
-  | 'Business Cards'
-  | 'Invitations'
-  | 'Announcements'
-  | 'Educational Materials';
+  | 'Facebook Post'
+  | 'Facebook Cover'
+  | 'Facebook Story'
+  | 'Instagram Post'
+  | 'Instagram Story'
+  | 'YouTube Thumbnail'
+  | 'Presentation'
+  | 'Poster'
+  | 'Infographic'
+  | 'Brochure'
+  | 'Certificate'
+  | 'Business Card'
+  | 'Invitation'
+  | 'Document';
 
 export type LeftPanelTab =
   | 'templates'
@@ -26,6 +40,7 @@ export type LeftPanelTab =
   | 'uploads'
   | 'photos'
   | 'background'
+  | 'brand'
   | 'projects'
   | 'ai';
 
@@ -99,6 +114,10 @@ export interface DesignProject {
   archivedAt?: string | null;
   isDeleted: boolean;
   deletedAt: string | null;
+  reviewStatus?: ReviewStatus;
+  reviewNote?: string;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
   myRole?: DocumentRole;
   isOwner?: boolean;
   isShared?: boolean;
@@ -212,6 +231,8 @@ export interface DesignTemplate {
   name: string;
   description: string;
   category: string;
+  scope?: TemplateScope;
+  ownerId?: string | null;
   width: number;
   height: number;
   unit: DesignUnit;
@@ -222,6 +243,56 @@ export interface DesignTemplate {
   isBuiltin: boolean;
   createdBy: string;
   createdAt: string;
+  updatedAt?: string;
+}
+
+export interface BrandKitPalette {
+  name: string;
+  colors: string[];
+}
+
+export interface BrandKitFont {
+  role: string;
+  family: string;
+  weight?: string;
+}
+
+export interface BrandKitAssetRef {
+  id: string;
+  name: string;
+  url: string;
+}
+
+export interface BrandKitStyle {
+  id: string;
+  name: string;
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  fontFamily?: string;
+  fontWeight?: string;
+}
+
+export interface BrandKitComponent {
+  id: string;
+  name: string;
+  objectJson: Record<string, any>;
+}
+
+export interface BrandKit {
+  id: string;
+  ownerId: string;
+  scope: TemplateScope;
+  name: string;
+  colors: string[];
+  palettes: BrandKitPalette[];
+  fonts: BrandKitFont[];
+  logos: BrandKitAssetRef[];
+  assets: BrandKitAssetRef[];
+  styles: BrandKitStyle[];
+  components: BrandKitComponent[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface DesignVersion {
@@ -306,6 +377,51 @@ export interface LayerItem {
   zIndex: number;
 }
 
+export interface QrConfig {
+  text: string;
+  darkColor: string;
+  lightColor: string;
+  margin: number;
+  errorCorrectionLevel: 'L' | 'M' | 'Q' | 'H';
+}
+
+export interface ChartDataItem {
+  label: string;
+  value: number;
+  color: string;
+}
+
+export interface ChartConfig {
+  chartType: 'bar' | 'line' | 'pie' | 'donut' | 'kpi';
+  title: string;
+  subtitle?: string;
+  kpiValue?: string;
+  kpiDelta?: string;
+  items: ChartDataItem[];
+  bgColor: string;
+  textColor: string;
+  accentColor: string;
+  showValues: boolean;
+}
+
+export interface TableConfig {
+  headers: string[];
+  rows: string[][];
+  headerBg: string;
+  headerColor: string;
+  stripeBg: string;
+  borderColor: string;
+  textColor: string;
+}
+
+export interface PhotoGridConfig {
+  layout: '2-cols' | '2-rows' | '3-split' | '4-grid' | '6-grid';
+  gap: number;
+  borderRadius: number;
+  bgColor: string;
+  slotImages: Array<{ url: string; name?: string } | null>;
+}
+
 export interface SelectedObjectProps {
   count: number;
   id: string;
@@ -319,6 +435,7 @@ export interface SelectedObjectProps {
   scaleY: number;
   angle: number;
   opacity: number;
+  globalCompositeOperation?: BlendMode;
   visible: boolean;
   locked: boolean;
   fill: string;
@@ -343,21 +460,43 @@ export interface SelectedObjectProps {
   lineHeight?: number;
   charSpacing?: number;
   textBackgroundColor?: string;
+  textEffect?: string;
+  curveAmount?: number;
   brightness?: number;
   contrast?: number;
   saturation?: number;
   blur?: number;
+  sharpen?: number;
   grayscale?: boolean;
   sepia?: boolean;
   invert?: boolean;
+  duotoneEnabled?: boolean;
+  duotoneDark?: string;
+  duotoneLight?: string;
   maskShape?: string;
+  maskFocalX?: number;
+  maskFocalY?: number;
+  maskScale?: number;
   isGroup?: boolean;
   isActiveSelection?: boolean;
+  customKind?: 'qrcode' | 'chart' | 'table' | 'photogrid' | 'svg' | string;
+  qrConfig?: QrConfig;
+  chartConfig?: ChartConfig;
+  tableConfig?: TableConfig;
+  gridConfig?: PhotoGridConfig;
+  svgPalette?: string[];
+}
+
+export interface ManualGuide {
+  id: string;
+  axis: 'x' | 'y';
+  pos: number;
 }
 
 export interface ExportOptions {
-  format: 'png' | 'jpg' | 'webp' | 'svg' | 'pdf' | 'print-pdf';
+  format: 'png' | 'jpg' | 'webp' | 'svg' | 'pdf' | 'print-pdf' | 'zip' | 'edmsjson';
   scope: 'current' | 'all' | 'selection';
+  zipImageFormat?: 'png' | 'jpg' | 'webp';
   scale: number;
   dpi: number;
   transparentBg: boolean;
@@ -365,6 +504,27 @@ export interface ExportOptions {
   pdfSize: 'match' | 'a4' | 'a3' | 'letter';
   bleedMm: number;
   cropMarks: boolean;
+}
+
+export interface AiStatusInfo {
+  geminiConfigured: boolean;
+  geminiModel: string;
+  magicResizeAvailable: boolean;
+  rasterImageGen: {
+    configured: boolean;
+    provider: string | null;
+    reason: string;
+  };
+  capabilities: {
+    layout: boolean;
+    palette: boolean;
+    copy: boolean;
+    infographic: boolean;
+    svgBackground: boolean;
+    critique: boolean;
+    magicResize: boolean;
+    rasterImageGeneration: boolean;
+  };
 }
 
 export interface AiLayoutElement {

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 12:38:26",
+  "updatedAt": "2026-12-25 06:29:03",
   "modules": [
     {
       "id": "saraban",
@@ -364,7 +364,7 @@
           }
         }
       ],
-      "packageSha256": "f9fb41681e3c9917872d7bd14c407590d923a4075dc530099a1f81532e6e0dc7",
+      "packageSha256": "0c448efb99422ef125c94890e0ff7698b733922827acfdd939459c8eb0d6ae64",
       "installedAt": "2026-12-24 12:50:49",
       "installedBy": "sriwanich",
       "updatedAt": "2026-12-24 12:50:49",
@@ -1413,8 +1413,8 @@
       "id": "design",
       "name": "ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์",
       "shortName": "Graphic Studio",
-      "version": "1.0.0",
-      "description": "สตูดิโอออกแบบกราฟิกและสร้างสื่อประชาสัมพันธ์ออนไลน์ (Canva-style) รองรับ Multi-page, Layer Manager, Typography ไทย/อังกฤษ, Image Editor, Template Library, Version History, Export PNG/JPG/WEBP/SVG/PDF และ AI Design Assistant",
+      "version": "2.0.0",
+      "description": "สตูดิโอออกแบบกราฟิกและสร้างสื่อประชาสัมพันธ์ระดับมืออาชีพ (Graphic Studio Pro v2.0.0) รองรับ Infinite Pan Canvas, Rulers/Guides/Smart Snapping, Custom SVG, Live QR/Charts/Tables/Photo Grids, Typography ไทย/อังกฤษ + Text Effects + Curved Text, Photo Editing Studio (Sharpen/Duotone/Masks/Remove BG), Brand Kit, 14 Template Categories, AI Assistant & Magic Resize, Review Workflow และ Export/Import ครบวงจร",
       "author": "EDMS Core",
       "icon": "bi-palette2",
       "category": "ดิจิทัลและเอกสาร",
@@ -1458,16 +1458,13 @@
           "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
           "categoryIcon": "bi-palette2",
           "label": "เข้าใช้งาน Graphic Design Studio",
-          "description": "เปิดใช้งานแดชบอร์ด คลังเทมเพลต และสตูดิโอออกแบบกราฟิก",
+          "description": "เปิดใช้งานแดชบอร์ด คลังเทมเพลต Brand Kit และสตูดิโอออกแบบกราฟิก",
           "routes": [
             "/design",
             "/m_design"
           ],
           "scope": "/design, /m_design, GET /api/design/*",
           "riskLevel": "standard",
-          "lockAdminTrue": false,
-          "adminOnly": false,
-          "sensitive": false,
           "defaults": {
             "admin": true,
             "editor": true,
@@ -1487,9 +1484,6 @@
           ],
           "scope": "POST /api/design/projects, /assets, /folders",
           "riskLevel": "standard",
-          "lockAdminTrue": false,
-          "adminOnly": false,
-          "sensitive": false,
           "defaults": {
             "admin": true,
             "editor": true,
@@ -1502,16 +1496,13 @@
           "moduleId": "design",
           "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
           "categoryIcon": "bi-palette2",
-          "label": "แก้ไขงานออกแบบและกู้คืนเวอร์ชัน",
-          "description": "บันทึกการแก้ไข ย้ายโฟลเดอร์ และย้อนกลับเวอร์ชันก่อนหน้า",
+          "label": "แก้ไขงานออกแบบ กู้คืนเวอร์ชัน และ Brand Kit",
+          "description": "บันทึกการแก้ไข ย้ายโฟลเดอร์ ย้อนกลับเวอร์ชันก่อนหน้า อัปเดตสถานะตรวจงาน และจัดการ Brand Kit",
           "parentPageKeys": [
             "page_design_studio"
           ],
-          "scope": "PUT /api/design/projects/:id, POST /versions",
+          "scope": "PUT /api/design/projects/:id, POST /versions, /brand-kits",
           "riskLevel": "standard",
-          "lockAdminTrue": false,
-          "adminOnly": false,
-          "sensitive": false,
           "defaults": {
             "admin": true,
             "editor": true,
@@ -1531,9 +1522,6 @@
           ],
           "scope": "DELETE /api/design/projects/:id, /assets/:id",
           "riskLevel": "elevated",
-          "lockAdminTrue": false,
-          "adminOnly": false,
-          "sensitive": false,
           "defaults": {
             "admin": true,
             "editor": true,
@@ -1546,16 +1534,13 @@
           "moduleId": "design",
           "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
           "categoryIcon": "bi-palette2",
-          "label": "บันทึกและจัดการเทมเพลตกลาง",
-          "description": "บันทึกงานออกแบบเป็นเทมเพลตกลางและลบเทมเพลตที่สร้างขึ้น",
+          "label": "บันทึกและจัดการเทมเพลตองค์กร",
+          "description": "บันทึก แก้ไข และลบเทมเพลตระดับองค์กรและส่วนกลาง",
           "parentPageKeys": [
             "page_design_studio"
           ],
-          "scope": "POST/DELETE /api/design/templates",
+          "scope": "POST/PUT/DELETE /api/design/templates",
           "riskLevel": "elevated",
-          "lockAdminTrue": false,
-          "adminOnly": false,
-          "sensitive": false,
           "defaults": {
             "admin": true,
             "editor": true,
@@ -1568,16 +1553,13 @@
           "moduleId": "design",
           "category": "ระบบออกแบบกราฟิก (Graphic Studio)",
           "categoryIcon": "bi-palette2",
-          "label": "ใช้งาน AI Design Assistant",
-          "description": "สร้างเลย์เอาต์ แนะนำชุดสี ข้อความ และปรับลำดับตัวอักษรด้วย AI",
+          "label": "ใช้งาน AI Design Assistant & Magic Resize",
+          "description": "สร้างเลย์เอาต์ แนะนำชุดสี ข้อความ วิเคราะห์ดีไซน์ และปรับขนาดงานอัจฉริยะ",
           "parentPageKeys": [
             "page_design_studio"
           ],
           "scope": "POST /api/design/ai/*",
           "riskLevel": "standard",
-          "lockAdminTrue": false,
-          "adminOnly": false,
-          "sensitive": false,
           "defaults": {
             "admin": true,
             "editor": true,
@@ -1585,10 +1567,10 @@
           }
         }
       ],
-      "packageSha256": "4b06b39ffc2573196f845ef49f72a580fdb9f97aa7b504630b248ca2cf54bb2f",
-      "installedAt": "2026-12-24 23:21:10",
+      "packageSha256": "e002978df5d36b75a6185c12ee0c497d732e9d53928ea7635f07e0945c6da923",
+      "installedAt": "2026-12-25 12:57:27",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-24 23:21:10",
+      "updatedAt": "2026-12-25 06:29:03",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,

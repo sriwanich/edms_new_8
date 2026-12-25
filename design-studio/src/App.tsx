@@ -4,6 +4,7 @@ import { DashboardView } from './components/DashboardView';
 import { EditorView } from './components/EditorView';
 import { NewDesignModal } from './components/NewDesignModal';
 import { ShareModal } from './components/ShareModal';
+import { ImportModal } from './components/ImportModal';
 import { ToastContainer } from './components/ToastContainer';
 import type { DashboardTab } from './types';
 
@@ -125,6 +126,7 @@ export const App: React.FC = () => {
       )}
       <NewDesignModal />
       <ShareModal />
+      {mode === 'dashboard' && <ImportModal />}
       <ToastContainer />
     </>
   );

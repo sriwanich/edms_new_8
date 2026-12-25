@@ -1,8 +1,10 @@
 import { create } from 'zustand';
-import { designApi, setActiveLinkToken } from '../lib/api';
+import { designApi, setActiveLinkToken, VersionConflictError } from '../lib/api';
 import { collabClient } from '../lib/collabClient';
 import { fixMojibake } from '../lib/stringUtils';
 import type {
+  AiStatusInfo,
+  BrandKit,
   CollabPresenceUser,
   DashboardTab,
   DesignAsset,
@@ -19,10 +21,13 @@ import type {
   DocumentRole,
   LayerItem,
   LeftPanelTab,
+  ManualGuide,
   RegisteredUser,
+  ReviewStatus,
   SelectedObjectProps,
   StudioPermissions,
   StudioUser,
+  TemplateScope,
 } from '../types';
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'unsaved' | 'error';
@@ -60,7 +65,6 @@ export interface RemoteSelectionState {
 }
 
 interface StudioState {
-  // App mode & UI
   mode: 'dashboard' | 'editor';
   dashboardTab: DashboardTab;
   leftTab: LeftPanelTab;
@@ -70,6 +74,7 @@ interface StudioState {
   loading: boolean;
   toasts: ToastMsg[];
   exportModalOpen: boolean;
+  importModalOpen: boolean;
   versionDrawerOpen: boolean;
   commentsDrawerOpen: boolean;
   shareModalOpen: boolean;
@@ -78,7 +83,6 @@ interface StudioState {
   saveTemplateModalOpen: boolean;
   customFonts: CustomFontEntry[];
 
-  // Server data
   user: StudioUser | null;
   workspace: DesignWorkspace | null;
   permissions: StudioPermissions;
@@ -94,18 +98,19 @@ interface StudioState {
   folders: DesignFolder[];
   templates: DesignTemplate[];
   assets: DesignAsset[];
+  brandKits: BrandKit[];
+  aiStatus: AiStatusInfo | null;
   versions: DesignVersion[];
   comments: DocumentComment[];
   activityLogs: DocumentActivityLog[];
 
-  // Active editor document
   activeProject: DesignProject | null;
   pages: DesignPage[];
   activePageIndex: number;
   copiedPage: DesignPage | null;
+  clipboardObjectsJson: Record<string, any>[];
   canvasVersion: number;
 
-  // Real-time collaboration state
   collabStatus: CollabStatus;
   presence: CollabPresenceUser[];
   remoteCursors: Record<string, RemoteCursorState>;
@@ -119,29 +124,31 @@ interface StudioState {
     seq: number;
   } | null;
 
-  // Canvas view & tools
   zoom: number;
   toolMode: 'select' | 'pan';
   showGrid: boolean;
+  showRulers: boolean;
+  rulerUnit: DesignUnit;
+  manualGuides: ManualGuide[];
   snapToGrid: boolean;
   snapGuides: boolean;
   gridSize: number;
 
-  // Live canvas state
   layers: LayerItem[];
   selectedProps: SelectedObjectProps | null;
 
-  // History
   historyPast: string[];
   historyFuture: string[];
 
-  // Persistence
   saveStatus: SaveStatus;
   lastSavedAt: string | null;
   saveError: string | null;
   isDirty: boolean;
+  versionConflict: {
+    serverVersion?: number;
+    serverProject?: DesignProject;
+  } | null;
 
-  // Actions
   notify: (message: string, type?: ToastMsg['type']) => void;
   dismissToast: (id: string) => void;
   toggleDarkMode: () => void;
@@ -151,6 +158,7 @@ interface StudioState {
   setRightPanelOpen: (open: boolean) => void;
   setLayerPanelOpen: (open: boolean) => void;
   setExportModalOpen: (open: boolean) => void;
+  setImportModalOpen: (open: boolean) => void;
   setVersionDrawerOpen: (open: boolean) => void;
   setCommentsDrawerOpen: (open: boolean) => void;
   openShareModal: (projectId?: string) => void;
@@ -161,6 +169,7 @@ interface StudioState {
   setActiveProjectRole: (role: DocumentRole) => void;
 
   loadWorkspace: () => Promise<void>;
+  loadAiStatus: () => Promise<void>;
   openProject: (id: string, linkToken?: string) => Promise<void>;
   acceptInvitationByToken: (token: string) => Promise<void>;
   acceptInvitationById: (invId: string) => Promise<void>;
@@ -180,6 +189,8 @@ interface StudioState {
 
   renameActiveProject: (name: string) => void;
   setDocumentSize: (width: number, height: number, unit?: DesignUnit) => void;
+  magicResizeActiveProject: (targetW: number, targetH: number, targetCategory?: string, createNewCopy?: boolean) => Promise<void>;
+  updateProjectReview: (reviewStatus: ReviewStatus, reviewNote?: string) => Promise<void>;
   updateProjectMeta: (id: string, patch: Partial<DesignProject>) => Promise<void>;
   archiveProject: (id: string, archived: boolean) => Promise<void>;
   duplicateProject: (id: string) => Promise<void>;
@@ -190,41 +201,53 @@ interface StudioState {
   renameFolder: (id: string, name: string) => Promise<void>;
   deleteFolder: (id: string) => Promise<void>;
 
-  saveAsTemplate: (name: string, category: string, description: string) => Promise<void>;
+  saveAsTemplate: (name: string, category: string, description: string, scope?: TemplateScope) => Promise<void>;
+  updateTemplate: (id: string, patch: Partial<DesignTemplate> & { scope?: TemplateScope }) => Promise<void>;
   deleteTemplate: (id: string) => Promise<void>;
+
+  createBrandKit: (payload: Partial<BrandKit>) => Promise<BrandKit | null>;
+  updateBrandKit: (id: string, payload: Partial<BrandKit>) => Promise<BrandKit | null>;
+  deleteBrandKit: (id: string) => Promise<void>;
 
   uploadAsset: (file: File) => Promise<DesignAsset | null>;
   deleteAsset: (id: string) => Promise<void>;
 
-  // Multi-page ops
   setActivePageIndex: (idx: number) => void;
   syncActivePageSnapshot: (objects: Record<string, any>[], background: string, thumbnail?: string) => void;
   addPage: () => void;
+  appendPages: (newPages: DesignPage[]) => void;
   duplicatePage: (idx: number) => void;
   deletePage: (idx: number) => void;
   movePage: (fromIdx: number, toIdx: number) => void;
   copyPage: (idx: number) => void;
   pastePage: () => void;
   setActivePageBackground: (background: string) => void;
+  setClipboardObjectsJson: (objs: Record<string, any>[]) => void;
+  copyObjectsToPage: (targetPageIdx: number, objsJson: Record<string, any>[]) => void;
 
-  // Canvas & view state
   setZoom: (zoom: number) => void;
   setToolMode: (mode: 'select' | 'pan') => void;
   toggleGrid: () => void;
+  toggleRulers: () => void;
+  setRulerUnit: (unit: DesignUnit) => void;
+  addManualGuide: (axis: 'x' | 'y', pos: number) => void;
+  updateManualGuide: (id: string, pos: number) => void;
+  removeManualGuide: (id: string) => void;
+  clearManualGuides: () => void;
   toggleSnapToGrid: () => void;
   toggleSnapGuides: () => void;
   setLayers: (layers: LayerItem[]) => void;
   setSelectedProps: (props: SelectedObjectProps | null) => void;
   bumpCanvasVersion: () => void;
 
-  // Undo/Redo
   pushHistory: (snapshotJson: string) => void;
   popUndo: (currentJson: string) => string | null;
   popRedo: (currentJson: string) => string | null;
 
-  // Save, versions, comments, activity
   markDirty: () => void;
-  saveProjectNow: (opts?: { createVersion?: boolean; versionLabel?: string }) => Promise<void>;
+  saveProjectNow: (opts?: { createVersion?: boolean; versionLabel?: string; forceOverwrite?: boolean }) => Promise<void>;
+  resolveConflictWithServer: () => void;
+  dismissVersionConflict: () => void;
   loadVersions: () => Promise<void>;
   loadComments: () => Promise<void>;
   loadActivityLogs: () => Promise<void>;
@@ -253,6 +276,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   loading: true,
   toasts: [],
   exportModalOpen: false,
+  importModalOpen: false,
   versionDrawerOpen: false,
   commentsDrawerOpen: false,
   shareModalOpen: false,
@@ -276,6 +300,8 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   folders: [],
   templates: [],
   assets: [],
+  brandKits: [],
+  aiStatus: null,
   versions: [],
   comments: [],
   activityLogs: [],
@@ -284,6 +310,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   pages: [],
   activePageIndex: 0,
   copiedPage: null,
+  clipboardObjectsJson: [],
   canvasVersion: 0,
 
   collabStatus: 'disconnected',
@@ -295,6 +322,9 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   zoom: 0.65,
   toolMode: 'select',
   showGrid: false,
+  showRulers: true,
+  rulerUnit: 'px',
+  manualGuides: [],
   snapToGrid: true,
   snapGuides: true,
   gridSize: 20,
@@ -309,6 +339,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   lastSavedAt: null,
   saveError: null,
   isDirty: false,
+  versionConflict: null,
 
   notify: (message, type = 'info') => {
     const id = `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
@@ -343,6 +374,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   setRightPanelOpen: (open) => set({ rightPanelOpen: open }),
   setLayerPanelOpen: (open) => set({ layerPanelOpen: open }),
   setExportModalOpen: (open) => set({ exportModalOpen: open }),
+  setImportModalOpen: (open) => set({ importModalOpen: open }),
   setVersionDrawerOpen: (open) => {
     set({ versionDrawerOpen: open, ...(open ? { commentsDrawerOpen: false } : {}) });
     if (open) {
@@ -396,12 +428,20 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         folders: data.folders || [],
         templates: data.templates || [],
         assets: (data.assets || []).map((a) => ({ ...a, name: fixMojibake(a.name) })),
+        brandKits: data.brandKits || [],
         loading: false,
       });
     } catch (err) {
       set({ loading: false });
       get().notify(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลได้', 'error');
     }
+  },
+
+  loadAiStatus: async () => {
+    try {
+      const info = await designApi.getAiStatus();
+      set({ aiStatus: info });
+    } catch {}
   },
 
   acceptInvitationByToken: async (token) => {
@@ -452,7 +492,6 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         ? normalizedProject.pages
         : [{ id: 'p1', name: 'หน้า 1', background: normalizedProject.background || '#ffffff', objects: [] }];
 
-      // Check local recovery backup only for editors/owners
       if (resolvedRole === 'owner' || resolvedRole === 'editor') {
         try {
           const rawRec = localStorage.getItem(`${RECOVERY_KEY_PREFIX}${id}`);
@@ -480,7 +519,9 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         lastSavedAt: normalizedProject.updatedAt,
         saveError: null,
         isDirty: false,
+        versionConflict: null,
         leftTab: 'elements',
+        rulerUnit: normalizedProject.unit || 'px',
         presence: presence || [],
         remoteCursors: {},
         remoteSelections: {},
@@ -489,8 +530,8 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       }));
 
       void get().loadComments();
+      void get().loadAiStatus();
 
-      // Connect real-time WebSocket collaboration hub
       const activeToken = linkToken || (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('edms_design_link_token') || '' : '');
       collabClient.connect(
         id,
@@ -627,7 +668,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         width: opts.width,
         height: opts.height,
         unit: opts.unit || 'px',
-        category: opts.category || 'Social Media',
+        category: opts.category || 'Facebook Post',
         background: opts.background || '#ffffff',
         folderId: opts.folderId || null,
         pages: opts.pages || [
@@ -671,6 +712,8 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       shareModalOpen: false,
       shareProjectId: null,
       exportModalOpen: false,
+      importModalOpen: false,
+      versionConflict: null,
       collabStatus: 'disconnected',
       presence: [],
       remoteCursors: {},
@@ -711,6 +754,62 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         saveStatus: 'unsaved',
       };
     });
+  },
+
+  magicResizeActiveProject: async (targetW, targetH, targetCategory, createNewCopy = false) => {
+    const s = get();
+    if (!s.activeProject) return;
+    try {
+      const res = await designApi.magicResize({
+        sourceWidth: s.activeProject.width,
+        sourceHeight: s.activeProject.height,
+        targetWidth: targetW,
+        targetHeight: targetH,
+        pages: s.pages,
+        createNewCopy,
+        sourceProjectId: s.activeProject.id,
+        targetCategory,
+      });
+      if (createNewCopy && res.duplicatedProject) {
+        get().notify(`สร้างสำเนาปรับขนาด (${res.width}×${res.height}) แล้ว`, 'success');
+        await get().openProject(res.duplicatedProject.id);
+        return;
+      }
+      collabClient.sendPatch({ pageIndex: s.activePageIndex, width: res.width, height: res.height, pages: res.pages });
+      set((st) => ({
+        activeProject: st.activeProject
+          ? {
+              ...st.activeProject,
+              width: res.width,
+              height: res.height,
+              ...(targetCategory ? { category: targetCategory } : {}),
+            }
+          : null,
+        pages: res.pages,
+        canvasVersion: st.canvasVersion + 1,
+        isDirty: true,
+        saveStatus: 'unsaved',
+      }));
+      get().notify(`Magic Resize เป็น ${res.width}×${res.height} px แล้ว`, 'success');
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'ไม่สามารถ Magic Resize ได้', 'error');
+    }
+  },
+
+  updateProjectReview: async (reviewStatus, reviewNote = '') => {
+    const id = get().activeProject?.id;
+    if (!id) return;
+    try {
+      const { project } = await designApi.updateProjectReview(id, reviewStatus, reviewNote);
+      set((s) => ({
+        activeProject: s.activeProject ? { ...s.activeProject, ...project } : null,
+        projects: s.projects.map((p) => (p.id === id ? { ...p, ...project } : p)),
+      }));
+      void get().loadActivityLogs();
+      get().notify('อัปเดตสถานะตรวจงานเรียบร้อยแล้ว', 'success');
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'อัปเดตสถานะตรวจงานไม่สำเร็จ', 'error');
+    }
   },
 
   updateProjectMeta: async (id, patch) => {
@@ -802,7 +901,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     }
   },
 
-  saveAsTemplate: async (name, category, description) => {
+  saveAsTemplate: async (name, category, description, scope = 'organization') => {
     const s = get();
     if (!s.activeProject) return;
     try {
@@ -810,6 +909,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         name,
         category,
         description,
+        scope,
         width: s.activeProject.width,
         height: s.activeProject.height,
         unit: s.activeProject.unit,
@@ -827,6 +927,18 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     }
   },
 
+  updateTemplate: async (id, patch) => {
+    try {
+      const { template } = await designApi.updateTemplate(id, patch);
+      set((s) => ({
+        templates: s.templates.map((t) => (t.id === id ? template : t)),
+      }));
+      get().notify('อัปเดตเทมเพลตเรียบร้อยแล้ว', 'success');
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'อัปเดตเทมเพลตไม่สำเร็จ', 'error');
+    }
+  },
+
   deleteTemplate: async (id) => {
     try {
       await designApi.deleteTemplate(id);
@@ -834,6 +946,41 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       get().notify('ลบเทมเพลตแล้ว', 'success');
     } catch (err) {
       get().notify(err instanceof Error ? err.message : 'ลบเทมเพลตไม่สำเร็จ', 'error');
+    }
+  },
+
+  createBrandKit: async (payload) => {
+    try {
+      const { brandKit } = await designApi.createBrandKit(payload);
+      set((s) => ({ brandKits: [brandKit, ...s.brandKits] }));
+      get().notify(`สร้าง Brand Kit "${brandKit.name}" แล้ว`, 'success');
+      return brandKit;
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'สร้าง Brand Kit ไม่สำเร็จ', 'error');
+      return null;
+    }
+  },
+
+  updateBrandKit: async (id, payload) => {
+    try {
+      const { brandKit } = await designApi.updateBrandKit(id, payload);
+      set((s) => ({
+        brandKits: s.brandKits.map((bk) => (bk.id === id ? brandKit : bk)),
+      }));
+      return brandKit;
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'อัปเดต Brand Kit ไม่สำเร็จ', 'error');
+      return null;
+    }
+  },
+
+  deleteBrandKit: async (id) => {
+    try {
+      await designApi.deleteBrandKit(id);
+      set((s) => ({ brandKits: s.brandKits.filter((bk) => bk.id !== id) }));
+      get().notify('ลบ Brand Kit แล้ว', 'success');
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'ลบ Brand Kit ไม่สำเร็จ', 'error');
     }
   },
 
@@ -861,7 +1008,6 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     }
   },
 
-  // ── Multi-page management ──
   setActivePageIndex: (idx) => {
     set((s) => {
       const clamped = Math.max(0, Math.min(s.pages.length - 1, idx));
@@ -914,6 +1060,23 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       return {
         pages,
         activePageIndex: pages.length - 1,
+        canvasVersion: s.canvasVersion + 1,
+        isDirty: true,
+        saveStatus: 'unsaved',
+      };
+    });
+  },
+
+  appendPages: (newPages) => {
+    const role = get().activeProject?.myRole || 'owner';
+    if ((role !== 'owner' && role !== 'editor') || newPages.length === 0) return;
+    set((s) => {
+      const pages = [...s.pages, ...newPages];
+      const nextIdx = s.pages.length;
+      collabClient.sendPatch({ pageIndex: nextIdx, pages });
+      return {
+        pages,
+        activePageIndex: nextIdx,
         canvasVersion: s.canvasVersion + 1,
         isDirty: true,
         saveStatus: 'unsaved',
@@ -1025,9 +1188,46 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     }));
   },
 
+  setClipboardObjectsJson: (objs) => set({ clipboardObjectsJson: objs }),
+
+  copyObjectsToPage: (targetPageIdx, objsJson) => {
+    const s = get();
+    const role = s.activeProject?.myRole || 'owner';
+    if ((role !== 'owner' && role !== 'editor') || !s.pages[targetPageIdx]) return;
+    const stamped = objsJson.map((o, idx) => ({
+      ...structuredClone(o),
+      id: `obj_${Date.now().toString(36)}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
+    }));
+    const pages = s.pages.map((pg, idx) =>
+      idx === targetPageIdx ? { ...pg, objects: [...pg.objects, ...stamped] } : pg
+    );
+    collabClient.sendPatch({ pageIndex: targetPageIdx, objects: pages[targetPageIdx].objects });
+    set({
+      pages,
+      isDirty: true,
+      saveStatus: 'unsaved',
+    });
+    s.notify(`คัดลอกวัตถุไปยัง "${pages[targetPageIdx].name}" แล้ว`, 'success');
+  },
+
   setZoom: (zoom) => set({ zoom: Math.max(0.1, Math.min(4, Number(zoom.toFixed(2)))) }),
   setToolMode: (toolMode) => set({ toolMode }),
   toggleGrid: () => set((s) => ({ showGrid: !s.showGrid })),
+  toggleRulers: () => set((s) => ({ showRulers: !s.showRulers })),
+  setRulerUnit: (rulerUnit) => set({ rulerUnit }),
+  addManualGuide: (axis, pos) =>
+    set((s) => ({
+      manualGuides: [...s.manualGuides, { id: `gd_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`, axis, pos: Math.round(pos) }],
+    })),
+  updateManualGuide: (id, pos) =>
+    set((s) => ({
+      manualGuides: s.manualGuides.map((g) => (g.id === id ? { ...g, pos: Math.round(pos) } : g)),
+    })),
+  removeManualGuide: (id) =>
+    set((s) => ({
+      manualGuides: s.manualGuides.filter((g) => g.id !== id),
+    })),
+  clearManualGuides: () => set({ manualGuides: [] }),
   toggleSnapToGrid: () => set((s) => ({ snapToGrid: !s.snapToGrid })),
   toggleSnapGuides: () => set((s) => ({ snapGuides: !s.snapGuides })),
   setLayers: (layers) => set({ layers }),
@@ -1094,6 +1294,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         createVersion: opts.createVersion,
         versionLabel: opts.versionLabel,
         clientId: collabClient.getClientId(),
+        expectedVersion: opts.forceOverwrite ? undefined : s.activeProject.version,
       });
       try {
         localStorage.removeItem(`${RECOVERY_KEY_PREFIX}${s.activeProject.id}`);
@@ -1102,21 +1303,59 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         saveStatus: 'saved',
         lastSavedAt: project.updatedAt,
         isDirty: false,
+        versionConflict: null,
         activeProject: { ...project, myRole: project.myRole || role, pages: st.pages },
         projects: st.projects.map((p) => (p.id === project.id ? { ...p, ...project } : p)),
       }));
-      get().notify('บันทึกงานเรียบร้อยแล้ว', 'success');
       if (opts.createVersion) {
         get().notify('บันทึกเวอร์ชันเรียบร้อยแล้ว', 'success');
         void get().loadVersions();
         void get().loadActivityLogs();
       }
     } catch (err) {
+      if (err instanceof VersionConflictError) {
+        set({
+          saveStatus: 'error',
+          saveError: err.message,
+          versionConflict: {
+            serverVersion: err.serverVersion,
+            serverProject: err.serverProject,
+          },
+        });
+        get().notify('ตรวจพบการแก้ไขเวอร์ชันใหม่จากผู้อื่น กรุณาเลือกวิธีจัดการ', 'error');
+        return;
+      }
       const msg = err instanceof Error ? err.message : 'บันทึกไม่สำเร็จ';
       set({ saveStatus: 'error', saveError: msg });
       get().notify(msg, 'error');
     }
   },
+
+  resolveConflictWithServer: () => {
+    const s = get();
+    const srv = s.versionConflict?.serverProject;
+    if (!srv) {
+      set({ versionConflict: null });
+      return;
+    }
+    try {
+      localStorage.removeItem(`${RECOVERY_KEY_PREFIX}${srv.id}`);
+    } catch {}
+    set((st) => ({
+      activeProject: { ...srv, myRole: st.activeProject?.myRole || srv.myRole },
+      pages: srv.pages && srv.pages.length > 0 ? srv.pages : st.pages,
+      activePageIndex: 0,
+      canvasVersion: st.canvasVersion + 1,
+      saveStatus: 'saved',
+      lastSavedAt: srv.updatedAt,
+      isDirty: false,
+      saveError: null,
+      versionConflict: null,
+    }));
+    get().notify('โหลดเวอร์ชันล่าสุดจากเซิร์ฟเวอร์แล้ว', 'success');
+  },
+
+  dismissVersionConflict: () => set({ versionConflict: null }),
 
   loadVersions: async () => {
     const id = get().activeProject?.id;
