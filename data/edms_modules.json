@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 11:20:47",
+  "updatedAt": "2026-12-25 11:59:03",
   "modules": [
     {
       "id": "saraban",
@@ -1151,13 +1151,13 @@
     },
     {
       "id": "surveys",
-      "name": "ระบบแบบสำรวจและประเมินผล",
-      "shortName": "แบบสำรวจ",
-      "version": "1.6.3",
-      "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (forms.dpmpry.online)",
+      "name": "ระบบแบบฟอร์มออนไลน์",
+      "shortName": "แบบฟอร์ม",
+      "version": "1.6.6",
+      "description": "สร้างแบบฟอร์ม แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (forms.dpmpry.online)",
       "author": "EDMS Core",
       "icon": "bi-clipboard2-check",
-      "category": "แบบสำรวจและประเมินผล",
+      "category": "แบบฟอร์มออนไลน์",
       "sourceType": "zip",
       "subsystem": "surveys",
       "installed": true,
@@ -1170,7 +1170,7 @@
       "requiresAuth": true,
       "quickLinks": [
         {
-          "label": "แบบสำรวจ & ข้อสอบ",
+          "label": "แบบฟอร์ม & ข้อสอบ",
           "path": "/surveys",
           "icon": "bi-clipboard2-check"
         },
@@ -1180,7 +1180,7 @@
           "icon": "bi-journal-bookmark"
         },
         {
-          "label": "สร้างแบบสำรวจใหม่",
+          "label": "สร้างแบบฟอร์มออนไลน์",
           "path": "/surveys?action=create",
           "icon": "bi-plus-circle"
         },
@@ -1195,9 +1195,15 @@
           "icon": "bi-bar-chart-line"
         },
         {
-          "label": "ตั้งค่า Subdomain",
+          "label": "ตั้งค่า",
           "path": "/surveys?view=settings",
-          "icon": "bi-globe2",
+          "icon": "bi-gear",
+          "requiredPermission": "surveys_manage_settings"
+        },
+        {
+          "label": "ตกแต่ง E-Certificate",
+          "path": "/surveys?view=settings&stab=certificate",
+          "icon": "bi-award",
           "requiredPermission": "surveys_manage_settings"
         }
       ],
@@ -1206,10 +1212,10 @@
           "key": "surveys_manage_settings",
           "type": "feature",
           "moduleId": "surveys",
-          "category": "ระบบแบบสำรวจและประเมินผล",
+          "category": "ระบบแบบฟอร์มออนไลน์",
           "categoryIcon": "bi-clipboard2-check",
-          "label": "ตั้งค่า Subdomain ระบบแบบสำรวจ",
-          "description": "กำหนดโดเมน Subdomain เฉพาะสำหรับลิงก์แบบสำรวจและข้อสอบสาธารณะ (เช่น https://forms.dpmpry.online)",
+          "label": "ตั้งค่าระบบแบบฟอร์มออนไลน์ (Subdomain & E-Certificate)",
+          "description": "จัดการการตั้งค่า Subdomain สาธารณะและตกแต่งรูปแบบเกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate)",
           "scope": "PUT /saraban/api/surveys/settings",
           "riskLevel": "elevated",
           "lockAdminTrue": false,
@@ -1222,10 +1228,10 @@
           }
         }
       ],
-      "packageSha256": "50ebdaf42f01ed0019e4a7714d744f9f491f38f121fa1b43a4df11286bb4bcab",
+      "packageSha256": "e06142f88a4d52bd9f67bb6d85de0a47ce86eb7b37f45fef7ef5f2ceea7a7715",
       "installedAt": "2026-12-24 12:50:54",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-25 10:06:07",
+      "updatedAt": "2026-12-25 12:00:00",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,
@@ -1233,7 +1239,7 @@
         "surveys": 11,
         "survey_responses": 7,
         "survey_question_bank": 16,
-        "survey_settings": 5
+        "survey_settings": 6
       }
     },
     {

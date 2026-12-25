@@ -757,20 +757,20 @@ body.mobile-drawer-open .mobile-drawer-panel {
     <% } %>
 
     <% if (_mSurveysOn) { %>
-    <!-- Group 3A: แบบสำรวจ & ประเมินผล -->
+    <!-- Group 3A: แบบฟอร์มออนไลน์ -->
     <div class="m-menu-group">
       <div class="m-menu-group-title">
-        <span>แบบสำรวจ &amp; ประเมินผล</span>
+        <span>แบบฟอร์มออนไลน์</span>
         <i class="bi bi-clipboard2-check"></i>
       </div>
       <a href="/m_surveys" class="m-menu-item <%= _active === 'surveys' ? 'active-menu' : '' %>" data-survey-cat="all">
         <span class="m-menu-icon blue"><i class="bi bi-clipboard2-check"></i></span>
-        <span class="m-menu-text">แบบสำรวจทั้งหมด</span>
+        <span class="m-menu-text">แบบฟอร์มทั้งหมด</span>
         <i class="bi bi-chevron-right m-menu-arrow"></i>
       </a>
       <a href="/m_surveys?action=create" class="m-menu-item" data-survey-action="create">
         <span class="m-menu-icon green"><i class="bi bi-plus-circle"></i></span>
-        <span class="m-menu-text">สร้างแบบสำรวจใหม่</span>
+        <span class="m-menu-text">สร้างแบบฟอร์มออนไลน์</span>
         <i class="bi bi-chevron-right m-menu-arrow"></i>
       </a>
       <a href="/m_surveys?cat=rsvp_acknowledgment" class="m-menu-item" data-survey-cat="rsvp_acknowledgment">

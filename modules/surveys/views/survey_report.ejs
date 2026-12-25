@@ -635,7 +635,7 @@
           <% } %>
           <div>
             <div class="gov-lh-kicker"><%= _brand.subtitle %></div>
-            <h1 class="gov-lh-doc-title">แบบรายงานผลการตอบแบบสำรวจและประเมินผล (รายบุคคล)</h1>
+            <h1 class="gov-lh-doc-title">แบบรายงานผลการตอบแบบฟอร์มออนไลน์ (รายบุคคล)</h1>
             <div class="gov-lh-agency">ฝ่าย / กลุ่มที่รับผิดชอบ: <%= _agency %></div>
           </div>
         </div>
@@ -643,7 +643,7 @@
           <div class="gov-doc-badge">รายงานเฉพาะบุคคล</div>
           <div>วันที่ออกรายงาน: <strong><%= generatedDateThai %></strong></div>
           <div>เวลา: <strong><%= generatedTimeThai %> น.</strong></div>
-          <div>สถานะแบบสำรวจ: <strong><%= _statusLabel %></strong></div>
+          <div>สถานะแบบฟอร์ม: <strong><%= _statusLabel %></strong></div>
         </div>
       </div>
       <div class="gov-letterhead-rule"></div>
@@ -652,13 +652,13 @@
       <table class="gov-meta-table">
         <tbody>
           <tr>
-            <th>ชื่อเรื่อง / แบบสำรวจ</th>
+            <th>ชื่อเรื่อง / แบบฟอร์ม</th>
             <td colspan="3"><strong><%= _s.title || '-' %></strong></td>
           </tr>
           <tr>
             <th>หมวดหมู่</th>
             <td><%= _s.categoryLabel || _s.category || '-' %></td>
-            <th>รหัสแบบสำรวจ</th>
+            <th>รหัสแบบฟอร์ม</th>
             <td style="font-family:'JetBrains Mono',monospace;font-size:0.86rem;"><%= _s.id || '-' %></td>
           </tr>
           <tr>
@@ -673,12 +673,12 @@
           <% if (typeof requestedRespId !== 'undefined' && requestedRespId) { %>
             ไม่พบข้อมูลคำตอบรายบุคคลตามรหัสอ้างอิงที่ระบุ
           <% } else { %>
-            ยังไม่มีผู้ส่งข้อมูลตอบแบบสำรวจเข้ามา — กรุณารอผู้ตอบส่งข้อมูลก่อนจึงจะออกรายงานเฉพาะบุคคลได้
+            ยังไม่มีผู้ส่งข้อมูลตอบแบบฟอร์มเข้ามา — กรุณารอผู้ตอบส่งข้อมูลก่อนจึงจะออกรายงานเฉพาะบุคคลได้
           <% } %>
         </div>
       <% } else { %>
         <!-- Section 1: Respondent Information -->
-        <h2 class="gov-sec-head">ส่วนที่ ๑ ข้อมูลผู้ส่งแบบสำรวจ (เฉพาะบุคคล)</h2>
+        <h2 class="gov-sec-head">ส่วนที่ ๑ ข้อมูลผู้ส่งแบบฟอร์ม (เฉพาะบุคคล)</h2>
         <table class="gov-meta-table">
           <tbody>
             <tr>
@@ -746,7 +746,7 @@
         <h2 class="gov-sec-head">ส่วนที่ ๒ รายละเอียดคำตอบรายข้อของผู้ส่งข้อมูล</h2>
         <% if (_indItems.length === 0) { %>
           <div style="border:1px dashed #94a3b8;padding:16px;text-align:center;color:#64748b;">
-            แบบสำรวจนี้ยังไม่มีรายการคำถาม
+            แบบฟอร์มนี้ยังไม่มีรายการคำถาม
           </div>
         <% } else { %>
           <% _indItems.forEach(function(item) { %>

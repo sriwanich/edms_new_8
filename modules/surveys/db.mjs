@@ -36,12 +36,232 @@ export const SURVEYS_ONLY_MYSQL_TABLES = [
   'survey_settings',
 ];
 
+export const CERTIFICATE_PRESETS = [
+  {
+    id: 'royal_navy',
+    label: 'ราชการกรมท่า-ทอง',
+    primaryColor: '#1e3a8a',
+    accentColor: '#ca8a04',
+    textColor: '#0f172a',
+    mutedColor: '#475569',
+    bgColor: '#fffdf7',
+    bgGradientTo: '#fef9e7',
+    borderStyle: 'double_gold',
+    borderWidth: 10,
+    innerBorderVisible: true,
+    borderRadius: 0,
+    fontFamily: 'sarabun',
+  },
+  {
+    id: 'official_gold',
+    label: 'ทองสง่างาม (Official Gold)',
+    primaryColor: '#78350f',
+    accentColor: '#d97706',
+    textColor: '#1c1917',
+    mutedColor: '#57534e',
+    bgColor: '#fffbeb',
+    bgGradientTo: '#fef3c7',
+    borderStyle: 'ornate_corner',
+    borderWidth: 8,
+    innerBorderVisible: true,
+    borderRadius: 4,
+    fontFamily: 'noto_serif_thai',
+  },
+  {
+    id: 'modern_blue',
+    label: 'โมเดิร์นฟ้า-กรม',
+    primaryColor: '#0f4c81',
+    accentColor: '#0284c7',
+    textColor: '#0f172a',
+    mutedColor: '#475569',
+    bgColor: '#ffffff',
+    bgGradientTo: '#f0f9ff',
+    borderStyle: 'minimal_bar',
+    borderWidth: 10,
+    innerBorderVisible: false,
+    borderRadius: 8,
+    fontFamily: 'anuphan',
+  },
+  {
+    id: 'emerald_gov',
+    label: 'เขียวมรกตสถาบัน',
+    primaryColor: '#065f46',
+    accentColor: '#b45309',
+    textColor: '#0f172a',
+    mutedColor: '#3f3f46',
+    bgColor: '#f8fffc',
+    bgGradientTo: '#ecfdf5',
+    borderStyle: 'double_gold',
+    borderWidth: 10,
+    innerBorderVisible: true,
+    borderRadius: 2,
+    fontFamily: 'prompt',
+  },
+  {
+    id: 'minimalist_slate',
+    label: 'มินิมอลร่วมสมัย',
+    primaryColor: '#18181b',
+    accentColor: '#2563eb',
+    textColor: '#09090b',
+    mutedColor: '#52525b',
+    bgColor: '#ffffff',
+    bgGradientTo: '#f8fafc',
+    borderStyle: 'solid_classic',
+    borderWidth: 4,
+    innerBorderVisible: true,
+    borderRadius: 6,
+    fontFamily: 'anuphan',
+  },
+];
+
+export const DEFAULT_CERTIFICATE_CONFIG = {
+  presetId: 'royal_navy',
+  primaryColor: '#1e3a8a',
+  accentColor: '#ca8a04',
+  textColor: '#0f172a',
+  mutedColor: '#475569',
+  bgColor: '#fffdf7',
+  bgGradientTo: '#fef9e7',
+  bgImageUrl: '',
+  bgImageOpacity: 0.12,
+  borderStyle: 'double_gold',
+  borderWidth: 10,
+  innerBorderVisible: true,
+  borderRadius: 0,
+  fontFamily: 'sarabun',
+  titleAlign: 'center',
+  nameSize: 'lg',
+  showLogo: true,
+  logoUrl: '',
+  logoHeight: 68,
+  showSealBadge: true,
+  sealText: 'ผ่านเกณฑ์การประเมิน',
+  orgName: '',
+  kickerText: 'ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า',
+  subLineText: 'ได้ผ่านการประเมินความรู้และสมรรถนะในหลักสูตร',
+  showDepartment: true,
+  showScore: true,
+  showDate: true,
+  datePrefix: 'ให้ไว้ ณ',
+  signatureImageUrl: '',
+  signatureHeight: 46,
+  signName: '',
+  signRole: '',
+  showSignLine: true,
+  showSecondSigner: false,
+  secondSignatureImageUrl: '',
+  secondSignName: '',
+  secondSignRole: '',
+  showQrCode: true,
+  qrPosition: 'left',
+  qrSize: 88,
+  qrTitle: 'สแกนตรวจสอบเกียรติบัตร',
+  showRefId: true,
+  showQrCodeText: true,
+  showWatermark: false,
+  watermarkText: 'เอกสารอิเล็กทรอนิกส์',
+  footerNote: '',
+};
+
+const CERT_ALLOWED_BORDERS = new Set(['double_gold', 'solid_classic', 'ornate_corner', 'minimal_bar', 'none']);
+const CERT_ALLOWED_FONTS = new Set(['sarabun', 'anuphan', 'prompt', 'kanit', 'noto_serif_thai']);
+const CERT_ALLOWED_NAME_SIZES = new Set(['md', 'lg', 'xl']);
+const CERT_ALLOWED_QR_POS = new Set(['left', 'center', 'right']);
+
+function sanitizeCertHex(raw, fallback) {
+  const s = String(raw || '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : fallback;
+}
+
+function sanitizeCertImageUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/[\x00-\x1f\x7f]/.test(s)) return '';
+  if (s.startsWith('/') && !s.startsWith('//')) return s.slice(0, 500);
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString().slice(0, 1000);
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+export function sanitizeCertificateConfig(raw) {
+  const src = safeJsonParse(raw, {});
+  const obj = src && typeof src === 'object' ? src : {};
+  const d = DEFAULT_CERTIFICATE_CONFIG;
+  const presetId = CERTIFICATE_PRESETS.some((p) => p.id === String(obj.presetId || ''))
+    ? String(obj.presetId)
+    : 'custom';
+  const borderStyle = CERT_ALLOWED_BORDERS.has(String(obj.borderStyle || '')) ? String(obj.borderStyle) : d.borderStyle;
+  const fontFamily = CERT_ALLOWED_FONTS.has(String(obj.fontFamily || '')) ? String(obj.fontFamily) : d.fontFamily;
+  const titleAlign = String(obj.titleAlign || '') === 'left' ? 'left' : 'center';
+  const nameSize = CERT_ALLOWED_NAME_SIZES.has(String(obj.nameSize || '')) ? String(obj.nameSize) : d.nameSize;
+  const qrPosition = CERT_ALLOWED_QR_POS.has(String(obj.qrPosition || '')) ? String(obj.qrPosition) : d.qrPosition;
+  const clampNum = (v, min, max, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  };
+  return {
+    presetId,
+    primaryColor: sanitizeCertHex(obj.primaryColor, d.primaryColor),
+    accentColor: sanitizeCertHex(obj.accentColor, d.accentColor),
+    textColor: sanitizeCertHex(obj.textColor, d.textColor),
+    mutedColor: sanitizeCertHex(obj.mutedColor, d.mutedColor),
+    bgColor: sanitizeCertHex(obj.bgColor, d.bgColor),
+    bgGradientTo: sanitizeCertHex(obj.bgGradientTo, d.bgGradientTo),
+    bgImageUrl: sanitizeCertImageUrl(obj.bgImageUrl),
+    bgImageOpacity: Math.round(clampNum(obj.bgImageOpacity, 0, 1, d.bgImageOpacity) * 100) / 100,
+    borderStyle,
+    borderWidth: Math.round(clampNum(obj.borderWidth, 0, 20, d.borderWidth)),
+    innerBorderVisible: obj.innerBorderVisible !== undefined ? Boolean(obj.innerBorderVisible) : d.innerBorderVisible,
+    borderRadius: Math.round(clampNum(obj.borderRadius, 0, 24, d.borderRadius)),
+    fontFamily,
+    titleAlign,
+    nameSize,
+    showLogo: obj.showLogo !== undefined ? Boolean(obj.showLogo) : d.showLogo,
+    logoUrl: sanitizeCertImageUrl(obj.logoUrl),
+    logoHeight: Math.round(clampNum(obj.logoHeight, 36, 120, d.logoHeight)),
+    showSealBadge: obj.showSealBadge !== undefined ? Boolean(obj.showSealBadge) : d.showSealBadge,
+    sealText: String(obj.sealText !== undefined ? obj.sealText : d.sealText).trim().slice(0, 60),
+    orgName: String(obj.orgName !== undefined ? obj.orgName : d.orgName).trim().slice(0, 180),
+    kickerText: String(obj.kickerText !== undefined ? obj.kickerText : d.kickerText).trim().slice(0, 160),
+    subLineText: String(obj.subLineText !== undefined ? obj.subLineText : d.subLineText).trim().slice(0, 160),
+    showDepartment: obj.showDepartment !== undefined ? Boolean(obj.showDepartment) : d.showDepartment,
+    showScore: obj.showScore !== undefined ? Boolean(obj.showScore) : d.showScore,
+    showDate: obj.showDate !== undefined ? Boolean(obj.showDate) : d.showDate,
+    datePrefix: String(obj.datePrefix !== undefined ? obj.datePrefix : d.datePrefix).trim().slice(0, 60),
+    signatureImageUrl: sanitizeCertImageUrl(obj.signatureImageUrl),
+    signatureHeight: Math.round(clampNum(obj.signatureHeight, 24, 90, d.signatureHeight)),
+    signName: String(obj.signName !== undefined ? obj.signName : d.signName).trim().slice(0, 120),
+    signRole: String(obj.signRole !== undefined ? obj.signRole : d.signRole).trim().slice(0, 120),
+    showSignLine: obj.showSignLine !== undefined ? Boolean(obj.showSignLine) : d.showSignLine,
+    showSecondSigner: obj.showSecondSigner !== undefined ? Boolean(obj.showSecondSigner) : d.showSecondSigner,
+    secondSignatureImageUrl: sanitizeCertImageUrl(obj.secondSignatureImageUrl),
+    secondSignName: String(obj.secondSignName !== undefined ? obj.secondSignName : d.secondSignName).trim().slice(0, 120),
+    secondSignRole: String(obj.secondSignRole !== undefined ? obj.secondSignRole : d.secondSignRole).trim().slice(0, 120),
+    showQrCode: obj.showQrCode !== undefined ? Boolean(obj.showQrCode) : d.showQrCode,
+    qrPosition,
+    qrSize: Math.round(clampNum(obj.qrSize, 60, 124, d.qrSize)),
+    qrTitle: String(obj.qrTitle !== undefined ? obj.qrTitle : d.qrTitle).trim().slice(0, 80),
+    showRefId: obj.showRefId !== undefined ? Boolean(obj.showRefId) : d.showRefId,
+    showQrCodeText: obj.showQrCodeText !== undefined ? Boolean(obj.showQrCodeText) : d.showQrCodeText,
+    showWatermark: obj.showWatermark !== undefined ? Boolean(obj.showWatermark) : d.showWatermark,
+    watermarkText: String(obj.watermarkText !== undefined ? obj.watermarkText : d.watermarkText).trim().slice(0, 80),
+    footerNote: String(obj.footerNote !== undefined ? obj.footerNote : d.footerNote).trim().slice(0, 200),
+  };
+}
+
 export const SURVEYS_DEFAULT_SETTINGS = {
   subdomainEnabled: false,
   publicBaseUrl: 'https://forms.dpmpry.online',
   subdomainHost: 'forms.dpmpry.online',
   subdomainRootBehavior: 'portal',
   mainFallbackUrl: '',
+  certificateConfig: { ...DEFAULT_CERTIFICATE_CONFIG },
   updatedAt: '',
 };
 
@@ -113,6 +333,7 @@ export function sanitizeSurveySettings(raw) {
     subdomainHost,
     subdomainRootBehavior: rootBehavior,
     mainFallbackUrl: checkedFallback && checkedFallback !== null ? checkedFallback : '',
+    certificateConfig: sanitizeCertificateConfig(obj?.certificateConfig ?? obj?.certificateConfigJson),
     updatedAt: String(obj?.updatedAt || ''),
   };
 }
@@ -122,7 +343,7 @@ const SURVEY_CATEGORY_LABELS = {
   rsvp_acknowledgment: 'แบบตอบรับ & ยืนยัน',
   disaster_readiness: 'ความพร้อมรับมือภัย',
   training_quiz: 'แบบทดสอบ / อบรม',
-  general: 'แบบสำรวจทั่วไป',
+  general: 'แบบฟอร์มทั่วไป',
 };
 
 function safeJsonParse(val, fallback) {
@@ -228,7 +449,7 @@ function normalizeSurvey(row, overrideRespCount) {
   };
   const surveyObj = {
     id: String(row?.id || ''),
-    title: String(row?.title || 'แบบสำรวจไม่มีชื่อ'),
+    title: String(row?.title || 'แบบฟอร์มไม่มีชื่อ'),
     description: String(row?.description || ''),
     category,
     categoryLabel: String(row?.category_label || row?.categoryLabel || SURVEY_CATEGORY_LABELS[category] || category),
@@ -722,6 +943,7 @@ export function createSurveysDb(ctx) {
       { k: 'subdomainHost', v: clean.subdomainHost || '', updatedAt },
       { k: 'subdomainRootBehavior', v: clean.subdomainRootBehavior || 'portal', updatedAt },
       { k: 'mainFallbackUrl', v: clean.mainFallbackUrl || '', updatedAt },
+      { k: 'certificateConfigJson', v: JSON.stringify(clean.certificateConfig || DEFAULT_CERTIFICATE_CONFIG), updatedAt },
     ];
   }
 
@@ -735,6 +957,7 @@ export function createSurveysDb(ctx) {
       publicBaseUrl: m.publicBaseUrl !== undefined ? m.publicBaseUrl : SURVEYS_DEFAULT_SETTINGS.publicBaseUrl,
       subdomainRootBehavior: m.subdomainRootBehavior || 'portal',
       mainFallbackUrl: m.mainFallbackUrl || '',
+      certificateConfigJson: m.certificateConfigJson || '',
       updatedAt: m.updatedAt || '',
     });
   }
@@ -793,12 +1016,17 @@ export function createSurveysDb(ctx) {
       mainFallbackUrl = checkedFb;
     }
 
+    const nextCertificateConfig = input.certificateConfig !== undefined
+      ? sanitizeCertificateConfig(input.certificateConfig)
+      : sanitizeCertificateConfig(cur.certificateConfig);
+
     const updatedAt = new Date().toISOString();
     const nextSettings = sanitizeSurveySettings({
       subdomainEnabled: enabledReq,
       publicBaseUrl: checkedUrl.publicBaseUrl,
       subdomainRootBehavior: input.subdomainRootBehavior !== undefined ? input.subdomainRootBehavior : cur.subdomainRootBehavior,
       mainFallbackUrl,
+      certificateConfig: nextCertificateConfig,
       updatedAt,
     });
 
@@ -819,6 +1047,7 @@ export function createSurveysDb(ctx) {
           ['subdomainHost', nextSettings.subdomainHost],
           ['subdomainRootBehavior', nextSettings.subdomainRootBehavior],
           ['mainFallbackUrl', nextSettings.mainFallbackUrl],
+          ['certificateConfigJson', JSON.stringify(nextSettings.certificateConfig)],
           ['updatedAt', nextSettings.updatedAt],
         ];
         for (const [k, v] of entries) {
@@ -868,7 +1097,7 @@ export function createSurveysDb(ctx) {
 
   async function restoreSurveysDatabase(snapshot, opts = {}) {
     if (!snapshot || typeof snapshot !== 'object') {
-      throw new Error('ข้อมูลฐานข้อมูลของโมดูลแบบสำรวจไม่ถูกต้อง');
+      throw new Error('ข้อมูลฐานข้อมูลของโมดูลแบบฟอร์มไม่ถูกต้อง');
     }
     const localDb = readLocalDbStore();
     const stats = {};
@@ -2080,6 +2309,7 @@ export function createSurveysDb(ctx) {
     getSettings,
     saveSettings,
     sanitizeSurveySettings,
+    sanitizeCertificateConfig,
     validateSubdomainBaseUrl,
   };
 }

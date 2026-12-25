@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1<%= (typeof isMobile !== 'undefined' && isMobile) ? ', viewport-fit=cover' : '' %>">
-<title>แบบสำรวจและประเมินผล — <%= typeof siteBrand !== 'undefined' ? siteBrand.title : 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)' %> <%= typeof siteBrand !== 'undefined' ? siteBrand.shortSubtitle : 'สนง.ปภ.จังหวัดระยอง' %></title>
+<title>แบบฟอร์มออนไลน์ — <%= typeof siteBrand !== 'undefined' ? siteBrand.title : 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)' %> <%= typeof siteBrand !== 'undefined' ? siteBrand.shortSubtitle : 'สนง.ปภ.จังหวัดระยอง' %></title>
 <%- include('partials/seo_meta', {
-  seoTitle: 'ระบบแบบสำรวจและประเมินผล — ' + (typeof siteBrand !== 'undefined' ? siteBrand.title : 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)'),
-  seoDescription: 'ระบบแบบสำรวจและประเมินผล ภายใต้ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS) สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง',
+  seoTitle: 'ระบบแบบฟอร์มออนไลน์ — ' + (typeof siteBrand !== 'undefined' ? siteBrand.title : 'ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS)'),
+  seoDescription: 'ระบบแบบฟอร์มออนไลน์ ภายใต้ระบบบริหารจัดการเอกสารอิเล็กทรอนิกส์ (EDMS) สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง',
   seoPath: (typeof isMobile !== 'undefined' && isMobile) ? '/m_surveys' : '/surveys'
 }) %>
 <link rel="icon" href="/favicon.ico">
@@ -595,11 +595,382 @@
     padding: 0.1rem 0.35rem;
     color: var(--vc-text);
   }
+  /* Unified Settings Hub & E-Certificate Designer */
+  .srv-stabs {
+    display: flex;
+    gap: 0.4rem;
+    border-bottom: 1px solid var(--vc-border);
+    margin-bottom: 1.15rem;
+    flex-wrap: wrap;
+  }
+  .srv-stab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.58rem 1rem;
+    border: 0;
+    border-bottom: 2.5px solid transparent;
+    background: transparent;
+    color: var(--vc-text-muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    border-radius: 8px 8px 0 0;
+  }
+  .srv-stab:hover {
+    color: var(--vc-text);
+    background: var(--vc-bg);
+  }
+  .srv-stab.active {
+    color: var(--vc-accent, #2563eb);
+    border-bottom-color: var(--vc-accent, #2563eb);
+  }
+  .cert-studio {
+    display: grid;
+    grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: start;
+  }
+  @media (max-width: 1120px) {
+    .cert-studio { grid-template-columns: 1fr; }
+  }
+  .cert-ctrl-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .cert-sec {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .cert-sec-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.72rem 0.95rem;
+    background: var(--vc-surface);
+    border: 0;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--vc-text);
+    cursor: pointer;
+    text-align: left;
+  }
+  .cert-sec-head:hover { background: var(--vc-bg); }
+  .cert-sec-body {
+    padding: 0.85rem 0.95rem 0.95rem;
+    border-top: 1px solid var(--vc-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .cert-sec.is-collapsed .cert-sec-body { display: none; }
+  .cert-sec.is-collapsed .cert-sec-chev { transform: rotate(-90deg); }
+  .cert-sec-chev { transition: transform 150ms ease; font-size: 0.78rem; color: var(--vc-text-muted); }
+  .cert-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+    gap: 0.45rem;
+  }
+  .cert-preset-btn {
+    border: 1.5px solid var(--vc-border);
+    background: var(--vc-bg);
+    border-radius: 9px;
+    padding: 0.45rem 0.5rem;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+    color: var(--vc-text);
+  }
+  .cert-preset-btn:hover { border-color: var(--vc-accent, #2563eb); }
+  .cert-preset-btn.active {
+    border-color: var(--vc-accent, #2563eb);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    background: var(--vc-surface);
+  }
+  .cert-preset-swatches {
+    display: flex;
+    height: 16px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 0.35rem;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+  .cert-preset-swatches span { flex: 1; display: block; }
+  .cert-preset-lbl { font-size: 0.72rem; font-weight: 600; line-height: 1.25; }
+  .cert-color-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+  .cert-color-field label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--vc-text-muted);
+    margin-bottom: 0.2rem;
+    font-weight: 500;
+  }
+  .cert-color-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--vc-border);
+    border-radius: 7px;
+    padding: 0.18rem 0.4rem 0.18rem 0.22rem;
+    background: var(--vc-bg);
+  }
+  .cert-color-input-wrap input[type="color"] {
+    width: 24px;
+    height: 22px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .cert-color-input-wrap input[type="text"] {
+    border: 0;
+    background: transparent;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    width: 100%;
+    color: var(--vc-text);
+    outline: none;
+  }
+  .cert-sticky-bar {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 5;
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border-strong, var(--vc-border));
+    border-radius: 12px;
+    padding: 0.65rem 0.8rem;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .cert-preview-col {
+    position: sticky;
+    top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  @media (max-width: 1120px) {
+    .cert-preview-col { position: static; }
+  }
+  .cert-preview-stage {
+    background: #0f172a;
+    border-radius: 12px;
+    padding: 1rem;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .cert-preview-frame {
+    width: 100%;
+    max-width: 820px;
+    aspect-ratio: 297 / 210;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+    display: flex;
+  }
+  /* Shared rendered certificate sheet styling (preview & fullscreen modal) */
+  .ecert-sheet {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    overflow: hidden;
+    box-sizing: border-box;
+    padding: 1.5% 1.8%;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .ecert-bg-img {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .ecert-watermark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .ecert-watermark span {
+    transform: rotate(-24deg);
+    font-size: clamp(2rem, 5vw, 4.2rem);
+    font-weight: 700;
+    opacity: 0.06;
+    white-space: nowrap;
+    letter-spacing: 0.08em;
+  }
+  .ecert-corner {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .ecert-corner.tl { top: 10px; left: 10px; border-top: 4px solid var(--ec-accent); border-left: 4px solid var(--ec-accent); }
+  .ecert-corner.tr { top: 10px; right: 10px; border-top: 4px solid var(--ec-accent); border-right: 4px solid var(--ec-accent); }
+  .ecert-corner.bl { bottom: 10px; left: 10px; border-bottom: 4px solid var(--ec-accent); border-left: 4px solid var(--ec-accent); }
+  .ecert-corner.br { bottom: 10px; right: 10px; border-bottom: 4px solid var(--ec-accent); border-right: 4px solid var(--ec-accent); }
+  .ecert-inner {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 3.2% 4.2%;
+    box-sizing: border-box;
+    text-align: center;
+  }
+  .ecert-inner.align-left { text-align: left; }
+  .ecert-top-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .ecert-inner.align-left .ecert-top-row { align-items: flex-start; }
+  .ecert-logo { object-fit: contain; display: block; margin-bottom: 0.15rem; }
+  .ecert-org { font-size: clamp(0.75rem, 1.35vw, 1.12rem); font-weight: 700; line-height: 1.3; }
+  .ecert-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: clamp(0.55rem, 0.85vw, 0.72rem);
+    font-weight: 700;
+    padding: 0.18rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid var(--ec-accent);
+    color: var(--ec-accent);
+    background: rgba(255,255,255,0.72);
+    margin-top: 0.15rem;
+  }
+  .ecert-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    gap: 0.22rem;
+    padding: 0.45rem 0;
+  }
+  .ecert-inner.align-left .ecert-body { align-items: flex-start; }
+  .ecert-kicker { font-size: clamp(0.62rem, 1.05vw, 0.9rem); line-height: 1.35; }
+  .ecert-name {
+    font-weight: 700;
+    line-height: 1.25;
+    padding: 0 1.2rem 0.12rem;
+    border-bottom: 1.5px solid rgba(100,116,139,0.45);
+    display: inline-block;
+    margin: 0.15rem 0 0.05rem;
+  }
+  .ecert-name.sz-md { font-size: clamp(1rem, 1.85vw, 1.6rem); }
+  .ecert-name.sz-lg { font-size: clamp(1.15rem, 2.25vw, 1.95rem); }
+  .ecert-name.sz-xl { font-size: clamp(1.3rem, 2.65vw, 2.3rem); }
+  .ecert-dept { font-size: clamp(0.62rem, 1.05vw, 0.92rem); min-height: 0.9rem; }
+  .ecert-subline { font-size: clamp(0.58rem, 0.96vw, 0.86rem); margin-top: 0.25rem; }
+  .ecert-course { font-size: clamp(0.76rem, 1.42vw, 1.24rem); font-weight: 700; line-height: 1.35; max-width: 92%; }
+  .ecert-score { font-size: clamp(0.6rem, 1.0vw, 0.88rem); font-variant-numeric: tabular-nums; margin-top: 0.1rem; }
+  .ecert-date { font-size: clamp(0.58rem, 0.96vw, 0.85rem); margin-top: 0.2rem; }
+  .ecert-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding-top: 0.35rem;
+  }
+  .ecert-qr-block {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: left;
+  }
+  .ecert-qr-img-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ecert-qr-img-box img,
+  .ecert-qr-img-box svg { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .ecert-signers {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.6rem;
+    justify-content: flex-end;
+  }
+  .ecert-signer {
+    text-align: center;
+    min-width: 110px;
+  }
+  .ecert-sig-img {
+    display: block;
+    margin: 0 auto 2px;
+    object-fit: contain;
+    max-width: 150px;
+  }
+  .ecert-sign-line {
+    font-size: clamp(0.52rem, 0.85vw, 0.78rem);
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+  .ecert-sign-name { font-size: clamp(0.58rem, 0.95vw, 0.86rem); font-weight: 700; line-height: 1.25; }
+  .ecert-sign-role { font-size: clamp(0.52rem, 0.82vw, 0.75rem); line-height: 1.25; }
+  .ecert-foot-note {
+    font-size: clamp(0.5rem, 0.75vw, 0.68rem);
+    opacity: 0.8;
+    margin-top: 0.25rem;
+    text-align: center;
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body.is-printing-cert-preview > *:not(#srvCertPreviewModal) { display: none !important; }
+    body.is-printing-cert-preview #srvCertPreviewModal {
+      display: block !important;
+      position: static !important;
+      opacity: 1 !important;
+      background: #fff !important;
+    }
+    body.is-printing-cert-preview #srvCertPreviewModal .modal-header,
+    body.is-printing-cert-preview #srvCertPreviewModal .modal-footer { display: none !important; }
+    body.is-printing-cert-preview #srvCertPreviewModal .modal-dialog { max-width: 100% !important; margin: 0 !important; }
+    body.is-printing-cert-preview #srvCertPreviewModal .modal-content { border: 0 !important; box-shadow: none !important; }
+    body.is-printing-cert-preview #srvCertPreviewModal .modal-body { padding: 0 !important; background: #fff !important; }
+    body.is-printing-cert-preview #srvCertPreviewModal .cert-preview-frame { max-width: 100% !important; box-shadow: none !important; }
+  }
 </style>
 </head>
 <body class="surveys-page">
 <%- include('partials/dashboard_header', {
-  pageTitle: 'ระบบแบบสำรวจและประเมินผล',
+  pageTitle: 'ระบบแบบฟอร์มออนไลน์',
   pageIcon: 'bi-clipboard2-check',
   activeNav: 'surveys',
   activeSubsystem: 'surveys'
@@ -608,12 +979,13 @@
 <%
   const _initCat = typeof initialCat !== 'undefined' ? String(initialCat) : 'all';
   const _initView = typeof initialView !== 'undefined' ? String(initialView) : 'surveys';
+  const _initSettingsTab = typeof initialSettingsTab !== 'undefined' ? String(initialSettingsTab) : 'subdomain';
   const _canManageSettings = typeof canManageSettings !== 'undefined' ? Boolean(canManageSettings) : false;
 %>
-<nav class="subsystem-subnav" aria-label="เมนูย่อยระบบแบบสำรวจและประเมินผล">
+<nav class="subsystem-subnav" aria-label="เมนูย่อยระบบแบบฟอร์มออนไลน์">
   <div class="subsystem-subnav-label">
     <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-    <span>แบบสำรวจ &amp; ประเมินผล</span>
+    <span>แบบฟอร์มออนไลน์</span>
   </div>
   <div class="subsystem-subnav-links" id="srvSubnavLinks">
     <a href="?cat=all" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'all') ? 'active' : '' %>" data-srv-cat="all" data-srv-view="surveys"><i class="bi bi-grid"></i> ทั้งหมด</a>
@@ -624,12 +996,12 @@
     <a href="?cat=general" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'general') ? 'active' : '' %>" data-srv-cat="general" data-srv-view="surveys"><i class="bi bi-ui-checks"></i> ทั่วไป</a>
     <a href="?view=bank" class="subsystem-subnav-link <%= _initView === 'bank' ? 'active' : '' %>" data-srv-view="bank"><i class="bi bi-journal-bookmark"></i> คลังข้อสอบ</a>
     <% if (_canManageSettings) { %>
-      <a href="?view=settings" class="subsystem-subnav-link <%= _initView === 'settings' ? 'active' : '' %>" data-srv-view="settings"><i class="bi bi-globe2"></i> ตั้งค่า Subdomain</a>
+      <a href="?view=settings" class="subsystem-subnav-link <%= _initView === 'settings' ? 'active' : '' %>" data-srv-view="settings"><i class="bi bi-gear"></i> ตั้งค่า</a>
     <% } %>
   </div>
 </nav>
 
-<main class="srv-main" id="surveysWorkspace" aria-label="พื้นที่ทำงานระบบแบบสำรวจและประเมินผล">
+<main class="srv-main" id="surveysWorkspace" aria-label="พื้นที่ทำงานระบบแบบฟอร์มออนไลน์">
   <div id="srvApp"></div>
 </main>
 
@@ -638,7 +1010,7 @@
   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
     <form class="modal-content" id="srvEditForm">
       <div class="modal-header">
-        <h5 class="modal-title d-flex align-items-center gap-2"><i class="bi bi-clipboard2-check"></i><span id="srvEditTitle">สร้างแบบสำรวจใหม่</span></h5>
+        <h5 class="modal-title d-flex align-items-center gap-2"><i class="bi bi-clipboard2-check"></i><span id="srvEditTitle">สร้างแบบฟอร์มออนไลน์</span></h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
       </div>
       <div class="modal-body">
@@ -656,7 +1028,7 @@
         <div id="srvTabQuestions">
           <div class="row g-3 mb-3">
             <div class="col-12">
-              <label class="form-label small fw-semibold">ชื่อแบบสำรวจ / แบบทดสอบ <span class="text-danger">*</span></label>
+              <label class="form-label small fw-semibold">ชื่อแบบฟอร์ม / แบบทดสอบ <span class="text-danger">*</span></label>
               <input type="text" class="form-control form-control-sm" id="srvTitle" required placeholder="เช่น แบบทดสอบวัดความรู้ระบบบัญชาการเหตุการณ์">
             </div>
             <div class="col-12">
@@ -670,7 +1042,7 @@
                 <option value="rsvp_acknowledgment">แบบตอบรับ &amp; ยืนยัน</option>
                 <option value="disaster_readiness">ความพร้อมรับมือภัย</option>
                 <option value="training_quiz">แบบทดสอบ / อบรม (Exam)</option>
-                <option value="general">แบบสำรวจทั่วไป</option>
+                <option value="general">แบบฟอร์มทั่วไป</option>
               </select>
             </div>
             <div class="col-md-4">
@@ -721,7 +1093,7 @@
             </div>
             <div class="col-12">
               <label class="form-label small fw-semibold">รายละเอียดข้อความขอบคุณ (รองรับ <code>{{q_id}}</code>)</label>
-              <textarea class="form-control form-control-sm" id="srvThankMsg" rows="2" placeholder="ขอบคุณคุณ {{q_name}} ที่ร่วมตอบแบบสำรวจ"></textarea>
+              <textarea class="form-control form-control-sm" id="srvThankMsg" rows="2" placeholder="ขอบคุณคุณ {{q_name}} ที่ร่วมตอบแบบฟอร์ม"></textarea>
             </div>
             <div class="col-12">
               <div class="d-flex justify-content-between align-items-center mb-2">
@@ -738,7 +1110,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ยกเลิก</button>
-        <button type="submit" class="srv-btn-primary"><i class="bi bi-check2-circle"></i> บันทึกแบบสำรวจ</button>
+        <button type="submit" class="srv-btn-primary"><i class="bi bi-check2-circle"></i> บันทึกแบบฟอร์ม</button>
       </div>
     </form>
   </div>
@@ -829,6 +1201,25 @@
   </div>
 </div>
 
+<!-- Fullscreen E-Certificate Designer Preview Modal -->
+<div class="modal fade" id="srvCertPreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2"><i class="bi bi-award"></i> ตัวอย่างเกียรติบัตรขนาดเต็ม (A4 แนวนอน)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body d-flex justify-content-center align-items-center" style="background:#0f172a;padding:1.25rem;">
+        <div class="cert-preview-frame" style="max-width:1000px;" id="srvCertFullPreviewBox"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ปิดตัวอย่าง</button>
+        <button type="button" class="srv-btn-primary" id="srvCertModalPrintBtn"><i class="bi bi-printer-fill"></i> ทดลองพิมพ์ / บันทึก PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Delete Confirm Modal -->
 <div class="modal fade" id="srvDelModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-sm">
@@ -863,10 +1254,25 @@
     settings: <%- typeof surveysSettingsJson !== 'undefined' ? surveysSettingsJson : '{"subdomainEnabled":false,"publicBaseUrl":"https://forms.dpmpry.online","subdomainHost":"forms.dpmpry.online","subdomainRootBehavior":"portal","mainFallbackUrl":""}' %>,
     baseUrl: <%- JSON.stringify(typeof baseUrl !== 'undefined' ? String(baseUrl) : '') %> || window.location.origin,
     canManageSettings: <%- JSON.stringify(_canManageSettings) %>,
+    certPresets: <%- typeof certificatePresetsJson !== 'undefined' ? certificatePresetsJson : '[]' %>,
+    certDefaults: <%- typeof certificateDefaultsJson !== 'undefined' ? certificateDefaultsJson : '{}' %>,
+    presetLogos: <%- typeof presetLogosJson !== 'undefined' ? presetLogosJson : '[]' %>,
     questionBank: <%- typeof questionBankJson !== 'undefined' ? questionBankJson : '[]' %>,
     workgroups: <%- typeof workgroupsJson !== 'undefined' ? workgroupsJson : '[]' %>,
     departments: <%- typeof departmentsJson !== 'undefined' ? departmentsJson : '[]' %>,
     view: <%- JSON.stringify(_initView) %> || 'surveys',
+    settingsTab: <%- JSON.stringify(_initSettingsTab) %> || 'subdomain',
+    certDraft: null,
+    certCollapsed: { colors: false, type: true, text: true, sign: true, qr: true },
+    certSample: {
+      personName: 'นายสมชาย ใจดีมีสุข',
+      personDept: 'กลุ่มงานป้องกันและปฏิบัติการ',
+      courseTitle: 'แบบทดสอบวัดความรู้และสมรรถนะการบัญชาการเหตุการณ์และกู้ภัย',
+      scoreText: 'คะแนนที่ทำได้ 18 / 20 (90%)',
+      refId: 'resp_2026_demo01',
+      qrCode: 'LDKWGa8TP46LPA7bQE',
+      dateText: '25 ธันวาคม พ.ศ. 2569'
+    },
     cat: <%- JSON.stringify(_initCat) %> || 'all',
     initialAction: <%- JSON.stringify(typeof initialAction !== 'undefined' ? String(initialAction) : '') %>,
     statusFilter: '',
@@ -910,7 +1316,7 @@
     { value: 'hide', label: 'ซ่อนคำถามนี้ (Hide)' },
     { value: 'require', label: 'บังคับให้ตอบ (Require)' },
     { value: 'jump_to', label: 'กระโดดไปข้ออื่น (Jump To)' },
-    { value: 'finish', label: 'จบแบบสำรวจทันที (Finish)' },
+    { value: 'finish', label: 'จบแบบฟอร์มทันที (Finish)' },
     { value: 'validate', label: 'ตรวจสอบเงื่อนไข (Validate)' },
     { value: 'calculate', label: 'คำนวณค่าอัตโนมัติ (Calculate)' }
   ];
@@ -942,13 +1348,13 @@
     hide: 'ซ่อน',
     require: 'บังคับตอบ',
     jump_to: 'กระโดดไป',
-    finish: 'จบแบบสำรวจ',
+    finish: 'จบแบบฟอร์ม',
     validate: 'ตรวจสอบ',
     calculate: 'คำนวณสูตร',
     visibleRule: 'สูตรแสดง/ซ่อน',
     requiredRule: 'สูตรบังคับตอบ',
     jumpRule: 'สูตรกระโดด',
-    finishRule: 'สูตรจบแบบสำรวจ',
+    finishRule: 'สูตรจบแบบฟอร์ม',
     validateRule: 'สูตรตรวจสอบ'
   };
 
@@ -1021,17 +1427,20 @@
       if (state.view === 'bank') {
         u.searchParams.set('view', 'bank');
         u.searchParams.delete('cat');
+        u.searchParams.delete('stab');
       } else if (state.view === 'settings') {
         u.searchParams.set('view', 'settings');
+        u.searchParams.set('stab', state.settingsTab === 'certificate' ? 'certificate' : 'subdomain');
         u.searchParams.delete('cat');
       } else {
         u.searchParams.delete('view');
+        u.searchParams.delete('stab');
         u.searchParams.set('cat', state.cat);
       }
       u.searchParams.delete('action');
       window.history.replaceState({}, '', u.pathname + u.search);
     } catch (e) {}
-    window.dispatchEvent(new CustomEvent('surveys:catChange', { detail: { cat: state.cat, view: state.view } }));
+    window.dispatchEvent(new CustomEvent('surveys:catChange', { detail: { cat: state.cat, view: state.view, settingsTab: state.settingsTab } }));
   }
 
   function getWorkgroupNames() {
@@ -1080,7 +1489,7 @@
     var j = await res.json().catch(function() { return {}; });
     if (!res.ok) throw new Error(j.error || 'โหลดตัวอย่างไม่สำเร็จ');
     await refresh();
-    toast('โหลดแบบสำรวจเพิ่ม ' + (j.addedSurveys || 0) + ' ชุด และข้อสอบเข้าคลังเพิ่ม ' + (j.addedQuestions || 0) + ' ข้อ', 'success');
+    toast('โหลดแบบฟอร์มเพิ่ม ' + (j.addedSurveys || 0) + ' ชุด และข้อสอบเข้าคลังเพิ่ม ' + (j.addedQuestions || 0) + ' ข้อ', 'success');
   }
 
   function filteredSurveys() {
@@ -1237,16 +1646,177 @@
     if (ib) ib.addEventListener('click', function() { openQbImportModal(); });
   }
 
-  function renderSettingsView() {
-    if (!state.canManageSettings) {
-      state.view = 'surveys';
-      render();
-      return;
+  var CERT_FONT_MAP = {
+    sarabun: "'Sarabun', 'Anuphan', sans-serif",
+    anuphan: "'Anuphan', 'Sarabun', sans-serif",
+    prompt: "'Prompt', 'Anuphan', sans-serif",
+    kanit: "'Kanit', 'Anuphan', sans-serif",
+    noto_serif_thai: "'Noto Serif Thai', 'Sarabun', serif"
+  };
+
+  function getCertConfigFromSettings() {
+    var d = Object.assign({}, state.certDefaults || {});
+    var saved = (state.settings && state.settings.certificateConfig) || {};
+    return Object.assign(d, saved);
+  }
+
+  function ensureCertDraft() {
+    if (!state.certDraft) {
+      state.certDraft = getCertConfigFromSettings();
     }
-    var st = getSurveySettings();
-    var sampleId = (((state.data && state.data.surveys) || [])[0] && state.data.surveys[0].id) || 'survey_official_1';
+    return state.certDraft;
+  }
+
+  function buildDemoQrSvg(color) {
+    var c = color || '#0f172a';
+    return '<svg viewBox="0 0 29 29" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">' +
+      '<rect width="29" height="29" fill="#ffffff"/>' +
+      '<path fill="' + esc(c) + '" d="M1,1h7v7h-7zM2,2v5h5v-5zM3,3h3v3h-3zM21,1h7v7h-7zM22,2v5h5v-5zM23,3h3v3h-3zM1,21h7v7h-7zM2,22v5h5v-5zM3,23h3v3h-3z"/>' +
+      '<path fill="' + esc(c) + '" d="M10,2h2v2h-2zM14,2h2v3h-2zM18,2h1v4h-1zM10,6h4v1h-4zM16,6h2v2h-2zM2,10h3v2h-3zM7,10h2v1h-2zM11,10h4v2h-4zM17,10h3v2h-3zM22,10h2v3h-2zM26,10h2v2h-2zM1,14h2v2h-2zM5,13h3v3h-3zM10,14h2v3h-2zM14,13h4v2h-4zM20,14h2v2h-2zM24,14h3v2h-3zM1,18h2v1h-2zM5,18h3v1h-3zM10,18h3v2h-3zM15,17h2v4h-2zM19,18h3v2h-3zM24,18h4v2h-4zM10,22h2v3h-2zM14,22h3v2h-3zM19,22h2v2h-2zM23,22h2v4h-2zM27,22h1v3h-1zM10,26h5v2h-5zM17,26h3v2h-3zM22,27h2v1h-2zM26,26h2v2h-2z"/>' +
+      '</svg>';
+  }
+
+  function renderCertSheetHtml(cfg, sample, isSmallPreview) {
+    var fontStack = CERT_FONT_MAP[cfg.fontFamily] || CERT_FONT_MAP.sarabun;
+    var bgGrad = 'linear-gradient(155deg, ' + cfg.bgColor + ' 0%, ' + (cfg.bgGradientTo || cfg.bgColor) + ' 100%)';
+    var bw = Number(cfg.borderWidth || 0);
+    var br = Number(cfg.borderRadius || 0);
+    var outerBorderCss = 'border:none;';
+    if (cfg.borderStyle === 'double_gold') {
+      outerBorderCss = 'border:' + Math.max(2, bw) + 'px double ' + cfg.primaryColor + ';';
+    } else if (cfg.borderStyle === 'solid_classic') {
+      outerBorderCss = 'border:' + Math.max(1, bw) + 'px solid ' + cfg.primaryColor + ';';
+    } else if (cfg.borderStyle === 'ornate_corner') {
+      outerBorderCss = 'border:' + Math.max(2, Math.round(bw / 2)) + 'px solid ' + cfg.primaryColor + ';';
+    } else if (cfg.borderStyle === 'minimal_bar') {
+      outerBorderCss = 'border:1px solid rgba(15,23,42,0.12);border-top:' + Math.max(4, bw) + 'px solid ' + cfg.primaryColor + ';border-bottom:' + Math.max(2, Math.round(bw / 2)) + 'px solid ' + cfg.accentColor + ';';
+    }
+    var innerBorderCss = cfg.innerBorderVisible ? ('border:1.5px solid ' + cfg.accentColor + ';') : 'border:none;';
+    var logoUrl = cfg.logoUrl || '/ddpm-logo.svg';
+    var logoH = isSmallPreview ? Math.round((Number(cfg.logoHeight || 68)) * 0.72) : Number(cfg.logoHeight || 68);
+    var sigH = isSmallPreview ? Math.round((Number(cfg.signatureHeight || 46)) * 0.72) : Number(cfg.signatureHeight || 46);
+    var qrPx = isSmallPreview ? Math.max(48, Math.round((Number(cfg.qrSize || 88)) * 0.68)) : Number(cfg.qrSize || 88);
+    var alignCls = cfg.titleAlign === 'left' ? ' align-left' : '';
+    var orgText = cfg.orgName || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง';
+    var signName1 = cfg.signName || 'หัวหน้าสำนักงาน ปภ. จังหวัด';
+    var signRole1 = cfg.signRole || 'ผู้ออกเกียรติบัตร';
+    var signName2 = cfg.secondSignName || 'ผู้อำนวยการศูนย์ฯ';
+    var signRole2 = cfg.secondSignRole || 'ผู้รับรองเกียรติบัตร';
+    var dateFull = (String(cfg.datePrefix || 'ให้ไว้ ณ').trim() + ' ' + sample.dateText).trim();
+
+    var qrBlockHtml = '';
+    if (cfg.showQrCode) {
+      qrBlockHtml = '<div class="ecert-qr-block" style="color:' + esc(cfg.mutedColor) + ';">' +
+        '<div class="ecert-qr-img-box" style="width:' + qrPx + 'px;height:' + qrPx + 'px;">' + buildDemoQrSvg(cfg.textColor) + '</div>' +
+        '<div style="font-size:' + (isSmallPreview ? '0.6rem' : '0.74rem') + ';line-height:1.45;">' +
+          (cfg.qrTitle ? ('<div style="font-weight:700;color:' + esc(cfg.primaryColor) + ';">' + esc(cfg.qrTitle) + '</div>') : '') +
+          (cfg.showRefId ? ('<div>รหัสอ้างอิง: <span class="srv-mono" style="color:' + esc(cfg.textColor) + ';">' + esc(sample.refId) + '</span></div>') : '') +
+          (cfg.showQrCodeText ? ('<div>รหัส QR: <span class="srv-mono" style="color:' + esc(cfg.textColor) + ';">' + esc(sample.qrCode) + '</span></div>') : '') +
+        '</div>' +
+      '</div>';
+    }
+
+    var sign1Html = '<div class="ecert-signer">' +
+      (cfg.signatureImageUrl ? ('<img src="' + esc(cfg.signatureImageUrl) + '" alt="ลายมือชื่อ" class="ecert-sig-img" style="height:' + sigH + 'px;">') : '') +
+      (cfg.showSignLine ? ('<div class="ecert-sign-line" style="color:' + esc(cfg.mutedColor) + ';">(ลงชื่อ).........................................</div>') : '') +
+      '<div class="ecert-sign-name" style="color:' + esc(cfg.textColor) + ';">' + esc(signName1) + '</div>' +
+      '<div class="ecert-sign-role" style="color:' + esc(cfg.mutedColor) + ';">' + esc(signRole1) + '</div>' +
+    '</div>';
+
+    var sign2Html = cfg.showSecondSigner
+      ? ('<div class="ecert-signer">' +
+          (cfg.secondSignatureImageUrl ? ('<img src="' + esc(cfg.secondSignatureImageUrl) + '" alt="ลายมือชื่อผู้ลงนามร่วม" class="ecert-sig-img" style="height:' + sigH + 'px;">') : '') +
+          (cfg.showSignLine ? ('<div class="ecert-sign-line" style="color:' + esc(cfg.mutedColor) + ';">(ลงชื่อ).........................................</div>') : '') +
+          '<div class="ecert-sign-name" style="color:' + esc(cfg.textColor) + ';">' + esc(signName2) + '</div>' +
+          '<div class="ecert-sign-role" style="color:' + esc(cfg.mutedColor) + ';">' + esc(signRole2) + '</div>' +
+        '</div>')
+      : '';
+
+    var footInner = '';
+    if (cfg.qrPosition === 'center') {
+      footInner = '<div style="flex:1;display:flex;justify-content:flex-start;">' + sign2Html + '</div>' +
+        '<div style="flex:0 0 auto;display:flex;justify-content:center;">' + qrBlockHtml + '</div>' +
+        '<div style="flex:1;display:flex;justify-content:flex-end;">' + sign1Html + '</div>';
+    } else if (cfg.qrPosition === 'right') {
+      footInner = '<div class="ecert-signers" style="justify-content:flex-start;">' + sign1Html + sign2Html + '</div>' + qrBlockHtml;
+    } else {
+      footInner = (qrBlockHtml || '<div></div>') + '<div class="ecert-signers">' + sign2Html + sign1Html + '</div>';
+    }
+
+    var cornersHtml = cfg.borderStyle === 'ornate_corner'
+      ? '<span class="ecert-corner tl"></span><span class="ecert-corner tr"></span><span class="ecert-corner bl"></span><span class="ecert-corner br"></span>'
+      : '';
+
+    return '<div class="ecert-sheet" style="--ec-accent:' + esc(cfg.accentColor) + ';background:' + bgGrad + ';' + outerBorderCss + 'border-radius:' + br + 'px;font-family:' + fontStack + ';color:' + esc(cfg.textColor) + ';">' +
+      (cfg.bgImageUrl ? ('<div class="ecert-bg-img" style="background-image:url(\'' + esc(cfg.bgImageUrl) + '\');opacity:' + esc(cfg.bgImageOpacity) + ';"></div>') : '') +
+      (cfg.showWatermark && cfg.watermarkText ? ('<div class="ecert-watermark"><span style="color:' + esc(cfg.primaryColor) + ';">' + esc(cfg.watermarkText) + '</span></div>') : '') +
+      cornersHtml +
+      '<div class="ecert-inner' + alignCls + '" style="' + innerBorderCss + 'border-radius:' + Math.max(0, br - 3) + 'px;">' +
+        '<div class="ecert-top-row">' +
+          (cfg.showLogo ? ('<img src="' + esc(logoUrl) + '" alt="โลโก้" class="ecert-logo" style="height:' + logoH + 'px;" onerror="this.style.display=\'none\'">') : '') +
+          '<div class="ecert-org" style="color:' + esc(cfg.primaryColor) + ';">' + esc(orgText) + '</div>' +
+          (cfg.showSealBadge && cfg.sealText ? ('<span class="ecert-seal"><i class="bi bi-patch-check-fill"></i> ' + esc(cfg.sealText) + '</span>') : '') +
+        '</div>' +
+        '<div class="ecert-body">' +
+          '<div class="ecert-kicker" style="color:' + esc(cfg.mutedColor) + ';">' + esc(cfg.kickerText) + '</div>' +
+          '<div class="ecert-name sz-' + esc(cfg.nameSize || 'lg') + '" style="color:' + esc(cfg.textColor) + ';">' + esc(sample.personName) + '</div>' +
+          (cfg.showDepartment ? ('<div class="ecert-dept" style="color:' + esc(cfg.mutedColor) + ';">' + esc(sample.personDept) + '</div>') : '') +
+          '<div class="ecert-subline" style="color:' + esc(cfg.mutedColor) + ';">' + esc(cfg.subLineText) + '</div>' +
+          '<div class="ecert-course" style="color:' + esc(cfg.primaryColor) + ';">' + esc(sample.courseTitle) + '</div>' +
+          (cfg.showScore ? ('<div class="ecert-score" style="color:' + esc(cfg.mutedColor) + ';">' + esc(sample.scoreText) + '</div>') : '') +
+          (cfg.showDate ? ('<div class="ecert-date" style="color:' + esc(cfg.mutedColor) + ';">' + esc(dateFull) + '</div>') : '') +
+        '</div>' +
+        '<div>' +
+          '<div class="ecert-foot">' + footInner + '</div>' +
+          (cfg.footerNote ? ('<div class="ecert-foot-note" style="color:' + esc(cfg.mutedColor) + ';">' + esc(cfg.footerNote) + '</div>') : '') +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function refreshCertPreviews() {
+    var cfg = ensureCertDraft();
+    var pBox = document.getElementById('certLivePreviewBox');
+    if (pBox) pBox.innerHTML = renderCertSheetHtml(cfg, state.certSample, true);
+    var fBox = document.getElementById('srvCertFullPreviewBox');
+    if (fBox) fBox.innerHTML = renderCertSheetHtml(cfg, state.certSample, false);
+  }
+
+  async function uploadCertImageFile(file) {
+    if (!file) return '';
+    if (file.size > 2 * 1024 * 1024) {
+      throw new Error('ขนาดไฟล์ภาพต้องไม่เกิน 2 MB');
+    }
+    var dataUrl = await new Promise(function(resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function() { resolve(String(fr.result || '')); };
+      fr.onerror = function() { reject(new Error('อ่านไฟล์ภาพไม่สำเร็จ')); };
+      fr.readAsDataURL(file);
+    });
+    var res = await fetch('/saraban/api/surveys/theme/upload-image', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dataUrl: dataUrl })
+    });
+    var j = await res.json().catch(function() { return {}; });
+    if (!res.ok || !j.ok || !j.url) throw new Error(j.error || 'อัปโหลดรูปภาพไม่สำเร็จ');
+    return j.url;
+  }
+
+  function colorFieldHtml(key, label, value) {
+    var val = String(value || '#000000');
+    return '<div class="cert-color-field">' +
+      '<label>' + esc(label) + '</label>' +
+      '<div class="cert-color-input-wrap">' +
+        '<input type="color" data-cert-color="' + esc(key) + '" value="' + esc(val) + '">' +
+        '<input type="text" data-cert-color-txt="' + esc(key) + '" value="' + esc(val) + '" maxlength="7">' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderSubdomainTabHtml(st, sampleId, baseOrigin) {
     var effectiveUrl = st.publicBaseUrl || 'https://forms.dpmpry.online';
-    var baseOrigin = (state.baseUrl || window.location.origin).replace(/\/+$/, '');
     var previewMain = (st.subdomainEnabled && st.publicBaseUrl)
       ? (st.publicBaseUrl + '/' + encodeURIComponent(sampleId))
       : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
@@ -1255,112 +1825,596 @@
       : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
     var previewHost = st.subdomainHost || effectiveUrl.replace(/^https?:\/\//i, '').split('/')[0];
 
-    var html = '<div class="srv-page-head">' +
-      '<div><h1 class="srv-page-title"><i class="bi bi-globe2"></i> ตั้งค่า Subdomain ระบบแบบสำรวจ</h1>' +
-      '<p class="srv-page-sub">กำหนดโดเมนย่อยเฉพาะสำหรับลิงก์แบบสำรวจและแบบทดสอบสาธารณะ เช่น <span class="srv-mono">https://forms.dpmpry.online/&lt;รหัสแบบฟอร์ม&gt;</span></p></div>' +
-      '</div>' +
-
-      '<div class="srv-settings-grid">' +
-        '<form class="srv-panel mb-0" id="srvSettingsForm">' +
-          '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-sliders"></i> การตั้งค่าโดเมนสาธารณะ</h2></div>' +
-          '<div class="form-check form-switch mb-3">' +
-            '<input class="form-check-input" type="checkbox" id="ssSubdomainEnabled"' + (st.subdomainEnabled ? ' checked' : '') + '>' +
-            '<label class="form-check-label fw-medium" for="ssSubdomainEnabled">เปิดใช้งาน Subdomain สำหรับลิงก์แบบสำรวจและข้อสอบสาธารณะ</label>' +
-            '<div class="form-text small" style="color:var(--vc-text-muted)">เมื่อเปิดใช้งาน ระบบจะสร้างลิงก์แบบสั้นผ่าน Subdomain ในปุ่มเปิดแบบฟอร์มและคัดลอกลิงก์ทันที (ลิงก์เดิม /public/survey/... ยังใช้งานได้ปกติ)</div>' +
+    return '<div class="srv-settings-grid">' +
+      '<form class="srv-panel mb-0" id="srvSettingsForm">' +
+        '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-sliders"></i> การตั้งค่าโดเมนสาธารณะ</h2></div>' +
+        '<div class="form-check form-switch mb-3">' +
+          '<input class="form-check-input" type="checkbox" id="ssSubdomainEnabled"' + (st.subdomainEnabled ? ' checked' : '') + '>' +
+          '<label class="form-check-label fw-medium" for="ssSubdomainEnabled">เปิดใช้งาน Subdomain สำหรับลิงก์แบบฟอร์มและข้อสอบสาธารณะ</label>' +
+          '<div class="form-text small" style="color:var(--vc-text-muted)">เมื่อเปิดใช้งาน ระบบจะสร้างลิงก์แบบสั้นผ่าน Subdomain ในปุ่มเปิดแบบฟอร์มและคัดลอกลิงก์ทันที (ลิงก์เดิม /public/survey/... ยังใช้งานได้ปกติ)</div>' +
+        '</div>' +
+        '<div class="mb-3">' +
+          '<label class="form-label small fw-medium" for="ssPublicBaseUrl">Subdomain URL หลัก (Public Forms Base URL)</label>' +
+          '<input type="url" class="form-control form-control-sm srv-mono" id="ssPublicBaseUrl" value="' + esc(st.publicBaseUrl || 'https://forms.dpmpry.online') + '" placeholder="https://forms.dpmpry.online">' +
+          '<div class="form-text small" style="color:var(--vc-text-muted)">ระบุเฉพาะโปรโตคอลและโดเมน เช่น <span class="srv-mono">https://forms.dpmpry.online</span> ไม่ต้องใส่ / ท้าย URL</div>' +
+        '</div>' +
+        '<div class="row g-3 mb-3">' +
+          '<div class="col-md-6">' +
+            '<label class="form-label small fw-medium" for="ssRootBehavior">เมื่อมีผู้เปิดเข้าหน้าแรก Subdomain (/)</label>' +
+            '<select class="form-select form-select-sm" id="ssRootBehavior">' +
+              '<option value="portal"' + (st.subdomainRootBehavior !== 'redirect_main' ? ' selected' : '') + '>แสดงหน้ารวมแบบฟอร์มและค้นหารหัส (Forms Portal)</option>' +
+              '<option value="redirect_main"' + (st.subdomainRootBehavior === 'redirect_main' ? ' selected' : '') + '>ส่งต่อไปยัง URL หลักที่กำหนด</option>' +
+            '</select>' +
           '</div>' +
-          '<div class="mb-3">' +
-            '<label class="form-label small fw-medium" for="ssPublicBaseUrl">Subdomain URL หลัก (Public Forms Base URL)</label>' +
-            '<input type="url" class="form-control form-control-sm srv-mono" id="ssPublicBaseUrl" value="' + esc(st.publicBaseUrl || 'https://forms.dpmpry.online') + '" placeholder="https://forms.dpmpry.online">' +
-            '<div class="form-text small" style="color:var(--vc-text-muted)">ระบุเฉพาะโปรโตคอลและโดเมน เช่น <span class="srv-mono">https://forms.dpmpry.online</span> ไม่ต้องใส่ / ท้าย URL</div>' +
-          '</div>' +
-          '<div class="row g-3 mb-3">' +
-            '<div class="col-md-6">' +
-              '<label class="form-label small fw-medium" for="ssRootBehavior">เมื่อมีผู้เปิดเข้าหน้าแรก Subdomain (/)</label>' +
-              '<select class="form-select form-select-sm" id="ssRootBehavior">' +
-                '<option value="portal"' + (st.subdomainRootBehavior !== 'redirect_main' ? ' selected' : '') + '>แสดงหน้ารวมแบบสำรวจและค้นหารหัส (Forms Portal)</option>' +
-                '<option value="redirect_main"' + (st.subdomainRootBehavior === 'redirect_main' ? ' selected' : '') + '>ส่งต่อไปยัง URL หลักที่กำหนด</option>' +
-              '</select>' +
-            '</div>' +
-            '<div class="col-md-6">' +
-              '<label class="form-label small fw-medium" for="ssMainFallbackUrl">URL ปลายทางเมื่อเลือกส่งต่อ (Redirect)</label>' +
-              '<input type="text" class="form-control form-control-sm srv-mono" id="ssMainFallbackUrl" value="' + esc(st.mainFallbackUrl || '') + '" placeholder="https://edms.dpmpry.online">' +
-            '</div>' +
-          '</div>' +
-          '<div class="d-flex gap-2 justify-content-end pt-2" style="border-top:1px solid var(--vc-border)">' +
-            '<button type="submit" class="srv-btn-primary" id="ssSaveBtn"><i class="bi bi-check2-circle"></i> บันทึกการตั้งค่า Subdomain</button>' +
-          '</div>' +
-        '</form>' +
-
-        '<div class="d-flex flex-column gap-3">' +
-          '<div class="srv-panel mb-0">' +
-            '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-eye"></i> ตัวอย่างลิงก์ที่จะได้</h2></div>' +
-            '<div class="small mb-1" style="color:var(--vc-text-muted)">ลิงก์แบบสำรวจ / ข้อสอบ (หลัก):</div>' +
-            '<div class="srv-code-block mb-3" id="ssPreviewMainUrl">' + esc(previewMain) + '</div>' +
-            '<div class="small mb-1" style="color:var(--vc-text-muted)">ลิงก์แบบสั้นสำรอง (/s/):</div>' +
-            '<div class="srv-code-block mb-3" id="ssPreviewShortUrl">' + esc(previewShort) + '</div>' +
-            '<div class="small mb-2" style="color:var(--vc-text-muted)">ลิงก์เดิมบนโดเมนหลัก (ใช้งานได้ตลอด): <span class="srv-code-inline">' + esc(baseOrigin + '/public/survey/' + sampleId) + '</span></div>' +
-            '<div class="small" style="color:var(--vc-text-muted)">Host ที่ระบบจะตรวจจับ: <strong class="srv-mono" style="color:var(--vc-text)" id="ssPreviewHost">' + esc(previewHost) + '</strong></div>' +
-          '</div>' +
-
-          '<div class="srv-panel mb-0">' +
-            '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-hdd-network"></i> คู่มือเตรียม DNS &amp; Plesk / Proxy ฝั่งเซิร์ฟเวอร์</h2></div>' +
-            '<ol class="small mb-0 ps-3 d-flex flex-column gap-2" style="color:var(--vc-text-muted)">' +
-              '<li>เพิ่มระเบียน <strong style="color:var(--vc-text)">DNS (A Record หรือ CNAME)</strong> ของ Subdomain <span class="srv-code-inline">forms.dpmpry.online</span> ชี้ไปยัง IP เซิร์ฟเวอร์เดียวกับระบบหลัก</li>' +
-              '<li>ใน <strong style="color:var(--vc-text)">Plesk / Nginx / Apache</strong> ให้เพิ่ม Domain Alias หรือ Subdomain ให้ชี้ Proxy มายังพอร์ต Node.js ของ EDMS Core และเปิดใช้งาน SSL (Let&#39;s Encrypt)</li>' +
-              '<li>ตรวจสอบให้ Reverse Proxy ส่ง Header <span class="srv-code-inline">Host</span> หรือ <span class="srv-code-inline">X-Forwarded-Host</span> และ <span class="srv-code-inline">X-Forwarded-Proto</span> มายังแอปตามปกติ</li>' +
-              '<li>หน้าจัดการผู้ดูแลระบบยังคงเข้าใช้ที่โดเมนหลัก (<span class="srv-code-inline">/surveys</span>) ส่วน Subdomain จะให้บริการเฉพาะหน้ารวมแบบฟอร์มและหน้าตอบแบบสำรวจ/ทำข้อสอบสาธารณะ</li>' +
-            '</ol>' +
+          '<div class="col-md-6">' +
+            '<label class="form-label small fw-medium" for="ssMainFallbackUrl">URL ปลายทางเมื่อเลือกส่งต่อ (Redirect)</label>' +
+            '<input type="text" class="form-control form-control-sm srv-mono" id="ssMainFallbackUrl" value="' + esc(st.mainFallbackUrl || '') + '" placeholder="https://edms.dpmpry.online">' +
           '</div>' +
         '</div>' +
-      '</div>';
+        '<div class="d-flex gap-2 justify-content-end pt-2" style="border-top:1px solid var(--vc-border)">' +
+          '<button type="submit" class="srv-btn-primary" id="ssSaveBtn"><i class="bi bi-check2-circle"></i> บันทึกการตั้งค่า Subdomain</button>' +
+        '</div>' +
+      '</form>' +
+
+      '<div class="d-flex flex-column gap-3">' +
+        '<div class="srv-panel mb-0">' +
+          '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-eye"></i> ตัวอย่างลิงก์ที่จะได้</h2></div>' +
+          '<div class="small mb-1" style="color:var(--vc-text-muted)">ลิงก์แบบฟอร์ม / ข้อสอบ (หลัก):</div>' +
+          '<div class="srv-code-block mb-3" id="ssPreviewMainUrl">' + esc(previewMain) + '</div>' +
+          '<div class="small mb-1" style="color:var(--vc-text-muted)">ลิงก์แบบสั้นสำรอง (/s/):</div>' +
+          '<div class="srv-code-block mb-3" id="ssPreviewShortUrl">' + esc(previewShort) + '</div>' +
+          '<div class="small mb-2" style="color:var(--vc-text-muted)">ลิงก์เดิมบนโดเมนหลัก (ใช้งานได้ตลอด): <span class="srv-code-inline">' + esc(baseOrigin + '/public/survey/' + sampleId) + '</span></div>' +
+          '<div class="small" style="color:var(--vc-text-muted)">Host ที่ระบบจะตรวจจับ: <strong class="srv-mono" style="color:var(--vc-text)" id="ssPreviewHost">' + esc(previewHost) + '</strong></div>' +
+        '</div>' +
+
+        '<div class="srv-panel mb-0">' +
+          '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-hdd-network"></i> คู่มือเตรียม DNS &amp; Plesk / Proxy ฝั่งเซิร์ฟเวอร์</h2></div>' +
+          '<ol class="small mb-0 ps-3 d-flex flex-column gap-2" style="color:var(--vc-text-muted)">' +
+            '<li>เพิ่มระเบียน <strong style="color:var(--vc-text)">DNS (A Record หรือ CNAME)</strong> ของ Subdomain <span class="srv-code-inline">forms.dpmpry.online</span> ชี้ไปยัง IP เซิร์ฟเวอร์เดียวกับระบบหลัก</li>' +
+            '<li>ใน <strong style="color:var(--vc-text)">Plesk / Nginx / Apache</strong> ให้เพิ่ม Domain Alias หรือ Subdomain ให้ชี้ Proxy มายังพอร์ต Node.js ของ EDMS Core และเปิดใช้งาน SSL (Let&#39;s Encrypt)</li>' +
+            '<li>ตรวจสอบให้ Reverse Proxy ส่ง Header <span class="srv-code-inline">Host</span> หรือ <span class="srv-code-inline">X-Forwarded-Host</span> และ <span class="srv-code-inline">X-Forwarded-Proto</span> มายังแอปตามปกติ</li>' +
+            '<li>หน้าจัดการผู้ดูแลระบบยังคงเข้าใช้ที่โดเมนหลัก (<span class="srv-code-inline">/surveys</span>) ส่วน Subdomain จะให้บริการเฉพาะหน้ารวมแบบฟอร์มและหน้าตอบแบบฟอร์ม/ทำข้อสอบสาธารณะ</li>' +
+          '</ol>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderCertificateDesignerTabHtml() {
+    var cfg = ensureCertDraft();
+    var presets = Array.isArray(state.certPresets) ? state.certPresets : [];
+    var presetLogos = Array.isArray(state.presetLogos) ? state.presetLogos : [
+      { key: 'ddpm', label: 'โลโก้ ปภ.', url: '/ddpm-logo.svg' },
+      { key: 'rayong', label: 'โลโก้ ปภ.ระยอง', url: '/images/logo.webp' },
+      { key: 'garuda', label: 'ตราครุฑ', url: '/garuda-authentic-clean.png' }
+    ];
+    var col = state.certCollapsed || {};
+    var secCls = function(k) { return 'cert-sec' + (col[k] ? ' is-collapsed' : ''); };
+
+    return '<div class="cert-studio">' +
+      '<div class="cert-ctrl-col">' +
+        // Presets
+        '<div class="cert-sec">' +
+          '<button type="button" class="cert-sec-head" data-cert-toggle="presets"><span><i class="bi bi-stars me-1"></i> แม่แบบสำเร็จรูป (Presets)</span><i class="bi bi-chevron-down cert-sec-chev"></i></button>' +
+          '<div class="cert-sec-body">' +
+            '<div class="cert-preset-grid">' +
+              presets.map(function(p) {
+                return '<button type="button" class="cert-preset-btn' + (cfg.presetId === p.id ? ' active' : '') + '" data-cert-preset="' + esc(p.id) + '">' +
+                  '<div class="cert-preset-swatches">' +
+                    '<span style="background:' + esc(p.primaryColor) + '"></span>' +
+                    '<span style="background:' + esc(p.accentColor) + '"></span>' +
+                    '<span style="background:' + esc(p.bgColor) + '"></span>' +
+                  '</div>' +
+                  '<div class="cert-preset-lbl">' + esc(p.label) + '</div>' +
+                '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Colors & Borders & Background
+        '<div class="' + secCls('colors') + '">' +
+          '<button type="button" class="cert-sec-head" data-cert-toggle="colors"><span><i class="bi bi-palette2 me-1"></i> สี กรอบ และพื้นหลัง</span><i class="bi bi-chevron-down cert-sec-chev"></i></button>' +
+          '<div class="cert-sec-body">' +
+            '<div class="cert-color-row">' +
+              colorFieldHtml('primaryColor', 'สีหลัก (หน่วยงาน/ชื่อหลักสูตร)', cfg.primaryColor) +
+              colorFieldHtml('accentColor', 'สีรอง / สีทองขอบใน', cfg.accentColor) +
+              colorFieldHtml('textColor', 'สีข้อความหลัก', cfg.textColor) +
+              colorFieldHtml('mutedColor', 'สีข้อความรอง', cfg.mutedColor) +
+              colorFieldHtml('bgColor', 'สีพื้นหลัง (เริ่มต้น)', cfg.bgColor) +
+              colorFieldHtml('bgGradientTo', 'สีพื้นหลัง (ไล่เฉดปลาย)', cfg.bgGradientTo) +
+            '</div>' +
+            '<div class="row g-2">' +
+              '<div class="col-7">' +
+                '<label class="form-label small mb-1">รูปแบบกรอบ</label>' +
+                '<select class="form-select form-select-sm" data-cert-field="borderStyle">' +
+                  '<option value="double_gold"' + (cfg.borderStyle === 'double_gold' ? ' selected' : '') + '>กรอบเส้นคู่ราชการ</option>' +
+                  '<option value="ornate_corner"' + (cfg.borderStyle === 'ornate_corner' ? ' selected' : '') + '>กรอบมุมลายทอง</option>' +
+                  '<option value="solid_classic"' + (cfg.borderStyle === 'solid_classic' ? ' selected' : '') + '>กรอบเส้นเดี่ยวคลาสสิก</option>' +
+                  '<option value="minimal_bar"' + (cfg.borderStyle === 'minimal_bar' ? ' selected' : '') + '>แถบสีบน-ล่างโมเดิร์น</option>' +
+                  '<option value="none"' + (cfg.borderStyle === 'none' ? ' selected' : '') + '>ไม่มีกรอบนอก</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="col-5">' +
+                '<label class="form-label small mb-1">ความหนาขอบ (<span id="lblCertBw">' + esc(cfg.borderWidth) + '</span>px)</label>' +
+                '<input type="range" class="form-range" min="0" max="20" step="1" data-cert-range="borderWidth" value="' + esc(cfg.borderWidth) + '">' +
+              '</div>' +
+            '</div>' +
+            '<div class="row g-2 align-items-center">' +
+              '<div class="col-6">' +
+                '<label class="form-label small mb-1">ความโค้งมุม (<span id="lblCertBr">' + esc(cfg.borderRadius) + '</span>px)</label>' +
+                '<input type="range" class="form-range" min="0" max="24" step="1" data-cert-range="borderRadius" value="' + esc(cfg.borderRadius) + '">' +
+              '</div>' +
+              '<div class="col-6 pt-3">' +
+                '<div class="form-check form-switch">' +
+                  '<input class="form-check-input" type="checkbox" id="ccInnerBorder" data-cert-bool="innerBorderVisible"' + (cfg.innerBorderVisible ? ' checked' : '') + '>' +
+                  '<label class="form-check-label small" for="ccInnerBorder">แสดงเส้นกรอบทองด้านใน</label>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="form-label small mb-1">ภาพพื้นหลัง (ลายน้ำ/กราฟิก A4 ไม่เกิน 2 MB)</label>' +
+              '<div class="d-flex gap-1 align-items-center">' +
+                '<input type="text" class="form-control form-control-sm" data-cert-field="bgImageUrl" value="' + esc(cfg.bgImageUrl) + '" placeholder="วาง URL หรืออัปโหลดไฟล์ภาพ">' +
+                '<label class="srv-btn-ghost btn-sm mb-0 text-nowrap" style="cursor:pointer;"><i class="bi bi-upload"></i> อัปโหลด<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-cert-upload="bgImageUrl"></label>' +
+                '<button type="button" class="srv-btn-ghost btn-sm" data-cert-clear="bgImageUrl" title="ล้างภาพพื้นหลัง"><i class="bi bi-x-lg"></i></button>' +
+              '</div>' +
+              '<div class="mt-1 d-flex align-items-center gap-2">' +
+                '<span class="small text-nowrap" style="color:var(--vc-text-muted)">ความชัดพื้นหลัง: <strong id="lblCertBgOp">' + Math.round(Number(cfg.bgImageOpacity || 0.12) * 100) + '%</strong></span>' +
+                '<input type="range" class="form-range" min="0" max="1" step="0.02" data-cert-range="bgImageOpacity" value="' + esc(cfg.bgImageOpacity) + '">' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Typography & Layout
+        '<div class="' + secCls('type') + '">' +
+          '<button type="button" class="cert-sec-head" data-cert-toggle="type"><span><i class="bi bi-fonts me-1"></i> ตัวอักษรและการจัดวาง</span><i class="bi bi-chevron-down cert-sec-chev"></i></button>' +
+          '<div class="cert-sec-body">' +
+            '<div>' +
+              '<label class="form-label small mb-1">แบบอักษรภาษาไทย</label>' +
+              '<select class="form-select form-select-sm" data-cert-field="fontFamily">' +
+                '<option value="sarabun"' + (cfg.fontFamily === 'sarabun' ? ' selected' : '') + '>Sarabun (ราชการมาตรฐาน)</option>' +
+                '<option value="noto_serif_thai"' + (cfg.fontFamily === 'noto_serif_thai' ? ' selected' : '') + '>Noto Serif Thai (ทางการหรูหรา)</option>' +
+                '<option value="anuphan"' + (cfg.fontFamily === 'anuphan' ? ' selected' : '') + '>Anuphan (โมเดิร์นสะอาดตา)</option>' +
+                '<option value="prompt"' + (cfg.fontFamily === 'prompt' ? ' selected' : '') + '>Prompt (ทันสมัยชัดเจน)</option>' +
+                '<option value="kanit"' + (cfg.fontFamily === 'kanit' ? ' selected' : '') + '>Kanit (โดดเด่นร่วมสมัย)</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="row g-2">' +
+              '<div class="col-6">' +
+                '<label class="form-label small mb-1">การจัดวางหัวข้อ</label>' +
+                '<select class="form-select form-select-sm" data-cert-field="titleAlign">' +
+                  '<option value="center"' + (cfg.titleAlign !== 'left' ? ' selected' : '') + '>กึ่งกลาง (Center)</option>' +
+                  '<option value="left"' + (cfg.titleAlign === 'left' ? ' selected' : '') + '>ชิดซ้าย (Left)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="col-6">' +
+                '<label class="form-label small mb-1">ขนาดชื่อผู้รับเกียรติบัตร</label>' +
+                '<select class="form-select form-select-sm" data-cert-field="nameSize">' +
+                  '<option value="md"' + (cfg.nameSize === 'md' ? ' selected' : '') + '>ปานกลาง (MD)</option>' +
+                  '<option value="lg"' + (cfg.nameSize === 'lg' ? ' selected' : '') + '>ใหญ่ (LG)</option>' +
+                  '<option value="xl"' + (cfg.nameSize === 'xl' ? ' selected' : '') + '>ใหญ่พิเศษ (XL)</option>' +
+                '</select>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Logo, Seal & Texts
+        '<div class="' + secCls('text') + '">' +
+          '<button type="button" class="cert-sec-head" data-cert-toggle="text"><span><i class="bi bi-card-text me-1"></i> โลโก้ ตรา และข้อความเกียรติบัตร</span><i class="bi bi-chevron-down cert-sec-chev"></i></button>' +
+          '<div class="cert-sec-body">' +
+            '<div class="d-flex justify-content-between align-items-center">' +
+              '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowLogo" data-cert-bool="showLogo"' + (cfg.showLogo ? ' checked' : '') + '><label class="form-check-label small fw-medium" for="ccShowLogo">แสดงตราหน่วยงาน / โลโก้</label></div>' +
+              '<span class="small" style="color:var(--vc-text-muted)">สูง <strong id="lblCertLogoH">' + esc(cfg.logoHeight) + '</strong>px</span>' +
+            '</div>' +
+            '<input type="range" class="form-range" min="36" max="120" step="2" data-cert-range="logoHeight" value="' + esc(cfg.logoHeight) + '">' +
+            '<div class="d-flex gap-1 flex-wrap">' +
+              presetLogos.map(function(pl) {
+                return '<button type="button" class="srv-btn-ghost btn-sm" data-cert-setlogo="' + esc(pl.url) + '">' + esc(pl.label) + '</button>';
+              }).join('') +
+              '<label class="srv-btn-ghost btn-sm mb-0" style="cursor:pointer;"><i class="bi bi-upload"></i> อัปโหลดโลโก้<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-cert-upload="logoUrl"></label>' +
+              '<button type="button" class="srv-btn-ghost btn-sm" data-cert-clear="logoUrl" title="ใช้ค่าเริ่มต้นของระบบ">ค่าเริ่มต้น</button>' +
+            '</div>' +
+            '<div class="row g-2 align-items-center">' +
+              '<div class="col-5"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowSeal" data-cert-bool="showSealBadge"' + (cfg.showSealBadge ? ' checked' : '') + '><label class="form-check-label small" for="ccShowSeal">แสดงตรารับรอง</label></div></div>' +
+              '<div class="col-7"><input type="text" class="form-control form-control-sm" data-cert-field="sealText" value="' + esc(cfg.sealText) + '" placeholder="เช่น ผ่านเกณฑ์การประเมิน"></div>' +
+            '</div>' +
+            '<div><label class="form-label small mb-1">ชื่อหน่วยงานบนเกียรติบัตร (เว้นว่างใช้ค่าจากระบบหลัก)</label><input type="text" class="form-control form-control-sm" data-cert-field="orgName" value="' + esc(cfg.orgName) + '" placeholder="สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง"></div>' +
+            '<div><label class="form-label small mb-1">ข้อความนำก่อนชื่อผู้รับ</label><input type="text" class="form-control form-control-sm" data-cert-field="kickerText" value="' + esc(cfg.kickerText) + '"></div>' +
+            '<div><label class="form-label small mb-1">ข้อความก่อนชื่อแบบทดสอบ / หลักสูตร</label><input type="text" class="form-control form-control-sm" data-cert-field="subLineText" value="' + esc(cfg.subLineText) + '"></div>' +
+            '<div><label class="form-label small mb-1">คำนำหน้าวันที่ออกเกียรติบัตร</label><input type="text" class="form-control form-control-sm" data-cert-field="datePrefix" value="' + esc(cfg.datePrefix) + '" placeholder="ให้ไว้ ณ"></div>' +
+            '<div class="d-flex gap-3 flex-wrap">' +
+              '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowDept" data-cert-bool="showDepartment"' + (cfg.showDepartment ? ' checked' : '') + '><label class="form-check-label small" for="ccShowDept">แสดงหน่วยงานผู้รับ</label></div>' +
+              '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowScore" data-cert-bool="showScore"' + (cfg.showScore ? ' checked' : '') + '><label class="form-check-label small" for="ccShowScore">แสดงคะแนน</label></div>' +
+              '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowDate" data-cert-bool="showDate"' + (cfg.showDate ? ' checked' : '') + '><label class="form-check-label small" for="ccShowDate">แสดงวันที่</label></div>' +
+            '</div>' +
+            '<div class="row g-2 align-items-center">' +
+              '<div class="col-5"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowWm" data-cert-bool="showWatermark"' + (cfg.showWatermark ? ' checked' : '') + '><label class="form-check-label small" for="ccShowWm">ลายน้ำข้อความ</label></div></div>' +
+              '<div class="col-7"><input type="text" class="form-control form-control-sm" data-cert-field="watermarkText" value="' + esc(cfg.watermarkText) + '" placeholder="เอกสารอิเล็กทรอนิกส์"></div>' +
+            '</div>' +
+            '<div><label class="form-label small mb-1">หมายเหตุท้ายเกียรติบัตร (ไม่บังคับ)</label><input type="text" class="form-control form-control-sm" data-cert-field="footerNote" value="' + esc(cfg.footerNote) + '" placeholder="เช่น เกียรติบัตรฉบับนี้ออกโดยระบบอิเล็กทรอนิกส์"></div>' +
+          '</div>' +
+        '</div>' +
+
+        // Signatures
+        '<div class="' + secCls('sign') + '">' +
+          '<button type="button" class="cert-sec-head" data-cert-toggle="sign"><span><i class="bi bi-pen me-1"></i> ลายมือชื่อผู้ออกเกียรติบัตร</span><i class="bi bi-chevron-down cert-sec-chev"></i></button>' +
+          '<div class="cert-sec-body">' +
+            '<div class="d-flex justify-content-between align-items-center">' +
+              '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccSignLine" data-cert-bool="showSignLine"' + (cfg.showSignLine ? ' checked' : '') + '><label class="form-check-label small" for="ccSignLine">แสดงเส้น (ลงชื่อ)......</label></div>' +
+              '<span class="small" style="color:var(--vc-text-muted)">สูงลายเซ็น <strong id="lblCertSigH">' + esc(cfg.signatureHeight) + '</strong>px</span>' +
+            '</div>' +
+            '<input type="range" class="form-range" min="24" max="90" step="2" data-cert-range="signatureHeight" value="' + esc(cfg.signatureHeight) + '">' +
+            '<div class="small fw-semibold">ผู้ลงนามหลัก (ค่าเริ่มต้นกรณีไม่ได้ระบุในแบบทดสอบ)</div>' +
+            '<div class="d-flex gap-1 align-items-center">' +
+              '<input type="text" class="form-control form-control-sm" data-cert-field="signatureImageUrl" value="' + esc(cfg.signatureImageUrl) + '" placeholder="URL ภาพลายมือชื่อ (PNG พื้นใส)">' +
+              '<label class="srv-btn-ghost btn-sm mb-0 text-nowrap" style="cursor:pointer;"><i class="bi bi-upload"></i> อัปโหลด<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-cert-upload="signatureImageUrl"></label>' +
+              '<button type="button" class="srv-btn-ghost btn-sm" data-cert-clear="signatureImageUrl"><i class="bi bi-x-lg"></i></button>' +
+            '</div>' +
+            '<div class="row g-2">' +
+              '<div class="col-6"><input type="text" class="form-control form-control-sm" data-cert-field="signName" value="' + esc(cfg.signName) + '" placeholder="ชื่อผู้ลงนามหลัก"></div>' +
+              '<div class="col-6"><input type="text" class="form-control form-control-sm" data-cert-field="signRole" value="' + esc(cfg.signRole) + '" placeholder="ตำแหน่งผู้ลงนามหลัก"></div>' +
+            '</div>' +
+            '<hr class="my-1" style="border-color:var(--vc-border);">' +
+            '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccSecondSigner" data-cert-bool="showSecondSigner"' + (cfg.showSecondSigner ? ' checked' : '') + '><label class="form-check-label small fw-medium" for="ccSecondSigner">เปิดใช้ผู้ลงนามคนที่ 2 (ลงนามร่วม)</label></div>' +
+            '<div id="ccSecondSignerFields" class="' + (cfg.showSecondSigner ? '' : 'd-none') + ' d-flex flex-column gap-2">' +
+              '<div class="d-flex gap-1 align-items-center">' +
+                '<input type="text" class="form-control form-control-sm" data-cert-field="secondSignatureImageUrl" value="' + esc(cfg.secondSignatureImageUrl) + '" placeholder="URL ภาพลายมือชื่อผู้ลงนามร่วม">' +
+                '<label class="srv-btn-ghost btn-sm mb-0 text-nowrap" style="cursor:pointer;"><i class="bi bi-upload"></i> อัปโหลด<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-cert-upload="secondSignatureImageUrl"></label>' +
+                '<button type="button" class="srv-btn-ghost btn-sm" data-cert-clear="secondSignatureImageUrl"><i class="bi bi-x-lg"></i></button>' +
+              '</div>' +
+              '<div class="row g-2">' +
+                '<div class="col-6"><input type="text" class="form-control form-control-sm" data-cert-field="secondSignName" value="' + esc(cfg.secondSignName) + '" placeholder="ชื่อผู้ลงนามร่วม"></div>' +
+                '<div class="col-6"><input type="text" class="form-control form-control-sm" data-cert-field="secondSignRole" value="' + esc(cfg.secondSignRole) + '" placeholder="ตำแหน่งผู้ลงนามร่วม"></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // QR Code
+        '<div class="' + secCls('qr') + '">' +
+          '<button type="button" class="cert-sec-head" data-cert-toggle="qr"><span><i class="bi bi-qr-code me-1"></i> QR Code ตรวจสอบเกียรติบัตร</span><i class="bi bi-chevron-down cert-sec-chev"></i></button>' +
+          '<div class="cert-sec-body">' +
+            '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowQr" data-cert-bool="showQrCode"' + (cfg.showQrCode ? ' checked' : '') + '><label class="form-check-label small fw-medium" for="ccShowQr">แสดง QR Code (สร้างอัตโนมัติใน QR Generator)</label></div>' +
+            '<div class="row g-2">' +
+              '<div class="col-6">' +
+                '<label class="form-label small mb-1">ตำแหน่ง QR Code</label>' +
+                '<select class="form-select form-select-sm" data-cert-field="qrPosition">' +
+                  '<option value="left"' + (cfg.qrPosition === 'left' ? ' selected' : '') + '>ซ้ายล่าง</option>' +
+                  '<option value="center"' + (cfg.qrPosition === 'center' ? ' selected' : '') + '>กึ่งกลางล่าง</option>' +
+                  '<option value="right"' + (cfg.qrPosition === 'right' ? ' selected' : '') + '>ขวาล่าง</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="col-6">' +
+                '<label class="form-label small mb-1">ขนาด QR (<span id="lblCertQrSize">' + esc(cfg.qrSize) + '</span>px)</label>' +
+                '<input type="range" class="form-range" min="60" max="124" step="2" data-cert-range="qrSize" value="' + esc(cfg.qrSize) + '">' +
+              '</div>' +
+            '</div>' +
+            '<div><label class="form-label small mb-1">หัวข้อกำกับ QR Code</label><input type="text" class="form-control form-control-sm" data-cert-field="qrTitle" value="' + esc(cfg.qrTitle) + '"></div>' +
+            '<div class="d-flex gap-3 flex-wrap">' +
+              '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowRef" data-cert-bool="showRefId"' + (cfg.showRefId ? ' checked' : '') + '><label class="form-check-label small" for="ccShowRef">แสดงรหัสอ้างอิง</label></div>' +
+              '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccShowQrTxt" data-cert-bool="showQrCodeText"' + (cfg.showQrCodeText ? ' checked' : '') + '><label class="form-check-label small" for="ccShowQrTxt">แสดงรหัส QR</label></div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+
+        // Sticky Save Actions
+        '<div class="cert-sticky-bar">' +
+          '<div class="d-flex gap-1">' +
+            '<button type="button" class="srv-btn-ghost btn-sm" id="certResetBtn"><i class="bi bi-arrow-counterclockwise"></i> ค่าเริ่มต้น</button>' +
+            '<button type="button" class="srv-btn-ghost btn-sm" id="certRevertBtn">ยกเลิก</button>' +
+          '</div>' +
+          '<button type="button" class="srv-btn-primary btn-sm" id="certSaveBtn"><i class="bi bi-check2-circle"></i> บันทึกการออกแบบ E-Certificate</button>' +
+        '</div>' +
+      '</div>' +
+
+      // Right Live Preview Column
+      '<div class="cert-preview-col">' +
+        '<div class="srv-panel mb-0">' +
+          '<div class="srv-panel-head">' +
+            '<h2 class="srv-panel-title"><i class="bi bi-eye"></i> ตัวอย่างสด (A4 แนวนอน)</h2>' +
+            '<button type="button" class="srv-btn-ghost btn-sm" id="certOpenFullPreviewBtn"><i class="bi bi-arrows-fullscreen"></i> ดูขนาดเต็ม / ทดลองพิมพ์</button>' +
+          '</div>' +
+          '<div class="cert-preview-stage">' +
+            '<div class="cert-preview-frame" id="certLivePreviewBox"></div>' +
+          '</div>' +
+          '<div class="row g-2 mt-2">' +
+            '<div class="col-md-6"><label class="form-label small mb-1" style="color:var(--vc-text-muted)">ข้อความตัวอย่าง: ชื่อผู้รับ</label><input type="text" class="form-control form-control-sm" data-cert-sample="personName" value="' + esc(state.certSample.personName) + '"></div>' +
+            '<div class="col-md-6"><label class="form-label small mb-1" style="color:var(--vc-text-muted)">ข้อความตัวอย่าง: หน่วยงาน</label><input type="text" class="form-control form-control-sm" data-cert-sample="personDept" value="' + esc(state.certSample.personDept) + '"></div>' +
+            '<div class="col-12"><label class="form-label small mb-1" style="color:var(--vc-text-muted)">ข้อความตัวอย่าง: ชื่อแบบฟอร์ม / แบบทดสอบ</label><input type="text" class="form-control form-control-sm" data-cert-sample="courseTitle" value="' + esc(state.certSample.courseTitle) + '"></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderSettingsView() {
+    if (!state.canManageSettings) {
+      state.view = 'surveys';
+      render();
+      return;
+    }
+    var st = getSurveySettings();
+    var sampleId = (((state.data && state.data.surveys) || [])[0] && state.data.surveys[0].id) || 'survey_official_1';
+    var baseOrigin = (state.baseUrl || window.location.origin).replace(/\/+$/, '');
+    var activeTab = state.settingsTab === 'certificate' ? 'certificate' : 'subdomain';
+
+    var html = '<div class="srv-page-head">' +
+      '<div><h1 class="srv-page-title"><i class="bi bi-gear"></i> ตั้งค่าระบบแบบฟอร์มออนไลน์</h1>' +
+      '<p class="srv-page-sub">เมนูเฉพาะผู้มีสิทธิ์ตั้งค่าระบบ (surveys_manage_settings) · จัดการ Subdomain และออกแบบเกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate)</p></div>' +
+      '</div>' +
+
+      '<div class="srv-stabs" role="tablist" aria-label="หมวดการตั้งค่า">' +
+        '<button type="button" role="tab" class="srv-stab' + (activeTab === 'subdomain' ? ' active' : '') + '" data-stab="subdomain" aria-selected="' + (activeTab === 'subdomain' ? 'true' : 'false') + '"><i class="bi bi-globe2"></i> ตั้งค่า Subdomain</button>' +
+        '<button type="button" role="tab" class="srv-stab' + (activeTab === 'certificate' ? ' active' : '') + '" data-stab="certificate" aria-selected="' + (activeTab === 'certificate' ? 'true' : 'false') + '"><i class="bi bi-award"></i> ตกแต่ง E-Certificate</button>' +
+      '</div>' +
+
+      (activeTab === 'certificate'
+        ? renderCertificateDesignerTabHtml()
+        : renderSubdomainTabHtml(st, sampleId, baseOrigin));
 
     document.getElementById('srvApp').innerHTML = html;
 
-    var sForm = document.getElementById('srvSettingsForm');
-    if (sForm) {
-      var updateSample = function() {
-        var enabledEl = document.getElementById('ssSubdomainEnabled');
-        var urlEl = document.getElementById('ssPublicBaseUrl');
-        var mainEl = document.getElementById('ssPreviewMainUrl');
-        var shortEl = document.getElementById('ssPreviewShortUrl');
-        var hostEl = document.getElementById('ssPreviewHost');
-        var rawUrl = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
-        if (rawUrl && !/^https?:\/\//i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
-        var useSub = Boolean(enabledEl && enabledEl.checked && rawUrl);
-        if (mainEl) mainEl.textContent = useSub ? (rawUrl + '/' + encodeURIComponent(sampleId)) : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
-        if (shortEl) shortEl.textContent = useSub ? (rawUrl + '/s/' + encodeURIComponent(sampleId)) : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
-        if (hostEl) hostEl.textContent = rawUrl ? rawUrl.replace(/^https?:\/\//i, '').split('/')[0] : '—';
-      };
-      ['ssSubdomainEnabled', 'ssPublicBaseUrl'].forEach(function(id) {
-        var el = document.getElementById(id);
-        if (el) el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', updateSample);
+    // Bind tab switching
+    document.querySelectorAll('#srvApp [data-stab]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var nextTab = btn.getAttribute('data-stab') === 'certificate' ? 'certificate' : 'subdomain';
+        state.settingsTab = nextTab;
+        if (nextTab === 'certificate') ensureCertDraft();
+        renderSettingsView();
+        syncNav();
       });
-      sForm.addEventListener('submit', async function(e) {
-        e.preventDefault();
-        var saveBtn = document.getElementById('ssSaveBtn');
-        if (saveBtn) saveBtn.disabled = true;
+    });
+
+    if (activeTab === 'subdomain') {
+      var sForm = document.getElementById('srvSettingsForm');
+      if (sForm) {
+        var updateSample = function() {
+          var enabledEl = document.getElementById('ssSubdomainEnabled');
+          var urlEl = document.getElementById('ssPublicBaseUrl');
+          var mainEl = document.getElementById('ssPreviewMainUrl');
+          var shortEl = document.getElementById('ssPreviewShortUrl');
+          var hostEl = document.getElementById('ssPreviewHost');
+          var rawUrl = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
+          if (rawUrl && !/^https?:\/\//i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
+          var useSub = Boolean(enabledEl && enabledEl.checked && rawUrl);
+          if (mainEl) mainEl.textContent = useSub ? (rawUrl + '/' + encodeURIComponent(sampleId)) : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
+          if (shortEl) shortEl.textContent = useSub ? (rawUrl + '/s/' + encodeURIComponent(sampleId)) : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
+          if (hostEl) hostEl.textContent = rawUrl ? rawUrl.replace(/^https?:\/\//i, '').split('/')[0] : '—';
+        };
+        ['ssSubdomainEnabled', 'ssPublicBaseUrl'].forEach(function(id) {
+          var el = document.getElementById(id);
+          if (el) el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', updateSample);
+        });
+        sForm.addEventListener('submit', async function(e) {
+          e.preventDefault();
+          var saveBtn = document.getElementById('ssSaveBtn');
+          if (saveBtn) saveBtn.disabled = true;
+          try {
+            var body = {
+              subdomainEnabled: Boolean(document.getElementById('ssSubdomainEnabled').checked),
+              publicBaseUrl: document.getElementById('ssPublicBaseUrl').value.trim(),
+              subdomainRootBehavior: document.getElementById('ssRootBehavior').value,
+              mainFallbackUrl: document.getElementById('ssMainFallbackUrl').value.trim()
+            };
+            var res = await fetch('/saraban/api/surveys/settings', {
+              method: 'PUT',
+              credentials: 'same-origin',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(body)
+            });
+            var j = await res.json().catch(function() { return {}; });
+            if (!res.ok) { toast(j.error || 'บันทึกการตั้งค่าไม่สำเร็จ', 'danger'); return; }
+            if (j.data) state.settings = j.data;
+            toast('บันทึกการตั้งค่า Subdomain เรียบร้อย', 'success');
+            await refresh();
+          } catch (err) {
+            toast(err.message || 'บันทึกการตั้งค่าไม่สำเร็จ', 'danger');
+          } finally {
+            if (saveBtn) saveBtn.disabled = false;
+          }
+        });
+      }
+      return;
+    }
+
+    // Bind Certificate Designer events
+    refreshCertPreviews();
+    var appEl = document.getElementById('srvApp');
+
+    appEl.querySelectorAll('[data-cert-toggle]').forEach(function(hd) {
+      hd.addEventListener('click', function() {
+        var k = hd.getAttribute('data-cert-toggle');
+        if (k === 'presets') return;
+        state.certCollapsed[k] = !state.certCollapsed[k];
+        var sec = hd.closest('.cert-sec');
+        if (sec) sec.classList.toggle('is-collapsed', Boolean(state.certCollapsed[k]));
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-preset]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var pid = btn.getAttribute('data-cert-preset');
+        var found = (state.certPresets || []).find(function(x) { return x.id === pid; });
+        if (!found) return;
+        var draft = ensureCertDraft();
+        draft.presetId = found.id;
+        ['primaryColor','accentColor','textColor','mutedColor','bgColor','bgGradientTo','borderStyle','borderWidth','innerBorderVisible','borderRadius','fontFamily'].forEach(function(k) {
+          if (found[k] !== undefined) draft[k] = found[k];
+        });
+        renderSettingsView();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-color]').forEach(function(inp) {
+      inp.addEventListener('input', function() {
+        var k = inp.getAttribute('data-cert-color');
+        var draft = ensureCertDraft();
+        draft[k] = inp.value;
+        draft.presetId = 'custom';
+        var txt = appEl.querySelector('[data-cert-color-txt="' + k + '"]');
+        if (txt) txt.value = inp.value;
+        refreshCertPreviews();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-color-txt]').forEach(function(inp) {
+      inp.addEventListener('input', function() {
+        var val = inp.value.trim();
+        if (!/^#[0-9a-fA-F]{6}$/.test(val)) return;
+        var k = inp.getAttribute('data-cert-color-txt');
+        var draft = ensureCertDraft();
+        draft[k] = val.toLowerCase();
+        draft.presetId = 'custom';
+        var colInp = appEl.querySelector('[data-cert-color="' + k + '"]');
+        if (colInp) colInp.value = val;
+        refreshCertPreviews();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-field]').forEach(function(inp) {
+      var evName = inp.tagName === 'SELECT' ? 'change' : 'input';
+      inp.addEventListener(evName, function() {
+        var k = inp.getAttribute('data-cert-field');
+        var draft = ensureCertDraft();
+        draft[k] = inp.value;
+        if (k === 'borderStyle' || k === 'fontFamily') draft.presetId = 'custom';
+        refreshCertPreviews();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-bool]').forEach(function(inp) {
+      inp.addEventListener('change', function() {
+        var k = inp.getAttribute('data-cert-bool');
+        var draft = ensureCertDraft();
+        draft[k] = Boolean(inp.checked);
+        if (k === 'showSecondSigner') {
+          var box2 = document.getElementById('ccSecondSignerFields');
+          if (box2) box2.classList.toggle('d-none', !draft.showSecondSigner);
+        }
+        refreshCertPreviews();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-range]').forEach(function(inp) {
+      inp.addEventListener('input', function() {
+        var k = inp.getAttribute('data-cert-range');
+        var draft = ensureCertDraft();
+        draft[k] = Number(inp.value);
+        if (k === 'borderWidth') { var el = document.getElementById('lblCertBw'); if (el) el.textContent = String(draft[k]); }
+        if (k === 'borderRadius') { var el2 = document.getElementById('lblCertBr'); if (el2) el2.textContent = String(draft[k]); }
+        if (k === 'bgImageOpacity') { var el3 = document.getElementById('lblCertBgOp'); if (el3) el3.textContent = Math.round(draft[k] * 100) + '%'; }
+        if (k === 'logoHeight') { var el4 = document.getElementById('lblCertLogoH'); if (el4) el4.textContent = String(draft[k]); }
+        if (k === 'signatureHeight') { var el5 = document.getElementById('lblCertSigH'); if (el5) el5.textContent = String(draft[k]); }
+        if (k === 'qrSize') { var el6 = document.getElementById('lblCertQrSize'); if (el6) el6.textContent = String(draft[k]); }
+        refreshCertPreviews();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-setlogo]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var draft = ensureCertDraft();
+        draft.logoUrl = btn.getAttribute('data-cert-setlogo') || '';
+        draft.showLogo = true;
+        renderSettingsView();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-clear]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var k = btn.getAttribute('data-cert-clear');
+        var draft = ensureCertDraft();
+        draft[k] = '';
+        renderSettingsView();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-upload]').forEach(function(inp) {
+      inp.addEventListener('change', async function() {
+        var k = inp.getAttribute('data-cert-upload');
+        var file = inp.files && inp.files[0];
+        if (!file) return;
         try {
-          var body = {
-            subdomainEnabled: Boolean(document.getElementById('ssSubdomainEnabled').checked),
-            publicBaseUrl: document.getElementById('ssPublicBaseUrl').value.trim(),
-            subdomainRootBehavior: document.getElementById('ssRootBehavior').value,
-            mainFallbackUrl: document.getElementById('ssMainFallbackUrl').value.trim()
-          };
+          var uploadedUrl = await uploadCertImageFile(file);
+          var draft = ensureCertDraft();
+          draft[k] = uploadedUrl;
+          toast('อัปโหลดรูปภาพเรียบร้อยแล้ว', 'success');
+          renderSettingsView();
+        } catch (err) {
+          toast(err.message || 'อัปโหลดรูปภาพไม่สำเร็จ', 'danger');
+        } finally {
+          inp.value = '';
+        }
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-sample]').forEach(function(inp) {
+      inp.addEventListener('input', function() {
+        var k = inp.getAttribute('data-cert-sample');
+        state.certSample[k] = inp.value;
+        refreshCertPreviews();
+      });
+    });
+
+    var fullBtn = document.getElementById('certOpenFullPreviewBtn');
+    if (fullBtn) {
+      fullBtn.addEventListener('click', function() {
+        refreshCertPreviews();
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('srvCertPreviewModal')).show();
+      });
+    }
+    var modalPrintBtn = document.getElementById('srvCertModalPrintBtn');
+    if (modalPrintBtn && !modalPrintBtn._boundPrint) {
+      modalPrintBtn._boundPrint = true;
+      modalPrintBtn.addEventListener('click', function() {
+        document.body.classList.add('is-printing-cert-preview');
+        setTimeout(function() {
+          window.print();
+          setTimeout(function() { document.body.classList.remove('is-printing-cert-preview'); }, 400);
+        }, 120);
+      });
+    }
+
+    var resetBtn = document.getElementById('certResetBtn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function() {
+        state.certDraft = Object.assign({}, state.certDefaults || {});
+        toast('คืนค่าการออกแบบเป็นค่าเริ่มต้น (ยังไม่บันทึก)', 'info');
+        renderSettingsView();
+      });
+    }
+    var revertBtn = document.getElementById('certRevertBtn');
+    if (revertBtn) {
+      revertBtn.addEventListener('click', function() {
+        state.certDraft = getCertConfigFromSettings();
+        toast('ยกเลิกการแก้ไขล่าสุดแล้ว', 'info');
+        renderSettingsView();
+      });
+    }
+    var saveCertBtn = document.getElementById('certSaveBtn');
+    if (saveCertBtn) {
+      saveCertBtn.addEventListener('click', async function() {
+        saveCertBtn.disabled = true;
+        try {
           var res = await fetch('/saraban/api/surveys/settings', {
             method: 'PUT',
             credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body)
+            body: JSON.stringify({ certificateConfig: ensureCertDraft() })
           });
           var j = await res.json().catch(function() { return {}; });
-          if (!res.ok) { toast(j.error || 'บันทึกการตั้งค่าไม่สำเร็จ', 'danger'); return; }
-          if (j.data) state.settings = j.data;
-          toast('บันทึกการตั้งค่า Subdomain เรียบร้อย', 'success');
-          await refresh();
+          if (!res.ok) { toast(j.error || 'บันทึกการออกแบบไม่สำเร็จ', 'danger'); return; }
+          if (j.data) {
+            state.settings = j.data;
+            state.certDraft = Object.assign({}, state.certDefaults || {}, j.data.certificateConfig || {});
+          }
+          toast('บันทึกการออกแบบ E-Certificate เรียบร้อยแล้ว', 'success');
         } catch (err) {
-          toast(err.message || 'บันทึกการตั้งค่าไม่สำเร็จ', 'danger');
+          toast(err.message || 'บันทึกการออกแบบไม่สำเร็จ', 'danger');
         } finally {
-          if (saveBtn) saveBtn.disabled = false;
+          saveCertBtn.disabled = false;
         }
       });
     }
@@ -1380,17 +2434,17 @@
     var items = filteredSurveys();
     var wgList = getWorkgroupNames();
     var html = '<div class="srv-page-head">' +
-      '<div><h1 class="srv-page-title"><i class="bi bi-clipboard2-check"></i> ระบบแบบสำรวจและประเมินผล</h1>' +
+      '<div><h1 class="srv-page-title"><i class="bi bi-clipboard2-check"></i> ระบบแบบฟอร์มออนไลน์</h1>' +
       '<p class="srv-page-sub">จัดการแบบฟอร์ม แบบทดสอบออนไลน์ คลังข้อสอบ ระบบตรรกะเงื่อนไข (SurveyKing Engine) และรายงานราชการ · ' + esc(state.data.mode === 'unified_mysql' ? 'MySQL' : 'Local JSON') + (getSurveySettings().subdomainEnabled && getSurveySettings().subdomainHost ? (' · Subdomain: ' + esc(getSurveySettings().subdomainHost)) : '') + '</p></div>' +
       '<div class="d-flex gap-2 flex-wrap">' +
         '<button type="button" class="srv-btn-ghost" data-act="restore-samples"><i class="bi bi-cloud-download"></i> โหลดตัวอย่าง</button>' +
         '<button type="button" class="srv-btn-ghost" id="srvGoBankBtn"><i class="bi bi-journal-bookmark"></i> คลังข้อสอบ (' + (state.questionBank ? state.questionBank.length : 0) + ')</button>' +
         '<button type="button" class="srv-btn-ghost" data-act="refresh"><i class="bi bi-arrow-clockwise"></i> รีเฟรช</button>' +
-        '<button type="button" class="srv-btn-primary" data-act="create"><i class="bi bi-plus-lg"></i> สร้างแบบสำรวจ / ข้อสอบ</button>' +
+        '<button type="button" class="srv-btn-primary" data-act="create"><i class="bi bi-plus-lg"></i> สร้างแบบฟอร์มออนไลน์</button>' +
       '</div></div>' +
 
       '<div class="srv-kpi-grid">' +
-        kpi(sum.totalSurveys || 0, 'แบบสำรวจ & ข้อสอบทั้งหมด', 'bi-collection') +
+        kpi(sum.totalSurveys || 0, 'แบบฟอร์ม & ข้อสอบทั้งหมด', 'bi-collection') +
         kpi(sum.publishedSurveys || 0, 'กำลังเปิดรับคำตอบ', 'bi-broadcast') +
         kpi(sum.examCount || 0, 'ชุดข้อสอบออนไลน์ (Exam)', 'bi-mortarboard') +
         kpi(sum.totalResponses || 0, 'จำนวนคำตอบรวม (' + (sum.completionRate || 0) + '%)', 'bi-people-fill') +
@@ -1398,7 +2452,7 @@
 
       '<div class="srv-toolbar">' +
         '<div class="d-flex gap-2 flex-wrap align-items-center">' +
-          '<input type="search" class="form-control form-control-sm" id="srvSearch" style="min-width:220px;" placeholder="ค้นหาชื่อแบบสำรวจหรือข้อสอบ..." value="' + esc(state.search) + '">' +
+          '<input type="search" class="form-control form-control-sm" id="srvSearch" style="min-width:220px;" placeholder="ค้นหาชื่อแบบฟอร์มหรือข้อสอบ..." value="' + esc(state.search) + '">' +
           '<select class="form-select form-select-sm" id="srvStatusFilter" style="width:auto;">' +
             '<option value="">ทุกสถานะ</option>' +
             '<option value="published"' + (state.statusFilter === 'published' ? ' selected' : '') + '>เปิดรับคำตอบ</option>' +
@@ -1416,10 +2470,10 @@
       '</div>';
 
     if (items.length === 0) {
-      html += '<div class="srv-empty"><i class="bi bi-clipboard2"></i>ยังไม่มีแบบสำรวจในหมวดที่เลือก' +
+      html += '<div class="srv-empty"><i class="bi bi-clipboard2"></i>ยังไม่มีแบบฟอร์มในหมวดที่เลือก' +
         '<div class="mt-3 d-flex justify-content-center gap-2 flex-wrap">' +
-          '<button type="button" class="srv-btn-ghost" data-act="restore-samples"><i class="bi bi-cloud-download"></i> โหลดแบบสำรวจและข้อสอบตัวอย่าง</button>' +
-          '<button type="button" class="srv-btn-primary" data-act="create"><i class="bi bi-plus-lg"></i> สร้างแบบสำรวจแรก</button>' +
+          '<button type="button" class="srv-btn-ghost" data-act="restore-samples"><i class="bi bi-cloud-download"></i> โหลดแบบฟอร์มและข้อสอบตัวอย่าง</button>' +
+          '<button type="button" class="srv-btn-primary" data-act="create"><i class="bi bi-plus-lg"></i> สร้างแบบฟอร์มแรก</button>' +
         '</div></div>';
     } else {
       html += '<div class="srv-grid">';
@@ -1437,7 +2491,7 @@
         html += '<div class="srv-card">' +
           '<div class="srv-card-top">' +
             '<div class="d-flex gap-2 align-items-center" style="min-width:0;font-size:0.76rem;color:var(--vc-text-muted);">' +
-              '<span class="srv-card-swatch" style="background:' + esc(cardPrimary) + ';" title="สีธีมแบบสำรวจ"></span>' +
+              '<span class="srv-card-swatch" style="background:' + esc(cardPrimary) + ';" title="สีธีมแบบฟอร์ม"></span>' +
               '<span class="text-truncate">' + esc(kickerParts.join(' · ')) + '</span>' +
             '</div>' +
             statusTag(s.status) +
@@ -1552,11 +2606,11 @@
         '<span class="small fw-semibold">ไปยัง:</span>' +
         '<select class="form-select form-select-sm" style="max-width:300px;" data-lf="rtarget" data-qi="' + qIdx + '" data-ri="' + rIdx + '">' +
           '<option value="">— เลือกปลายทาง —</option>' +
-          '<option value="__END__"' + (rule.targetQuestionId === '__END__' ? ' selected' : '') + '>จบแบบสำรวจทันที (End)</option>' +
+          '<option value="__END__"' + (rule.targetQuestionId === '__END__' ? ' selected' : '') + '>จบแบบฟอร์มทันที (End)</option>' +
           tgtOpts +
         '</select></div>';
     } else if (rule.action === 'finish') {
-      targetHtml = '<div class="mt-2"><input type="text" class="form-control form-control-sm" placeholder="ข้อความแจ้งเมื่อจบแบบสำรวจตามเงื่อนไขนี้" value="' + esc(rule.finishMessage || '') + '" data-lf="rfmsg" data-qi="' + qIdx + '" data-ri="' + rIdx + '"></div>';
+      targetHtml = '<div class="mt-2"><input type="text" class="form-control form-control-sm" placeholder="ข้อความแจ้งเมื่อจบแบบฟอร์มตามเงื่อนไขนี้" value="' + esc(rule.finishMessage || '') + '" data-lf="rfmsg" data-qi="' + qIdx + '" data-ri="' + rIdx + '"></div>';
     } else if (rule.action === 'validate') {
       targetHtml = '<div class="mt-2"><input type="text" class="form-control form-control-sm" placeholder="ข้อความแจ้งเตือนเมื่อเงื่อนไขเป็นจริง (Error Message)" value="' + esc(rule.errorMessage || '') + '" data-lf="remsg" data-qi="' + qIdx + '" data-ri="' + rIdx + '"></div>';
     }
@@ -1623,7 +2677,7 @@
             '<div class="col-md-6"><label class="small text-muted">visibleRule (แสดง/ซ่อน)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="visibleRule" data-idx="' + idx + '" value="' + esc(q.visibleRule || '') + '" placeholder="เช่น {q_status}==&quot;ใช่&quot;">' + formulaCheckBadge(q.visibleRule) + '</div>' +
             '<div class="col-md-6"><label class="small text-muted">requiredRule (บังคับตอบเมื่อเป็นจริง)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="requiredRule" data-idx="' + idx + '" value="' + esc(q.requiredRule || '') + '" placeholder="เช่น {q_score}<=2">' + formulaCheckBadge(q.requiredRule) + '</div>' +
             '<div class="col-md-6"><label class="small text-muted">jumpRule (คืนค่า ID ข้อที่จะข้ามไป หรือ __END__)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="jumpRule" data-idx="' + idx + '" value="' + esc(q.jumpRule || '') + '" placeholder="เช่น IF({q_skip}==&quot;ใช่&quot;, &quot;__END__&quot;, &quot;&quot;)">' + formulaCheckBadge(q.jumpRule) + '</div>' +
-            '<div class="col-md-6"><label class="small text-muted">finishRule (จบแบบสำรวจ + ข้อความ)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="finishRule" data-idx="' + idx + '" value="' + esc(q.finishRule || '') + '" placeholder="เช่น IF({q_age}<18, &quot;อายุไม่ถึงเกณฑ์&quot;, &quot;&quot;)">' + formulaCheckBadge(q.finishRule) + '</div>' +
+            '<div class="col-md-6"><label class="small text-muted">finishRule (จบแบบฟอร์ม + ข้อความ)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="finishRule" data-idx="' + idx + '" value="' + esc(q.finishRule || '') + '" placeholder="เช่น IF({q_age}<18, &quot;อายุไม่ถึงเกณฑ์&quot;, &quot;&quot;)">' + formulaCheckBadge(q.finishRule) + '</div>' +
             '<div class="col-md-6"><label class="small text-muted">validateRule (คืนข้อความ Error ถ้าไม่ผ่าน)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="validateRule" data-idx="' + idx + '" value="' + esc(q.validateRule || '') + '" placeholder="เช่น IF({q_a}!={q_b}+{q_c}, &quot;ยอดรวมไม่ตรง&quot;, &quot;&quot;)">' + formulaCheckBadge(q.validateRule) + '</div>' +
             '<div class="col-md-6"><label class="small text-muted">calculate (คำนวณคำตอบอัตโนมัติ)</label><input type="text" class="form-control form-control-sm font-monospace" data-qf="calculate" data-idx="' + idx + '" value="' + esc(q.calculate || '') + '" placeholder="เช่น ROUND({q_w}/(({q_h}/100)*({q_h}/100)), 2)">' + formulaCheckBadge(q.calculate) + '</div>' +
           '</div>' +
@@ -1741,7 +2795,7 @@
     var surveyDraft = { questions: state.editQuestions, settings: state.editSettings };
     var analysis = engine.analyzeSurveyLogic(surveyDraft);
     var html = '<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">' +
-      '<div class="small text-muted">แผนผังความเชื่อมโยงเงื่อนไขของแบบสำรวจ</div>' +
+      '<div class="small text-muted">แผนผังความเชื่อมโยงเงื่อนไขของแบบฟอร์ม</div>' +
       (analysis.warnings.length === 0 ? '<span class="srv-tag is-pub"><i class="bi bi-check-circle"></i> ไม่พบข้อผิดพลาดในตรรกะ</span>' : '<span class="srv-tag is-closed"><i class="bi bi-exclamation-triangle"></i> พบคำเตือน ' + analysis.warnings.length + ' รายการ</span>') +
     '</div>';
 
@@ -1766,7 +2820,7 @@
           return '<span class="srv-flow-edge e-' + esc(e.type) + '"><i class="bi bi-arrow-right"></i>' + esc(e.from) + ' · ' + esc(ACTION_BADGE_MAP[e.type] || e.type) + '</span>';
         }).join('') + '</div>' : '') +
         (outgoing.length ? '<div class="mt-1"><span class="small text-muted me-1">ส่งผลไปยัง:</span>' + outgoing.map(function(e) {
-          return '<span class="srv-flow-edge e-' + esc(e.type) + '"><i class="bi bi-signpost-split"></i>' + esc(e.to === '__END__' ? 'จบแบบสำรวจ' : e.to) + ' (' + esc(e.label || e.type) + ')</span>';
+          return '<span class="srv-flow-edge e-' + esc(e.type) + '"><i class="bi bi-signpost-split"></i>' + esc(e.to === '__END__' ? 'จบแบบฟอร์ม' : e.to) + ' (' + esc(e.label || e.type) + ')</span>';
         }).join('') + '</div>' : '') +
       '</div>';
     });
@@ -1816,7 +2870,7 @@
     '</div>';
 
     if (ev.finishTriggered) {
-      html += '<div class="p-2 rounded-3 mb-2 small" style="background:rgba(124,58,237,0.1);border:1px solid #7c3aed;color:#7c3aed;"><i class="bi bi-flag-fill me-1"></i><strong>จบแบบสำรวจก่อนกำหนด:</strong> ' + esc(ev.finishTriggered.message) + '</div>';
+      html += '<div class="p-2 rounded-3 mb-2 small" style="background:rgba(124,58,237,0.1);border:1px solid #7c3aed;color:#7c3aed;"><i class="bi bi-flag-fill me-1"></i><strong>จบแบบฟอร์มก่อนกำหนด:</strong> ' + esc(ev.finishTriggered.message) + '</div>';
     }
     if (ev.redirectUrl) {
       html += '<div class="p-2 rounded-3 mb-2 small" style="background:rgba(37,99,235,0.08);border:1px solid #2563eb;color:#2563eb;"><i class="bi bi-box-arrow-up-right me-1"></i><strong>Redirect ปลายทาง:</strong> ' + esc(ev.redirectUrl) + '</div>';
@@ -1891,8 +2945,8 @@
     if (!themeEngine) return '';
     var bundle = themeEngine.buildThemeCssVars(state.editTheme, state.editSettings.themeColor);
     var t = bundle.theme;
-    var title = (document.getElementById('srvTitle') && document.getElementById('srvTitle').value.trim()) || 'ตัวอย่างชื่อแบบสำรวจออนไลน์';
-    var desc = (document.getElementById('srvDesc') && document.getElementById('srvDesc').value.trim()) || 'คำชี้แจงหรือรายละเอียดสั้น ๆ ของแบบสำรวจ';
+    var title = (document.getElementById('srvTitle') && document.getElementById('srvTitle').value.trim()) || 'ตัวอย่างชื่อแบบฟอร์มออนไลน์';
+    var desc = (document.getElementById('srvDesc') && document.getElementById('srvDesc').value.trim()) || 'คำชี้แจงหรือรายละเอียดสั้น ๆ ของแบบฟอร์ม';
     var catSel = document.getElementById('srvCategory');
     var catLabel = (catSel && catSel.options[catSel.selectedIndex]) ? catSel.options[catSel.selectedIndex].text : 'ความพึงพอใจ';
     var cardCls = 'sk-pv-card cs-' + t.cardStyle;
@@ -2343,7 +3397,7 @@
     document.getElementById('srvThankTitle').value = state.editSettings.thankYouTitle || '';
     document.getElementById('srvThankMsg').value = state.editSettings.thankYouMessage || '';
     document.getElementById('srvRedirectUrl').value = state.editSettings.redirectUrl || '';
-    document.getElementById('srvEditTitle').textContent = survey ? 'แก้ไขแบบสำรวจ ข้อสอบ ธีม & ตรรกะ' : 'สร้างแบบสำรวจ / ข้อสอบใหม่';
+    document.getElementById('srvEditTitle').textContent = survey ? 'แก้ไขแบบฟอร์ม ข้อสอบ ธีม & ตรรกะ' : 'สร้างแบบฟอร์มออนไลน์';
     state.editQuestions = survey && Array.isArray(survey.questions)
       ? JSON.parse(JSON.stringify(survey.questions))
       : [{ id: 'q_' + Date.now(), type: 'rating', title: 'ความพึงพอใจโดยรวมต่อการให้บริการ', required: true, logicRules: [] }];
@@ -2458,7 +3512,7 @@
 
     if (responses.length === 0) {
       document.getElementById('srvRespBody').innerHTML = reportBarHtml +
-        '<div class="srv-empty"><i class="bi bi-inbox"></i>ยังไม่มีผู้ตอบแบบสำรวจนี้ — เมื่อมีผู้ส่งข้อมูลเข้ามา สามารถตรวจคะแนน พิมพ์ หรือส่งออกรายงานได้จากหน้านี้</div>';
+        '<div class="srv-empty"><i class="bi bi-inbox"></i>ยังไม่มีผู้ตอบแบบฟอร์มนี้ — เมื่อมีผู้ส่งข้อมูลเข้ามา สามารถตรวจคะแนน พิมพ์ หรือส่งออกรายงานได้จากหน้านี้</div>';
       return;
     }
 
@@ -3538,7 +4592,7 @@
     } else if (act === 'copy') {
       var link = buildPublicSurveyUrl(id, true);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(function() { toast('คัดลอกลิงก์แบบสำรวจแล้ว: ' + link, 'success'); }).catch(function() { toast(link, 'info'); });
+        navigator.clipboard.writeText(link).then(function() { toast('คัดลอกลิงก์แบบฟอร์มแล้ว: ' + link, 'success'); }).catch(function() { toast(link, 'info'); });
       } else {
         toast(link, 'info');
       }
@@ -3546,7 +4600,7 @@
       openResponsesModal(id);
     } else if (act === 'del') {
       state.pendingDelete = { kind: 'survey', id: id };
-      document.getElementById('srvDelText').textContent = 'ต้องการลบแบบสำรวจนี้พร้อมผลการตอบกลับทั้งหมดหรือไม่?';
+      document.getElementById('srvDelText').textContent = 'ต้องการลบแบบฟอร์มนี้พร้อมผลการตอบกลับทั้งหมดหรือไม่?';
       bootstrap.Modal.getOrCreateInstance(document.getElementById('srvDelModal')).show();
     }
   });
@@ -3560,7 +4614,7 @@
     var res = await fetch(delUrl, { method: 'DELETE', credentials: 'same-origin' });
     bootstrap.Modal.getOrCreateInstance(document.getElementById('srvDelModal')).hide();
     state.pendingDelete = null;
-    if (res.ok) { await refresh(); toast(pd.kind === 'qb' ? 'ลบข้อสอบออกจากคลังแล้ว' : 'ลบแบบสำรวจเรียบร้อย', 'success'); }
+    if (res.ok) { await refresh(); toast(pd.kind === 'qb' ? 'ลบข้อสอบออกจากคลังแล้ว' : 'ลบแบบฟอร์มเรียบร้อย', 'success'); }
     else toast('ไม่สามารถลบรายการได้', 'danger');
   });
 
@@ -3604,11 +4658,14 @@
     if (!res.ok) { toast(j.error || 'บันทึกไม่สำเร็จ', 'danger'); return; }
     bootstrap.Modal.getOrCreateInstance(document.getElementById('srvEditModal')).hide();
     await refresh();
-    toast(id ? 'อัปเดตแบบสำรวจ ข้อสอบ ธีม และตรรกะแล้ว' : 'สร้างแบบสำรวจเรียบร้อย', 'success');
+    toast(id ? 'อัปเดตแบบฟอร์ม ข้อสอบ ธีม และตรรกะแล้ว' : 'สร้างแบบฟอร์มเรียบร้อย', 'success');
   });
 
   window.addEventListener('surveys:navigate', function(e) {
     if (!e || !e.detail) return;
+    if (e.detail.stab) {
+      state.settingsTab = e.detail.stab === 'certificate' ? 'certificate' : 'subdomain';
+    }
     if (e.detail.view) {
       state.view = e.detail.view;
       render();

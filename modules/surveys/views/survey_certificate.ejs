@@ -8,28 +8,94 @@
   const _r = (typeof response !== 'undefined' && response) ? response : {};
   const _exCfg = (_s.settings && _s.settings.examConfig) || {};
   const _brand = (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand : {};
-  const _agencyName = String(_brand.subtitle || _brand.shortSubtitle || _brand.title || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง').trim();
-  const _logoUrl = (typeof certLogoUrl !== 'undefined' && certLogoUrl) ? String(certLogoUrl) : String(_brand.logoUrl || '/ddpm-logo.svg');
+  const _cc = (typeof certConfig !== 'undefined' && certConfig && typeof certConfig === 'object') ? certConfig : {};
+
+  const _fontMap = {
+    sarabun: "'Sarabun', 'Anuphan', sans-serif",
+    anuphan: "'Anuphan', 'Sarabun', sans-serif",
+    prompt: "'Prompt', 'Anuphan', sans-serif",
+    kanit: "'Kanit', 'Anuphan', sans-serif",
+    noto_serif_thai: "'Noto Serif Thai', 'Sarabun', serif",
+  };
+  const _primary = _cc.primaryColor || '#1e3a8a';
+  const _accent = _cc.accentColor || '#ca8a04';
+  const _textColor = _cc.textColor || '#0f172a';
+  const _mutedColor = _cc.mutedColor || '#475569';
+  const _bgColor = _cc.bgColor || '#fffdf7';
+  const _bgGradTo = _cc.bgGradientTo || _bgColor;
+  const _bgImageUrl = String(_cc.bgImageUrl || '').trim();
+  const _bgOpacity = Number.isFinite(Number(_cc.bgImageOpacity)) ? Number(_cc.bgImageOpacity) : 0.12;
+  const _borderStyle = String(_cc.borderStyle || 'double_gold');
+  const _bw = Number.isFinite(Number(_cc.borderWidth)) ? Number(_cc.borderWidth) : 10;
+  const _br = Number.isFinite(Number(_cc.borderRadius)) ? Number(_cc.borderRadius) : 0;
+  const _innerBorder = _cc.innerBorderVisible !== false;
+  const _fontStack = _fontMap[_cc.fontFamily] || _fontMap.sarabun;
+  const _titleAlign = _cc.titleAlign === 'left' ? 'left' : 'center';
+  const _nameSize = (_cc.nameSize === 'md' || _cc.nameSize === 'xl') ? _cc.nameSize : 'lg';
+
+  const _showLogo = _cc.showLogo !== false;
+  const _logoUrl = String(_cc.logoUrl || (typeof certLogoUrl !== 'undefined' && certLogoUrl ? certLogoUrl : '') || _brand.logoUrl || '/ddpm-logo.svg').trim();
+  const _logoHeight = Number.isFinite(Number(_cc.logoHeight)) ? Number(_cc.logoHeight) : 68;
+  const _showSeal = _cc.showSealBadge !== false && Boolean(String(_cc.sealText || '').trim());
+  const _sealText = String(_cc.sealText || 'ผ่านเกณฑ์การประเมิน').trim();
+  const _agencyName = String(_cc.orgName || _brand.subtitle || _brand.shortSubtitle || _brand.title || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง').trim();
+  const _kickerText = String(_cc.kickerText || 'ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า').trim();
+  const _subLineText = String(_cc.subLineText || 'ได้ผ่านการประเมินความรู้และสมรรถนะในหลักสูตร').trim();
   const _personName = String(_r.respondentName || 'ผู้เข้ารับการประเมิน').trim();
   const _personDept = String(_r.respondentDepartment || '').trim();
-  const _courseTitle = String(_exCfg.certificateTitle || _s.title || 'แบบทดสอบวัดผลสัมฤทธิ์').trim();
-  const _signName = String(_exCfg.certificateSignName || 'หัวหน้าสำนักงาน ปภ. จังหวัด').trim();
-  const _signRole = String(_exCfg.certificateSignRole || 'ผู้ออกเกียรติบัตร').trim();
+  const _showDept = _cc.showDepartment !== false;
+  const _showScore = _cc.showScore !== false;
+  const _showDate = _cc.showDate !== false;
+  const _courseTitle = String(_s.title || (typeof certTitle !== 'undefined' && certTitle ? certTitle : '') || _exCfg.certificateTitle || 'แบบทดสอบวัดผลสัมฤทธิ์').trim();
+  const _certQr = (typeof certQr !== 'undefined' && certQr) ? certQr : null;
+
+  const _sigHeight = Number.isFinite(Number(_cc.signatureHeight)) ? Number(_cc.signatureHeight) : 46;
+  const _showSignLine = _cc.showSignLine !== false;
+  const _signImg1 = String(_cc.signatureImageUrl || '').trim();
+  const _signName1 = String(_cc.signName || _exCfg.certificateSignName || 'หัวหน้าสำนักงาน ปภ. จังหวัด').trim();
+  const _signRole1 = String(_cc.signRole || _exCfg.certificateSignRole || 'ผู้ออกเกียรติบัตร').trim();
+  const _showSign2 = Boolean(_cc.showSecondSigner);
+  const _signImg2 = String(_cc.secondSignatureImageUrl || '').trim();
+  const _signName2 = String(_cc.secondSignName || 'ผู้อำนวยการศูนย์ฯ').trim();
+  const _signRole2 = String(_cc.secondSignRole || 'ผู้รับรองเกียรติบัตร').trim();
+
+  const _showQr = _cc.showQrCode !== false && Boolean(_certQr && _certQr.imageDataUrl);
+  const _qrPos = (_cc.qrPosition === 'center' || _cc.qrPosition === 'right') ? _cc.qrPosition : 'left';
+  const _qrSize = Number.isFinite(Number(_cc.qrSize)) ? Number(_cc.qrSize) : 88;
+  const _qrTitle = String(_cc.qrTitle || 'สแกนตรวจสอบเกียรติบัตร').trim();
+  const _showRefId = _cc.showRefId !== false;
+  const _showQrCodeText = _cc.showQrCodeText !== false;
+  const _showWatermark = Boolean(_cc.showWatermark) && Boolean(String(_cc.watermarkText || '').trim());
+  const _watermarkText = String(_cc.watermarkText || '').trim();
+  const _footerNote = String(_cc.footerNote || '').trim();
+
   const _dateText = typeof certDateThai !== 'undefined' && certDateThai ? String(certDateThai) : '';
   const _refId = String(_r.id || '—');
   const _scoreText = (_r.totalScore != null && _r.maxScore != null)
     ? ('คะแนนที่ทำได้ ' + _r.totalScore + ' / ' + _r.maxScore + (_r.percentage != null ? (' (' + _r.percentage + '%)') : ''))
     : '';
   const _backUrl = typeof backUrl !== 'undefined' && backUrl ? String(backUrl) : '/surveys';
-  const _backLabel = typeof backLabel !== 'undefined' && backLabel ? String(backLabel) : 'กลับหน้าระบบแบบสำรวจ';
+  const _backLabel = typeof backLabel !== 'undefined' && backLabel ? String(backLabel) : 'กลับหน้าระบบแบบฟอร์มออนไลน์';
   const _errorMsg = typeof errorMessage !== 'undefined' && errorMessage ? String(errorMessage) : '';
+
+  let _outerBorderCss = 'border:none;';
+  if (_borderStyle === 'double_gold') {
+    _outerBorderCss = `border:${Math.max(2, _bw)}px double ${_primary};`;
+  } else if (_borderStyle === 'solid_classic') {
+    _outerBorderCss = `border:${Math.max(1, _bw)}px solid ${_primary};`;
+  } else if (_borderStyle === 'ornate_corner') {
+    _outerBorderCss = `border:${Math.max(2, Math.round(_bw / 2))}px solid ${_primary};`;
+  } else if (_borderStyle === 'minimal_bar') {
+    _outerBorderCss = `border:1px solid rgba(15,23,42,0.12);border-top:${Math.max(4, _bw)}px solid ${_primary};border-bottom:${Math.max(2, Math.round(_bw / 2))}px solid ${_accent};`;
+  }
+  const _innerBorderCss = _innerBorder ? `border:1.5px solid ${_accent};` : 'border:none;';
 %>
 <title>เกียรติบัตรอิเล็กทรอนิกส์ — <%= _courseTitle %></title>
 <link rel="icon" href="/favicon.ico">
 <script src="/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="<%= (typeof googleFontsHref !== 'undefined' && googleFontsHref) ? googleFontsHref : 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap' %>" rel="stylesheet">
+<link href="<%= (typeof googleFontsHref !== 'undefined' && googleFontsHref) ? googleFontsHref : 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap' %>" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
@@ -39,7 +105,7 @@
     min-height: 100vh;
     background: #0f172a;
     color: #0f172a;
-    font-family: 'Sarabun', 'Anuphan', sans-serif;
+    font-family: <%- _fontStack %>;
     display: flex;
     flex-direction: column;
   }
@@ -52,7 +118,7 @@
   }
   .cert-actions {
     width: 100%;
-    max-width: 960px;
+    max-width: 980px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -75,64 +141,172 @@
     border: 1px solid transparent;
     transition: opacity 140ms ease, background-color 140ms ease;
   }
-  .cert-btn-light {
-    background: #ffffff;
-    color: #0f172a;
-    border-color: #cbd5e1;
-  }
+  .cert-btn-light { background: #ffffff; color: #0f172a; border-color: #cbd5e1; }
   .cert-btn-light:hover { background: #f1f5f9; }
-  .cert-btn-primary {
-    background: #2563eb;
-    color: #ffffff;
-  }
+  .cert-btn-primary { background: #2563eb; color: #ffffff; }
   .cert-btn-primary:hover { background: #1d4ed8; }
   .cert-sheet {
+    position: relative;
     width: 100%;
-    max-width: 960px;
-    background: #fffdf7;
-    color: #0f172a;
-    border: 10px double #1e3a8a;
+    max-width: 980px;
+    min-height: 620px;
+    background: linear-gradient(155deg, <%= _bgColor %> 0%, <%= _bgGradTo %> 100%);
+    color: <%= _textColor %>;
+    <%- _outerBorderCss %>
+    border-radius: <%= _br %>px;
     box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
-    padding: 2.4rem 2.8rem;
-    text-align: center;
+    padding: 16px 20px;
+    display: flex;
+    overflow: hidden;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
-  .cert-inner {
-    border: 1.5px solid #ca8a04;
-    padding: 2rem 2.2rem;
+  .cert-bg-img {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: <%= _bgOpacity %>;
+    pointer-events: none;
+    z-index: 0;
   }
-  .cert-logo { height: 68px; object-fit: contain; margin-bottom: 0.75rem; }
-  .cert-org { font-size: 1.15rem; font-weight: 700; color: #1e3a8a; }
-  .cert-kicker { font-size: 0.95rem; color: #475569; margin-top: 0.4rem; }
-  .cert-name {
-    font-size: 1.95rem;
+  .cert-watermark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .cert-watermark span {
+    transform: rotate(-24deg);
+    font-size: clamp(2.4rem, 6vw, 4.8rem);
     font-weight: 700;
-    color: #0f172a;
-    margin: 0.9rem 0 0.25rem;
-    border-bottom: 1.5px solid #cbd5e1;
-    display: inline-block;
-    padding: 0 1.8rem 0.2rem;
+    color: <%= _primary %>;
+    opacity: 0.06;
+    white-space: nowrap;
+    letter-spacing: 0.08em;
   }
-  .cert-dept { font-size: 1rem; color: #334155; margin-bottom: 1rem; min-height: 1.2rem; }
-  .cert-course { font-size: 1.28rem; font-weight: 700; color: #1e3a8a; margin: 0.45rem 0; }
-  .cert-score { font-size: 0.96rem; color: #334155; font-variant-numeric: tabular-nums; margin-top: 0.35rem; }
-  .cert-date { font-size: 0.92rem; color: #475569; margin-top: 0.65rem; }
+  .cert-corner {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .cert-corner.tl { top: 10px; left: 10px; border-top: 4px solid <%= _accent %>; border-left: 4px solid <%= _accent %>; }
+  .cert-corner.tr { top: 10px; right: 10px; border-top: 4px solid <%= _accent %>; border-right: 4px solid <%= _accent %>; }
+  .cert-corner.bl { bottom: 10px; left: 10px; border-bottom: 4px solid <%= _accent %>; border-left: 4px solid <%= _accent %>; }
+  .cert-corner.br { bottom: 10px; right: 10px; border-bottom: 4px solid <%= _accent %>; border-right: 4px solid <%= _accent %>; }
+  .cert-inner {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    <%- _innerBorderCss %>
+    border-radius: <%= Math.max(0, _br - 3) %>px;
+    padding: 2rem 2.6rem 1.8rem;
+    text-align: <%= _titleAlign %>;
+  }
+  .cert-top {
+    display: flex;
+    flex-direction: column;
+    align-items: <%= _titleAlign === 'left' ? 'flex-start' : 'center' %>;
+    gap: 0.3rem;
+  }
+  .cert-logo { height: <%= _logoHeight %>px; object-fit: contain; margin-bottom: 0.3rem; display: block; }
+  .cert-org { font-size: 1.2rem; font-weight: 700; color: <%= _primary %>; line-height: 1.35; }
+  .cert-seal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.22rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid <%= _accent %>;
+    color: <%= _accent %>;
+    background: rgba(255, 255, 255, 0.78);
+    margin-top: 0.2rem;
+  }
+  .cert-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: <%= _titleAlign === 'left' ? 'flex-start' : 'center' %>;
+    justify-content: center;
+    padding: 1rem 0;
+  }
+  .cert-kicker { font-size: 0.96rem; color: <%= _mutedColor %>; }
+  .cert-name {
+    font-size: <%= _nameSize === 'md' ? '1.65rem' : (_nameSize === 'xl' ? '2.45rem' : '2.05rem') %>;
+    font-weight: 700;
+    color: <%= _textColor %>;
+    margin: 0.7rem 0 0.2rem;
+    border-bottom: 1.5px solid rgba(100, 116, 139, 0.45);
+    display: inline-block;
+    padding: 0 1.8rem 0.18rem;
+    line-height: 1.25;
+  }
+  .cert-dept { font-size: 1rem; color: <%= _mutedColor %>; margin-bottom: 0.85rem; min-height: 1.15rem; }
+  .cert-subline { font-size: 0.92rem; color: <%= _mutedColor %>; margin-top: 0.2rem; }
+  .cert-course { font-size: 1.32rem; font-weight: 700; color: <%= _primary %>; margin: 0.38rem 0; line-height: 1.38; max-width: 92%; }
+  .cert-score { font-size: 0.96rem; color: <%= _mutedColor %>; font-variant-numeric: tabular-nums; margin-top: 0.3rem; }
+  .cert-date { font-size: 0.92rem; color: <%= _mutedColor %>; margin-top: 0.55rem; }
   .cert-sign {
-    margin-top: 2.3rem;
+    margin-top: 1.2rem;
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
     gap: 1.5rem;
     flex-wrap: wrap;
+    width: 100%;
   }
   .cert-ref {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
     text-align: left;
-    font-size: 0.8rem;
-    color: #64748b;
-  }
-  .cert-ref code {
-    font-family: 'JetBrains Mono', monospace;
     font-size: 0.78rem;
-    color: #334155;
+    color: <%= _mutedColor %>;
+  }
+  .cert-qr-box {
+    width: <%= _qrSize %>px;
+    height: <%= _qrSize %>px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cert-qr-box img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .cert-qr-meta { line-height: 1.5; }
+  .cert-qr-title { font-weight: 700; color: <%= _primary %>; font-size: 0.8rem; margin-bottom: 2px; }
+  .cert-ref code { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: <%= _textColor %>; }
+  .cert-signers {
+    display: flex;
+    align-items: flex-end;
+    gap: 2.2rem;
+    flex-wrap: wrap;
+  }
+  .cert-signer { text-align: center; min-width: 170px; }
+  .cert-sig-img { height: <%= _sigHeight %>px; object-fit: contain; display: block; margin: 0 auto 2px; max-width: 190px; }
+  .cert-sign-line { margin-bottom: 4px; color: <%= _mutedColor %>; font-size: 0.88rem; }
+  .cert-sign-name { font-weight: 700; color: <%= _textColor %>; font-size: 0.96rem; }
+  .cert-sign-role { font-size: 0.84rem; color: <%= _mutedColor %>; }
+  .cert-foot-note {
+    font-size: 0.74rem;
+    color: <%= _mutedColor %>;
+    opacity: 0.82;
+    text-align: center;
+    margin-top: 0.65rem;
   }
   .cert-error-card {
     width: 100%;
@@ -193,20 +367,25 @@
   .app-footer .footer-legal a { color: #94a3b8; text-decoration: none; }
   .app-footer .footer-legal a:hover { color: #f8fafc; text-decoration: underline; }
   @media (max-width: 640px) {
-    .cert-sheet { padding: 1.2rem; }
+    .cert-sheet { padding: 10px; min-height: 0; }
     .cert-inner { padding: 1.2rem 1rem; }
     .cert-name { font-size: 1.45rem; }
     .cert-course { font-size: 1.05rem; }
+    .cert-signers { gap: 1rem; }
   }
   @media print {
     @page { size: A4 landscape; margin: 10mm; }
     html, body { background: #ffffff !important; }
     .no-print { display: none !important; }
-    .cert-page-wrap { padding: 0 !important; }
+    .cert-page-wrap { padding: 0 !important; display: block !important; }
     .cert-sheet {
       max-width: 100% !important;
+      width: 100% !important;
+      height: 188mm !important;
+      min-height: 0 !important;
       box-shadow: none !important;
       margin: 0 !important;
+      page-break-inside: avoid;
     }
   }
 </style>
@@ -231,25 +410,139 @@
       </div>
     <% } else { %>
       <section class="cert-sheet" aria-label="เกียรติบัตรอิเล็กทรอนิกส์">
+        <% if (_bgImageUrl) { %>
+          <div class="cert-bg-img" style="background-image:url('<%= _bgImageUrl.replace(/'/g, '%27') %>');"></div>
+        <% } %>
+        <% if (_showWatermark) { %>
+          <div class="cert-watermark"><span><%= _watermarkText %></span></div>
+        <% } %>
+        <% if (_borderStyle === 'ornate_corner') { %>
+          <span class="cert-corner tl"></span><span class="cert-corner tr"></span><span class="cert-corner bl"></span><span class="cert-corner br"></span>
+        <% } %>
         <div class="cert-inner">
-          <img src="<%= _logoUrl %>" alt="ตราหน่วยงาน" class="cert-logo" onerror="this.style.display='none'">
-          <div class="cert-org"><%= _agencyName %></div>
-          <div class="cert-kicker">ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</div>
-          <div class="cert-name"><%= _personName %></div>
-          <div class="cert-dept"><%= _personDept %></div>
-          <div style="font-size:0.9rem;color:#475569;">ได้ผ่านการประเมินความรู้และสมรรถนะในหลักสูตร</div>
-          <div class="cert-course"><%= _courseTitle %></div>
-          <% if (_scoreText) { %>
-            <div class="cert-score"><%= _scoreText %></div>
-          <% } %>
-          <div class="cert-date"><%= _dateText %></div>
-          <div class="cert-sign">
-            <div class="cert-ref">รหัสอ้างอิง: <code><%= _refId %></code></div>
-            <div style="text-align:center;">
-              <div style="margin-bottom:4px;">(ลงชื่อ)....................................................</div>
-              <div style="font-weight:700;"><%= _signName %></div>
-              <div style="font-size:0.86rem;color:#334155;"><%= _signRole %></div>
+          <div class="cert-top">
+            <% if (_showLogo) { %>
+              <img src="<%= _logoUrl %>" alt="ตราหน่วยงาน" class="cert-logo" onerror="this.style.display='none'">
+            <% } %>
+            <div class="cert-org"><%= _agencyName %></div>
+            <% if (_showSeal) { %>
+              <span class="cert-seal"><i class="bi bi-patch-check-fill"></i> <%= _sealText %></span>
+            <% } %>
+          </div>
+
+          <div class="cert-body">
+            <div class="cert-kicker"><%= _kickerText %></div>
+            <div class="cert-name"><%= _personName %></div>
+            <% if (_showDept) { %>
+              <div class="cert-dept"><%= _personDept %></div>
+            <% } %>
+            <div class="cert-subline"><%= _subLineText %></div>
+            <div class="cert-course"><%= _courseTitle %></div>
+            <% if (_showScore && _scoreText) { %>
+              <div class="cert-score"><%= _scoreText %></div>
+            <% } %>
+            <% if (_showDate && _dateText) { %>
+              <div class="cert-date"><%= _dateText %></div>
+            <% } %>
+          </div>
+
+          <div>
+            <div class="cert-sign">
+              <%
+                const _qrBlockHtml = _showQr;
+              %>
+              <% if (_qrPos === 'right') { %>
+                <div class="cert-signers">
+                  <div class="cert-signer">
+                    <% if (_signImg1) { %><img src="<%= _signImg1 %>" alt="ลายมือชื่อ" class="cert-sig-img" onerror="this.style.display='none'"><% } %>
+                    <% if (_showSignLine) { %><div class="cert-sign-line">(ลงชื่อ)....................................................</div><% } %>
+                    <div class="cert-sign-name"><%= _signName1 %></div>
+                    <div class="cert-sign-role"><%= _signRole1 %></div>
+                  </div>
+                  <% if (_showSign2) { %>
+                    <div class="cert-signer">
+                      <% if (_signImg2) { %><img src="<%= _signImg2 %>" alt="ลายมือชื่อผู้ลงนามร่วม" class="cert-sig-img" onerror="this.style.display='none'"><% } %>
+                      <% if (_showSignLine) { %><div class="cert-sign-line">(ลงชื่อ)....................................................</div><% } %>
+                      <div class="cert-sign-name"><%= _signName2 %></div>
+                      <div class="cert-sign-role"><%= _signRole2 %></div>
+                    </div>
+                  <% } %>
+                </div>
+                <% if (_qrBlockHtml) { %>
+                  <div class="cert-ref">
+                    <div class="cert-qr-box"><img src="<%= _certQr.imageDataUrl %>" alt="QR Code ตรวจสอบเกียรติบัตร"></div>
+                    <div class="cert-qr-meta">
+                      <% if (_qrTitle) { %><div class="cert-qr-title"><%= _qrTitle %></div><% } %>
+                      <% if (_showRefId) { %><div>รหัสอ้างอิง: <code><%= _refId %></code></div><% } %>
+                      <% if (_showQrCodeText && _certQr && _certQr.code) { %><div>รหัส QR: <code><%= _certQr.code %></code></div><% } %>
+                    </div>
+                  </div>
+                <% } %>
+              <% } else if (_qrPos === 'center') { %>
+                <div style="flex:1;display:flex;justify-content:flex-start;">
+                  <% if (_showSign2) { %>
+                    <div class="cert-signer">
+                      <% if (_signImg2) { %><img src="<%= _signImg2 %>" alt="ลายมือชื่อผู้ลงนามร่วม" class="cert-sig-img" onerror="this.style.display='none'"><% } %>
+                      <% if (_showSignLine) { %><div class="cert-sign-line">(ลงชื่อ)....................................................</div><% } %>
+                      <div class="cert-sign-name"><%= _signName2 %></div>
+                      <div class="cert-sign-role"><%= _signRole2 %></div>
+                    </div>
+                  <% } %>
+                </div>
+                <div style="flex:0 0 auto;display:flex;justify-content:center;">
+                  <% if (_qrBlockHtml) { %>
+                    <div class="cert-ref">
+                      <div class="cert-qr-box"><img src="<%= _certQr.imageDataUrl %>" alt="QR Code ตรวจสอบเกียรติบัตร"></div>
+                      <div class="cert-qr-meta">
+                        <% if (_qrTitle) { %><div class="cert-qr-title"><%= _qrTitle %></div><% } %>
+                        <% if (_showRefId) { %><div>รหัสอ้างอิง: <code><%= _refId %></code></div><% } %>
+                        <% if (_showQrCodeText && _certQr && _certQr.code) { %><div>รหัส QR: <code><%= _certQr.code %></code></div><% } %>
+                      </div>
+                    </div>
+                  <% } %>
+                </div>
+                <div style="flex:1;display:flex;justify-content:flex-end;">
+                  <div class="cert-signer">
+                    <% if (_signImg1) { %><img src="<%= _signImg1 %>" alt="ลายมือชื่อ" class="cert-sig-img" onerror="this.style.display='none'"><% } %>
+                    <% if (_showSignLine) { %><div class="cert-sign-line">(ลงชื่อ)....................................................</div><% } %>
+                    <div class="cert-sign-name"><%= _signName1 %></div>
+                    <div class="cert-sign-role"><%= _signRole1 %></div>
+                  </div>
+                </div>
+              <% } else { %>
+                <% if (_qrBlockHtml) { %>
+                  <div class="cert-ref">
+                    <div class="cert-qr-box"><img src="<%= _certQr.imageDataUrl %>" alt="QR Code ตรวจสอบเกียรติบัตร"></div>
+                    <div class="cert-qr-meta">
+                      <% if (_qrTitle) { %><div class="cert-qr-title"><%= _qrTitle %></div><% } %>
+                      <% if (_showRefId) { %><div>รหัสอ้างอิง: <code><%= _refId %></code></div><% } %>
+                      <% if (_showQrCodeText && _certQr && _certQr.code) { %><div>รหัส QR: <code><%= _certQr.code %></code></div><% } %>
+                    </div>
+                  </div>
+                <% } else { %>
+                  <div></div>
+                <% } %>
+                <div class="cert-signers">
+                  <% if (_showSign2) { %>
+                    <div class="cert-signer">
+                      <% if (_signImg2) { %><img src="<%= _signImg2 %>" alt="ลายมือชื่อผู้ลงนามร่วม" class="cert-sig-img" onerror="this.style.display='none'"><% } %>
+                      <% if (_showSignLine) { %><div class="cert-sign-line">(ลงชื่อ)....................................................</div><% } %>
+                      <div class="cert-sign-name"><%= _signName2 %></div>
+                      <div class="cert-sign-role"><%= _signRole2 %></div>
+                    </div>
+                  <% } %>
+                  <div class="cert-signer">
+                    <% if (_signImg1) { %><img src="<%= _signImg1 %>" alt="ลายมือชื่อ" class="cert-sig-img" onerror="this.style.display='none'"><% } %>
+                    <% if (_showSignLine) { %><div class="cert-sign-line">(ลงชื่อ)....................................................</div><% } %>
+                    <div class="cert-sign-name"><%= _signName1 %></div>
+                    <div class="cert-sign-role"><%= _signRole1 %></div>
+                  </div>
+                </div>
+              <% } %>
             </div>
+            <% if (_footerNote) { %>
+              <div class="cert-foot-note"><%= _footerNote %></div>
+            <% } %>
           </div>
         </div>
       </section>

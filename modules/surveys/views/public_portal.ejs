@@ -21,7 +21,7 @@
     : ('© ' + _yearBE + ' ' + _agencyName);
   const _safePrefixJson = JSON.stringify(_lookupPrefix).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 %>
-<title>ระบบแบบสำรวจและประเมินผลออนไลน์ — <%= _agencyName %></title>
+<title>ระบบแบบฟอร์มออนไลน์ — <%= _agencyName %></title>
 <link rel="icon" href="/favicon.ico">
 <script src="/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,13 +255,13 @@
   <main class="fp-wrap">
     <header class="fp-header">
       <img src="<%= _agencyLogoUrl %>" alt="<%= _agencyName %>" class="fp-logo" onerror="this.style.display='none'">
-      <h1 class="fp-title">ระบบแบบสำรวจและประเมินผลออนไลน์</h1>
+      <h1 class="fp-title">ระบบแบบฟอร์มออนไลน์</h1>
       <p class="fp-sub"><%= _agencyName %></p>
     </header>
 
-    <section class="fp-search-card" aria-label="ค้นหาหรือเปิดแบบสำรวจด้วยรหัส">
+    <section class="fp-search-card" aria-label="ค้นหาหรือเปิดแบบฟอร์มด้วยรหัส">
       <form class="fp-search-row" id="fpLookupForm">
-        <input type="text" class="fp-input" id="fpSearchInput" placeholder="ค้นหาชื่อแบบสำรวจ หรือกรอกรหัสแบบฟอร์ม" autocomplete="off">
+        <input type="text" class="fp-input" id="fpSearchInput" placeholder="ค้นหาชื่อแบบฟอร์ม หรือกรอกรหัสแบบฟอร์ม" autocomplete="off">
         <button type="submit" class="fp-btn"><i class="bi bi-arrow-right-circle"></i> เปิดแบบฟอร์ม</button>
       </form>
       <div class="fp-hint">
@@ -270,14 +270,14 @@
     </section>
 
     <div class="fp-section-head">
-      <span>แบบสำรวจและแบบทดสอบที่เปิดรับคำตอบ</span>
+      <span>แบบฟอร์มและแบบทดสอบที่เปิดรับคำตอบ</span>
       <span id="fpCountText"><%= _surveys.length %> รายการ</span>
     </div>
 
     <% if (_surveys.length === 0) { %>
       <div class="fp-empty">
         <i class="bi bi-clipboard2" style="font-size:1.75rem;display:block;margin-bottom:0.5rem;"></i>
-        ยังไม่มีแบบสำรวจที่เปิดรับคำตอบในขณะนี้
+        ยังไม่มีแบบฟอร์มที่เปิดรับคำตอบในขณะนี้
       </div>
     <% } else { %>
       <div class="fp-grid" id="fpGrid">
@@ -288,7 +288,7 @@
               <span><%= s.categoryLabel || s.category %><%= s.isExamMode ? ' · ข้อสอบออนไลน์' : '' %></span>
             </div>
             <h2 class="fp-card-title"><%= s.title %></h2>
-            <p class="fp-card-desc"><%= s.description || 'คลิกเพื่อเปิดทำแบบสำรวจหรือแบบประเมินนี้' %></p>
+            <p class="fp-card-desc"><%= s.description || 'คลิกเพื่อเปิดทำแบบฟอร์มหรือแบบประเมินนี้' %></p>
             <div class="fp-card-meta">
               <span><i class="bi bi-list-check"></i> <%= s.questionCount || 0 %> ข้อ</span>
               <a href="<%= s.href %>" class="fp-card-link">
@@ -299,7 +299,7 @@
         <% }); %>
       </div>
       <div class="fp-empty" id="fpNoMatch" style="display:none;margin-top:0.85rem;">
-        ไม่พบแบบสำรวจที่ตรงกับคำค้นหา หากคุณมีรหัสแบบฟอร์มโดยตรงสามารถกด "เปิดแบบฟอร์ม" ด้านบนได้
+        ไม่พบแบบฟอร์มที่ตรงกับคำค้นหา หากคุณมีรหัสแบบฟอร์มโดยตรงสามารถกด "เปิดแบบฟอร์ม" ด้านบนได้
       </div>
     <% } %>
 

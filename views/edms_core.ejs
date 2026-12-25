@@ -1185,7 +1185,7 @@
 
   // Primary CTA target in Hero header (single monochrome focal action)
   const _primaryCtaHref = _sarabanVisibleCore ? _edmsHrefCore : (_scheduleOn ? _schedHomeHrefCore : (_surveysOn ? _surveysHrefCore : _modulesHrefCore));
-  const _primaryCtaLabel = _sarabanVisibleCore ? 'เปิดระบบสารบรรณ' : (_scheduleOn ? 'เปิดตารางวาระงาน' : (_surveysOn ? 'เปิดระบบแบบสำรวจ' : 'จัดการโมดูล'));
+  const _primaryCtaLabel = _sarabanVisibleCore ? 'เปิดระบบสารบรรณ' : (_scheduleOn ? 'เปิดตารางวาระงาน' : (_surveysOn ? 'เปิดระบบแบบฟอร์มออนไลน์' : 'จัดการโมดูล'));
   const _gridCountClass = _totalInstalledMods >= 1 && _totalInstalledMods <= 4 ? `is-count-${_totalInstalledMods}` : '';
   const _defaultFooterHref = _defaultWsTab === 'schedule' ? _schedHomeHrefCore : (_defaultWsTab === 'saraban' ? _edmsHrefCore : '/changelogs');
   const _defaultFooterLabel = _defaultWsTab === 'schedule' ? 'ดูตารางวาระงานทั้งหมด' : (_defaultWsTab === 'saraban' ? 'เปิดทะเบียนสารบรรณทั้งหมด' : 'ดูบันทึกการเปลี่ยนแปลงทั้งหมด');
@@ -1278,7 +1278,7 @@
 
         <div class="core-kpi-cell">
           <div class="core-kpi-top">
-            <span class="core-kpi-label">แบบสำรวจที่เผยแพร่</span>
+            <span class="core-kpi-label">แบบฟอร์มที่เผยแพร่</span>
             <i class="bi bi-clipboard2-check core-kpi-icon" aria-hidden="true"></i>
           </div>
           <div class="core-kpi-figure">
@@ -1286,7 +1286,7 @@
             <span class="core-kpi-unit">/ <%= _surveyTotal.toLocaleString('th-TH') %> ชุด</span>
           </div>
           <div class="core-kpi-progress">
-            <div class="core-progress-track" role="progressbar" aria-label="อัตราการตอบกลับแบบสำรวจ" aria-valuenow="<%= _surveyRespRate %>" aria-valuemin="0" aria-valuemax="100">
+            <div class="core-progress-track" role="progressbar" aria-label="อัตราการตอบกลับแบบฟอร์ม" aria-valuenow="<%= _surveyRespRate %>" aria-valuemin="0" aria-valuemax="100">
               <div class="core-progress-fill <%= _surveyRespRate >= 50 ? 'is-success' : (_surveyTotal > 0 ? '' : 'is-muted') %>" style="width: <%= _surveysOn && _surveyTotal > 0 ? _surveyRespRate : 0 %>%"></div>
             </div>
             <div class="core-kpi-foot">
@@ -1506,7 +1506,7 @@
             <div class="subsystem-head-left">
               <div class="subsystem-icon" aria-hidden="true"><i class="bi bi-clipboard2-check"></i></div>
               <div style="min-width:0">
-                <h4 class="subsystem-title" id="subSurveysTitle">แบบตอบรับและแบบสำรวจ</h4>
+                <h4 class="subsystem-title" id="subSurveysTitle">แบบตอบรับและแบบฟอร์ม</h4>
                 <p class="subsystem-sub">แบบตอบรับ ยืนยันรับทราบ และความพึงพอใจ</p>
               </div>
             </div>
@@ -1517,10 +1517,10 @@
           </div>
 
           <% if (_hasUserCore) { %>
-            <div class="subsystem-metric-bar" aria-label="สรุปข้อมูลระบบแบบสำรวจและประเมินผล">
+            <div class="subsystem-metric-bar" aria-label="สรุปข้อมูลระบบแบบฟอร์มออนไลน์">
               <div class="subsystem-metric-cell">
                 <div class="subsystem-metric-val"><%= _surveyTotal.toLocaleString('th-TH') %></div>
-                <div class="subsystem-metric-lbl">แบบสำรวจทั้งหมด</div>
+                <div class="subsystem-metric-lbl">แบบฟอร์มทั้งหมด</div>
               </div>
               <div class="subsystem-metric-cell">
                 <div class="subsystem-metric-val"><%= _surveyPub.toLocaleString('th-TH') %></div>
@@ -1544,11 +1544,11 @@
 
             <div class="subsystem-link-list">
               <a href="<%= _surveysHrefCore %>" class="subsystem-link-row">
-                <span class="subsystem-link-main"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><span>แบบสำรวจทั้งหมด</span></span>
+                <span class="subsystem-link-main"><i class="bi bi-clipboard2-check" aria-hidden="true"></i><span>แบบฟอร์มทั้งหมด</span></span>
                 <span class="subsystem-link-meta"><%= _surveyTotal.toLocaleString('th-TH') %> <i class="bi bi-chevron-right" aria-hidden="true"></i></span>
               </a>
               <a href="<%= _surveysHrefCore %>?action=create" class="subsystem-link-row">
-                <span class="subsystem-link-main"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>สร้างแบบสำรวจใหม่</span></span>
+                <span class="subsystem-link-main"><i class="bi bi-plus-circle" aria-hidden="true"></i><span>สร้างแบบฟอร์มออนไลน์</span></span>
                 <span class="subsystem-link-meta"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
               </a>
               <a href="<%= _surveysHrefCore %>?cat=rsvp_acknowledgment" class="subsystem-link-row">
@@ -1571,7 +1571,7 @@
           <% } else { %>
             <div class="subsystem-guest-box">
               <i class="bi bi-shield-lock" aria-hidden="true"></i>
-              <span>ระบบจัดการและสร้างแบบสำรวจสงวนสิทธิ์เฉพาะเจ้าหน้าที่ กรุณาเข้าสู่ระบบ EDMS เพื่อเปิดใช้งาน</span>
+              <span>ระบบจัดการและสร้างแบบฟอร์มสงวนสิทธิ์เฉพาะเจ้าหน้าที่ กรุณาเข้าสู่ระบบ EDMS เพื่อเปิดใช้งาน</span>
             </div>
             <div class="subsystem-card-foot">
               <span class="subsystem-foot-meta">ยืนยันตัวตน Unified SSO</span>

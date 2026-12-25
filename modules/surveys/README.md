@@ -1,12 +1,12 @@
-# ระบบแบบสำรวจและประเมินผล (surveys v1.6.0 — Subdomain forms.dpmpry.online, SurveyKing Exam, Question Bank, Logic, Theme & Gov Report)
+# ระบบแบบฟอร์มออนไลน์ (surveys v1.6.0 — Subdomain forms.dpmpry.online, SurveyKing Exam, Question Bank, Logic, Theme & Gov Report)
 
-สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบ (อ้างอิงแนวคิดจาก SurveyKing) พร้อมคลังข้อสอบ ระบบตรรกะ การตกแต่งธีม ลิงก์แชร์สาธารณะ รองรับ Subdomain (`https://forms.dpmpry.online`) และรายงานสรุปผลมาตรฐานหน่วยงานราชการ (A4 / Word / Excel)
+สร้างแบบฟอร์ม แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบ (อ้างอิงแนวคิดจาก SurveyKing) พร้อมคลังข้อสอบ ระบบตรรกะ การตกแต่งธีม ลิงก์แชร์สาธารณะ รองรับ Subdomain (`https://forms.dpmpry.online`) และรายงานสรุปผลมาตรฐานหน่วยงานราชการ (A4 / Word / Excel)
 
 ## ระบบ Subdomain เฉพาะ (`https://forms.dpmpry.online`)
 - **ตั้งค่า Subdomain ในหน้า `/surveys?view=settings`**: เปิด/ปิด Subdomain, กำหนด URL (`https://forms.dpmpry.online`), เลือกพฤติกรรมหน้าแรก (`portal` แสดงหน้ารวมแบบฟอร์มและค้นหารหัส หรือ `redirect_main` ส่งต่อไปยัง URL หลัก) และเก็บลงตาราง `survey_settings` (MySQL + Local JSON)
 - **Short URL & Portal บน Subdomain**:
-  - `https://forms.dpmpry.online/` — หน้ารวมแบบสำรวจ/ข้อสอบที่เปิดรับคำตอบ (`views/public_portal.ejs`)
-  - `https://forms.dpmpry.online/<survey_id>` หรือ `/s/<survey_id>` — หน้าทำแบบสำรวจ/ข้อสอบโดยตรง
+  - `https://forms.dpmpry.online/` — หน้ารวมแบบฟอร์ม/ข้อสอบที่เปิดรับคำตอบ (`views/public_portal.ejs`)
+  - `https://forms.dpmpry.online/<survey_id>` หรือ `/s/<survey_id>` — หน้าทำแบบฟอร์ม/ข้อสอบโดยตรง
   - ลิงก์เดิม `/public/survey/:id` ยังคงใช้งานได้ตามปกติทั้งบนโดเมนหลักและ Subdomain
 
 ## ระบบสอบออนไลน์และคลังข้อสอบ (`logicEngine.mjs` — SurveyKing Exam Engine)
@@ -28,8 +28,8 @@
 ## ระบบตรรกะที่รองรับ (`logicEngine.mjs`)
 - **Display Logic (`show` / `hide` / `visibleRule`)**: แสดงหรือซ่อนคำถามตามเงื่อนไข (`AND` / `OR` / `NOT`) หรือสูตร
 - **Required Logic (`require` / `requiredRule`)**: บังคับให้ตอบคำถามแบบไดนามิกตามเงื่อนไข
-- **Skip & Jump Logic (`jump_to` / `jumpRule`)**: กระโดดข้ามไปยังข้อที่กำหนดหรือจบแบบสำรวจ (`__END__`)
-- **Finish / Disqualify Logic (`finish` / `finishRule`)**: จบแบบสำรวจก่อนกำหนดพร้อมข้อความเฉพาะ
+- **Skip & Jump Logic (`jump_to` / `jumpRule`)**: กระโดดข้ามไปยังข้อที่กำหนดหรือจบแบบฟอร์ม (`__END__`)
+- **Finish / Disqualify Logic (`finish` / `finishRule`)**: จบแบบฟอร์มก่อนกำหนดพร้อมข้อความเฉพาะ
 - **Validation Logic (`validate` / `validateRule`)**: ตรวจสอบเงื่อนไขและแสดงข้อความแจ้งเตือนทั้งฝั่งหน้าเว็บและเซิร์ฟเวอร์
 - **Calculation Logic (`calculate`)**: คำนวณค่าอัตโนมัติด้วยตัวแปลสูตรที่ปลอดภัย (ไม่ใช้ `eval`/`new Function`)
 - **Text Piping (`{{q_id}}` / `{q_id}`)**: แทรกคำตอบก่อนหน้าลงในหัวข้อคำถาม คำอธิบาย ข้อความขอบคุณ และ URL Redirect
@@ -37,7 +37,7 @@
 - **Logic Flow Map & Simulator**: แผนผังตรรกะ พร้อมตรวจสอบคำเตือน และตัวจำลองทดสอบก่อนเผยแพร่
 
 ## รายงานสรุปผลมาตรฐานหน่วยงานราชการ (`views/survey_report.ejs`)
-- **หัวรายงานราชการ**: ใช้ฟอนต์สารบรรณ (`Sarabun`), ตรา/โลโก้หน่วยงานตามที่ตั้งค่าไว้ในหน้าตกแต่งฟอร์ม, ชื่อหน่วยงาน, วันที่/เวลา พ.ศ. และกรอบตารางสรุปข้อมูลแบบสำรวจและผลสอบ
+- **หัวรายงานราชการ**: ใช้ฟอนต์สารบรรณ (`Sarabun`), ตรา/โลโก้หน่วยงานตามที่ตั้งค่าไว้ในหน้าตกแต่งฟอร์ม, ชื่อหน่วยงาน, วันที่/เวลา พ.ศ. และกรอบตารางสรุปข้อมูลแบบฟอร์มและผลสอบ
 - **การวิเคราะห์ผลรายข้อ & บัญชีผู้ตอบ**: ตารางแจกแจงความถี่ ร้อยละ ค่าเฉลี่ย (X̄) กราฟแท่งสัดส่วน ผลการตรวจรายข้อ ความเห็นผู้ตรวจ และช่องลงนามรับรองความถูกต้อง
 - **พิมพ์ & ส่งออก**: รองรับสั่งพิมพ์/บันทึก PDF (`A4 แนวตั้ง/แนวนอน`), ส่งออก Microsoft Word (`.doc` พร้อมฝังโลโก้แบบ Base64) และส่งออก Excel (`.csv` UTF-8 BOM)
 
