@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { designApi, setActiveLinkToken, VersionConflictError } from '../lib/api';
 import { collabClient } from '../lib/collabClient';
+import { ensureFontsForPages, hydrateExternalFonts } from '../lib/fontLoader';
 import { fixMojibake } from '../lib/stringUtils';
 import type {
   AiStatusInfo,
@@ -9,6 +10,8 @@ import type {
   DashboardTab,
   DesignAsset,
   DesignFolder,
+  DesignFont,
+  DesignFontSource,
   DesignPage,
   DesignProject,
   DesignTemplate,
@@ -81,6 +84,8 @@ interface StudioState {
   shareProjectId: string | null;
   newDesignModalOpen: boolean;
   saveTemplateModalOpen: boolean;
+  fontPickerOpen: boolean;
+  fontPickerInitialTab: 'all' | 'google' | 'import';
   customFonts: CustomFontEntry[];
 
   user: StudioUser | null;
@@ -99,6 +104,7 @@ interface StudioState {
   templates: DesignTemplate[];
   assets: DesignAsset[];
   brandKits: BrandKit[];
+  fonts: DesignFont[];
   aiStatus: AiStatusInfo | null;
   versions: DesignVersion[];
   comments: DocumentComment[];
@@ -165,6 +171,8 @@ interface StudioState {
   closeShareModal: () => void;
   setNewDesignModalOpen: (open: boolean) => void;
   setSaveTemplateModalOpen: (open: boolean) => void;
+  openFontPicker: (tab?: 'all' | 'google' | 'import') => void;
+  closeFontPicker: () => void;
   addCustomFont: (font: CustomFontEntry) => void;
   setActiveProjectRole: (role: DocumentRole) => void;
 
@@ -211,6 +219,29 @@ interface StudioState {
 
   uploadAsset: (file: File) => Promise<DesignAsset | null>;
   deleteAsset: (id: string) => Promise<void>;
+
+  loadFonts: () => Promise<void>;
+  uploadFont: (payload: {
+    file: File;
+    family: string;
+    weight?: string;
+    style?: 'normal' | 'italic';
+    category?: string;
+    scope?: TemplateScope;
+  }) => Promise<DesignFont | null>;
+  importFontUrl: (payload: {
+    family: string;
+    source: Extract<DesignFontSource, 'url' | 'stylesheet' | 'google'>;
+    fileUrl?: string;
+    stylesheetUrl?: string;
+    weight?: string;
+    style?: 'normal' | 'italic';
+    category?: string;
+    variants?: string[];
+    subsets?: string[];
+    scope?: TemplateScope;
+  }) => Promise<DesignFont | null>;
+  deleteFont: (id: string) => Promise<void>;
 
   setActivePageIndex: (idx: number) => void;
   syncActivePageSnapshot: (objects: Record<string, any>[], background: string, thumbnail?: string) => void;
@@ -283,6 +314,8 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   shareProjectId: null,
   newDesignModalOpen: false,
   saveTemplateModalOpen: false,
+  fontPickerOpen: false,
+  fontPickerInitialTab: 'google',
   customFonts: [],
 
   user: null,
@@ -301,6 +334,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   templates: [],
   assets: [],
   brandKits: [],
+  fonts: [],
   aiStatus: null,
   versions: [],
   comments: [],
@@ -395,6 +429,8 @@ export const useStudioStore = create<StudioState>((set, get) => ({
   closeShareModal: () => set({ shareModalOpen: false, shareProjectId: null }),
   setNewDesignModalOpen: (open) => set({ newDesignModalOpen: open }),
   setSaveTemplateModalOpen: (open) => set({ saveTemplateModalOpen: open }),
+  openFontPicker: (tab = 'google') => set({ fontPickerOpen: true, fontPickerInitialTab: tab }),
+  closeFontPicker: () => set({ fontPickerOpen: false }),
   addCustomFont: (font) =>
     set((s) => ({
       customFonts: s.customFonts.some((f) => f.family === font.family)
@@ -412,6 +448,7 @@ export const useStudioStore = create<StudioState>((set, get) => ({
     set({ loading: true });
     try {
       const data = await designApi.workspace();
+      const loadedFonts = data.fonts || [];
       set({
         user: data.user,
         workspace: data.workspace || null,
@@ -429,8 +466,10 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         templates: data.templates || [],
         assets: (data.assets || []).map((a) => ({ ...a, name: fixMojibake(a.name) })),
         brandKits: data.brandKits || [],
+        fonts: loadedFonts,
         loading: false,
       });
+      void hydrateExternalFonts(loadedFonts);
     } catch (err) {
       set({ loading: false });
       get().notify(err instanceof Error ? err.message : 'ไม่สามารถโหลดข้อมูลได้', 'error');
@@ -529,6 +568,9 @@ export const useStudioStore = create<StudioState>((set, get) => ({
         activityLogs: [],
       }));
 
+      void ensureFontsForPages(pages, get().fonts).then(() => {
+        get().bumpCanvasVersion();
+      });
       void get().loadComments();
       void get().loadAiStatus();
 
@@ -1005,6 +1047,59 @@ export const useStudioStore = create<StudioState>((set, get) => ({
       get().notify('ลบสื่อเรียบร้อยแล้ว', 'success');
     } catch (err) {
       get().notify(err instanceof Error ? err.message : 'ลบสื่อไม่สำเร็จ', 'error');
+    }
+  },
+
+  loadFonts: async () => {
+    try {
+      const { fonts } = await designApi.listFonts();
+      set({ fonts });
+      void hydrateExternalFonts(fonts);
+    } catch {}
+  },
+
+  uploadFont: async (payload) => {
+    try {
+      const { font } = await designApi.uploadFont(payload);
+      set((s) => ({
+        fonts: [font, ...s.fonts.filter((f) => f.id !== font.id)],
+      }));
+      await hydrateExternalFonts([font]);
+      get().notify(`นำเข้าฟอนต์ "${font.family}" เรียบร้อยแล้ว`, 'success');
+      return font;
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'ไม่สามารถนำเข้าฟอนต์ได้', 'error');
+      return null;
+    }
+  },
+
+  importFontUrl: async (payload) => {
+    try {
+      const { font } = await designApi.registerFontUrl(payload);
+      set((s) => ({
+        fonts: [font, ...s.fonts.filter((f) => f.id !== font.id)],
+      }));
+      await hydrateExternalFonts([font]);
+      get().notify(
+        payload.source === 'google'
+          ? `บันทึกฟอนต์ "${font.family}" ไว้ในรายการโปรดแล้ว`
+          : `นำเข้าฟอนต์ "${font.family}" เรียบร้อยแล้ว`,
+        'success'
+      );
+      return font;
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'ไม่สามารถบันทึกฟอนต์ได้', 'error');
+      return null;
+    }
+  },
+
+  deleteFont: async (id) => {
+    try {
+      await designApi.deleteFont(id);
+      set((s) => ({ fonts: s.fonts.filter((f) => f.id !== id) }));
+      get().notify('ลบฟอนต์เรียบร้อยแล้ว', 'success');
+    } catch (err) {
+      get().notify(err instanceof Error ? err.message : 'ไม่สามารถลบฟอนต์ได้', 'error');
     }
   },
 

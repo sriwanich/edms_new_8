@@ -7,6 +7,8 @@ import type {
   CollabPresenceUser,
   DesignAsset,
   DesignFolder,
+  DesignFont,
+  DesignFontSource,
   DesignPage,
   DesignProject,
   DesignTemplate,
@@ -17,6 +19,7 @@ import type {
   DocumentInvitation,
   DocumentRole,
   DocumentSharingDetails,
+  GoogleFontsQueryResult,
   RegisteredUser,
   ReviewStatus,
   ShareableRole,
@@ -41,6 +44,7 @@ export interface WorkspacePayload {
   templates: DesignTemplate[];
   assets: DesignAsset[];
   brandKits?: BrandKit[];
+  fonts?: DesignFont[];
   permissions: StudioPermissions;
   storageMode: string;
 }
@@ -360,6 +364,71 @@ export const designApi = {
 
   deleteAsset: (id: string) =>
     reqJson<{ ok: true }>(`/api/design/assets/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  // Fonts (Google Fonts Catalog & External Font Import)
+  listFonts: () => reqJson<{ ok: true; fonts: DesignFont[] }>('/api/design/fonts'),
+
+  queryGoogleFonts: (params: {
+    q?: string;
+    category?: string;
+    subset?: string;
+    sort?: 'popularity' | 'alpha' | 'thai_first';
+    offset?: number;
+    limit?: number;
+    refresh?: boolean;
+  }) => {
+    const sp = new URLSearchParams();
+    if (params.q) sp.set('q', params.q);
+    if (params.category) sp.set('category', params.category);
+    if (params.subset) sp.set('subset', params.subset);
+    if (params.sort) sp.set('sort', params.sort);
+    if (params.offset !== undefined) sp.set('offset', String(params.offset));
+    if (params.limit !== undefined) sp.set('limit', String(params.limit));
+    if (params.refresh) sp.set('refresh', '1');
+    const qs = sp.toString();
+    return reqJson<{ ok: true } & GoogleFontsQueryResult>(`/api/design/fonts/google${qs ? `?${qs}` : ''}`);
+  },
+
+  uploadFont: (payload: {
+    file: File;
+    family: string;
+    weight?: string;
+    style?: 'normal' | 'italic';
+    category?: string;
+    scope?: TemplateScope;
+  }) => {
+    const fd = new FormData();
+    fd.append('file', payload.file);
+    fd.append('family', payload.family);
+    if (payload.weight) fd.append('weight', payload.weight);
+    if (payload.style) fd.append('style', payload.style);
+    if (payload.category) fd.append('category', payload.category);
+    if (payload.scope) fd.append('scope', payload.scope);
+    return reqJson<{ ok: true; font: DesignFont }>('/api/design/fonts/upload', {
+      method: 'POST',
+      body: fd,
+    });
+  },
+
+  registerFontUrl: (payload: {
+    family: string;
+    source: Extract<DesignFontSource, 'url' | 'stylesheet' | 'google'>;
+    fileUrl?: string;
+    stylesheetUrl?: string;
+    weight?: string;
+    style?: 'normal' | 'italic';
+    category?: string;
+    variants?: string[];
+    subsets?: string[];
+    scope?: TemplateScope;
+  }) =>
+    reqJson<{ ok: true; font: DesignFont }>('/api/design/fonts/url', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteFont: (id: string) =>
+    reqJson<{ ok: true }>(`/api/design/fonts/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 
   removeBg: (dataUrl: string, tolerance = 36) =>
     reqJson<{ ok: true; dataUrl: string; width: number; height: number }>('/api/design/images/remove-bg', {

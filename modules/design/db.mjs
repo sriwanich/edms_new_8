@@ -15,6 +15,7 @@ export const DESIGN_MYSQL_TABLES = [
   'design_templates',
   'design_assets',
   'design_brand_kits',
+  'design_fonts',
 ];
 
 const DESIGN_COLUMN_MIGRATIONS = [
@@ -101,6 +102,9 @@ const DESIGN_INDEX_MIGRATIONS = [
   { table: 'design_assets', index: 'idx_design_assets_owner', sql: 'CREATE INDEX `idx_design_assets_owner` ON `design_assets` (`owner_id`)' },
   { table: 'design_brand_kits', index: 'idx_design_bk_scope', sql: 'CREATE INDEX `idx_design_bk_scope` ON `design_brand_kits` (`scope`)' },
   { table: 'design_brand_kits', index: 'idx_design_bk_owner', sql: 'CREATE INDEX `idx_design_bk_owner` ON `design_brand_kits` (`owner_id`)' },
+  { table: 'design_fonts', index: 'idx_design_fonts_family', sql: 'CREATE INDEX `idx_design_fonts_family` ON `design_fonts` (`family`)' },
+  { table: 'design_fonts', index: 'idx_design_fonts_scope', sql: 'CREATE INDEX `idx_design_fonts_scope` ON `design_fonts` (`scope`)' },
+  { table: 'design_fonts', index: 'idx_design_fonts_owner', sql: 'CREATE INDEX `idx_design_fonts_owner` ON `design_fonts` (`owner_id`)' },
 ];
 
 function toMysqlDateTime(val, fallbackNull = true) {
@@ -411,16 +415,18 @@ function createInitialStore() {
         updatedAt: ts,
       },
     ],
+    fonts: [],
   };
 }
 
 export function createDesignDb(ctx) {
   const dataFile = path.join(ctx.moduleDir, 'database', 'data.json');
   const uploadsDir = path.join(ctx.moduleDir, 'uploads');
+  const fontsUploadsDir = path.join(uploadsDir, 'fonts');
   const schemaPath = path.join(ctx.moduleDir, 'database', 'schema.sql');
   const migrationsPath = path.join(ctx.moduleDir, 'database', 'migrations.sql');
 
-  for (const dir of [path.dirname(dataFile), uploadsDir]) {
+  for (const dir of [path.dirname(dataFile), uploadsDir, fontsUploadsDir]) {
     try {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     } catch {}
@@ -443,6 +449,7 @@ export function createDesignDb(ctx) {
       templates: Array.isArray(parsed.templates) && parsed.templates.length > 0 ? parsed.templates : init.templates,
       assets: Array.isArray(parsed.assets) ? parsed.assets : init.assets,
       brandKits: Array.isArray(parsed.brandKits) && parsed.brandKits.length > 0 ? parsed.brandKits : init.brandKits,
+      fonts: Array.isArray(parsed.fonts) ? parsed.fonts : [],
     };
 
     // Normalize existing projects to private-by-default ownership & review fields
@@ -946,6 +953,7 @@ export function createDesignDb(ctx) {
       .filter((a) => a.isStock || normId(a.ownerId) === uid)
       .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
     const brandKits = listBrandKits(user);
+    const fonts = listFonts(user);
 
     return {
       user: user ? {
@@ -969,6 +977,7 @@ export function createDesignDb(ctx) {
       templates,
       assets,
       brandKits,
+      fonts,
       storageMode: canUseMysql() ? 'mysql' : 'json',
     };
   }
@@ -2228,6 +2237,113 @@ export function createDesignDb(ctx) {
     return false;
   }
 
+  // ── Fonts (Custom Uploads, External URLs & Saved Google Fonts) ──
+  function listFonts(user) {
+    const s = loadJsonStore();
+    const uid = normId(user?.username || user?.id || '');
+    return (s.fonts || [])
+      .filter((f) => f.scope === 'organization' || (uid && normId(f.ownerId) === uid))
+      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  }
+
+  function getFontById(id) {
+    const s = loadJsonStore();
+    return (s.fonts || []).find((f) => f.id === id) || null;
+  }
+
+  async function addFont(fontData, actor) {
+    const s = loadJsonStore();
+    if (!Array.isArray(s.fonts)) s.fonts = [];
+    const family = String(fontData.family || '').replace(/[\r\n"'`{}<>]/g, '').trim().slice(0, 150);
+    if (!family) throw new Error('กรุณาระบุชื่อฟอนต์ (Font Family)');
+    const source = ['upload', 'url', 'stylesheet', 'google'].includes(fontData.source)
+      ? fontData.source
+      : 'upload';
+    const scope = fontData.scope === 'organization' ? 'organization' : 'personal';
+    const ownerId = String(actor?.username || actor?.id || fontData.ownerId || 'admin');
+    const ownerName = String(actor?.name || ownerId);
+    const weight = String(fontData.weight || '400').trim().slice(0, 32) || '400';
+    const style = fontData.style === 'italic' ? 'italic' : 'normal';
+
+    if (source === 'google') {
+      const existing = s.fonts.find(
+        (f) =>
+          f.source === 'google' &&
+          f.family.toLowerCase() === family.toLowerCase() &&
+          f.scope === scope &&
+          (scope === 'organization' || normId(f.ownerId) === normId(ownerId))
+      );
+      if (existing) return existing;
+    }
+
+    const font = {
+      id: makeId('fnt'),
+      family,
+      source,
+      category: String(fontData.category || 'Sans Serif').slice(0, 64),
+      weight,
+      style,
+      variants: Array.isArray(fontData.variants) ? fontData.variants.slice(0, 30).map(String) : [weight],
+      subsets: Array.isArray(fontData.subsets) ? fontData.subsets.slice(0, 30).map(String) : ['thai', 'latin'],
+      fileUrl: fontData.fileUrl ? String(fontData.fileUrl).slice(0, 500) : null,
+      stylesheetUrl: fontData.stylesheetUrl ? String(fontData.stylesheetUrl).slice(0, 500) : null,
+      filename: fontData.filename ? String(fontData.filename).slice(0, 250) : null,
+      format: fontData.format ? String(fontData.format).slice(0, 32) : null,
+      mimeType: fontData.mimeType ? String(fontData.mimeType).slice(0, 120) : null,
+      sizeBytes: Number(fontData.sizeBytes || 0),
+      scope,
+      ownerId,
+      ownerName,
+      createdAt: nowIso(),
+    };
+    s.fonts.unshift(font);
+    saveJsonStore();
+    return font;
+  }
+
+  async function deleteFont(id, actor, canManageOrg = false) {
+    const s = loadJsonStore();
+    if (!Array.isArray(s.fonts)) return false;
+    const idx = s.fonts.findIndex((f) => f.id === id);
+    if (idx === -1) return false;
+    const font = s.fonts[idx];
+    const isOwner = actor && normId(font.ownerId) === normId(actor.username);
+    if (font.scope === 'organization') {
+      if (!isOwner && !canManageOrg && actor?.role !== 'admin') {
+        throw new Error('ไม่มีสิทธิ์ลบฟอนต์กลางขององค์กร');
+      }
+    } else if (!isOwner && actor?.role !== 'admin') {
+      throw new Error('ไม่มีสิทธิ์ลบฟอนต์ของผู้อื่น');
+    }
+
+    if (font.source === 'upload' && font.filename) {
+      const filePath = path.join(fontsUploadsDir, path.basename(font.filename));
+      try {
+        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+      } catch {}
+    }
+    s.fonts.splice(idx, 1);
+    saveJsonStore();
+    return true;
+  }
+
+  function canUserAccessFontFilename(filename, user, linkToken = '') {
+    if (!filename || !user) return false;
+    const safeName = path.basename(String(filename));
+    const s = loadJsonStore();
+    const matches = (s.fonts || []).filter((f) => path.basename(String(f.filename || '')) === safeName);
+    if (matches.some((f) => f.scope === 'organization' || normId(f.ownerId) === normId(user.username))) {
+      return true;
+    }
+    for (const p of s.projects) {
+      if (!resolveDocumentAccess(p, user, linkToken)) continue;
+      for (const f of matches) {
+        if (JSON.stringify(p.pages || []).includes(f.family)) return true;
+      }
+    }
+    return false;
+  }
+
   function getCoreSummary() {
     const s = loadJsonStore();
     const active = s.projects.filter((p) => !p.isDeleted);
@@ -2235,6 +2351,7 @@ export function createDesignDb(ctx) {
       totalProjects: active.length,
       totalTemplates: s.templates.length,
       totalAssets: s.assets.length,
+      totalFonts: Array.isArray(s.fonts) ? s.fonts.length : 0,
       totalFolders: s.folders.length,
       totalBrandKits: Array.isArray(s.brandKits) ? s.brandKits.length : 0,
       totalSharedDocuments: active.filter(
@@ -2260,6 +2377,7 @@ export function createDesignDb(ctx) {
         design_assets: s.assets.length,
         design_folders: s.folders.length,
         design_brand_kits: Array.isArray(s.brandKits) ? s.brandKits.length : 0,
+        design_fonts: Array.isArray(s.fonts) ? s.fonts.length : 0,
       },
     };
   }
@@ -2424,6 +2542,33 @@ export function createDesignDb(ctx) {
           );
         }
 
+        for (const f of cache.fonts || []) {
+          await conn.query(
+            `INSERT IGNORE INTO \`design_fonts\` (id, family, source, category, weight, style, variants_json, subsets_json, file_url, stylesheet_url, filename, format, mime_type, size_bytes, scope, owner_id, owner_name, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              f.id,
+              f.family || 'Sans',
+              f.source || 'upload',
+              f.category || 'Sans Serif',
+              f.weight || '400',
+              f.style || 'normal',
+              JSON.stringify(f.variants || []),
+              JSON.stringify(f.subsets || []),
+              f.fileUrl || null,
+              f.stylesheetUrl || null,
+              f.filename || null,
+              f.format || null,
+              f.mimeType || null,
+              Number(f.sizeBytes) || 0,
+              f.scope || 'personal',
+              f.ownerId || 'system',
+              f.ownerName || 'System',
+              toMysqlDateTime(f.createdAt, false),
+            ]
+          );
+        }
+
         await conn.query('SET FOREIGN_KEY_CHECKS = 1').catch(() => {});
       } catch (err) {
         console.warn('[DesignDb] Restore MySQL sync warning:', err instanceof Error ? err.message : String(err));
@@ -2444,6 +2589,7 @@ export function createDesignDb(ctx) {
       design_assets: cache.assets.length,
       design_folders: cache.folders.length,
       design_brand_kits: Array.isArray(cache.brandKits) ? cache.brandKits.length : 0,
+      design_fonts: Array.isArray(cache.fonts) ? cache.fonts.length : 0,
     };
   }
 
@@ -2465,6 +2611,7 @@ export function createDesignDb(ctx) {
           'design_folders',
           'design_workspaces',
           'design_brand_kits',
+          'design_fonts',
           'design_assets',
           'design_templates',
         ];
@@ -2484,6 +2631,7 @@ export function createDesignDb(ctx) {
 
   return {
     uploadsDir,
+    fontsUploadsDir,
     ensureSchema,
     ensureUserWorkspace,
     getWorkspaceSnapshot,
@@ -2538,6 +2686,11 @@ export function createDesignDb(ctx) {
     addAsset,
     deleteAsset,
     canUserAccessAssetFilename,
+    listFonts,
+    getFontById,
+    addFont,
+    deleteFont,
+    canUserAccessFontFilename,
     getCoreSummary,
     exportSnapshot,
     restoreDatabase,

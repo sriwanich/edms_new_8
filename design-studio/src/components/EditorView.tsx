@@ -36,6 +36,7 @@ import { ImportModal } from './ImportModal';
 import { VersionDrawer } from './VersionDrawer';
 import { CommentsDrawer } from './CommentsDrawer';
 import { SaveTemplateModal } from './SaveTemplateModal';
+import { FontPickerModal } from './FontPickerModal';
 import { REVIEW_STATUS_META, SIZE_PRESETS } from '../lib/constants';
 import type { ReviewStatus } from '../types';
 
@@ -795,6 +796,7 @@ export const EditorView: React.FC<EditorViewProps> = ({ isEmbedded = false }) =>
       <VersionDrawer />
       <CommentsDrawer />
       <SaveTemplateModal />
+      <FontPickerModal controllerRef={controllerRef} />
     </div>
   );
 };

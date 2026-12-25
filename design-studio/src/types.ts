@@ -348,6 +348,51 @@ export interface DesignAsset {
   createdAt: string;
 }
 
+export type DesignFontSource = 'upload' | 'url' | 'stylesheet' | 'google';
+
+export interface DesignFont {
+  id: string;
+  family: string;
+  source: DesignFontSource;
+  category: string;
+  weight: string;
+  style: 'normal' | 'italic';
+  variants: string[];
+  subsets: string[];
+  fileUrl?: string | null;
+  stylesheetUrl?: string | null;
+  filename?: string | null;
+  format?: string | null;
+  mimeType?: string | null;
+  sizeBytes?: number;
+  scope: TemplateScope;
+  ownerId: string;
+  ownerName?: string;
+  createdAt: string;
+}
+
+export interface GoogleFontMeta {
+  family: string;
+  category: string;
+  subsets: string[];
+  variants: string[];
+  popularity: number;
+  hasThai: boolean;
+}
+
+export interface GoogleFontsQueryResult {
+  items: GoogleFontMeta[];
+  total: number;
+  totalCatalog: number;
+  thaiCount: number;
+  offset: number;
+  limit: number;
+  hasMore: boolean;
+  categories: string[];
+  source: string;
+  fetchedAt: number;
+}
+
 export interface StudioPermissions {
   view: boolean;
   create: boolean;

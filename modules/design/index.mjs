@@ -9,9 +9,11 @@ const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get(
 const dbMod = await import(`./db.mjs?v=${_reloadTag}`);
 const collabMod = await import(`./collabHub.mjs?v=${_reloadTag}`);
 const aiMod = await import(`./aiProvider.mjs?v=${_reloadTag}`);
+const googleFontsMod = await import(`./googleFontsCatalog.mjs?v=${_reloadTag}`);
 const { createDesignDb } = dbMod;
 const { createDesignCollabHub } = collabMod;
 const { getAiStatus, deterministicMagicResize, runAiSuggestion } = aiMod;
+const { createGoogleFontsCatalog } = googleFontsMod;
 
 const ALLOWED_IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.svg']);
 const ALLOWED_IMAGE_MIMES = new Set([
@@ -21,7 +23,38 @@ const ALLOWED_IMAGE_MIMES = new Set([
   'image/webp',
   'image/svg+xml',
 ]);
+const ALLOWED_FONT_EXTS = new Set(['.ttf', '.otf', '.woff', '.woff2']);
+const FONT_EXT_META = {
+  '.ttf': { format: 'truetype', mimeType: 'font/ttf' },
+  '.otf': { format: 'opentype', mimeType: 'font/otf' },
+  '.woff': { format: 'woff', mimeType: 'font/woff' },
+  '.woff2': { format: 'woff2', mimeType: 'font/woff2' },
+};
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
+const MAX_FONT_BYTES = 10 * 1024 * 1024; // 10 MB
+
+function isValidFontBuffer(buf, ext) {
+  if (!Buffer.isBuffer(buf) || buf.length < 16) return false;
+  const sig4 = buf.subarray(0, 4);
+  const ascii4 = sig4.toString('ascii');
+  if (ext === '.woff2') return ascii4 === 'wOF2';
+  if (ext === '.woff') return ascii4 === 'wOFF';
+  if (ext === '.otf') return ascii4 === 'OTTO' || ascii4 === 'ttcf';
+  if (ext === '.ttf') {
+    const isSfnt = sig4[0] === 0x00 && sig4[1] === 0x01 && sig4[2] === 0x00 && sig4[3] === 0x00;
+    return isSfnt || ascii4 === 'true' || ascii4 === 'ttcf';
+  }
+  return false;
+}
+
+function isSafeExternalFontUrl(rawUrl) {
+  try {
+    const parsed = new URL(String(rawUrl || '').trim());
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
 
 function getActor(res) {
   const user = res.locals?.currentUser || null;
@@ -128,6 +161,9 @@ function decodeUploadedFilename(raw) {
 export function createModule(ctx, { Router }) {
   const db = createDesignDb(ctx);
   const collabHub = createDesignCollabHub(db);
+  const googleFontsCatalog = createGoogleFontsCatalog(
+    path.join(ctx.moduleDir, 'database', 'google_fonts_cache.json')
+  );
   const auth = ctx.auth;
   const router = Router();
   const rootRouter = Router();
@@ -211,6 +247,20 @@ export function createModule(ctx, { Router }) {
     },
   });
 
+  const fontUpload = ctx.multer({
+    storage: ctx.multer.memoryStorage(),
+    limits: { fileSize: MAX_FONT_BYTES, files: 1 },
+    fileFilter: (_req, file, cb) => {
+      if (file.originalname) file.originalname = decodeUploadedFilename(file.originalname);
+      const ext = path.extname(file.originalname || '').toLowerCase();
+      if (ALLOWED_FONT_EXTS.has(ext)) {
+        cb(null, true);
+      } else {
+        cb(new Error('รองรับเฉพาะไฟล์ฟอนต์ TTF, OTF, WOFF และ WOFF2 เท่านั้น'));
+      }
+    },
+  });
+
   // Rate limit AI requests per user
   const aiRateMap = new Map();
   function checkAiRateLimit(key) {
@@ -253,6 +303,40 @@ export function createModule(ctx, { Router }) {
       return;
     }
     res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.sendFile(absPath);
+  });
+
+  // Secure custom font file serving (scoped by organization/owner/collaborator access)
+  rootRouter.get('/design-font-uploads/:filename', requireApiAuth, (req, res) => {
+    const rawName = String(req.params.filename || '');
+    const safeName = path.basename(rawName);
+    if (!safeName || safeName !== rawName || safeName.includes('..') || safeName.includes('/') || safeName.includes('\\')) {
+      res.status(400).send('Invalid font filename');
+      return;
+    }
+    const fontsRoot = path.resolve(db.fontsUploadsDir);
+    const absPath = path.resolve(fontsRoot, safeName);
+    if (!absPath.startsWith(fontsRoot + path.sep)) {
+      res.status(400).send('Invalid font path');
+      return;
+    }
+    if (!fs.existsSync(absPath)) {
+      res.status(404).send('Font not found');
+      return;
+    }
+    const actor = getActor(res);
+    const linkToken = getLinkTokenFromReq(req);
+    if (!db.canUserAccessFontFilename(safeName, actor, linkToken)) {
+      res.status(403).send('Forbidden: you do not have access to this font');
+      return;
+    }
+    const ext = path.extname(safeName).toLowerCase();
+    const meta = FONT_EXT_META[ext];
+    if (meta?.mimeType) {
+      res.setHeader('Content-Type', meta.mimeType);
+    }
+    res.setHeader('Cache-Control', 'private, max-age=604800');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.sendFile(absPath);
   });
@@ -1102,6 +1186,209 @@ export function createModule(ctx, { Router }) {
       res.json({ ok: true });
     } catch (err) {
       res.status(403).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถลบไฟล์สื่อได้' });
+    }
+  });
+
+  // ── Fonts Catalog (All Google Fonts) & External Font Import API ──
+  rootRouter.get('/api/design/fonts', requireApiAuth, requirePerm('page_design_studio'), (_req, res) => {
+    try {
+      const fonts = db.listFonts(getActor(res));
+      res.json({ ok: true, fonts });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถโหลดคลังฟอนต์ได้' });
+    }
+  });
+
+  rootRouter.get('/api/design/fonts/google', requireApiAuth, requirePerm('page_design_studio'), async (req, res) => {
+    try {
+      const result = await googleFontsCatalog.queryGoogleFonts({
+        q: typeof req.query?.q === 'string' ? req.query.q : '',
+        category: typeof req.query?.category === 'string' ? req.query.category : '',
+        subset: typeof req.query?.subset === 'string' ? req.query.subset : '',
+        sort: typeof req.query?.sort === 'string' ? req.query.sort : 'popularity',
+        offset: req.query?.offset,
+        limit: req.query?.limit,
+        refresh: String(req.query?.refresh || '') === '1',
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถโหลดรายการ Google Fonts ได้' });
+    }
+  });
+
+  rootRouter.post(
+    '/api/design/fonts/upload',
+    requireApiAuth,
+    (req, res, next) => {
+      fontUpload.single('file')(req, res, (err) => {
+        if (err) {
+          res.status(400).json({ ok: false, error: err?.message || 'อัปโหลดไฟล์ฟอนต์ไม่สำเร็จ' });
+          return;
+        }
+        next();
+      });
+    },
+    async (req, res) => {
+      try {
+        const scope = req.body?.scope === 'organization' ? 'organization' : 'personal';
+        const role = res.locals.currentUser?.role;
+        if (scope === 'personal' && !auth.hasPermission(role, 'design_create')) {
+          res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์นำเข้าฟอนต์ส่วนตัว' });
+          return;
+        }
+        if (scope === 'organization' && !auth.hasPermission(role, 'design_manage_templates')) {
+          res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์นำเข้าฟอนต์กลางขององค์กร' });
+          return;
+        }
+        if (!req.file?.buffer) {
+          res.status(400).json({ ok: false, error: 'กรุณาเลือกไฟล์ฟอนต์ (.ttf, .otf, .woff, .woff2)' });
+          return;
+        }
+        const origName = decodeUploadedFilename(req.file.originalname || 'font.ttf');
+        const ext = path.extname(origName).toLowerCase();
+        if (!ALLOWED_FONT_EXTS.has(ext) || !FONT_EXT_META[ext]) {
+          res.status(400).json({ ok: false, error: 'รองรับเฉพาะไฟล์ฟอนต์ TTF, OTF, WOFF และ WOFF2 เท่านั้น' });
+          return;
+        }
+        if (!isValidFontBuffer(req.file.buffer, ext)) {
+          res.status(400).json({ ok: false, error: 'ไฟล์ที่อัปโหลดไม่ใช่ไฟล์ฟอนต์ที่ถูกต้อง (Signature ไม่ตรงตามมาตรฐาน)' });
+          return;
+        }
+
+        const rawFamily = String(req.body?.family || path.basename(origName, ext) || '').trim();
+        const family = rawFamily.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
+        if (!family) {
+          res.status(400).json({ ok: false, error: 'กรุณาระบุชื่อฟอนต์ (Font Family)' });
+          return;
+        }
+
+        const storedName = `font_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}${ext}`;
+        const destPath = path.join(db.fontsUploadsDir, storedName);
+        fs.writeFileSync(destPath, req.file.buffer);
+
+        const extMeta = FONT_EXT_META[ext];
+        const weight = String(req.body?.weight || '400').trim() || '400';
+        const style = req.body?.style === 'italic' ? 'italic' : 'normal';
+        const category = String(req.body?.category || 'Sans Serif').trim() || 'Sans Serif';
+
+        const font = await db.addFont(
+          {
+            family,
+            source: 'upload',
+            category,
+            weight,
+            style,
+            variants: [style === 'italic' ? `${weight}i` : weight],
+            subsets: ['thai', 'latin'],
+            fileUrl: `/design-font-uploads/${encodeURIComponent(storedName)}`,
+            filename: storedName,
+            format: extMeta.format,
+            mimeType: extMeta.mimeType,
+            sizeBytes: req.file.buffer.length,
+            scope,
+          },
+          getActor(res)
+        );
+        logDesignAudit(res, 'DESIGN_UPLOAD_FONT', font.id, `นำเข้าฟอนต์ (${scope}): ${font.family}`);
+        res.status(201).json({ ok: true, font });
+      } catch (err) {
+        res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถนำเข้าไฟล์ฟอนต์ได้' });
+      }
+    }
+  );
+
+  rootRouter.post('/api/design/fonts/url', requireApiAuth, async (req, res) => {
+    try {
+      const body = req.body || {};
+      const scope = body.scope === 'organization' ? 'organization' : 'personal';
+      const role = res.locals.currentUser?.role;
+      if (scope === 'personal' && !auth.hasPermission(role, 'design_create')) {
+        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์นำเข้าฟอนต์ส่วนตัว' });
+        return;
+      }
+      if (scope === 'organization' && !auth.hasPermission(role, 'design_manage_templates')) {
+        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์นำเข้าฟอนต์กลางขององค์กร' });
+        return;
+      }
+
+      const source = ['url', 'stylesheet', 'google'].includes(body.source) ? body.source : 'url';
+      const family = String(body.family || '').replace(/[\r\n"'`{}<>]/g, '').trim().slice(0, 150);
+      if (!family) {
+        res.status(400).json({ ok: false, error: 'กรุณาระบุชื่อฟอนต์ (Font Family)' });
+        return;
+      }
+
+      let fileUrl = null;
+      let stylesheetUrl = null;
+      let format = null;
+      let variants = Array.isArray(body.variants) ? body.variants : [String(body.weight || '400')];
+      let subsets = Array.isArray(body.subsets) ? body.subsets : ['thai', 'latin'];
+      let category = String(body.category || 'Sans Serif');
+
+      if (source === 'url') {
+        const rawUrl = String(body.fileUrl || body.url || '').trim();
+        if (!isSafeExternalFontUrl(rawUrl)) {
+          res.status(400).json({ ok: false, error: 'URL ไฟล์ฟอนต์ต้องขึ้นต้นด้วย https:// หรือ http://' });
+          return;
+        }
+        fileUrl = rawUrl;
+        const lower = rawUrl.split('?')[0].toLowerCase();
+        if (lower.endsWith('.woff2')) format = 'woff2';
+        else if (lower.endsWith('.woff')) format = 'woff';
+        else if (lower.endsWith('.otf')) format = 'opentype';
+        else if (lower.endsWith('.ttf')) format = 'truetype';
+      } else if (source === 'stylesheet') {
+        const rawCss = String(body.stylesheetUrl || body.url || '').trim();
+        if (!isSafeExternalFontUrl(rawCss)) {
+          res.status(400).json({ ok: false, error: 'URL ของ CSS Stylesheet ต้องขึ้นต้นด้วย https:// หรือ http://' });
+          return;
+        }
+        stylesheetUrl = rawCss;
+      } else if (source === 'google') {
+        const meta = await googleFontsCatalog.findGoogleFont(family).catch(() => null);
+        if (meta) {
+          variants = meta.variants || variants;
+          subsets = meta.subsets || subsets;
+          category = meta.category || category;
+        }
+      }
+
+      const font = await db.addFont(
+        {
+          family,
+          source,
+          category,
+          weight: String(body.weight || '400'),
+          style: body.style === 'italic' ? 'italic' : 'normal',
+          variants,
+          subsets,
+          fileUrl,
+          stylesheetUrl,
+          format,
+          scope,
+        },
+        getActor(res)
+      );
+      logDesignAudit(res, 'DESIGN_IMPORT_FONT', font.id, `เพิ่มฟอนต์ (${source}/${scope}): ${font.family}`);
+      res.status(201).json({ ok: true, font });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถบันทึกฟอนต์จากภายนอกได้' });
+    }
+  });
+
+  rootRouter.delete('/api/design/fonts/:id', requireApiAuth, async (req, res) => {
+    try {
+      const fontId = String(req.params.id || '');
+      const canManageOrg = auth.hasPermission(res.locals.currentUser?.role, 'design_manage_templates');
+      const ok = await db.deleteFont(fontId, getActor(res), canManageOrg);
+      if (!ok) {
+        res.status(404).json({ ok: false, error: 'ไม่พบฟอนต์ที่ต้องการลบ' });
+        return;
+      }
+      logDesignAudit(res, 'DESIGN_DELETE_FONT', fontId, `ลบฟอนต์ #${fontId}`);
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(403).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถลบฟอนต์ได้' });
     }
   });
 

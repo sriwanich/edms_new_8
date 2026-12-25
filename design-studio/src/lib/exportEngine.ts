@@ -2,6 +2,8 @@ import { Canvas as FabricCanvas, StaticCanvas } from 'fabric';
 import { jsPDF } from 'jspdf';
 import JSZip from 'jszip';
 import { SERIALIZE_PROPS } from './canvasHelpers';
+import { ensureFontsForPages, refreshCanvasFonts } from './fontLoader';
+import { useStudioStore } from '../store/useStudioStore';
 import type { DesignPage, DesignProject, ExportOptions } from '../types';
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -58,6 +60,7 @@ async function renderPageToDataUrl(
     objects: Array.isArray(page.objects) ? page.objects : [],
     background: opts.transparentBg && opts.format !== 'jpeg' ? '' : (page.background || '#ffffff'),
   });
+  refreshCanvasFonts(sc);
   sc.renderAll();
   const dataUrl = sc.toDataURL({
     format: opts.format,
@@ -85,6 +88,7 @@ async function renderPageToSvg(
     objects: Array.isArray(page.objects) ? page.objects : [],
     background: transparentBg ? '' : (page.background || '#ffffff'),
   });
+  refreshCanvasFonts(sc);
   sc.renderAll();
   const svg = sc.toSVG();
   sc.dispose();
@@ -165,6 +169,9 @@ export async function executeExport(params: {
   if (options.format === 'edmsjson') {
     return downloadProjectEdmsJson(project, syncedPages);
   }
+
+  // Ensure every Google Font and external custom font used across pages is loaded before rendering
+  await ensureFontsForPages(syncedPages, useStudioStore.getState().fonts);
 
   // Multi-page ZIP bundle via JSZip
   if (options.format === 'zip') {

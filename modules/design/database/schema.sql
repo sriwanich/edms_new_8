@@ -203,3 +203,28 @@ CREATE TABLE IF NOT EXISTS design_brand_kits (
   INDEX idx_design_bk_scope (scope),
   INDEX idx_design_bk_owner (owner_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS design_fonts (
+  id VARCHAR(80) PRIMARY KEY,
+  family VARCHAR(160) NOT NULL,
+  source VARCHAR(32) NOT NULL DEFAULT 'upload',
+  category VARCHAR(64) NOT NULL DEFAULT 'Sans Serif',
+  weight VARCHAR(32) NOT NULL DEFAULT '400',
+  style VARCHAR(32) NOT NULL DEFAULT 'normal',
+  variants_json TEXT NULL,
+  subsets_json TEXT NULL,
+  file_url VARCHAR(512) NULL,
+  stylesheet_url VARCHAR(512) NULL,
+  filename VARCHAR(255) NULL,
+  format VARCHAR(32) NULL,
+  mime_type VARCHAR(120) NULL,
+  size_bytes INT NOT NULL DEFAULT 0,
+  scope VARCHAR(32) NOT NULL DEFAULT 'personal',
+  owner_id VARCHAR(120) NOT NULL DEFAULT 'system',
+  owner_name VARCHAR(255) NOT NULL DEFAULT 'System',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_design_fonts_family (family),
+  INDEX idx_design_fonts_scope (scope),
+  INDEX idx_design_fonts_owner (owner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

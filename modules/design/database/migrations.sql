@@ -95,5 +95,9 @@ CREATE INDEX `idx_design_templates_owner` ON `design_templates` (`owner_id`);
 CREATE INDEX `idx_design_assets_owner` ON `design_assets` (`owner_id`);
 CREATE INDEX `idx_design_bk_scope` ON `design_brand_kits` (`scope`);
 CREATE INDEX `idx_design_bk_owner` ON `design_brand_kits` (`owner_id`);
+CREATE INDEX `idx_design_fonts_family` ON `design_fonts` (`family`);
+CREATE INDEX `idx_design_fonts_scope` ON `design_fonts` (`scope`);
+CREATE INDEX `idx_design_fonts_owner` ON `design_fonts` (`owner_id`);
 
 SET FOREIGN_KEY_CHECKS = 1;
+

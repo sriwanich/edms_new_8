@@ -19,6 +19,7 @@ function shouldExclude(relPath) {
   const norm = relPath.replace(/\\/g, '/');
   if (!norm) return false;
   if (norm === 'database/data.json') return true;
+  if (norm === 'database/google_fonts_cache.json' || norm.includes('.tmp')) return true;
   if (norm === 'uploads' || norm.startsWith('uploads/')) return true;
   if (norm === 'node_modules' || norm.startsWith('node_modules/')) return true;
   const parts = norm.split('/');
