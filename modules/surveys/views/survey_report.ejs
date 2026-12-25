@@ -487,57 +487,6 @@
     .gov-table thead { display: table-header-group; }
     .gov-table tr { page-break-inside: avoid; break-inside: avoid; }
   }
-  <% if (!isWordDownload) { %>
-  .app-footer {
-    background: #ffffff;
-    color: #52525b;
-    text-align: center;
-    padding: 1.15rem 1.5rem;
-    font-family: 'Anuphan', 'Sarabun', sans-serif;
-    font-size: 0.8125rem;
-    font-weight: 400;
-    line-height: 1.6;
-    border-top: 1px solid #e4e4e7;
-    margin-top: 1.5rem;
-  }
-  .app-footer .footer-org, .app-footer strong {
-    color: #09090b;
-    font-weight: 500;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-  }
-  .app-footer .perf {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 4px;
-    color: #71717a;
-    font-size: 0.74rem;
-    font-weight: 400;
-    font-variant-numeric: tabular-nums;
-  }
-  .app-footer .footer-legal {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 6px 10px;
-    margin-top: 6px;
-    font-size: 0.74rem;
-    color: #52525b;
-  }
-  .app-footer .footer-legal a {
-    color: #52525b;
-    text-decoration: none;
-  }
-  .app-footer .footer-legal a:hover {
-    color: #09090b;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  <% } %>
 </style>
 </head>
 <body>
@@ -635,7 +584,7 @@
           <% } %>
           <div>
             <div class="gov-lh-kicker"><%= _brand.subtitle %></div>
-            <h1 class="gov-lh-doc-title">แบบรายงานผลการตอบแบบฟอร์มออนไลน์ (รายบุคคล)</h1>
+            <h1 class="gov-lh-doc-title">แบบรายงานผลการตอบแบบสำรวจและประเมินผล (รายบุคคล)</h1>
             <div class="gov-lh-agency">ฝ่าย / กลุ่มที่รับผิดชอบ: <%= _agency %></div>
           </div>
         </div>
@@ -643,7 +592,7 @@
           <div class="gov-doc-badge">รายงานเฉพาะบุคคล</div>
           <div>วันที่ออกรายงาน: <strong><%= generatedDateThai %></strong></div>
           <div>เวลา: <strong><%= generatedTimeThai %> น.</strong></div>
-          <div>สถานะแบบฟอร์ม: <strong><%= _statusLabel %></strong></div>
+          <div>สถานะแบบสำรวจ: <strong><%= _statusLabel %></strong></div>
         </div>
       </div>
       <div class="gov-letterhead-rule"></div>
@@ -652,13 +601,13 @@
       <table class="gov-meta-table">
         <tbody>
           <tr>
-            <th>ชื่อเรื่อง / แบบฟอร์ม</th>
+            <th>ชื่อเรื่อง / แบบสำรวจ</th>
             <td colspan="3"><strong><%= _s.title || '-' %></strong></td>
           </tr>
           <tr>
             <th>หมวดหมู่</th>
             <td><%= _s.categoryLabel || _s.category || '-' %></td>
-            <th>รหัสแบบฟอร์ม</th>
+            <th>รหัสแบบสำรวจ</th>
             <td style="font-family:'JetBrains Mono',monospace;font-size:0.86rem;"><%= _s.id || '-' %></td>
           </tr>
           <tr>
@@ -673,12 +622,12 @@
           <% if (typeof requestedRespId !== 'undefined' && requestedRespId) { %>
             ไม่พบข้อมูลคำตอบรายบุคคลตามรหัสอ้างอิงที่ระบุ
           <% } else { %>
-            ยังไม่มีผู้ส่งข้อมูลตอบแบบฟอร์มเข้ามา — กรุณารอผู้ตอบส่งข้อมูลก่อนจึงจะออกรายงานเฉพาะบุคคลได้
+            ยังไม่มีผู้ส่งข้อมูลตอบแบบสำรวจเข้ามา — กรุณารอผู้ตอบส่งข้อมูลก่อนจึงจะออกรายงานเฉพาะบุคคลได้
           <% } %>
         </div>
       <% } else { %>
         <!-- Section 1: Respondent Information -->
-        <h2 class="gov-sec-head">ส่วนที่ ๑ ข้อมูลผู้ส่งแบบฟอร์ม (เฉพาะบุคคล)</h2>
+        <h2 class="gov-sec-head">ส่วนที่ ๑ ข้อมูลผู้ส่งแบบสำรวจ (เฉพาะบุคคล)</h2>
         <table class="gov-meta-table">
           <tbody>
             <tr>
@@ -746,7 +695,7 @@
         <h2 class="gov-sec-head">ส่วนที่ ๒ รายละเอียดคำตอบรายข้อของผู้ส่งข้อมูล</h2>
         <% if (_indItems.length === 0) { %>
           <div style="border:1px dashed #94a3b8;padding:16px;text-align:center;color:#64748b;">
-            แบบฟอร์มนี้ยังไม่มีรายการคำถาม
+            แบบสำรวจนี้ยังไม่มีรายการคำถาม
           </div>
         <% } else { %>
           <% _indItems.forEach(function(item) { %>
@@ -871,14 +820,6 @@
 </main>
 
 <% if (!isWordDownload) { %>
-<div class="no-print">
-  <%- include('partials/dashboard_footer', {
-    currentVersion: typeof currentVersion !== 'undefined' && currentVersion ? currentVersion : '1.0',
-    currentYearBE: typeof currentYearBE !== 'undefined' ? currentYearBE : (new Date().getFullYear() + 543),
-    generationTime: typeof generationTime !== 'undefined' && generationTime ? generationTime : '0.001',
-    hideGlobalDutyDock: true
-  }) %>
-</div>
 <script>
 (function() {
   function selectGovRespondent(rid) {

@@ -36,7 +36,7 @@ export const LOGIC_ACTIONS = [
   { value: 'hide', label: 'ซ่อนคำถามนี้ (Hide)' },
   { value: 'require', label: 'บังคับให้ตอบ (Require)' },
   { value: 'jump_to', label: 'กระโดดไปข้ออื่น (Jump To)' },
-  { value: 'finish', label: 'จบแบบฟอร์มทันที (Finish)' },
+  { value: 'finish', label: 'จบแบบสำรวจทันที (Finish)' },
   { value: 'validate', label: 'ตรวจสอบเงื่อนไข (Validate)' },
   { value: 'calculate', label: 'คำนวณค่าอัตโนมัติ (Calculate)' },
 ];
@@ -922,7 +922,7 @@ export function evaluateSurveyLogic(survey, rawAnswers = {}) {
               fromQuestionId: qid,
               ruleId: r.id || '',
               message: interpolateText(
-                String(r.finishMessage || r.message || 'ขอบคุณที่ร่วมตอบแบบฟอร์ม (สิ้นสุดตามเงื่อนไขที่กำหนด)').trim(),
+                String(r.finishMessage || r.message || 'ขอบคุณที่ร่วมตอบแบบสำรวจ (สิ้นสุดตามเงื่อนไขที่กำหนด)').trim(),
                 workingAnswers,
                 questionMap
               ),
@@ -941,7 +941,7 @@ export function evaluateSurveyLogic(survey, rawAnswers = {}) {
               fromQuestionId: qid,
               ruleId: 'finishRule',
               message: interpolateText(
-                String(q.finishMessage || 'ขอบคุณที่ร่วมตอบแบบฟอร์ม (สิ้นสุดตามเงื่อนไขที่กำหนด)').trim(),
+                String(q.finishMessage || 'ขอบคุณที่ร่วมตอบแบบสำรวจ (สิ้นสุดตามเงื่อนไขที่กำหนด)').trim(),
                 workingAnswers,
                 questionMap
               ),
@@ -994,7 +994,7 @@ export function evaluateSurveyLogic(survey, rawAnswers = {}) {
         fromQuestionId: qid,
         ruleId: jumpRuleId,
         message: interpolateText(
-          String(q.finishMessage || 'ขอบคุณที่ร่วมตอบแบบฟอร์ม (ข้ามไปยังขั้นตอนส่งคำตอบตามเงื่อนไข)').trim(),
+          String(q.finishMessage || 'ขอบคุณที่ร่วมตอบแบบสำรวจ (ข้ามไปยังขั้นตอนส่งคำตอบตามเงื่อนไข)').trim(),
           workingAnswers,
           questionMap
         ),
@@ -2043,7 +2043,7 @@ export function analyzeSurveyLogic(survey) {
       for (const c of conds) {
         const src = String(c?.triggerQuestionId || '').trim();
         if (src && !idSet.has(src)) {
-          warnings.push(`ข้อ ${i + 1}: อ้างอิงคำถามต้นทาง "${src}" ที่ไม่พบในแบบฟอร์ม`);
+          warnings.push(`ข้อ ${i + 1}: อ้างอิงคำถามต้นทาง "${src}" ที่ไม่พบในแบบสำรวจ`);
         } else if (src) {
           edges.push({ from: src, to: qid, type: r.action, label: `${r.action}: ${c.operator} ${c.triggerValue || ''}`.trim() });
           if (idOrder.get(src) > i && ['show', 'hide', 'require'].includes(r.action)) {
@@ -2063,7 +2063,7 @@ export function analyzeSurveyLogic(survey) {
         } else if (tgt !== '__END__' && idOrder.get(tgt) <= i) {
           warnings.push(`ข้อ ${i + 1}: กฎกระโดดชี้ไปยังข้อด้านบน/ข้อเดิม (ระบบจะข้ามการกระโดดย้อนกลับเพื่อกัน Loop)`);
         } else if (tgt) {
-          edges.push({ from: qid, to: tgt, type: 'jump_to', label: tgt === '__END__' ? 'จบแบบฟอร์ม' : `ข้ามไปข้อ ${idOrder.get(tgt) + 1}` });
+          edges.push({ from: qid, to: tgt, type: 'jump_to', label: tgt === '__END__' ? 'จบแบบสำรวจ' : `ข้ามไปข้อ ${idOrder.get(tgt) + 1}` });
         }
       }
       if (typeof r.formula === 'string' && r.formula.trim()) {

@@ -1,11 +1,11 @@
 {
-  "updatedAt": "2026-12-25 12:38:26",
+  "updatedAt": "2026-12-25 09:41:06",
   "modules": [
     {
       "id": "saraban",
       "name": "ระบบสารบรรณอิเล็กทรอนิกส์",
       "shortName": "สารบรรณ",
-      "version": "3.7.1",
+      "version": "3.7.0",
       "description": "รับ-ส่งหนังสือราชการ คำสั่ง/ประกาศ หนังสือเวียน บันทึกภายใน แนบไฟล์หลายรายการ ชั้นความลับ กฎรันเลขหนังสืออัตโนมัติ การจองเลขและตั้งเวลาจองเลขอัตโนมัติ แฟ้มดิจิทัล ผูกสิทธิ์ RBAC และใช้การเข้าสู่ระบบรวมศูนย์ผ่าน EDMS Core (SSO)",
       "author": "EDMS Core",
       "icon": "bi-journal-text",
@@ -364,7 +364,7 @@
           }
         }
       ],
-      "packageSha256": "f9fb41681e3c9917872d7bd14c407590d923a4075dc530099a1f81532e6e0dc7",
+      "packageSha256": "0c448efb99422ef125c94890e0ff7698b733922827acfdd939459c8eb0d6ae64",
       "installedAt": "2026-12-24 12:50:49",
       "installedBy": "sriwanich",
       "updatedAt": "2026-12-24 12:50:49",
@@ -1151,10 +1151,10 @@
     },
     {
       "id": "surveys",
-      "name": "ระบบแบบฟอร์มออนไลน์",
-      "shortName": "แบบฟอร์ม",
-      "version": "1.6.7",
-      "description": "สร้างแบบฟอร์ม แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (forms.dpmpry.online)",
+      "name": "ระบบแบบสำรวจและประเมินผล",
+      "shortName": "แบบสำรวจ",
+      "version": "1.5.0",
+      "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม และรายงานราชการ A4",
       "author": "EDMS Core",
       "icon": "bi-clipboard2-check",
       "category": "แบบสำรวจและประเมินผล",
@@ -1170,7 +1170,7 @@
       "requiresAuth": true,
       "quickLinks": [
         {
-          "label": "แบบฟอร์ม & ข้อสอบ",
+          "label": "แบบสำรวจ & ข้อสอบ",
           "path": "/surveys",
           "icon": "bi-clipboard2-check"
         },
@@ -1180,7 +1180,7 @@
           "icon": "bi-journal-bookmark"
         },
         {
-          "label": "สร้างแบบฟอร์มออนไลน์",
+          "label": "สร้างแบบสำรวจใหม่",
           "path": "/surveys?action=create",
           "icon": "bi-plus-circle"
         },
@@ -1193,45 +1193,12 @@
           "label": "ความพึงพอใจ (ก.พ.ร.)",
           "path": "/surveys?cat=satisfaction",
           "icon": "bi-bar-chart-line"
-        },
-        {
-          "label": "ตั้งค่า",
-          "path": "/surveys?view=settings",
-          "icon": "bi-gear",
-          "requiredPermission": "surveys_manage_settings"
-        },
-        {
-          "label": "ตกแต่ง E-Certificate",
-          "path": "/surveys?view=settings&stab=certificate",
-          "icon": "bi-award",
-          "requiredPermission": "surveys_manage_settings"
-        }
-      ],
-      "permissions": [
-        {
-          "key": "surveys_manage_settings",
-          "type": "feature",
-          "moduleId": "surveys",
-          "category": "ระบบแบบฟอร์มออนไลน์",
-          "categoryIcon": "bi-clipboard2-check",
-          "label": "ตั้งค่าระบบแบบฟอร์มออนไลน์ (Subdomain & E-Certificate)",
-          "description": "จัดการการตั้งค่า Subdomain สาธารณะและตกแต่งรูปแบบเกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate)",
-          "scope": "PUT /saraban/api/surveys/settings",
-          "riskLevel": "elevated",
-          "lockAdminTrue": false,
-          "adminOnly": false,
-          "sensitive": true,
-          "defaults": {
-            "admin": true,
-            "editor": false,
-            "user": false
-          }
         }
       ],
       "packageSha256": "337eda8bc0020f50ccd3b0bdebb80658b7b5c53a373968cfce3fe3df552cea23",
       "installedAt": "2026-12-24 12:50:54",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-25 10:06:07",
+      "updatedAt": "2026-12-25T02:42:16.787Z",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,

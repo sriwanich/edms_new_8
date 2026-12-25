@@ -44,10 +44,4 @@ CREATE INDEX `idx_survey_id` ON `survey_responses` (`survey_id`);
 CREATE INDEX `idx_submitted_at` ON `survey_responses` (`submitted_at`);
 CREATE INDEX `idx_review_status` ON `survey_responses` (`review_status`);
 
-CREATE TABLE IF NOT EXISTS `survey_settings` (
-  `k` VARCHAR(64) PRIMARY KEY,
-  `v` TEXT NULL,
-  `updatedAt` VARCHAR(40) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 SET FOREIGN_KEY_CHECKS = 1;

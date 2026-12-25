@@ -1,12 +1,12 @@
 {
   "id": "surveys",
-  "name": "ระบบแบบฟอร์มออนไลน์",
-  "shortName": "แบบฟอร์ม",
-  "version": "1.6.7",
-  "description": "สร้างแบบฟอร์ม แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (forms.dpmpry.online)",
+  "name": "ระบบแบบสำรวจและประเมินผล",
+  "shortName": "แบบสำรวจ",
+  "version": "1.5.0",
+  "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม และรายงานราชการ A4",
   "author": "EDMS Core",
   "icon": "bi-clipboard2-check",
-  "category": "แบบฟอร์มออนไลน์",
+  "category": "แบบสำรวจและประเมินผล",
   "subsystem": "surveys",
   "entryUrl": "/surveys",
   "mobileEntryUrl": "/m_surveys",
@@ -16,7 +16,7 @@
   "requiresAuth": true,
   "quickLinks": [
     {
-      "label": "แบบฟอร์ม & ข้อสอบ",
+      "label": "แบบสำรวจ & ข้อสอบ",
       "path": "/surveys",
       "icon": "bi-clipboard2-check"
     },
@@ -26,7 +26,7 @@
       "icon": "bi-journal-bookmark"
     },
     {
-      "label": "สร้างแบบฟอร์มออนไลน์",
+      "label": "สร้างแบบสำรวจใหม่",
       "path": "/surveys?action=create",
       "icon": "bi-plus-circle"
     },
@@ -39,37 +39,6 @@
       "label": "ความพึงพอใจ (ก.พ.ร.)",
       "path": "/surveys?cat=satisfaction",
       "icon": "bi-bar-chart-line"
-    },
-    {
-      "label": "ตั้งค่า",
-      "path": "/surveys?view=settings",
-      "icon": "bi-gear",
-      "requiredPermission": "surveys_manage_settings"
-    },
-    {
-      "label": "ตกแต่ง E-Certificate",
-      "path": "/surveys?view=settings&stab=certificate",
-      "icon": "bi-award",
-      "requiredPermission": "surveys_manage_settings"
-    }
-  ],
-  "permissions": [
-    {
-      "key": "surveys_manage_settings",
-      "type": "feature",
-      "moduleId": "surveys",
-      "category": "ระบบแบบฟอร์มออนไลน์",
-      "categoryIcon": "bi-clipboard2-check",
-      "label": "ตั้งค่าระบบแบบฟอร์มออนไลน์ (Subdomain & E-Certificate)",
-      "description": "จัดการการตั้งค่า Subdomain สาธารณะและตกแต่งรูปแบบเกียรติบัตรอิเล็กทรอนิกส์ (E-Certificate)",
-      "scope": "PUT /saraban/api/surveys/settings",
-      "riskLevel": "elevated",
-      "sensitive": true,
-      "defaults": {
-        "admin": true,
-        "editor": false,
-        "user": false
-      }
     }
   ],
   "database": {
@@ -83,8 +52,7 @@
     "tables": [
       "surveys",
       "survey_responses",
-      "survey_question_bank",
-      "survey_settings"
+      "survey_question_bank"
     ]
   }
 }

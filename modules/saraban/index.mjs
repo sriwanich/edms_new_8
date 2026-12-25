@@ -1291,6 +1291,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreSarabanDatabase,
       purgeDatabase: db.purgeSarabanDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'ระบบสารบรรณอิเล็กทรอนิกส์ v3.7.1 (Self-Contained) active (/edms)' }),
+    healthCheck: () => ({ ok: true, detail: 'ระบบสารบรรณอิเล็กทรอนิกส์ v3.7.0 (Self-Contained) active (/edms)' }),
   };
 }

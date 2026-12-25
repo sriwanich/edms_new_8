@@ -126,7 +126,7 @@ export const THEME_PRESETS = [
   {
     id: 'default_blue',
     name: 'น้ำเงินมาตรฐาน',
-    desc: 'สะอาดตา เหมาะกับทุกแบบฟอร์ม',
+    desc: 'สะอาดตา เหมาะกับทุกแบบสำรวจ',
     config: {
       presetId: 'default_blue',
       primaryColor: '#2563eb',
