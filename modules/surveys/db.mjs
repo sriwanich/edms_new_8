@@ -3,7 +3,7 @@ import path from 'path';
 
 const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get('v') || String(Date.now()));
 const [
-  { evaluateSurveyLogic, calculateExamScore, countSurveyLogicRules, analyzeSurveyLogic },
+  { evaluateSurveyLogic, calculateExamScore, countSurveyLogicRules, analyzeSurveyLogic, normalizeExamConfig, isExamQuestionScorable },
   themeDbMod,
 ] = await Promise.all([
   import(`./logicEngine.mjs?v=${_reloadTag}`),
@@ -119,6 +119,7 @@ function normalizeSurvey(row, overrideRespCount) {
     const presetUrl = resolveHeaderLogoUrl(themeConfig, settings);
     if (presetUrl) themeConfig.logoUrl = presetUrl;
   }
+  const examConfig = normalizeExamConfig(settings);
   const normalizedSettings = {
     ...settings,
     themeColor: themeConfig.primaryColor || String(settings?.themeColor || '#2563eb'),
@@ -135,6 +136,13 @@ function normalizeSurvey(row, overrideRespCount) {
     thankYouMessage: typeof settings?.thankYouMessage === 'string' ? settings.thankYouMessage : '',
     redirectUrl: typeof settings?.redirectUrl === 'string' ? settings.redirectUrl : '',
     redirectRules: Array.isArray(settings?.redirectRules) ? settings.redirectRules : [],
+    isExamMode: examConfig.isExamMode,
+    passingScore: examConfig.passingScore,
+    timeLimitMinutes: examConfig.timeLimitMinutes,
+    showScoreAfterSubmit: examConfig.showScoreAfterSubmit,
+    showCorrectAnswers: examConfig.showCorrectAnswers,
+    certificateOnPass: examConfig.certificateOnPass,
+    examConfig,
   };
   const surveyObj = {
     id: String(row?.id || ''),
@@ -157,8 +165,71 @@ function normalizeSurvey(row, overrideRespCount) {
   return surveyObj;
 }
 
+function normalizeQuestionBankItem(row) {
+  const tagsRaw = safeJsonParse(row?.tags, []);
+  const optsRaw = safeJsonParse(row?.options, []);
+  const meta = safeJsonParse(row?.meta, {});
+  const caRaw = safeJsonParse(row?.correct_answer ?? row?.correctAnswer, null);
+  let correctAnswer = meta.correctAnswer !== undefined ? meta.correctAnswer : row?.correctAnswer;
+  let correctOptionId = String(meta.correctOptionId || row?.correctOptionId || '');
+  let correctOptionIds = Array.isArray(meta.correctOptionIds) ? meta.correctOptionIds : (Array.isArray(row?.correctOptionIds) ? row.correctOptionIds : []);
+  let correctAnswers = Array.isArray(meta.correctAnswers) ? meta.correctAnswers : (Array.isArray(row?.correctAnswers) ? row.correctAnswers : []);
+  if (caRaw !== null && caRaw !== undefined) {
+    if (typeof caRaw === 'object' && !Array.isArray(caRaw)) {
+      if (!correctOptionId && caRaw.correctOptionId) correctOptionId = String(caRaw.correctOptionId);
+      if (correctOptionIds.length === 0 && Array.isArray(caRaw.correctOptionIds)) correctOptionIds = caRaw.correctOptionIds;
+      if (correctAnswer === undefined && caRaw.correctAnswer !== undefined) correctAnswer = caRaw.correctAnswer;
+      if (correctAnswers.length === 0 && Array.isArray(caRaw.correctAnswers)) correctAnswers = caRaw.correctAnswers;
+    } else if (Array.isArray(caRaw)) {
+      if (correctAnswers.length === 0) correctAnswers = caRaw;
+    } else {
+      if (correctAnswer === undefined) correctAnswer = caRaw;
+    }
+  }
+  const type = String(row?.type || 'single_choice').trim();
+  const diffRaw = String(row?.difficulty || meta.difficulty || 'medium').toLowerCase();
+  const difficulty = ['easy', 'medium', 'hard'].includes(diffRaw) ? diffRaw : 'medium';
+  return {
+    id: String(row?.id || ''),
+    title: String(row?.title || ''),
+    description: String(row?.description || ''),
+    category: String(row?.category || 'general').trim(),
+    tags: Array.isArray(tagsRaw) ? tagsRaw.map((t) => String(t).trim()).filter(Boolean) : [],
+    type,
+    difficulty,
+    required: row?.required !== undefined ? Boolean(row.required) : true,
+    options: Array.isArray(optsRaw) ? optsRaw : [],
+    matrixRows: safeJsonParse(row?.matrix_rows ?? row?.matrixRows, []),
+    matrixCols: safeJsonParse(row?.matrix_cols ?? row?.matrixCols, []),
+    ratingMax: Number(row?.rating_max ?? row?.ratingMax ?? 5) || 5,
+    maxScore: row?.max_score ?? row?.maxScore ?? null,
+    minScore: row?.min_score ?? row?.minScore ?? null,
+    points: row?.points !== null && row?.points !== undefined ? Number(row.points) : 5,
+    wrongPoints: Number(meta.wrongPoints ?? row?.wrongPoints ?? 0) || 0,
+    scoreMode: String(meta.scoreMode || row?.scoreMode || 'exact'),
+    manualGrading: meta.manualGrading !== undefined ? Boolean(meta.manualGrading) : (row?.manualGrading !== undefined ? Boolean(row.manualGrading) : type === 'text_long'),
+    caseSensitive: Boolean(meta.caseSensitive ?? row?.caseSensitive),
+    numericTolerance: meta.numericTolerance ?? row?.numericTolerance ?? null,
+    keywords: Array.isArray(meta.keywords) ? meta.keywords : (Array.isArray(row?.keywords) ? row.keywords : []),
+    correctOptionId,
+    correctOptionIds,
+    correctAnswer: correctAnswer !== undefined ? correctAnswer : '',
+    correctAnswers,
+    explanation: String(row?.explanation || meta.explanation || ''),
+    usageCount: Number(row?.usage_count ?? row?.usageCount ?? 0) || 0,
+    createdBy: String(row?.created_by ?? row?.createdBy ?? 'ระบบกลาง'),
+    createdAt: String(row?.created_at ?? row?.createdAt ?? ''),
+    updatedAt: String(row?.updated_at ?? row?.updatedAt ?? ''),
+  };
+}
+
 function normalizeSurveyResponse(row) {
   const answers = safeJsonParse(row?.answers, {});
+  const examResult = safeJsonParse(row?.exam_result ?? row?.examResult, null) || {};
+  const maxScore = row?.maxScore ?? examResult?.maxScore ?? null;
+  const totalScore = row?.total_score ?? row?.score ?? examResult?.totalScore ?? null;
+  const percentage = row?.percentage ?? examResult?.percentage ?? (totalScore !== null && maxScore ? Math.round((Number(totalScore) / Number(maxScore)) * 100) : null);
+  const isPassed = row?.isPassed !== undefined ? row.isPassed : (examResult?.isPassed !== undefined ? examResult.isPassed : null);
   return {
     id: String(row?.id || ''),
     surveyId: String(row?.survey_id || row?.surveyId || ''),
@@ -169,9 +240,21 @@ function normalizeSurveyResponse(row) {
     respondentPhone: String(row?.respondent_phone || row?.respondentPhone || ''),
     respondentEmail: String(row?.respondent_email || row?.respondentEmail || ''),
     timeSpentSeconds: Number(row?.time_spent_seconds ?? row?.timeSpentSeconds ?? 0) || 0,
-    totalScore: row?.total_score ?? row?.score ?? null,
-    maxScore: row?.maxScore ?? null,
-    isPassed: row?.isPassed ?? null,
+    totalScore: totalScore !== undefined && totalScore !== null ? Number(totalScore) : null,
+    maxScore: maxScore !== undefined && maxScore !== null ? Number(maxScore) : null,
+    percentage: percentage !== undefined && percentage !== null ? Number(percentage) : null,
+    isPassed,
+    reviewStatus: String(row?.review_status || row?.reviewStatus || examResult?.reviewStatus || 'auto_graded'),
+    reviewerNote: String(row?.reviewer_note || row?.reviewerNote || ''),
+    reviewedBy: String(row?.reviewed_by || row?.reviewedBy || ''),
+    reviewedAt: String(row?.reviewed_at || row?.reviewedAt || ''),
+    screenSwitchCount: Number(row?.screen_switch_count ?? row?.screenSwitchCount ?? 0) || 0,
+    isDisqualified: Boolean(row?.is_disqualified ?? row?.isDisqualified),
+    disqualificationReason: String(row?.disqualification_reason || row?.disqualificationReason || ''),
+    questionResults: row?.questionResults || examResult?.questionResults || null,
+    manualScores: row?.manualScores || examResult?.manualScores || null,
+    deliveredQuestions: Array.isArray(row?.deliveredQuestions) ? row.deliveredQuestions : (Array.isArray(examResult?.deliveredQuestions) ? examResult.deliveredQuestions : null),
+    examAttemptMode: String(row?.examAttemptMode || examResult?.examAttemptMode || 'exam'),
     answers,
     submittedAt: String(row?.submitted_at || row?.submittedAt || ''),
   };
@@ -209,6 +292,7 @@ const DEFAULT_SURVEYS_DDL = [
     \`time_spent_seconds\` INT DEFAULT 0,
     \`total_score\` DECIMAL(10,2) DEFAULT NULL,
     \`answers\` LONGTEXT,
+    \`exam_result\` LONGTEXT,
     \`review_status\` VARCHAR(32) DEFAULT 'pending',
     \`reviewer_note\` TEXT DEFAULT NULL,
     \`reviewed_by\` VARCHAR(255) DEFAULT NULL,
@@ -225,6 +309,7 @@ const DEFAULT_SURVEYS_DDL = [
     \`category\` VARCHAR(100) DEFAULT 'general',
     \`tags\` LONGTEXT,
     \`type\` VARCHAR(64) NOT NULL DEFAULT 'single_choice',
+    \`difficulty\` VARCHAR(32) DEFAULT 'medium',
     \`required\` TINYINT(1) DEFAULT 1,
     \`options\` LONGTEXT,
     \`matrix_rows\` LONGTEXT,
@@ -235,6 +320,7 @@ const DEFAULT_SURVEYS_DDL = [
     \`correct_answer\` LONGTEXT,
     \`points\` DECIMAL(10,2) DEFAULT NULL,
     \`explanation\` TEXT DEFAULT NULL,
+    \`meta\` LONGTEXT,
     \`usage_count\` INT DEFAULT 0,
     \`created_by\` VARCHAR(255) DEFAULT 'ระบบกลาง',
     \`created_at\` VARCHAR(50),
@@ -312,6 +398,9 @@ export function createSurveysDb(ctx) {
     { table: 'survey_responses', column: 'screen_switch_count', sql: 'ALTER TABLE `survey_responses` ADD COLUMN `screen_switch_count` INT DEFAULT 0' },
     { table: 'survey_responses', column: 'is_disqualified', sql: 'ALTER TABLE `survey_responses` ADD COLUMN `is_disqualified` TINYINT(1) DEFAULT 0' },
     { table: 'survey_responses', column: 'disqualification_reason', sql: 'ALTER TABLE `survey_responses` ADD COLUMN `disqualification_reason` TEXT DEFAULT NULL' },
+    { table: 'survey_responses', column: 'exam_result', sql: 'ALTER TABLE `survey_responses` ADD COLUMN `exam_result` LONGTEXT' },
+    { table: 'survey_question_bank', column: 'difficulty', sql: "ALTER TABLE `survey_question_bank` ADD COLUMN `difficulty` VARCHAR(32) DEFAULT 'medium'" },
+    { table: 'survey_question_bank', column: 'meta', sql: 'ALTER TABLE `survey_question_bank` ADD COLUMN `meta` LONGTEXT' },
   ];
 
   const SURVEYS_INDEX_MIGRATIONS = [
@@ -597,9 +686,18 @@ export function createSurveysDb(ctx) {
         }
         for (const r of (Array.isArray(localDb.survey_responses) ? localDb.survey_responses : [])) {
           if (!r?.id || !(r?.survey_id || r?.surveyId)) continue;
+          const examResPayload = r.exam_result || r.examResult || {
+            maxScore: r.maxScore ?? null,
+            percentage: r.percentage ?? null,
+            isPassed: r.isPassed ?? null,
+            questionResults: r.questionResults ?? null,
+            manualScores: r.manualScores ?? null,
+            deliveredQuestions: r.deliveredQuestions ?? null,
+            examAttemptMode: r.examAttemptMode ?? 'exam',
+          };
           await conn.query(
-            `INSERT IGNORE INTO survey_responses (id, survey_id, survey_title, respondent_name, respondent_department, respondent_position, respondent_phone, respondent_email, respondent_ip, device_info, time_spent_seconds, total_score, answers, review_status, reviewer_note, reviewed_by, reviewed_at, screen_switch_count, is_disqualified, disqualification_reason, submitted_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT IGNORE INTO survey_responses (id, survey_id, survey_title, respondent_name, respondent_department, respondent_position, respondent_phone, respondent_email, respondent_ip, device_info, time_spent_seconds, total_score, answers, exam_result, review_status, reviewer_note, reviewed_by, reviewed_at, screen_switch_count, is_disqualified, disqualification_reason, submitted_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               String(r.id), String(r.survey_id || r.surveyId), r.survey_title ?? r.surveyTitle ?? null,
               r.respondent_name ?? r.respondentName ?? null, r.respondent_department ?? r.respondentDepartment ?? null,
@@ -607,7 +705,8 @@ export function createSurveysDb(ctx) {
               r.respondent_email ?? r.respondentEmail ?? null, r.respondent_ip ?? r.respondentIp ?? null,
               r.device_info ?? r.deviceInfo ?? null, Number(r.time_spent_seconds ?? r.timeSpentSeconds ?? 0) || 0,
               r.total_score ?? r.score ?? null, typeof r.answers === 'string' ? r.answers : JSON.stringify(r.answers || {}),
-              String(r.review_status ?? r.reviewStatus ?? 'pending'), r.reviewer_note ?? r.reviewerNote ?? null,
+              typeof examResPayload === 'string' ? examResPayload : JSON.stringify(examResPayload || {}),
+              String(r.review_status ?? r.reviewStatus ?? 'auto_graded'), r.reviewer_note ?? r.reviewerNote ?? null,
               r.reviewed_by ?? r.reviewedBy ?? null, r.reviewed_at ?? r.reviewedAt ?? null,
               Number(r.screen_switch_count ?? r.screenSwitchCount ?? 0) || 0,
               r.is_disqualified || r.isDisqualified ? 1 : 0,
@@ -618,20 +717,31 @@ export function createSurveysDb(ctx) {
         }
         for (const q of (Array.isArray(localDb.survey_question_bank) ? localDb.survey_question_bank : [])) {
           if (!q?.id || !q?.title) continue;
+          const normQ = normalizeQuestionBankItem(q);
+          const metaObj = {
+            correctOptionId: normQ.correctOptionId,
+            correctOptionIds: normQ.correctOptionIds,
+            correctAnswer: normQ.correctAnswer,
+            correctAnswers: normQ.correctAnswers,
+            wrongPoints: normQ.wrongPoints,
+            scoreMode: normQ.scoreMode,
+            manualGrading: normQ.manualGrading,
+            caseSensitive: normQ.caseSensitive,
+            numericTolerance: normQ.numericTolerance,
+            keywords: normQ.keywords,
+            difficulty: normQ.difficulty,
+          };
           await conn.query(
-            `INSERT IGNORE INTO survey_question_bank (id, title, description, category, tags, type, required, options, matrix_rows, matrix_cols, rating_max, max_score, min_score, correct_answer, points, explanation, usage_count, created_by, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT IGNORE INTO survey_question_bank (id, title, description, category, tags, type, difficulty, required, options, matrix_rows, matrix_cols, rating_max, max_score, min_score, correct_answer, points, explanation, meta, usage_count, created_by, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
-              String(q.id), String(q.title), q.description ?? null, String(q.category || 'general'),
-              typeof q.tags === 'string' ? q.tags : JSON.stringify(q.tags || []),
-              String(q.type || 'single_choice'), q.required ? 1 : 0,
-              typeof q.options === 'string' ? q.options : JSON.stringify(q.options || []),
-              typeof q.matrix_rows === 'string' ? q.matrix_rows : JSON.stringify(q.matrix_rows || []),
-              typeof q.matrix_cols === 'string' ? q.matrix_cols : JSON.stringify(q.matrix_cols || []),
-              Number(q.rating_max ?? 5) || 5, q.max_score ?? null, q.min_score ?? null,
-              typeof q.correct_answer === 'string' ? q.correct_answer : JSON.stringify(q.correct_answer ?? null),
-              q.points ?? null, q.explanation ?? null, Number(q.usage_count ?? 0) || 0,
-              String(q.created_by || 'ระบบกลาง'), q.created_at ?? null, q.updated_at ?? null,
+              normQ.id, normQ.title, normQ.description || null, normQ.category,
+              JSON.stringify(normQ.tags), normQ.type, normQ.difficulty, normQ.required ? 1 : 0,
+              JSON.stringify(normQ.options), JSON.stringify(normQ.matrixRows), JSON.stringify(normQ.matrixCols),
+              normQ.ratingMax, normQ.maxScore, normQ.minScore,
+              JSON.stringify(normQ.correctAnswer ?? normQ.correctOptionId ?? null),
+              normQ.points, normQ.explanation || null, JSON.stringify(metaObj), normQ.usageCount,
+              normQ.createdBy, normQ.createdAt || null, normQ.updatedAt || null,
             ]
           ).catch(() => {});
         }
@@ -692,8 +802,10 @@ export function createSurveysDb(ctx) {
     const rsvpCount = surveys.filter((s) => s.category === 'rsvp_acknowledgment').length;
     const satisfactionCount = surveys.filter((s) => s.category === 'satisfaction').length;
     const readinessCount = surveys.filter((s) => s.category === 'disaster_readiness').length;
+    const examCount = surveys.filter((s) => Boolean(s.settings?.isExamMode) || s.category === 'training_quiz').length;
     const surveysWithLogicCount = surveys.filter((s) => (s.logicRulesCount || 0) > 0).length;
     const totalLogicRules = surveys.reduce((acc, s) => acc + (s.logicRulesCount || 0), 0);
+    const bankItems = await listQuestionBank().catch(() => []);
 
     return {
       mode,
@@ -708,6 +820,8 @@ export function createSurveysDb(ctx) {
         rsvpCount,
         satisfactionCount,
         readinessCount,
+        examCount,
+        questionBankCount: bankItems.length,
         surveysWithLogicCount,
         totalLogicRules,
       },
@@ -960,18 +1074,304 @@ export function createSurveysDb(ctx) {
       .sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
   }
 
+  // ─── Question Bank CRUD (SurveyKing Repository) ─────────────────────────
+  async function listQuestionBank(filters = {}) {
+    let list = [];
+    if (ctx.db.isMysqlConfigured() && getSurveysDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        const [rows] = await conn.query('SELECT * FROM survey_question_bank ORDER BY updated_at DESC, created_at DESC');
+        if (Array.isArray(rows)) list = rows.map(normalizeQuestionBankItem);
+      } catch {
+        list = null;
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    } else {
+      list = null;
+    }
+
+    if (list === null) {
+      const db = readLocalDbStore();
+      const raw = Array.isArray(db.survey_question_bank) ? db.survey_question_bank : [];
+      list = raw.map(normalizeQuestionBankItem)
+        .sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)));
+    }
+
+    const q = String(filters?.search || '').trim().toLowerCase();
+    const cat = String(filters?.category || '').trim();
+    const type = String(filters?.type || '').trim();
+    const diff = String(filters?.difficulty || '').trim();
+    const tag = String(filters?.tag || '').trim().toLowerCase();
+
+    return list.filter((it) => {
+      if (cat && cat !== 'all' && it.category !== cat) return false;
+      if (type && type !== 'all' && it.type !== type) return false;
+      if (diff && diff !== 'all' && it.difficulty !== diff) return false;
+      if (tag && !(it.tags || []).some((t) => String(t).toLowerCase() === tag)) return false;
+      if (q && `${it.title} ${it.description} ${it.category} ${(it.tags || []).join(' ')}`.toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+
+  async function getQuestionBankItem(id) {
+    const cleanId = String(id || '').trim();
+    if (!cleanId) return null;
+    if (ctx.db.isMysqlConfigured() && getSurveysDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        const [rows] = await conn.query('SELECT * FROM survey_question_bank WHERE id = ? LIMIT 1', [cleanId]);
+        if (Array.isArray(rows) && rows.length > 0) return normalizeQuestionBankItem(rows[0]);
+      } catch {}
+      finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const db = readLocalDbStore();
+    const found = (Array.isArray(db.survey_question_bank) ? db.survey_question_bank : []).find((x) => String(x?.id || '') === cleanId);
+    return found ? normalizeQuestionBankItem(found) : null;
+  }
+
+  function buildQuestionBankRecord(input = {}, existing = null, creator = {}) {
+    const nowIso = new Date().toISOString();
+    const id = existing ? existing.id : (String(input.id || '').trim() || makeShortId('qb'));
+    const tags = Array.isArray(input.tags)
+      ? input.tags.map((t) => String(t).trim()).filter(Boolean)
+      : (typeof input.tags === 'string' ? input.tags.split(',').map((t) => t.trim()).filter(Boolean) : (existing?.tags || []));
+    const options = Array.isArray(input.options)
+      ? input.options.map((o, idx) => typeof o === 'object' && o ? { id: String(o.id || `opt_${idx + 1}`), text: String(o.text || o.label || o.value || '') } : { id: `opt_${idx + 1}`, text: String(o || '') })
+      : (existing?.options || []);
+    const type = String(input.type || existing?.type || 'single_choice').trim();
+    const diffRaw = String(input.difficulty || existing?.difficulty || 'medium').toLowerCase();
+    const difficulty = ['easy', 'medium', 'hard'].includes(diffRaw) ? diffRaw : 'medium';
+    const norm = normalizeQuestionBankItem({
+      id,
+      title: String(input.title !== undefined ? input.title : (existing?.title || '')).trim(),
+      description: String(input.description !== undefined ? input.description : (existing?.description || '')).trim(),
+      category: String(input.category !== undefined ? input.category : (existing?.category || 'general')).trim() || 'general',
+      tags,
+      type,
+      difficulty,
+      required: input.required !== undefined ? Boolean(input.required) : (existing?.required !== false),
+      options,
+      points: input.points !== undefined && input.points !== null && input.points !== '' ? Number(input.points) : (existing?.points ?? 5),
+      wrongPoints: input.wrongPoints !== undefined ? Number(input.wrongPoints) : (existing?.wrongPoints ?? 0),
+      scoreMode: String(input.scoreMode || existing?.scoreMode || 'exact'),
+      manualGrading: input.manualGrading !== undefined ? Boolean(input.manualGrading) : (existing ? existing.manualGrading : type === 'text_long'),
+      caseSensitive: input.caseSensitive !== undefined ? Boolean(input.caseSensitive) : Boolean(existing?.caseSensitive),
+      numericTolerance: input.numericTolerance !== undefined ? input.numericTolerance : (existing?.numericTolerance ?? null),
+      keywords: Array.isArray(input.keywords) ? input.keywords : (typeof input.keywords === 'string' ? input.keywords.split(',').map((k) => k.trim()).filter(Boolean) : (existing?.keywords || [])),
+      correctOptionId: input.correctOptionId !== undefined ? String(input.correctOptionId || '') : (existing?.correctOptionId || ''),
+      correctOptionIds: Array.isArray(input.correctOptionIds) ? input.correctOptionIds : (existing?.correctOptionIds || []),
+      correctAnswer: input.correctAnswer !== undefined ? input.correctAnswer : (existing?.correctAnswer ?? ''),
+      correctAnswers: Array.isArray(input.correctAnswers) ? input.correctAnswers : (existing?.correctAnswers || []),
+      explanation: String(input.explanation !== undefined ? input.explanation : (existing?.explanation || '')).trim(),
+      usageCount: existing?.usageCount || 0,
+      createdBy: existing?.createdBy || String(creator?.name || 'ผู้ดูแลระบบ'),
+      createdAt: existing?.createdAt || nowIso,
+      updatedAt: nowIso,
+    });
+    const metaObj = {
+      correctOptionId: norm.correctOptionId,
+      correctOptionIds: norm.correctOptionIds,
+      correctAnswer: norm.correctAnswer,
+      correctAnswers: norm.correctAnswers,
+      wrongPoints: norm.wrongPoints,
+      scoreMode: norm.scoreMode,
+      manualGrading: norm.manualGrading,
+      caseSensitive: norm.caseSensitive,
+      numericTolerance: norm.numericTolerance,
+      keywords: norm.keywords,
+      difficulty: norm.difficulty,
+    };
+    return { norm, metaObj };
+  }
+
+  async function createQuestionBankItem(input = {}, creator = {}) {
+    const { norm, metaObj } = buildQuestionBankRecord(input, null, creator);
+    if (ctx.db.isMysqlConfigured() && getSurveysDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await conn.query(
+          `INSERT INTO survey_question_bank (id, title, description, category, tags, type, difficulty, required, options, matrix_rows, matrix_cols, rating_max, max_score, min_score, correct_answer, points, explanation, meta, usage_count, created_by, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)`,
+          [
+            norm.id, norm.title, norm.description || null, norm.category, JSON.stringify(norm.tags),
+            norm.type, norm.difficulty, norm.required ? 1 : 0, JSON.stringify(norm.options),
+            JSON.stringify(norm.matrixRows || []), JSON.stringify(norm.matrixCols || []),
+            norm.ratingMax, norm.maxScore, norm.minScore,
+            JSON.stringify(norm.correctAnswer ?? norm.correctOptionId ?? null),
+            norm.points, norm.explanation || null, JSON.stringify(metaObj),
+            norm.createdBy, norm.createdAt, norm.updatedAt,
+          ]
+        );
+        return norm;
+      } catch (err) {
+        console.warn('[SurveysDb] MySQL question bank insert fallback:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const db = readLocalDbStore();
+    if (!Array.isArray(db.survey_question_bank)) db.survey_question_bank = [];
+    db.survey_question_bank.unshift(norm);
+    writeLocalDbStore(db);
+    return norm;
+  }
+
+  async function updateQuestionBankItem(id, input = {}) {
+    const existing = await getQuestionBankItem(id);
+    if (!existing) return null;
+    const { norm, metaObj } = buildQuestionBankRecord(input, existing);
+    if (ctx.db.isMysqlConfigured() && getSurveysDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await conn.query(
+          `UPDATE survey_question_bank SET title=?, description=?, category=?, tags=?, type=?, difficulty=?, required=?, options=?, correct_answer=?, points=?, explanation=?, meta=?, updated_at=? WHERE id=?`,
+          [
+            norm.title, norm.description || null, norm.category, JSON.stringify(norm.tags),
+            norm.type, norm.difficulty, norm.required ? 1 : 0, JSON.stringify(norm.options),
+            JSON.stringify(norm.correctAnswer ?? norm.correctOptionId ?? null),
+            norm.points, norm.explanation || null, JSON.stringify(metaObj), norm.updatedAt, norm.id,
+          ]
+        );
+        return norm;
+      } catch {}
+      finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const db = readLocalDbStore();
+    if (!Array.isArray(db.survey_question_bank)) db.survey_question_bank = [];
+    const idx = db.survey_question_bank.findIndex((x) => String(x?.id || '') === norm.id);
+    if (idx >= 0) db.survey_question_bank[idx] = norm;
+    else db.survey_question_bank.unshift(norm);
+    writeLocalDbStore(db);
+    return norm;
+  }
+
+  async function deleteQuestionBankItem(id) {
+    const cleanId = String(id || '').trim();
+    if (!cleanId) return false;
+    if (ctx.db.isMysqlConfigured() && getSurveysDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await conn.query('DELETE FROM survey_question_bank WHERE id = ?', [cleanId]);
+        return true;
+      } catch {}
+      finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const db = readLocalDbStore();
+    db.survey_question_bank = (Array.isArray(db.survey_question_bank) ? db.survey_question_bank : []).filter((x) => String(x?.id || '') !== cleanId);
+    writeLocalDbStore(db);
+    return true;
+  }
+
+  async function bulkImportQuestionBank(items = [], creator = {}) {
+    const created = [];
+    for (const item of items) {
+      if (!item || !String(item.title || '').trim()) continue;
+      const saved = await createQuestionBankItem(item, creator);
+      created.push(saved);
+    }
+    return created;
+  }
+
+  async function incrementQuestionBankUsage(ids = []) {
+    const cleanIds = Array.from(new Set((Array.isArray(ids) ? ids : []).map((x) => String(x || '').trim()).filter(Boolean)));
+    if (cleanIds.length === 0) return;
+    if (ctx.db.isMysqlConfigured() && getSurveysDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        for (const bid of cleanIds) {
+          await conn.query('UPDATE survey_question_bank SET usage_count = COALESCE(usage_count, 0) + 1 WHERE id = ?', [bid]).catch(() => {});
+        }
+        return;
+      } catch {}
+      finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const db = readLocalDbStore();
+    if (!Array.isArray(db.survey_question_bank)) return;
+    let changed = false;
+    for (const item of db.survey_question_bank) {
+      if (cleanIds.includes(String(item?.id || ''))) {
+        item.usageCount = (Number(item.usageCount ?? item.usage_count ?? 0) || 0) + 1;
+        item.usage_count = item.usageCount;
+        changed = true;
+      }
+    }
+    if (changed) writeLocalDbStore(db);
+  }
+
   async function submitSurveyResponse(surveyId, payload = {}, meta = {}) {
     const survey = await getSurveyById(surveyId);
     if (!survey) return null;
 
+    const examCfg = normalizeExamConfig(survey.settings);
+    const attemptMode = String(payload.examAttemptMode || 'exam') === 'practice' ? 'practice' : 'exam';
+    const isTimedOrAntiCheatSubmit = Boolean(examCfg.isExamMode && (payload.autoSubmitted || payload.isDisqualified));
+
+    if (examCfg.isExamMode && !meta?.skipScheduleCheck) {
+      const nowMs = Date.now();
+      if (examCfg.examStartAt) {
+        const sMs = Date.parse(examCfg.examStartAt);
+        if (Number.isFinite(sMs) && nowMs < sMs) {
+          const err = new Error('ยังไม่ถึงเวลาเปิดให้ทำแบบทดสอบนี้');
+          err.status = 403;
+          throw err;
+        }
+      }
+      if (examCfg.examEndAt) {
+        const eMs = Date.parse(examCfg.examEndAt);
+        if (Number.isFinite(eMs) && nowMs > eMs) {
+          const err = new Error('หมดเวลาเปิดให้ทำแบบทดสอบนี้แล้ว');
+          err.status = 403;
+          throw err;
+        }
+      }
+      if (examCfg.maxAttempts > 0 && attemptMode === 'exam') {
+        const existingResps = await listSurveyResponses(survey.id);
+        const identName = String(payload.respondentName || '').trim().toLowerCase();
+        const identEmail = String(payload.respondentEmail || '').trim().toLowerCase();
+        const identUser = String(meta?.username || '').trim().toLowerCase();
+        if (identEmail || (identName && identName !== 'ผู้ตอบไม่ระบุชื่อ') || identUser) {
+          const prevCount = existingResps.filter((r) => {
+            if (r.examAttemptMode === 'practice') return false;
+            if (identEmail && String(r.respondentEmail || '').trim().toLowerCase() === identEmail) return true;
+            if (identName && identName !== 'ผู้ตอบไม่ระบุชื่อ' && String(r.respondentName || '').trim().toLowerCase() === identName) return true;
+            return false;
+          }).length;
+          if (prevCount >= examCfg.maxAttempts) {
+            const err = new Error(`ท่านได้ส่งคำตอบครบจำนวนสูงสุด (${examCfg.maxAttempts} ครั้ง) แล้ว`);
+            err.status = 403;
+            throw err;
+          }
+        }
+      }
+    }
+
+    const activeQuestions = Array.isArray(meta?.verifiedDeliveredQuestions) && meta.verifiedDeliveredQuestions.length > 0
+      ? meta.verifiedDeliveredQuestions
+      : (survey.questions || []);
+    const activeSurveyForEval = { ...survey, questions: activeQuestions };
     const rawAnswers = payload.answers && typeof payload.answers === 'object' ? payload.answers : {};
-    const logicResult = evaluateSurveyLogic(survey, rawAnswers);
+    const logicResult = evaluateSurveyLogic(activeSurveyForEval, rawAnswers);
 
     // Enforce SurveyKing validation logic & dynamic required fields on visible questions only
     const fieldErrors = { ...logicResult.validationErrors };
-    const skipRequiredCheck = Boolean(meta?.skipValidation);
+    const skipRequiredCheck = Boolean(meta?.skipValidation || isTimedOrAntiCheatSubmit);
     if (!skipRequiredCheck) {
-      for (const q of survey.questions || []) {
+      for (const q of activeQuestions) {
         if (!q?.id) continue;
         if (q.type === 'section' || q.type === 'section_header') continue;
         if (!logicResult.visibleMap[q.id]) continue;
@@ -993,10 +1393,19 @@ export function createSurveysDb(ctx) {
     }
 
     const answers = logicResult.effectiveAnswers;
-    const examResult = calculateExamScore(survey, answers);
-    const totalScore = payload.totalScore !== undefined && payload.totalScore !== null
-      ? payload.totalScore
-      : examResult.totalScore;
+    const examResult = calculateExamScore(survey, answers, { questionsOverride: activeQuestions });
+    const hasAnyScorable = Boolean(examResult && examResult.maxScore !== null);
+    const totalScore = hasAnyScorable
+      ? examResult.totalScore
+      : (payload.totalScore !== undefined && payload.totalScore !== null ? Number(payload.totalScore) : null);
+    const reviewStatus = hasAnyScorable
+      ? (examResult.hasPendingManual ? 'pending' : 'auto_graded')
+      : 'auto_graded';
+    const screenSwitchCount = Math.max(0, Number(payload.screenSwitchCount || 0) || 0);
+    const isDisqualified = Boolean(payload.isDisqualified);
+    const disqualificationReason = isDisqualified ? String(payload.disqualificationReason || 'สลับหน้าจอเกินจำนวนที่กำหนด').slice(0, 480) : '';
+    const finalIsPassed = isDisqualified ? false : examResult.isPassed;
+
     const nowIso = new Date().toISOString();
     const id = makeShortId('resp');
     const logicMeta = {
@@ -1004,6 +1413,21 @@ export function createSurveysDb(ctx) {
       skippedCount: Object.keys(logicResult.skippedByJump || {}).length,
       calculatedKeys: Object.keys(logicResult.calculatedValues || {}),
       redirectUrl: logicResult.redirectUrl,
+    };
+    const storedExamResult = {
+      maxScore: examResult.maxScore,
+      percentage: examResult.percentage ?? null,
+      isPassed: finalIsPassed,
+      correctCount: examResult.correctCount || 0,
+      wrongCount: examResult.wrongCount || 0,
+      partialCount: examResult.partialCount || 0,
+      pendingManualCount: examResult.pendingManualCount || 0,
+      hasPendingManual: Boolean(examResult.hasPendingManual),
+      reviewStatus,
+      examAttemptMode: attemptMode,
+      questionResults: examResult.questionResults || {},
+      manualScores: {},
+      deliveredQuestions: Array.isArray(meta?.verifiedDeliveredQuestions) ? meta.verifiedDeliveredQuestions : null,
     };
 
     const record = {
@@ -1024,12 +1448,50 @@ export function createSurveysDb(ctx) {
       time_spent_seconds: Math.max(0, Number(payload.timeSpentSeconds || 0) || 0),
       total_score: totalScore ?? null,
       maxScore: examResult.maxScore,
-      isPassed: examResult.isPassed,
+      percentage: examResult.percentage ?? null,
+      isPassed: finalIsPassed,
+      review_status: reviewStatus,
+      reviewStatus,
+      screen_switch_count: screenSwitchCount,
+      screenSwitchCount,
+      is_disqualified: isDisqualified ? 1 : 0,
+      isDisqualified,
+      disqualification_reason: disqualificationReason,
+      disqualificationReason,
+      questionResults: storedExamResult.questionResults,
+      manualScores: {},
+      deliveredQuestions: storedExamResult.deliveredQuestions,
+      examAttemptMode: attemptMode,
+      exam_result: storedExamResult,
       answers,
       logicMeta,
       submitted_at: nowIso,
       submittedAt: nowIso,
     };
+
+    // Track bank usage counts
+    const usedBankIds = activeQuestions.map((q) => q?.bankQuestionId).filter(Boolean);
+    if (usedBankIds.length > 0) {
+      await incrementQuestionBankUsage(usedBankIds).catch(() => {});
+    }
+
+    // Build examinee-safe exam report honoring visibility settings
+    const safeQuestionResults = {};
+    if (examCfg.isExamMode && (examCfg.showCorrectAnswers || examCfg.showExplanation)) {
+      for (const [qid, qr] of Object.entries(examResult.questionResults || {})) {
+        safeQuestionResults[qid] = {
+          questionId: qr.questionId,
+          title: qr.title,
+          type: qr.type,
+          status: qr.status,
+          earnedPoints: examCfg.showScoreAfterSubmit ? qr.earnedPoints : null,
+          maxPoints: qr.maxPoints,
+          userAnswer: qr.userAnswer,
+          expectedAnswer: examCfg.showCorrectAnswers ? qr.expectedAnswer : undefined,
+          explanation: examCfg.showExplanation ? qr.explanation : undefined,
+        };
+      }
+    }
 
     const responseExtra = {
       calculatedValues: logicResult.calculatedValues,
@@ -1038,9 +1500,20 @@ export function createSurveysDb(ctx) {
       redirectUrl: logicResult.redirectUrl,
       pipedThankYouTitle: logicResult.pipedThankYouTitle,
       pipedThankYouMessage: logicResult.pipedThankYouMessage,
-      maxScore: examResult.maxScore,
-      percentage: examResult.percentage ?? null,
-      isPassed: examResult.isPassed,
+      maxScore: examCfg.isExamMode && !examCfg.showScoreAfterSubmit ? null : examResult.maxScore,
+      totalScore: examCfg.isExamMode && !examCfg.showScoreAfterSubmit ? null : totalScore,
+      percentage: examCfg.isExamMode && !examCfg.showScoreAfterSubmit ? null : (examResult.percentage ?? null),
+      isPassed: examCfg.isExamMode && !examCfg.showScoreAfterSubmit ? null : finalIsPassed,
+      reviewStatus,
+      hasPendingManual: Boolean(examResult.hasPendingManual),
+      pendingManualCount: examResult.pendingManualCount || 0,
+      correctCount: examCfg.showScoreAfterSubmit ? (examResult.correctCount || 0) : null,
+      wrongCount: examCfg.showScoreAfterSubmit ? (examResult.wrongCount || 0) : null,
+      partialCount: examCfg.showScoreAfterSubmit ? (examResult.partialCount || 0) : null,
+      passingScore: examCfg.passingScore,
+      certificateEligible: Boolean(examCfg.certificateOnPass && finalIsPassed === true && !examResult.hasPendingManual),
+      certificateTitle: examCfg.certificateTitle,
+      questionResults: Object.keys(safeQuestionResults).length > 0 ? safeQuestionResults : null,
       skippedCount: logicMeta.skippedCount,
     };
 
@@ -1049,9 +1522,16 @@ export function createSurveysDb(ctx) {
       try {
         conn = await ctx.db.openMysqlConnection();
         await conn.query(
-          `INSERT INTO survey_responses (id, survey_id, survey_title, respondent_name, respondent_department, respondent_position, respondent_phone, respondent_email, respondent_ip, device_info, time_spent_seconds, total_score, answers, submitted_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          [record.id, record.survey_id, record.survey_title, record.respondent_name, record.respondent_department, record.respondent_position, record.respondent_phone, record.respondent_email, record.respondent_ip, record.device_info, record.time_spent_seconds, record.total_score, JSON.stringify(answers), nowIso]
+          `INSERT INTO survey_responses (id, survey_id, survey_title, respondent_name, respondent_department, respondent_position, respondent_phone, respondent_email, respondent_ip, device_info, time_spent_seconds, total_score, answers, exam_result, review_status, screen_switch_count, is_disqualified, disqualification_reason, submitted_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            record.id, record.survey_id, record.survey_title, record.respondent_name,
+            record.respondent_department, record.respondent_position, record.respondent_phone,
+            record.respondent_email, record.respondent_ip, record.device_info,
+            record.time_spent_seconds, record.total_score, JSON.stringify(answers),
+            JSON.stringify(storedExamResult), reviewStatus, screenSwitchCount,
+            isDisqualified ? 1 : 0, disqualificationReason || null, nowIso,
+          ]
         );
         await conn.query('UPDATE surveys SET response_count = COALESCE(response_count, 0) + 1 WHERE id = ?', [survey.id]);
         return { ...normalizeSurveyResponse(record), ...responseExtra };
@@ -1077,23 +1557,137 @@ export function createSurveysDb(ctx) {
     return { ...normalizeSurveyResponse(record), ...responseExtra };
   }
 
+  async function reviewSurveyResponse(surveyId, responseId, reviewPayload = {}, reviewer = {}) {
+    const cleanSurveyId = String(surveyId || '').trim();
+    const cleanRespId = String(responseId || '').trim();
+    const survey = await getSurveyById(cleanSurveyId);
+    if (!survey) return null;
+    const allResponses = await listSurveyResponses(cleanSurveyId);
+    const target = allResponses.find((r) => String(r.id) === cleanRespId);
+    if (!target) return null;
+
+    const mergedManual = { ...(target.manualScores || {}) };
+    if (reviewPayload.manualScores && typeof reviewPayload.manualScores === 'object') {
+      for (const [qid, entry] of Object.entries(reviewPayload.manualScores)) {
+        if (!entry || typeof entry !== 'object') continue;
+        mergedManual[qid] = {
+          earnedPoints: entry.earnedPoints !== undefined && entry.earnedPoints !== null && entry.earnedPoints !== '' ? Number(entry.earnedPoints) : undefined,
+          comment: String(entry.comment || '').trim(),
+        };
+      }
+    }
+
+    const activeQuestions = Array.isArray(target.deliveredQuestions) && target.deliveredQuestions.length > 0
+      ? target.deliveredQuestions
+      : (survey.questions || []);
+    const recalc = calculateExamScore(survey, target.answers || {}, {
+      questionsOverride: activeQuestions,
+      manualScores: mergedManual,
+    });
+
+    const overridePassed = typeof reviewPayload.isPassed === 'boolean' ? reviewPayload.isPassed : null;
+    const finalIsPassed = target.isDisqualified ? false : (overridePassed !== null ? overridePassed : recalc.isPassed);
+    const finalScore = recalc.maxScore !== null ? recalc.totalScore : target.totalScore;
+    const finalPct = recalc.maxScore !== null ? recalc.percentage : target.percentage;
+    const reviewStatus = recalc.hasPendingManual ? 'pending' : 'graded';
+    const reviewerNote = reviewPayload.reviewerNote !== undefined ? String(reviewPayload.reviewerNote || '').trim() : (target.reviewerNote || '');
+    const reviewedBy = String(reviewer?.name || reviewer?.username || 'ผู้ตรวจข้อสอบ');
+    const reviewedAt = new Date().toISOString();
+
+    const updatedExamResult = {
+      maxScore: recalc.maxScore ?? target.maxScore,
+      percentage: finalPct,
+      isPassed: finalIsPassed,
+      correctCount: recalc.correctCount || 0,
+      wrongCount: recalc.wrongCount || 0,
+      partialCount: recalc.partialCount || 0,
+      pendingManualCount: recalc.pendingManualCount || 0,
+      hasPendingManual: Boolean(recalc.hasPendingManual),
+      reviewStatus,
+      examAttemptMode: target.examAttemptMode || 'exam',
+      questionResults: recalc.questionResults || {},
+      manualScores: mergedManual,
+      deliveredQuestions: target.deliveredQuestions || null,
+    };
+
+    if (ctx.db.isMysqlConfigured() && getSurveysDbStatus().online) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        await conn.query(
+          `UPDATE survey_responses SET total_score=?, exam_result=?, review_status=?, reviewer_note=?, reviewed_by=?, reviewed_at=? WHERE id=? AND survey_id=?`,
+          [finalScore, JSON.stringify(updatedExamResult), reviewStatus, reviewerNote || null, reviewedBy, reviewedAt, cleanRespId, cleanSurveyId]
+        );
+      } catch {}
+      finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+
+    const db = readLocalDbStore();
+    if (Array.isArray(db.survey_responses)) {
+      const idx = db.survey_responses.findIndex((r) => String(r?.id || '') === cleanRespId);
+      if (idx >= 0) {
+        db.survey_responses[idx] = {
+          ...db.survey_responses[idx],
+          total_score: finalScore,
+          totalScore: finalScore,
+          maxScore: updatedExamResult.maxScore,
+          percentage: finalPct,
+          isPassed: finalIsPassed,
+          review_status: reviewStatus,
+          reviewStatus,
+          reviewer_note: reviewerNote,
+          reviewerNote,
+          reviewed_by: reviewedBy,
+          reviewedBy,
+          reviewed_at: reviewedAt,
+          reviewedAt,
+          questionResults: updatedExamResult.questionResults,
+          manualScores: mergedManual,
+          exam_result: updatedExamResult,
+        };
+        writeLocalDbStore(db);
+      }
+    }
+
+    return normalizeSurveyResponse({
+      ...target,
+      total_score: finalScore,
+      maxScore: updatedExamResult.maxScore,
+      percentage: finalPct,
+      isPassed: finalIsPassed,
+      review_status: reviewStatus,
+      reviewer_note: reviewerNote,
+      reviewed_by: reviewedBy,
+      reviewed_at: reviewedAt,
+      questionResults: updatedExamResult.questionResults,
+      manualScores: mergedManual,
+      exam_result: updatedExamResult,
+    });
+  }
+
   async function restoreSampleSurveys() {
     const seedPath = path.resolve(moduleDir, 'database', 'data.json');
     if (!fs.existsSync(seedPath)) {
-      return { addedSurveys: 0, addedResponses: 0, totalSurveys: 0 };
+      return { addedSurveys: 0, addedResponses: 0, addedQuestions: 0, totalSurveys: 0, totalQuestionBank: 0 };
     }
     const seed = safeJsonParse(fs.readFileSync(seedPath, 'utf8'), {});
     const seedSurveys = Array.isArray(seed?.data?.surveys) ? seed.data.surveys : [];
     const seedResponses = Array.isArray(seed?.data?.survey_responses) ? seed.data.survey_responses : [];
+    const seedBank = Array.isArray(seed?.data?.survey_question_bank) ? seed.data.survey_question_bank : [];
 
     const db = readLocalDbStore();
     if (!Array.isArray(db.surveys)) db.surveys = [];
     if (!Array.isArray(db.survey_responses)) db.survey_responses = [];
+    if (!Array.isArray(db.survey_question_bank)) db.survey_question_bank = [];
 
     const existingSurveyIds = new Set(db.surveys.map((s) => String(s?.id || '')));
     const existingRespIds = new Set(db.survey_responses.map((r) => String(r?.id || '')));
+    const existingBankIds = new Set(db.survey_question_bank.map((q) => String(q?.id || '')));
     let addedSurveys = 0;
     let addedResponses = 0;
+    let addedQuestions = 0;
 
     for (const s of seedSurveys) {
       if (!s?.id || existingSurveyIds.has(String(s.id))) continue;
@@ -1107,7 +1701,13 @@ export function createSurveysDb(ctx) {
       existingRespIds.add(String(r.id));
       addedResponses++;
     }
-    if (addedSurveys > 0 || addedResponses > 0) {
+    for (const q of seedBank) {
+      if (!q?.id || existingBankIds.has(String(q.id))) continue;
+      db.survey_question_bank.push(JSON.parse(JSON.stringify(q)));
+      existingBankIds.add(String(q.id));
+      addedQuestions++;
+    }
+    if (addedSurveys > 0 || addedResponses > 0 || addedQuestions > 0) {
       writeLocalDbStore(db);
     }
 
@@ -1124,13 +1724,80 @@ export function createSurveysDb(ctx) {
             [norm.id, norm.title, norm.description, norm.category, norm.categoryLabel, norm.department, norm.creatorId, norm.creatorName, norm.status, JSON.stringify(norm.settings), JSON.stringify(norm.questions), norm.viewCount, norm.responseCount, norm.createdAt, norm.updatedAt]
           );
         }
+        for (const r of seedResponses) {
+          if (!r?.id || !(r?.survey_id || r?.surveyId)) continue;
+          const examResPayload = r.exam_result || r.examResult || {
+            maxScore: r.maxScore ?? null,
+            percentage: r.percentage ?? null,
+            isPassed: r.isPassed ?? null,
+            questionResults: r.questionResults ?? null,
+            manualScores: r.manualScores ?? null,
+            deliveredQuestions: r.deliveredQuestions ?? null,
+            examAttemptMode: r.examAttemptMode ?? 'exam',
+          };
+          await conn.query(
+            `INSERT IGNORE INTO survey_responses (id, survey_id, survey_title, respondent_name, respondent_department, respondent_position, respondent_phone, respondent_email, respondent_ip, device_info, time_spent_seconds, total_score, answers, exam_result, review_status, reviewer_note, reviewed_by, reviewed_at, screen_switch_count, is_disqualified, disqualification_reason, submitted_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              String(r.id), String(r.survey_id || r.surveyId), r.survey_title ?? r.surveyTitle ?? null,
+              r.respondent_name ?? r.respondentName ?? null, r.respondent_department ?? r.respondentDepartment ?? null,
+              r.respondent_position ?? r.respondentPosition ?? null, r.respondent_phone ?? r.respondentPhone ?? null,
+              r.respondent_email ?? r.respondentEmail ?? null, r.respondent_ip ?? r.respondentIp ?? null,
+              r.device_info ?? r.deviceInfo ?? null, Number(r.time_spent_seconds ?? r.timeSpentSeconds ?? 0) || 0,
+              r.total_score ?? r.score ?? null, typeof r.answers === 'string' ? r.answers : JSON.stringify(r.answers || {}),
+              JSON.stringify(examResPayload),
+              String(r.review_status ?? r.reviewStatus ?? 'auto_graded'), r.reviewer_note ?? r.reviewerNote ?? null,
+              r.reviewed_by ?? r.reviewedBy ?? null, r.reviewed_at ?? r.reviewedAt ?? null,
+              Number(r.screen_switch_count ?? r.screenSwitchCount ?? 0) || 0,
+              r.is_disqualified || r.isDisqualified ? 1 : 0,
+              r.disqualification_reason ?? r.disqualificationReason ?? null,
+              r.submitted_at ?? r.submittedAt ?? null,
+            ]
+          ).catch(() => {});
+        }
+        for (const q of seedBank) {
+          if (!q?.id || !q?.title) continue;
+          const normQ = normalizeQuestionBankItem(q);
+          const metaObj = {
+            correctOptionId: normQ.correctOptionId,
+            correctOptionIds: normQ.correctOptionIds,
+            correctAnswer: normQ.correctAnswer,
+            correctAnswers: normQ.correctAnswers,
+            wrongPoints: normQ.wrongPoints,
+            scoreMode: normQ.scoreMode,
+            manualGrading: normQ.manualGrading,
+            caseSensitive: normQ.caseSensitive,
+            numericTolerance: normQ.numericTolerance,
+            keywords: normQ.keywords,
+            difficulty: normQ.difficulty,
+          };
+          await conn.query(
+            `INSERT IGNORE INTO survey_question_bank (id, title, description, category, tags, type, difficulty, required, options, matrix_rows, matrix_cols, rating_max, max_score, min_score, correct_answer, points, explanation, meta, usage_count, created_by, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [
+              normQ.id, normQ.title, normQ.description || null, normQ.category, JSON.stringify(normQ.tags),
+              normQ.type, normQ.difficulty, normQ.required ? 1 : 0, JSON.stringify(normQ.options),
+              JSON.stringify(normQ.matrixRows || []), JSON.stringify(normQ.matrixCols || []),
+              normQ.ratingMax, normQ.maxScore, normQ.minScore,
+              JSON.stringify(normQ.correctAnswer ?? normQ.correctOptionId ?? null),
+              normQ.points, normQ.explanation || null, JSON.stringify(metaObj), normQ.usageCount,
+              normQ.createdBy, normQ.createdAt || null, normQ.updatedAt || null,
+            ]
+          ).catch(() => {});
+        }
       } catch {}
       finally {
         if (conn) await conn.end().catch(() => {});
       }
     }
 
-    return { addedSurveys, addedResponses, totalSurveys: db.surveys.length };
+    return {
+      addedSurveys,
+      addedResponses,
+      addedQuestions,
+      totalSurveys: db.surveys.length,
+      totalQuestionBank: db.survey_question_bank.length,
+    };
   }
 
   return {
@@ -1148,6 +1815,14 @@ export function createSurveysDb(ctx) {
     deleteSurvey,
     listSurveyResponses,
     submitSurveyResponse,
+    reviewSurveyResponse,
+    listQuestionBank,
+    getQuestionBankItem,
+    createQuestionBankItem,
+    updateQuestionBankItem,
+    deleteQuestionBankItem,
+    bulkImportQuestionBank,
+    incrementQuestionBankUsage,
     restoreSampleSurveys,
     analyzeSurveyLogic,
   };

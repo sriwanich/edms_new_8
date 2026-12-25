@@ -16,6 +16,13 @@ const {
   validateFormula,
   analyzeSurveyLogic,
   calculateExamScore,
+  normalizeExamConfig,
+  isExamQuestionScorable,
+  gradeSingleExamQuestion,
+  selectExamQuestions,
+  stripExamAnswerKeys,
+  parseSurveyKingTextQuestions,
+  buildExamItemAnalysis,
   LOGIC_OPERATORS,
   LOGIC_ACTIONS,
   FORMULA_FUNCTIONS_DOC,
@@ -114,6 +121,13 @@ global.SurveyLogicEngine = {
   countSurveyLogicRules,
   evaluateSurveyLogic,
   calculateExamScore,
+  normalizeExamConfig,
+  isExamQuestionScorable,
+  gradeSingleExamQuestion,
+  selectExamQuestions,
+  stripExamAnswerKeys,
+  parseSurveyKingTextQuestions,
+  buildExamItemAnalysis,
   analyzeSurveyLogic,
 };
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -502,6 +516,60 @@ export function createModule(ctx, { Router }) {
     return clean;
   }
 
+  const EXAM_TOKEN_SECRET = String(process.env.SESSION_SECRET || 'edms-surveyking-exam-hmac-v1');
+  function signExamSessionToken(payloadObj) {
+    const body = Buffer.from(JSON.stringify(payloadObj), 'utf8').toString('base64url');
+    const sig = crypto.createHmac('sha256', EXAM_TOKEN_SECRET).update(body).digest('base64url');
+    return `${body}.${sig}`;
+  }
+  function verifyExamSessionToken(token) {
+    if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+    const [body, sig] = token.split('.');
+    if (!body || !sig) return null;
+    const expected = crypto.createHmac('sha256', EXAM_TOKEN_SECRET).update(body).digest('base64url');
+    try {
+      const a = Buffer.from(sig);
+      const b = Buffer.from(expected);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+      return JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    } catch {
+      return null;
+    }
+  }
+
+  async function resolveQuestionsFromExamToken(survey, tokenStr) {
+    const decoded = verifyExamSessionToken(tokenStr);
+    if (!decoded || String(decoded.surveyId) !== String(survey.id) || !Array.isArray(decoded.refs)) return null;
+    const baseMap = new Map((survey.questions || []).map((q) => [String(q.id), q]));
+    const needBank = decoded.refs.some((r) => r.bankQuestionId || String(r.id || '').startsWith('qb_'));
+    const bankMap = new Map();
+    if (needBank) {
+      const bankAll = await db.listQuestionBank().catch(() => []);
+      for (const b of bankAll) bankMap.set(String(b.id), b);
+    }
+    const resolved = [];
+    for (const ref of decoded.refs) {
+      const qid = String(ref.id || '');
+      const bid = String(ref.bankQuestionId || (qid.startsWith('qb_') ? qid.slice(3) : ''));
+      if (baseMap.has(qid)) {
+        const q = { ...baseMap.get(qid) };
+        if (ref.points != null && Number.isFinite(Number(ref.points))) q.points = Number(ref.points);
+        resolved.push(q);
+      } else if (bid && bankMap.has(bid)) {
+        const b = bankMap.get(bid);
+        resolved.push({
+          ...b,
+          id: qid || `qb_${bid}`,
+          bankQuestionId: bid,
+          fromQuestionBank: true,
+          points: ref.points != null && Number.isFinite(Number(ref.points)) ? Number(ref.points) : (Number(b.points) || 1),
+          logicRules: [],
+        });
+      }
+    }
+    return resolved.length > 0 ? resolved : null;
+  }
+
   const router = Router();
   router.get('/health', async (_req, res) => {
     try {
@@ -510,10 +578,16 @@ export function createModule(ctx, { Router }) {
         ok: true,
         moduleId: 'surveys',
         subsystem: 'surveys',
-        version: '1.4.0',
+        version: '1.5.0',
         features: [
           'surveyking_logic_engine',
           'surveyking_theme_engine',
+          'surveyking_exam_engine',
+          'question_bank',
+          'practice_mode',
+          'anti_cheat',
+          'manual_grading',
+          'e_certificate',
           'government_a4_report',
           'word_csv_export',
           'formula_parser',
@@ -739,8 +813,11 @@ export function createModule(ctx, { Router }) {
   });
 
   function buildIndividualResponseItems(survey, response) {
-    const qs = Array.isArray(survey?.questions) ? survey.questions : [];
+    const qs = (Array.isArray(response?.deliveredQuestions) && response.deliveredQuestions.length > 0)
+      ? response.deliveredQuestions
+      : (Array.isArray(survey?.questions) ? survey.questions : []);
     const answers = response?.answers && typeof response.answers === 'object' ? response.answers : {};
+    const qResults = response?.questionResults && typeof response.questionResults === 'object' ? response.questionResults : {};
     const items = [];
     let qNum = 0;
 
@@ -769,6 +846,7 @@ export function createModule(ctx, { Router }) {
         matrixRows: [],
         rankingItems: [],
         imageSrc: '',
+        examGrade: qResults[q.id] || null,
       };
 
       const isEmpty = rawAns === null || rawAns === undefined || rawAns === '' ||
@@ -848,9 +926,11 @@ export function createModule(ctx, { Router }) {
       }
       const questions = (survey.questions || []).filter((q) => q.type !== 'section' && q.type !== 'section_header');
       const hasScore = Boolean(survey.settings?.isExamMode) || responses.some((r) => r.totalScore !== null && r.totalScore !== undefined);
+      const isExam = Boolean(survey.settings?.isExamMode);
 
       const header = ['ลำดับ', 'ชื่อ-นามสกุล', 'หน่วยงาน / สังกัด', 'ตำแหน่ง', 'เวลาที่ส่ง (พ.ศ.)', 'เวลาที่ใช้ (วินาที)'];
-      if (hasScore) header.push('คะแนน');
+      if (hasScore) header.push('คะแนนที่ได้', 'คะแนนเต็ม', 'ร้อยละ');
+      if (isExam) header.push('ผลการสอบ', 'สถานะการตรวจ', 'สลับหน้าจอ (ครั้ง)', 'ถูกตัดสิทธิ์', 'หมายเหตุผู้ตรวจ');
       questions.forEach((q, qi) => {
         header.push(`ข้อ ${qi + 1}: ${q.title || q.id}`);
       });
@@ -867,6 +947,15 @@ export function createModule(ctx, { Router }) {
         ];
         if (hasScore) {
           row.push(r.totalScore != null ? r.totalScore : '');
+          row.push(r.maxScore != null ? r.maxScore : '');
+          row.push(r.percentage != null ? `${r.percentage}%` : '');
+        }
+        if (isExam) {
+          row.push(r.isPassed === true ? 'ผ่านเกณฑ์' : (r.isPassed === false ? 'ไม่ผ่านเกณฑ์' : 'รอตรวจ'));
+          row.push(r.reviewStatus === 'pending' ? 'รอตรวจอัตนัย' : (r.reviewStatus === 'graded' ? 'ตรวจแล้ว' : 'ตรวจอัตโนมัติ'));
+          row.push(Number(r.screenSwitchCount || 0));
+          row.push(r.isDisqualified ? `ใช่ (${r.disqualificationReason || ''})` : 'ไม่');
+          row.push(r.reviewerNote || '');
         }
         questions.forEach((q) => {
           const ans = r.answers ? r.answers[q.id] : undefined;
@@ -963,6 +1052,98 @@ export function createModule(ctx, { Router }) {
   rootRouter.get('/saraban/api/surveys/:id/report', requireApiAuth, renderSurveyReportPage);
   rootRouter.get('/surveys/report/:id', auth.requireAuth, renderSurveyReportPage);
 
+  // ─── Question Bank REST APIs (must come BEFORE /saraban/api/surveys/:id) ──
+  rootRouter.get('/saraban/api/surveys/question-bank', requireApiAuth, async (req, res) => {
+    try {
+      const items = await db.listQuestionBank({
+        search: req.query?.search,
+        category: req.query?.category,
+        type: req.query?.type,
+        difficulty: req.query?.difficulty,
+        tag: req.query?.tag,
+      });
+      const all = await db.listQuestionBank({});
+      const categories = Array.from(new Set(all.map((x) => x.category).filter(Boolean)));
+      const tags = Array.from(new Set(all.flatMap((x) => x.tags || []).filter(Boolean)));
+      res.json({ ok: true, success: true, items, total: all.length, categories, tags });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.post('/saraban/api/surveys/question-bank/parse-text', requireApiAuth, (req, res) => {
+    try {
+      const rawText = String(req.body?.rawText || '');
+      const defaults = req.body?.defaults && typeof req.body.defaults === 'object' ? req.body.defaults : {};
+      const items = parseSurveyKingTextQuestions(rawText, defaults);
+      res.json({ ok: true, success: true, items, count: items.length });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.post('/saraban/api/surveys/question-bank/bulk-import', requireApiAuth, async (req, res) => {
+    try {
+      const u = res.locals.currentUser;
+      const actor = { id: u?.id, name: `${u?.first_name || ''} ${u?.last_name || ''}`.trim() || u?.username || 'ผู้ดูแลระบบ' };
+      let items = Array.isArray(req.body?.items) ? req.body.items : [];
+      if (items.length === 0 && req.body?.rawText) {
+        items = parseSurveyKingTextQuestions(String(req.body.rawText), req.body?.defaults || {});
+      }
+      if (items.length === 0) {
+        res.status(400).json({ ok: false, error: 'ไม่พบข้อสอบที่ต้องการนำเข้า' });
+        return;
+      }
+      const created = await db.bulkImportQuestionBank(items, actor);
+      logSurveyAudit(res, 'SURVEY_QB_BULK_IMPORT', null, `นำเข้าข้อสอบเข้าคลังจำนวน ${created.length} ข้อ`);
+      res.status(201).json({ ok: true, success: true, count: created.length, items: created });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.post('/saraban/api/surveys/question-bank', requireApiAuth, async (req, res) => {
+    try {
+      const title = String(req.body?.title || '').trim();
+      if (!title) {
+        res.status(400).json({ ok: false, error: 'กรุณาระบุโจทย์คำถาม' });
+        return;
+      }
+      const u = res.locals.currentUser;
+      const actor = { id: u?.id, name: `${u?.first_name || ''} ${u?.last_name || ''}`.trim() || u?.username || 'ผู้ดูแลระบบ' };
+      const created = await db.createQuestionBankItem({ ...req.body, title }, actor);
+      logSurveyAudit(res, 'SURVEY_QB_CREATE', created?.id ?? null, `เพิ่มข้อสอบเข้าคลัง: ${title.slice(0, 80)}`);
+      res.status(201).json({ ok: true, success: true, data: created });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.put('/saraban/api/surveys/question-bank/:qid', requireApiAuth, async (req, res) => {
+    try {
+      const updated = await db.updateQuestionBankItem(String(req.params.qid || ''), req.body || {});
+      if (!updated) {
+        res.status(404).json({ ok: false, error: 'ไม่พบข้อสอบในคลัง' });
+        return;
+      }
+      logSurveyAudit(res, 'SURVEY_QB_UPDATE', updated.id, `แก้ไขข้อสอบในคลัง: ${updated.title.slice(0, 80)}`);
+      res.json({ ok: true, success: true, data: updated });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.delete('/saraban/api/surveys/question-bank/:qid', requireApiAuth, async (req, res) => {
+    try {
+      const qid = String(req.params.qid || '');
+      await db.deleteQuestionBankItem(qid);
+      logSurveyAudit(res, 'SURVEY_QB_DELETE', qid, `ลบข้อสอบออกจากคลัง #${qid}`);
+      res.json({ ok: true, success: true });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
   // Surveys REST APIs
   rootRouter.get('/saraban/api/surveys', requireApiAuth, async (_req, res) => {
     try {
@@ -984,7 +1165,9 @@ export function createModule(ctx, { Router }) {
         res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบสำรวจที่ระบุ' });
         return;
       }
-      res.json({ ok: true, success: true, data: survey });
+      const isAuthed = Boolean(req.session?.logged_in && res.locals.currentUser);
+      const data = !isAuthed && survey.settings?.isExamMode ? stripExamAnswerKeys(survey) : survey;
+      res.json({ ok: true, success: true, data });
     } catch (err) {
       res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
     }
@@ -1033,10 +1216,131 @@ export function createModule(ctx, { Router }) {
     }
   });
 
+  // ─── SurveyKing Exam Session, Practice Mode, Analytics & Manual Review ─
+  rootRouter.post('/saraban/api/surveys/:id/exam-session', async (req, res) => {
+    try {
+      const survey = await db.getSurveyById(String(req.params.id || ''));
+      if (!survey) {
+        res.status(404).json({ ok: false, error: 'ไม่พบแบบทดสอบที่ระบุ' });
+        return;
+      }
+      if (survey.status !== 'published') {
+        res.status(403).json({ ok: false, error: 'แบบทดสอบนี้ยังไม่เปิดให้เข้าสอบ' });
+        return;
+      }
+      if (survey.settings?.requireLogin && !res.locals.currentUser) {
+        res.status(401).json({ ok: false, error: 'กรุณาเข้าสู่ระบบก่อนเริ่มทำข้อสอบ' });
+        return;
+      }
+      const examCfg = normalizeExamConfig(survey.settings);
+      const mode = String(req.body?.mode || 'exam') === 'practice' ? 'practice' : 'exam';
+      if (mode === 'practice' && !examCfg.allowPracticeMode) {
+        res.status(403).json({ ok: false, error: 'แบบทดสอบนี้ไม่ได้เปิดโหมดฝึกทำข้อสอบ' });
+        return;
+      }
+      const bankItems = examCfg.randomDrawEnabled ? await db.listQuestionBank({}) : [];
+      const selected = selectExamQuestions(survey, bankItems, {
+        forceShuffleQuestions: mode === 'practice' && req.body?.practiceOrder === 'random' ? true : undefined,
+      });
+      const refs = selected.map((q) => ({
+        id: String(q.id),
+        bankQuestionId: q.bankQuestionId ? String(q.bankQuestionId) : null,
+        points: isExamQuestionScorable(q) ? (Number(q.points) > 0 ? Number(q.points) : 1) : null,
+      }));
+      const examToken = signExamSessionToken({
+        surveyId: survey.id,
+        mode,
+        refs,
+        issuedAt: Date.now(),
+      });
+      const sanitized = stripExamAnswerKeys(survey, selected);
+      res.json({
+        ok: true,
+        mode,
+        examToken,
+        questions: sanitized.questions,
+        examMeta: sanitized.examMeta,
+        serverNow: new Date().toISOString(),
+      });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.post('/saraban/api/surveys/:id/practice-check', async (req, res) => {
+    try {
+      const survey = await db.getSurveyById(String(req.params.id || ''));
+      if (!survey) {
+        res.status(404).json({ ok: false, error: 'ไม่พบแบบทดสอบ' });
+        return;
+      }
+      const examCfg = normalizeExamConfig(survey.settings);
+      if (!examCfg.isExamMode || !examCfg.allowPracticeMode) {
+        res.status(403).json({ ok: false, error: 'ไม่อนุญาตให้ตรวจคำตอบระหว่างทำในโหมดนี้' });
+        return;
+      }
+      const qid = String(req.body?.questionId || '').trim();
+      const bankId = String(req.body?.bankQuestionId || (qid.startsWith('qb_') ? qid.slice(3) : '')).trim();
+      let q = (survey.questions || []).find((x) => String(x.id) === qid) || null;
+      if (!q && bankId) {
+        q = await db.getQuestionBankItem(bankId);
+      }
+      if (!q) {
+        res.status(404).json({ ok: false, error: 'ไม่พบคำถามที่ระบุ' });
+        return;
+      }
+      const graded = gradeSingleExamQuestion(q, req.body?.answer);
+      res.json({ ok: true, result: graded });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.get('/saraban/api/surveys/:id/exam-analytics', requireApiAuth, async (req, res) => {
+    try {
+      const survey = await db.getSurveyById(String(req.params.id || ''));
+      if (!survey) {
+        res.status(404).json({ ok: false, error: 'ไม่พบแบบทดสอบ' });
+        return;
+      }
+      const responses = await db.listSurveyResponses(survey.id);
+      const analysis = buildExamItemAnalysis(survey, responses);
+      res.json({ ok: true, surveyId: survey.id, ...analysis });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.put('/saraban/api/surveys/:id/responses/:respId/review', requireApiAuth, async (req, res) => {
+    try {
+      const surveyId = String(req.params.id || '').trim();
+      const respId = String(req.params.respId || '').trim();
+      const u = res.locals.currentUser;
+      const reviewer = {
+        username: u?.username || 'admin',
+        name: `${u?.first_name || ''} ${u?.last_name || ''}`.trim() || u?.username || 'ผู้ตรวจข้อสอบ',
+      };
+      const updated = await db.reviewSurveyResponse(surveyId, respId, req.body || {}, reviewer);
+      if (!updated) {
+        res.status(404).json({ ok: false, error: 'ไม่พบข้อมูลคำตอบที่ต้องการตรวจ' });
+        return;
+      }
+      logSurveyAudit(res, 'SURVEY_EXAM_REVIEW', respId, `ตรวจข้อสอบ #${respId} แบบทดสอบ ${surveyId}: ${updated.totalScore}/${updated.maxScore}`);
+      res.json({ ok: true, success: true, data: updated });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
   rootRouter.get('/saraban/api/surveys/:id/responses', requireApiAuth, async (req, res) => {
     try {
-      const responses = await db.listSurveyResponses(String(req.params.id || ''));
-      res.json({ ok: true, success: true, responses });
+      const surveyId = String(req.params.id || '');
+      const [survey, responses] = await Promise.all([
+        db.getSurveyById(surveyId),
+        db.listSurveyResponses(surveyId),
+      ]);
+      const examAnalysis = survey ? buildExamItemAnalysis(survey, responses) : null;
+      res.json({ ok: true, success: true, responses, examAnalysis });
     } catch (err) {
       res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
     }
@@ -1057,9 +1361,16 @@ export function createModule(ctx, { Router }) {
         res.status(401).json({ ok: false, success: false, error: 'กรุณาเข้าสู่ระบบก่อนส่งแบบสำรวจ' });
         return;
       }
+      let verifiedDeliveredQuestions = null;
+      if (req.body?.examToken) {
+        verifiedDeliveredQuestions = await resolveQuestionsFromExamToken(survey, String(req.body.examToken));
+      }
+      const u = res.locals.currentUser;
       const created = await db.submitSurveyResponse(survey.id, req.body || {}, {
         ip: req.ip,
         userAgent: String(req.headers['user-agent'] || ''),
+        username: u?.username || '',
+        verifiedDeliveredQuestions,
       });
       logSurveyAudit(
         res,
@@ -1095,16 +1406,18 @@ export function createModule(ctx, { Router }) {
     const pairedPath = expectedDevice === 'desktop' ? '/m_surveys' : '/surveys';
     if (auth.redirectIfWrongDevice(req, res, expectedDevice, pairedPath)) return;
 
-    const [surveysData, workgroups] = await Promise.all([
+    const [surveysData, workgroups, questionBank] = await Promise.all([
       (async () => {
         await store.ensureSynced().catch(() => undefined);
         return db.listSurveysWithStats();
       })(),
       getCoreWorkgroups(),
+      db.listQuestionBank({}).catch(() => []),
     ]);
     const workgroupNames = workgroups.map((g) => g.name);
     const initialCat = String(req.query?.cat || 'all').toLowerCase();
     const initialAction = String(req.query?.action || '').toLowerCase();
+    const initialView = String(req.query?.view || 'surveys').toLowerCase();
     const bootstrapPayload = buildSsoBootstrap(req, res);
 
     const coreFooterText = getCoreFooterText(res);
@@ -1112,11 +1425,13 @@ export function createModule(ctx, { Router }) {
       isMobile: expectedDevice === 'mobile',
       initialCat,
       initialAction,
+      initialView,
       coreFooterText,
       googleFontsHref: GOOGLE_THAI_FONTS_HREF,
       surveysSummary: surveysData.summary,
       dbMode: surveysData.mode,
       surveysDataJson: serializeInlineJson(surveysData),
+      questionBankJson: serializeInlineJson(questionBank),
       workgroupsJson: serializeInlineJson(workgroups),
       departmentsJson: serializeInlineJson(workgroupNames),
       sarabanBootstrapJson: serializeInlineJson(bootstrapPayload),
@@ -1149,10 +1464,18 @@ export function createModule(ctx, { Router }) {
       await db.incrementSurveyView(survey.id).catch(() => {});
       const themeBundle = buildThemeCssVars(survey.settings?.themeConfig, survey.settings?.themeColor);
       const resolvedLogoUrl = resolveHeaderLogoUrl(themeBundle.theme, survey.settings);
+      const isExam = Boolean(survey.settings?.isExamMode);
+      const bankCount = isExam && survey.settings?.examConfig?.randomDrawEnabled
+        ? (await db.listQuestionBank({}).catch(() => [])).length
+        : 0;
+      const safeSurveyForClient = isExam ? stripExamAnswerKeys(survey) : survey;
+      if (isExam && safeSurveyForClient.examMeta) {
+        safeSurveyForClient.examMeta.bankAvailableCount = bankCount;
+      }
       await ctx.renderModuleView(req, res, 'public_survey', {
         isMobile: auth.isEffectiveMobile(req),
-        survey,
-        surveyJson: serializeInlineJson(survey),
+        survey: safeSurveyForClient,
+        surveyJson: serializeInlineJson(safeSurveyForClient),
         themeBundle,
         resolvedLogoUrl,
         coreFooterText,
@@ -1179,6 +1502,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreSurveysDatabase,
       purgeDatabase: db.purgeSurveysDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.4.0 (SurveyKing Logic & Theme Engine + Gov Report) active (/surveys)' }),
+    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.5.0 (SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
   };
 }

@@ -1145,42 +1145,858 @@ export function evaluateSurveyLogic(survey, rawAnswers = {}) {
   };
 }
 
-// ─── Exam / Quiz Scoring Helper ────────────────────────────────────────────
+// ─── Exam / Quiz Scoring, Bank Selection, Text Parser & Analytics ──────────
 
-export function calculateExamScore(survey, answers = {}) {
-  const questions = Array.isArray(survey?.questions) ? survey.questions : [];
+export function normalizeExamConfig(settings = {}) {
+  const s = settings && typeof settings === 'object' ? settings : {};
+  const ec = s.examConfig && typeof s.examConfig === 'object' ? s.examConfig : {};
+  const passingRaw = ec.passingScore ?? s.passingScore;
+  const timeRaw = ec.timeLimitMinutes ?? s.timeLimitMinutes;
+  return {
+    isExamMode: Boolean(s.isExamMode || ec.isExamMode),
+    allowPracticeMode: Boolean(ec.allowPracticeMode ?? s.allowPracticeMode),
+    timeLimitMinutes: Math.max(0, Math.min(360, Number(timeRaw) || 0)),
+    passingScore: Number.isFinite(Number(passingRaw)) ? Math.max(0, Math.min(100, Number(passingRaw))) : 70,
+    maxAttempts: Math.max(0, Math.min(99, Number(ec.maxAttempts ?? s.maxAttempts) || 0)),
+    examStartAt: String(ec.examStartAt || s.examStartAt || '').trim(),
+    examEndAt: String(ec.examEndAt || s.examEndAt || '').trim(),
+    shuffleQuestions: Boolean(ec.shuffleQuestions ?? s.shuffleQuestions),
+    shuffleOptions: Boolean(ec.shuffleOptions ?? s.shuffleOptions),
+    keepContactFirst: ec.keepContactFirst !== false,
+    randomDrawEnabled: Boolean(ec.randomDrawEnabled),
+    randomRules: (Array.isArray(ec.randomRules) && ec.randomRules.length > 0
+      ? ec.randomRules
+      : (ec.randomDrawEnabled && Number(ec.randomDrawCount) > 0
+        ? [{
+            id: 'rule_default',
+            category: ec.randomDrawCategory || '',
+            difficulty: ec.randomDrawDifficulty || '',
+            type: ec.randomDrawType || '',
+            tags: ec.randomDrawTags || [],
+            count: Number(ec.randomDrawCount) || 5,
+            points: ec.randomDrawPoints !== undefined ? ec.randomDrawPoints : null,
+          }]
+        : [])
+    ).map((r, idx) => {
+      const cat = String(r?.category || '').trim();
+      const diff = String(r?.difficulty || '').trim();
+      const qType = String(r?.type || '').trim();
+      return {
+        id: String(r?.id || `rule_${idx + 1}`),
+        category: cat.toLowerCase() === 'all' ? '' : cat,
+        difficulty: diff.toLowerCase() === 'all' ? '' : diff,
+        type: qType.toLowerCase() === 'all' ? '' : qType,
+        tags: Array.isArray(r?.tags) ? r.tags.map((t) => String(t).trim()).filter(Boolean) : (typeof r?.tags === 'string' ? r.tags.split(',').map((t) => t.trim()).filter(Boolean) : []),
+        count: Math.max(1, Math.min(100, Number(r?.count) || 5)),
+        points: r?.points !== undefined && r?.points !== null && r?.points !== '' ? Number(r.points) : null,
+      };
+    }),
+    enableAntiCheat: Boolean(ec.enableAntiCheat ?? s.enableAntiCheat),
+    maxScreenSwitches: Math.max(1, Math.min(20, Number(ec.maxScreenSwitches ?? s.maxScreenSwitches) || 3)),
+    autoSubmitOnMaxSwitch: ec.autoSubmitOnMaxSwitch !== false,
+    disableCopyPaste: Boolean(ec.disableCopyPaste ?? s.disableCopyPaste),
+    showScoreAfterSubmit: ec.showScoreAfterSubmit !== undefined ? Boolean(ec.showScoreAfterSubmit) : (s.showScoreAfterSubmit !== false),
+    showCorrectAnswers: ec.showCorrectAnswers !== undefined ? Boolean(ec.showCorrectAnswers) : (s.showCorrectAnswers !== false),
+    showExplanation: ec.showExplanation !== undefined ? Boolean(ec.showExplanation) : true,
+    certificateOnPass: Boolean(ec.certificateOnPass ?? s.certificateOnPass),
+    certificateTitle: String(ec.certificateTitle || s.certificateTitle || 'เกียรติบัตรรับรองผลการทดสอบออนไลน์').trim(),
+    certificateSignName: String(ec.certificateSignName || '').trim(),
+    certificateSignRole: String(ec.certificateSignRole || '').trim(),
+  };
+}
+
+function getOptIdAndText(opt) {
+  if (opt && typeof opt === 'object') {
+    return {
+      id: String(opt.id || '').trim(),
+      text: String(opt.text || opt.label || opt.value || opt.id || '').trim(),
+    };
+  }
+  const s = String(opt ?? '').trim();
+  return { id: s, text: s };
+}
+
+export function isExamQuestionScorable(q) {
+  if (!q || typeof q !== 'object') return false;
+  if (['section', 'section_header', 'contact_info', 'signature', 'file_upload'].includes(q.type)) return false;
+  const pts = toNum(q.points);
+  if (Number.isFinite(pts) && pts > 0) return true;
+  if (q.correctOptionId || (Array.isArray(q.correctOptionIds) && q.correctOptionIds.length > 0)) return true;
+  if (q.correctAnswer !== undefined && q.correctAnswer !== null && String(q.correctAnswer).trim() !== '') return true;
+  if (Array.isArray(q.correctAnswers) && q.correctAnswers.length > 0) return true;
+  if (q.manualGrading && q.type === 'text_long') return true;
+  return false;
+}
+
+function resolveChoiceOptionTokens(q, rawToken) {
+  const tok = String(rawToken ?? '').trim();
+  if (!tok) return [];
+  const opts = Array.isArray(q?.options) ? q.options : [];
+  for (const o of opts) {
+    const { id, text } = getOptIdAndText(o);
+    if ((id && tok === id) || (text && tok === text)) {
+      return [id, text].filter(Boolean);
+    }
+  }
+  return [tok];
+}
+
+function resolveExpectedChoiceDisplay(q) {
+  const opts = Array.isArray(q?.options) ? q.options : [];
+  const ids = [];
+  if (q.correctOptionId) ids.push(String(q.correctOptionId).trim());
+  if (Array.isArray(q.correctOptionIds)) {
+    q.correctOptionIds.forEach((x) => { const s = String(x || '').trim(); if (s && !ids.includes(s)) ids.push(s); });
+  }
+  if (Array.isArray(q.correctAnswers)) {
+    q.correctAnswers.forEach((x) => { const s = String(x || '').trim(); if (s && !ids.includes(s)) ids.push(s); });
+  } else if (q.correctAnswer !== undefined && q.correctAnswer !== null && String(q.correctAnswer).trim() !== '') {
+    if (Array.isArray(q.correctAnswer)) {
+      q.correctAnswer.forEach((x) => { const s = String(x || '').trim(); if (s && !ids.includes(s)) ids.push(s); });
+    } else {
+      String(q.correctAnswer).split('|').map((s) => s.trim()).filter(Boolean).forEach((s) => { if (!ids.includes(s)) ids.push(s); });
+    }
+  }
+  if (opts.length > 0) {
+    return ids.map((tok) => {
+      const m = opts.find((o) => {
+        const { id, text } = getOptIdAndText(o);
+        return (id && id === tok) || (text && text === tok);
+      });
+      return m ? getOptIdAndText(m).text : tok;
+    });
+  }
+  return ids;
+}
+
+export function gradeSingleExamQuestion(q, ans, manualEntry = null) {
+  const rawPts = toNum(q?.points);
+  const maxPoints = Number.isFinite(rawPts) && rawPts > 0 ? rawPts : 1;
+  const wrongPenaltyRaw = toNum(q?.wrongPoints);
+  const wrongPenalty = Number.isFinite(wrongPenaltyRaw) && wrongPenaltyRaw > 0 ? -wrongPenaltyRaw : (Number.isFinite(wrongPenaltyRaw) && wrongPenaltyRaw < 0 ? wrongPenaltyRaw : 0);
+  const expectedDisplay = resolveExpectedChoiceDisplay(q);
+  const qType = String(q?.type || 'single_choice');
+  const isBlankAns = isBlank(ans);
+
+  const base = {
+    questionId: String(q?.id || ''),
+    title: String(q?.title || q?.id || ''),
+    type: qType,
+    maxPoints,
+    earnedPoints: 0,
+    status: 'wrong',
+    userAnswer: ans ?? null,
+    expectedAnswer: expectedDisplay.length === 1 ? expectedDisplay[0] : (expectedDisplay.length > 1 ? expectedDisplay : (q?.correctAnswer ?? null)),
+    explanation: String(q?.explanation || ''),
+    comment: manualEntry && typeof manualEntry.comment === 'string' ? manualEntry.comment : '',
+  };
+
+  // Manual override takes precedence when numeric score supplied
+  if (manualEntry && manualEntry.earnedPoints !== undefined && manualEntry.earnedPoints !== null && manualEntry.earnedPoints !== '') {
+    const mPts = Number(manualEntry.earnedPoints);
+    if (Number.isFinite(mPts)) {
+      const clamped = Math.max(0, Math.min(maxPoints, mPts));
+      base.earnedPoints = Number(clamped.toFixed(2));
+      base.status = clamped >= maxPoints ? 'correct' : (clamped > 0 ? 'partial' : 'wrong');
+      base.gradedByManual = true;
+      return base;
+    }
+  }
+
+  // Long essay / manual grading
+  if (qType === 'text_long' || q?.manualGrading === true) {
+    const kwList = Array.isArray(q?.keywords)
+      ? q.keywords.map((k) => String(k).trim()).filter(Boolean)
+      : (typeof q?.keywords === 'string' ? q.keywords.split(',').map((k) => k.trim()).filter(Boolean) : []);
+    if (kwList.length > 0 && q?.manualGrading === false) {
+      if (isBlankAns) {
+        base.status = 'wrong';
+        base.earnedPoints = 0;
+        return base;
+      }
+      const txt = toText(ans).toLowerCase();
+      const hit = kwList.filter((k) => txt.includes(k.toLowerCase())).length;
+      const ratio = hit / kwList.length;
+      base.earnedPoints = Number((maxPoints * ratio).toFixed(2));
+      base.status = hit === kwList.length ? 'correct' : (hit > 0 ? 'partial' : 'wrong');
+      base.expectedAnswer = kwList;
+      return base;
+    }
+    base.status = 'pending';
+    base.earnedPoints = 0;
+    base.expectedAnswer = q?.correctAnswer || (kwList.length ? kwList.join(', ') : 'รอผู้ตรวจให้คะแนน');
+    return base;
+  }
+
+  // Multiple choice (all-or-nothing or partial credit)
+  if (qType === 'multiple_choice' || qType === 'checkbox') {
+    if (isBlankAns) {
+      base.status = 'wrong';
+      base.earnedPoints = 0;
+      return base;
+    }
+    const opts = Array.isArray(q?.options) ? q.options : [];
+    const expectedIds = [];
+    const expectedSet = new Set();
+    const rawExpected = [];
+    if (Array.isArray(q?.correctOptionIds)) rawExpected.push(...q.correctOptionIds);
+    if (Array.isArray(q?.correctAnswers)) rawExpected.push(...q.correctAnswers);
+    if (q?.correctOptionId) rawExpected.push(q.correctOptionId);
+    if (q?.correctAnswer !== undefined && q?.correctAnswer !== null && String(q.correctAnswer).trim() !== '') {
+      if (Array.isArray(q.correctAnswer)) rawExpected.push(...q.correctAnswer);
+      else rawExpected.push(...String(q.correctAnswer).split('|'));
+    }
+    for (const item of rawExpected) {
+      const s = String(item || '').trim();
+      if (!s) continue;
+      const matchedOpt = opts.find((o) => {
+        const { id, text } = getOptIdAndText(o);
+        return (id && id === s) || (text && text === s);
+      });
+      const canonical = matchedOpt ? (getOptIdAndText(matchedOpt).text || getOptIdAndText(matchedOpt).id) : s;
+      if (!expectedSet.has(canonical)) {
+        expectedSet.add(canonical);
+        expectedIds.push(canonical);
+      }
+    }
+
+    const ansArr = Array.isArray(ans) ? ans : [ans];
+    const chosenSet = new Set();
+    for (const a of ansArr) {
+      const s = String(a || '').trim();
+      if (!s) continue;
+      const matchedOpt = opts.find((o) => {
+        const { id, text } = getOptIdAndText(o);
+        return (id && id === s) || (text && text === s);
+      });
+      chosenSet.add(matchedOpt ? (getOptIdAndText(matchedOpt).text || getOptIdAndText(matchedOpt).id) : s);
+    }
+
+    if (expectedSet.size === 0) {
+      base.status = 'ungraded';
+      base.earnedPoints = 0;
+      return base;
+    }
+
+    let correctSelected = 0;
+    let wrongSelected = 0;
+    for (const c of chosenSet) {
+      if (expectedSet.has(c)) correctSelected++;
+      else wrongSelected++;
+    }
+
+    const exactMatch = wrongSelected === 0 && correctSelected === expectedSet.size;
+    if (exactMatch) {
+      base.status = 'correct';
+      base.earnedPoints = maxPoints;
+    } else if (q?.scoreMode === 'partial' && wrongSelected === 0 && correctSelected > 0) {
+      base.status = 'partial';
+      base.earnedPoints = Number(((maxPoints * correctSelected) / expectedSet.size).toFixed(2));
+    } else {
+      base.status = 'wrong';
+      base.earnedPoints = wrongPenalty;
+    }
+    return base;
+  }
+
+  // Numeric / slider
+  if (qType === 'number' || qType === 'slider_score' || qType === 'rating' || qType === 'nps') {
+    if (isBlankAns) {
+      base.status = 'wrong';
+      base.earnedPoints = 0;
+      return base;
+    }
+    const uNum = toNum(ans);
+    const expRaw = q?.correctAnswer !== undefined ? q.correctAnswer : (Array.isArray(q?.correctAnswers) ? q.correctAnswers[0] : undefined);
+    const eNum = toNum(expRaw);
+    const tol = Number.isFinite(Number(q?.numericTolerance)) ? Math.abs(Number(q.numericTolerance)) : 0.0001;
+    if (Number.isFinite(uNum) && Number.isFinite(eNum) && Math.abs(uNum - eNum) <= tol) {
+      base.status = 'correct';
+      base.earnedPoints = maxPoints;
+    } else {
+      base.status = 'wrong';
+      base.earnedPoints = wrongPenalty;
+    }
+    return base;
+  }
+
+  // Short text / fill-in-the-blank
+  if (qType === 'text_short' || qType === 'date') {
+    if (isBlankAns) {
+      base.status = 'wrong';
+      base.earnedPoints = 0;
+      return base;
+    }
+    const accepted = [];
+    if (Array.isArray(q?.correctAnswers)) accepted.push(...q.correctAnswers);
+    if (q?.correctAnswer !== undefined && q?.correctAnswer !== null && String(q.correctAnswer).trim() !== '') {
+      if (Array.isArray(q.correctAnswer)) accepted.push(...q.correctAnswer);
+      else accepted.push(...String(q.correctAnswer).split('|'));
+    }
+    const cleanAccepted = accepted.map((x) => String(x || '').trim()).filter(Boolean);
+    if (cleanAccepted.length === 0) {
+      base.status = 'pending';
+      base.earnedPoints = 0;
+      return base;
+    }
+    const uText = toText(ans).trim();
+    const caseSens = Boolean(q?.caseSensitive);
+    const matched = cleanAccepted.some((exp) => (caseSens ? uText === exp : uText.toLowerCase() === exp.toLowerCase()));
+    base.expectedAnswer = cleanAccepted.length === 1 ? cleanAccepted[0] : cleanAccepted;
+    if (matched) {
+      base.status = 'correct';
+      base.earnedPoints = maxPoints;
+    } else {
+      base.status = 'wrong';
+      base.earnedPoints = wrongPenalty;
+    }
+    return base;
+  }
+
+  // Single choice, dropdown, yes_no, rsvp_status
+  if (isBlankAns) {
+    base.status = 'wrong';
+    base.earnedPoints = 0;
+    return base;
+  }
+  const ansText = toText(ans).trim();
+  const expectedTokens = new Set();
+  if (q?.correctOptionId) {
+    resolveChoiceOptionTokens(q, q.correctOptionId).forEach((t) => expectedTokens.add(t.toLowerCase()));
+  }
+  if (q?.correctAnswer !== undefined && q?.correctAnswer !== null && String(q.correctAnswer).trim() !== '') {
+    resolveChoiceOptionTokens(q, q.correctAnswer).forEach((t) => expectedTokens.add(t.toLowerCase()));
+  }
+  if (Array.isArray(q?.correctAnswers)) {
+    q.correctAnswers.forEach((a) => resolveChoiceOptionTokens(q, a).forEach((t) => expectedTokens.add(t.toLowerCase())));
+  }
+  if (expectedTokens.size === 0) {
+    base.status = 'ungraded';
+    base.earnedPoints = 0;
+    return base;
+  }
+  const ansTokens = resolveChoiceOptionTokens(q, ansText);
+  const isHit = ansTokens.some((t) => expectedTokens.has(t.toLowerCase()));
+  if (isHit) {
+    base.status = 'correct';
+    base.earnedPoints = maxPoints;
+  } else {
+    base.status = 'wrong';
+    base.earnedPoints = wrongPenalty;
+  }
+  return base;
+}
+
+export function calculateExamScore(survey, answers = {}, opts = {}) {
+  const questions = Array.isArray(opts?.questionsOverride)
+    ? opts.questionsOverride
+    : (Array.isArray(survey?.questions) ? survey.questions : []);
+  const manualScores = opts?.manualScores && typeof opts.manualScores === 'object' ? opts.manualScores : {};
+
   let maxScore = 0;
   let totalScore = 0;
   let hasScorable = false;
+  let correctCount = 0;
+  let wrongCount = 0;
+  let partialCount = 0;
+  let pendingManualCount = 0;
+  let scorableCount = 0;
+  const questionResults = {};
 
   for (const q of questions) {
-    const pts = toNum(q?.points);
-    if (!Number.isFinite(pts) || pts <= 0) continue;
-    if (!q.correctOptionId && q.correctAnswer === undefined) continue;
+    if (!isExamQuestionScorable(q)) continue;
     hasScorable = true;
-    maxScore += pts;
-    const ans = answers[q.id];
-    if (ans === undefined || ans === null || ans === '') continue;
+    scorableCount++;
+    const manualEntry = manualScores[q.id] || null;
+    const res = gradeSingleExamQuestion(q, answers ? answers[q.id] : undefined, manualEntry);
+    questionResults[q.id] = res;
+    maxScore += res.maxPoints;
+    totalScore += res.earnedPoints;
+    if (res.status === 'correct') correctCount++;
+    else if (res.status === 'partial') partialCount++;
+    else if (res.status === 'pending') pendingManualCount++;
+    else if (res.status === 'wrong') wrongCount++;
+  }
 
-    if (q.correctOptionId && Array.isArray(q.options)) {
-      const correctOpt = q.options.find((o) => typeof o === 'object' && String(o?.id || '') === String(q.correctOptionId));
-      const correctText = correctOpt ? String(correctOpt.text || correctOpt.label || correctOpt.value || '') : '';
-      const ansText = toText(ans).trim();
-      if (ansText === String(q.correctOptionId) || (correctText && ansText === correctText.trim())) {
-        totalScore += pts;
-      }
-    } else if (q.correctAnswer !== undefined) {
-      if (toText(ans).trim().toLowerCase() === toText(q.correctAnswer).trim().toLowerCase()) {
-        totalScore += pts;
+  if (!hasScorable) {
+    return {
+      totalScore: null,
+      maxScore: null,
+      percentage: null,
+      isPassed: null,
+      correctCount: 0,
+      wrongCount: 0,
+      partialCount: 0,
+      pendingManualCount: 0,
+      hasPendingManual: false,
+      scorableCount: 0,
+      questionResults: {},
+    };
+  }
+
+  totalScore = Number(Math.max(0, totalScore).toFixed(2));
+  maxScore = Number(maxScore.toFixed(2));
+  const pct = maxScore > 0 ? Math.round((totalScore / maxScore) * 100) : 0;
+  const cfg = normalizeExamConfig(survey?.settings);
+  const passing = toNum(survey?.settings?.examConfig?.passingScore ?? survey?.settings?.passingScore);
+  const threshold = Number.isFinite(passing) ? passing : cfg.passingScore;
+  const hasPendingManual = pendingManualCount > 0;
+  const isPassed = hasPendingManual ? null : (Number.isFinite(threshold) ? pct >= threshold : null);
+
+  return {
+    totalScore,
+    maxScore,
+    percentage: pct,
+    isPassed,
+    correctCount,
+    wrongCount,
+    partialCount,
+    pendingManualCount,
+    hasPendingManual,
+    scorableCount,
+    questionResults,
+  };
+}
+
+function shuffleArrayInPlace(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+export function selectExamQuestions(survey, bankItems = [], opts = {}) {
+  const baseQuestions = Array.isArray(survey?.questions) ? JSON.parse(JSON.stringify(survey.questions)) : [];
+  const cfg = normalizeExamConfig(survey?.settings);
+  const usedBankIds = new Set(baseQuestions.map((q) => String(q?.bankQuestionId || q?.id || '')).filter(Boolean));
+  const drawnQuestions = [];
+
+  if (cfg.randomDrawEnabled && Array.isArray(cfg.randomRules) && cfg.randomRules.length > 0 && Array.isArray(bankItems) && bankItems.length > 0) {
+    for (const rule of cfg.randomRules) {
+      const candidates = bankItems.filter((item) => {
+        if (!item || !item.id || usedBankIds.has(String(item.id))) return false;
+        if (rule.category && String(item.category || '').trim() !== rule.category) return false;
+        if (rule.difficulty && String(item.difficulty || 'medium').trim() !== rule.difficulty) return false;
+        if (rule.type && String(item.type || '').trim() !== rule.type) return false;
+        if (Array.isArray(rule.tags) && rule.tags.length > 0) {
+          const itemTags = Array.isArray(item.tags) ? item.tags.map((t) => String(t).toLowerCase()) : [];
+          const hasTag = rule.tags.some((rt) => itemTags.includes(String(rt).toLowerCase()));
+          if (!hasTag) return false;
+        }
+        return true;
+      });
+      const shuffledCandidates = shuffleArrayInPlace([...candidates]);
+      const picked = shuffledCandidates.slice(0, Math.max(1, Number(rule.count) || 1));
+      for (const b of picked) {
+        usedBankIds.add(String(b.id));
+        drawnQuestions.push({
+          id: `qb_${String(b.id)}`,
+          bankQuestionId: String(b.id),
+          fromQuestionBank: true,
+          type: String(b.type || 'single_choice'),
+          title: String(b.title || ''),
+          description: String(b.description || ''),
+          required: b.required !== false,
+          options: Array.isArray(b.options) ? JSON.parse(JSON.stringify(b.options)) : [],
+          points: rule.points != null && Number.isFinite(Number(rule.points)) ? Number(rule.points) : (Number(b.points) || 1),
+          wrongPoints: b.wrongPoints ?? 0,
+          difficulty: b.difficulty || 'medium',
+          scoreMode: b.scoreMode || 'exact',
+          manualGrading: Boolean(b.manualGrading),
+          correctOptionId: b.correctOptionId || '',
+          correctOptionIds: Array.isArray(b.correctOptionIds) ? [...b.correctOptionIds] : [],
+          correctAnswer: b.correctAnswer !== undefined ? b.correctAnswer : undefined,
+          correctAnswers: Array.isArray(b.correctAnswers) ? [...b.correctAnswers] : [],
+          keywords: Array.isArray(b.keywords) ? [...b.keywords] : [],
+          explanation: String(b.explanation || ''),
+          category: b.category || '',
+          tags: Array.isArray(b.tags) ? [...b.tags] : [],
+          logicRules: [],
+        });
       }
     }
   }
 
-  if (!hasScorable) return { totalScore: null, maxScore: null, isPassed: null };
-  const pct = maxScore > 0 ? (totalScore / maxScore) * 100 : 0;
-  const passing = toNum(survey?.settings?.passingScore);
-  const isPassed = Number.isFinite(passing) ? pct >= passing : null;
-  return { totalScore, maxScore, percentage: Math.round(pct), isPassed };
+  let combined = [...baseQuestions, ...drawnQuestions];
+
+  const shouldShuffleQuestions = opts.forceShuffleQuestions !== undefined ? Boolean(opts.forceShuffleQuestions) : cfg.shuffleQuestions;
+  if (shouldShuffleQuestions && combined.length > 1) {
+    const pinnedTop = [];
+    const examPool = [];
+    for (const q of combined) {
+      if (cfg.keepContactFirst && (q.type === 'contact_info' || q.type === 'section' || q.type === 'section_header') && examPool.length === 0) {
+        pinnedTop.push(q);
+      } else {
+        examPool.push(q);
+      }
+    }
+    shuffleArrayInPlace(examPool);
+    combined = [...pinnedTop, ...examPool];
+  }
+
+  const shouldShuffleOptions = opts.forceShuffleOptions !== undefined ? Boolean(opts.forceShuffleOptions) : cfg.shuffleOptions;
+  if (shouldShuffleOptions) {
+    combined = combined.map((q) => {
+      if (!q || !Array.isArray(q.options) || q.options.length < 2) return q;
+      if (!['single_choice', 'multiple_choice', 'radio', 'checkbox', 'dropdown'].includes(q.type)) return q;
+      return { ...q, options: shuffleArrayInPlace([...q.options]) };
+    });
+  }
+
+  return combined;
+}
+
+export function stripExamAnswerKeys(survey, questionsOverride = null) {
+  if (!survey || typeof survey !== 'object') return survey;
+  const sourceQs = Array.isArray(questionsOverride) ? questionsOverride : (Array.isArray(survey.questions) ? survey.questions : []);
+  let totalPoints = 0;
+  let scorableCount = 0;
+  let hasSubjective = false;
+  const cleanQs = sourceQs.map((q) => {
+    if (!q || typeof q !== 'object') return q;
+    if (isExamQuestionScorable(q)) {
+      scorableCount++;
+      totalPoints += (Number(q.points) > 0 ? Number(q.points) : 1);
+      if (q.type === 'text_long' || q.manualGrading) hasSubjective = true;
+    }
+    const copy = { ...q };
+    delete copy.correctOptionId;
+    delete copy.correctOptionIds;
+    delete copy.correctAnswer;
+    delete copy.correctAnswers;
+    delete copy.explanation;
+    delete copy.keywords;
+    delete copy.numericTolerance;
+    return copy;
+  });
+  return {
+    ...survey,
+    questions: cleanQs,
+    examMeta: {
+      questionCount: cleanQs.filter((q) => q.type !== 'section' && q.type !== 'section_header').length,
+      scorableCount,
+      totalPoints: Number(totalPoints.toFixed(2)),
+      hasSubjective,
+    },
+  };
+}
+
+export function parseSurveyKingTextQuestions(rawText = '', defaults = {}) {
+  const text = String(rawText || '').replace(/\r\n/g, '\n').trim();
+  if (!text) return [];
+  const blocks = text.split(/\n\s*\n+/).map((b) => b.trim()).filter(Boolean);
+  const parsed = [];
+
+  for (let bi = 0; bi < blocks.length; bi++) {
+    const lines = blocks[bi].split('\n').map((l) => l.trim()).filter(Boolean);
+    if (lines.length === 0) continue;
+
+    let head = lines[0].replace(/^\d+[\.)]\s*/, '');
+    let type = 'single_choice';
+    let points = Number(defaults.points) > 0 ? Number(defaults.points) : 5;
+    let difficulty = String(defaults.difficulty || 'medium');
+    let category = String(defaults.category || 'general');
+    let tags = Array.isArray(defaults.tags) ? [...defaults.tags] : [];
+    let explanation = '';
+    let explicitAnswer = '';
+    let scoreMode = 'exact';
+
+    const extractTag = (regex, cb) => {
+      head = head.replace(regex, (_m, g1) => { cb(String(g1 || '').trim()); return ''; }).trim();
+    };
+    if (/\[(หลายคำตอบ|multiple|checkbox)\]/i.test(head)) {
+      type = 'multiple_choice';
+      head = head.replace(/\[(หลายคำตอบ|multiple|checkbox)\]/ig, '').trim();
+    } else if (/\[(เติมคำ|คำตอบสั้น|short|fill)\]/i.test(head)) {
+      type = 'text_short';
+      head = head.replace(/\[(เติมคำ|คำตอบสั้น|short|fill)\]/ig, '').trim();
+    } else if (/\[(อัตนัย|เรียงความ|essay|long)\]/i.test(head)) {
+      type = 'text_long';
+      head = head.replace(/\[(อัตนัย|เรียงความ|essay|long)\]/ig, '').trim();
+    } else if (/\[(ถูกผิด|ใช่หรือไม่|yesno|boolean)\]/i.test(head)) {
+      type = 'yes_no';
+      head = head.replace(/\[(ถูกผิด|ใช่หรือไม่|yesno|boolean)\]/ig, '').trim();
+    }
+    extractTag(/\[(?:คะแนน|score|pts)\s*:\s*([0-9.]+)\]/i, (v) => { const n = Number(v); if (Number.isFinite(n) && n > 0) points = n; });
+    extractTag(/\[(?:ระดับ|difficulty)\s*:\s*([^\]]+)\]/i, (v) => {
+      const lv = v.toLowerCase();
+      if (lv === 'ง่าย' || lv === 'easy') difficulty = 'easy';
+      else if (lv === 'ยาก' || lv === 'hard') difficulty = 'hard';
+      else difficulty = 'medium';
+    });
+    extractTag(/\[(?:หมวด|category)\s*:\s*([^\]]+)\]/i, (v) => { if (v) category = v; });
+    extractTag(/\[(?:แท็ก|tags?)\s*:\s*([^\]]+)\]/i, (v) => { tags = v.split(',').map((s) => s.trim()).filter(Boolean); });
+    extractTag(/\[(?:คะแนนบางส่วน|partial)\]/i, () => { scoreMode = 'partial'; });
+
+    const options = [];
+    const correctOptionIds = [];
+    const correctAnswersList = [];
+
+    for (let li = 1; li < lines.length; li++) {
+      const line = lines[li];
+      const metaMatch = line.match(/^\[?(คำตอบ|เฉลย|answer|คำอธิบาย|อธิบาย|เฉลยอธิบาย|explanation|คะแนน|ระดับ|หมวด|แท็ก)\]?\s*[:：]\s*(.+)$/i);
+      if (metaMatch) {
+        const key = metaMatch[1].toLowerCase();
+        const val = metaMatch[2].trim();
+        if (key === 'คำอธิบาย' || key === 'อธิบาย' || key === 'เฉลยอธิบาย' || key === 'explanation') {
+          explanation = val;
+        } else if (key === 'คำตอบ' || key === 'เฉลย' || key === 'answer') {
+          explicitAnswer = val;
+        } else if (key === 'คะแนน') {
+          const n = Number(val); if (Number.isFinite(n) && n > 0) points = n;
+        } else if (key === 'หมวด') {
+          category = val;
+        } else if (key === 'แท็ก') {
+          tags = val.split(',').map((s) => s.trim()).filter(Boolean);
+        } else if (key === 'ระดับ') {
+          difficulty = (val === 'ง่าย' || val === 'easy') ? 'easy' : ((val === 'ยาก' || val === 'hard') ? 'hard' : 'medium');
+        }
+        continue;
+      }
+
+      const isStarPrefix = /^\*/.test(line);
+      const isStarSuffix = /\*$/.test(line) || /\[(ถูก|correct)\]$/i.test(line);
+      const cleanOptLine = line
+        .replace(/^\*\s*/, '')
+        .replace(/\s*\*$/, '')
+        .replace(/\s*\[(ถูก|correct)\]$/i, '')
+        .replace(/^(?:[A-Za-zก-ฮ]\s*[\.)]|[0-9]+\s*[\.)]|[-•])\s*/, '')
+        .trim();
+      if (!cleanOptLine) continue;
+
+      const optId = `opt_${bi + 1}_${options.length + 1}`;
+      options.push({ id: optId, text: cleanOptLine });
+      if (isStarPrefix || isStarSuffix) {
+        correctOptionIds.push(optId);
+      }
+    }
+
+    // Match explicitAnswer like "A", "A,C", "1", or exact option text
+    if (explicitAnswer) {
+      if (type === 'text_short' || type === 'text_long' || (options.length === 0 && type === 'single_choice')) {
+        if (type === 'single_choice' && options.length === 0) type = 'text_short';
+        explicitAnswer.split('|').map((s) => s.trim()).filter(Boolean).forEach((s) => correctAnswersList.push(s));
+      } else if (type === 'yes_no') {
+        correctAnswersList.push(explicitAnswer);
+      } else if (options.length > 0) {
+        const parts = explicitAnswer.split(/[,|]/).map((s) => s.trim()).filter(Boolean);
+        const letterMap = { A: 0, B: 1, C: 2, D: 3, E: 4, F: 5, 'ก': 0, 'ข': 1, 'ค': 2, 'ง': 3, 'จ': 4 };
+        for (const p of parts) {
+          const up = p.toUpperCase();
+          let matchedOpt = null;
+          if (letterMap[up] !== undefined && options[letterMap[up]]) {
+            matchedOpt = options[letterMap[up]];
+          } else if (letterMap[p] !== undefined && options[letterMap[p]]) {
+            matchedOpt = options[letterMap[p]];
+          } else if (/^\d+$/.test(p) && options[Number(p) - 1]) {
+            matchedOpt = options[Number(p) - 1];
+          } else {
+            matchedOpt = options.find((o) => o.text === p);
+          }
+          if (matchedOpt && !correctOptionIds.includes(matchedOpt.id)) {
+            correctOptionIds.push(matchedOpt.id);
+          }
+        }
+      }
+    }
+
+    if (correctOptionIds.length > 1 && type === 'single_choice') {
+      type = 'multiple_choice';
+    }
+    if (options.length === 0 && type === 'single_choice') {
+      type = correctAnswersList.length > 0 ? 'text_short' : 'text_long';
+    }
+
+    const correctOptTexts = correctOptionIds.map((cid) => {
+      const m = options.find((o) => o.id === cid);
+      return m ? m.text : cid;
+    });
+
+    parsed.push({
+      title: head,
+      type,
+      category,
+      difficulty,
+      tags,
+      points,
+      scoreMode,
+      manualGrading: type === 'text_long',
+      required: true,
+      options: type === 'yes_no' ? [{ id: 'yes', text: 'ใช่' }, { id: 'no', text: 'ไม่ใช่' }] : options,
+      correctOptionId: type === 'single_choice' ? (correctOptionIds[0] || '') : '',
+      correctOptionIds: type === 'multiple_choice' ? correctOptionIds : [],
+      correctAnswer: type === 'single_choice'
+        ? (correctOptTexts[0] || '')
+        : (type === 'yes_no' ? (correctAnswersList[0] || 'ใช่') : (correctAnswersList[0] || '')),
+      correctAnswers: type === 'multiple_choice' ? correctOptTexts : correctAnswersList,
+      explanation,
+    });
+  }
+
+  return parsed;
+}
+
+export function buildExamItemAnalysis(survey, responses = []) {
+  const list = Array.isArray(responses) ? responses : [];
+  const cfg = normalizeExamConfig(survey?.settings);
+  const buckets = [
+    { label: '0–49%', min: 0, max: 49, count: 0 },
+    { label: '50–59%', min: 50, max: 59, count: 0 },
+    { label: '60–69%', min: 60, max: 69, count: 0 },
+    { label: '70–79%', min: 70, max: 79, count: 0 },
+    { label: '80–89%', min: 80, max: 89, count: 0 },
+    { label: '90–100%', min: 90, max: 100, count: 0 },
+  ];
+
+  const scores = [];
+  let passedCount = 0;
+  let failedCount = 0;
+  let pendingReviewCount = 0;
+  let disqualifiedCount = 0;
+
+  const itemMap = new Map();
+  const baseQuestions = Array.isArray(survey?.questions) ? survey.questions : [];
+  for (const q of baseQuestions) {
+    if (!isExamQuestionScorable(q)) continue;
+    itemMap.set(String(q.id), {
+      questionId: String(q.id),
+      title: String(q.title || q.id),
+      type: String(q.type || 'single_choice'),
+      maxPoints: Number(q.points) > 0 ? Number(q.points) : 1,
+      attempts: 0,
+      correctCount: 0,
+      partialCount: 0,
+      wrongCount: 0,
+      pendingCount: 0,
+      wrongChoices: new Map(),
+    });
+  }
+
+  const leaderboard = [];
+  for (const r of list) {
+    const score = toNum(r?.totalScore);
+    const computed = !r?.questionResults ? calculateExamScore(survey, r?.answers || {}, { questionsOverride: r?.deliveredQuestions, manualScores: r?.manualScores }) : null;
+    const maxScore = toNum(r?.maxScore) || computed?.maxScore || 100;
+    const pct = Number.isFinite(Number(r?.percentage))
+      ? Number(r.percentage)
+      : (Number.isFinite(score) && maxScore > 0 ? Math.round((score / maxScore) * 100) : null);
+
+    const revSt = String(r?.reviewStatus || (computed?.hasPendingManual ? 'pending' : 'auto_graded'));
+    if (revSt === 'pending') pendingReviewCount++;
+    if (r?.isDisqualified) disqualifiedCount++;
+
+    const passedFlag = r?.isPassed === true ? true : (r?.isPassed === false ? false : (pct !== null && revSt !== 'pending' ? pct >= cfg.passingScore : null));
+    if (passedFlag === true) passedCount++;
+    else if (passedFlag === false) failedCount++;
+
+    if (Number.isFinite(score) && pct !== null) {
+      scores.push({ score, pct });
+      const b = buckets.find((bk) => pct >= bk.min && pct <= bk.max);
+      if (b) b.count++;
+    }
+
+    leaderboard.push({
+      id: r.id,
+      respondentName: r.respondentName || 'ผู้สอบไม่ระบุชื่อ',
+      respondentDepartment: r.respondentDepartment || '',
+      totalScore: Number.isFinite(score) ? score : null,
+      maxScore,
+      percentage: pct,
+      isPassed: passedFlag,
+      reviewStatus: revSt,
+      timeSpentSeconds: Number(r.timeSpentSeconds || 0),
+      screenSwitchCount: Number(r.screenSwitchCount || 0),
+      isDisqualified: Boolean(r.isDisqualified),
+      submittedAt: r.submittedAt || '',
+    });
+
+    const qResObj = r?.questionResults || computed?.questionResults || {};
+    for (const [qid, qr] of Object.entries(qResObj)) {
+      if (!itemMap.has(qid)) {
+        itemMap.set(qid, {
+          questionId: qid,
+          title: String(qr?.title || qid),
+          type: String(qr?.type || 'single_choice'),
+          maxPoints: Number(qr?.maxPoints) || 1,
+          attempts: 0,
+          correctCount: 0,
+          partialCount: 0,
+          wrongCount: 0,
+          pendingCount: 0,
+          wrongChoices: new Map(),
+        });
+      }
+      const st = itemMap.get(qid);
+      st.attempts++;
+      if (qr.status === 'correct') st.correctCount++;
+      else if (qr.status === 'partial') st.partialCount++;
+      else if (qr.status === 'pending') st.pendingCount++;
+      else if (qr.status === 'wrong') {
+        st.wrongCount++;
+        const ua = toText(qr.userAnswer).trim();
+        if (ua) st.wrongChoices.set(ua, (st.wrongChoices.get(ua) || 0) + 1);
+      }
+    }
+  }
+
+  leaderboard.sort((a, b) => {
+    const pDiff = (b.percentage ?? -1) - (a.percentage ?? -1);
+    if (pDiff !== 0) return pDiff;
+    return (a.timeSpentSeconds || 999999) - (b.timeSpentSeconds || 999999);
+  });
+
+  const itemAnalysis = Array.from(itemMap.values()).map((it) => {
+    let topDistractor = '';
+    let topDistCnt = 0;
+    for (const [choice, cnt] of it.wrongChoices.entries()) {
+      if (cnt > topDistCnt) { topDistCnt = cnt; topDistractor = choice; }
+    }
+    const accuracyRate = it.attempts > 0 ? Math.round((it.correctCount / it.attempts) * 100) : 0;
+    return {
+      questionId: it.questionId,
+      title: it.title,
+      type: it.type,
+      maxPoints: it.maxPoints,
+      attempts: it.attempts,
+      correctCount: it.correctCount,
+      partialCount: it.partialCount,
+      wrongCount: it.wrongCount,
+      pendingCount: it.pendingCount,
+      accuracyRate,
+      topDistractor,
+      topDistractorCount: topDistCnt,
+    };
+  });
+
+  const avgScore = scores.length > 0 ? Number((scores.reduce((s, x) => s + x.score, 0) / scores.length).toFixed(2)) : 0;
+  const avgPct = scores.length > 0 ? Math.round(scores.reduce((s, x) => s + x.pct, 0) / scores.length) : 0;
+  const highScore = scores.length > 0 ? Math.max(...scores.map((x) => x.score)) : 0;
+  const lowScore = scores.length > 0 ? Math.min(...scores.map((x) => x.score)) : 0;
+  const decidedCount = passedCount + failedCount;
+  const passRate = decidedCount > 0 ? Math.round((passedCount / decidedCount) * 100) : 0;
+
+  return {
+    examStats: {
+      totalExaminees: list.length,
+      gradedCount: scores.length,
+      passedCount,
+      failedCount,
+      passRate,
+      pendingReviewCount,
+      disqualifiedCount,
+      avgScore,
+      avgPercentage: avgPct,
+      highScore,
+      lowScore,
+      passingScore: cfg.passingScore,
+    },
+    scoreDistribution: buckets,
+    leaderboard,
+    itemAnalysis,
+  };
 }
 
 // ─── Logic Flow Analyzer (Graph, Cycle Check, Missing Refs) ────────────────

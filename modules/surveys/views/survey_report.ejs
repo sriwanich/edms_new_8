@@ -656,13 +656,37 @@
               <td><%= _resp.respondentEmail || '—' %></td>
             </tr>
             <% } %>
-            <% if (_resp.totalScore !== null && _resp.totalScore !== undefined) { %>
+            <% if (_resp.totalScore !== null && _resp.totalScore !== undefined || _s.settings?.isExamMode) { %>
             <tr>
               <th>คะแนนที่ได้</th>
-              <td><strong><%= _resp.totalScore %><% if (_resp.maxScore) { %> / <%= _resp.maxScore %><% } %> คะแนน</strong></td>
-              <th>ผลการประเมิน</th>
-              <td><strong><%= _resp.isPassed === true ? 'ผ่านเกณฑ์' : (_resp.isPassed === false ? 'ไม่ผ่านเกณฑ์' : 'บันทึกคะแนนแล้ว') %></strong></td>
+              <td style="font-variant-numeric:tabular-nums;"><strong><%= (_resp.totalScore !== null && _resp.totalScore !== undefined) ? _resp.totalScore : '—' %><% if (_resp.maxScore) { %> / <%= _resp.maxScore %><% } %> คะแนน</strong><% if (_resp.percentage !== null && _resp.percentage !== undefined) { %> (<%= _resp.percentage %>%)<% } %></td>
+              <th>ผลการสอบ / สถานะ</th>
+              <td>
+                <% if (_resp.isDisqualified) { %>
+                  <strong style="color:#991b1b;">ถูกตัดสิทธิ์ (<%= _resp.disqualificationReason || 'สลับหน้าจอเกินกำหนด' %>)</strong>
+                <% } else if (_resp.reviewStatus === 'pending') { %>
+                  <strong style="color:#b45309;">รอผู้ตรวจให้คะแนนอัตนัย</strong>
+                <% } else { %>
+                  <strong style="color:<%= _resp.isPassed === true ? '#166534' : (_resp.isPassed === false ? '#991b1b' : '#0f172a') %>;">
+                    <%= _resp.isPassed === true ? 'ผ่านเกณฑ์' : (_resp.isPassed === false ? 'ไม่ผ่านเกณฑ์' : 'บันทึกคะแนนแล้ว') %>
+                  </strong>
+                <% } %>
+              </td>
             </tr>
+            <% if (_s.settings?.isExamMode) { %>
+            <tr>
+              <th>การสลับหน้าจอ (Anti-Cheat)</th>
+              <td style="font-variant-numeric:tabular-nums;"><%= Number(_resp.screenSwitchCount || 0) %> ครั้ง</td>
+              <th>ผู้ตรวจ / วันที่ตรวจ</th>
+              <td><%= _resp.reviewedBy ? (_resp.reviewedBy + (_resp.reviewedAt ? ' (' + _resp.reviewedAt.slice(0, 10) + ')' : '')) : (_resp.reviewStatus === 'pending' ? 'รอตรวจทาน' : 'ตรวจอัตโนมัติ') %></td>
+            </tr>
+            <% if (_resp.reviewerNote) { %>
+            <tr>
+              <th>ความเห็นผู้ตรวจข้อสอบ</th>
+              <td colspan="3"><%= _resp.reviewerNote %></td>
+            </tr>
+            <% } %>
+            <% } %>
             <% } %>
           </tbody>
         </table>
@@ -679,9 +703,24 @@
               <div class="gov-sec-divider"><%= item.title %></div>
               <% return; %>
             <% } %>
+            <%
+              const _eg = item.examGrade || ((_resp.questionResults && item.id) ? _resp.questionResults[item.id] : null);
+              let _egLabel = '';
+              let _egColor = '#475569';
+              if (_eg) {
+                if (_eg.status === 'correct') { _egLabel = 'ถูก (' + _eg.earnedPoints + '/' + _eg.maxPoints + ' คะแนน)'; _egColor = '#166534'; }
+                else if (_eg.status === 'partial') { _egLabel = 'ถูกบางส่วน (' + _eg.earnedPoints + '/' + _eg.maxPoints + ' คะแนน)'; _egColor = '#b45309'; }
+                else if (_eg.status === 'wrong') { _egLabel = 'ผิด (' + _eg.earnedPoints + '/' + _eg.maxPoints + ' คะแนน)'; _egColor = '#991b1b'; }
+                else if (_eg.status === 'pending_manual' || _eg.status === 'pending') { _egLabel = 'รอตรวจอัตนัย (เต็ม ' + _eg.maxPoints + ' คะแนน)'; _egColor = '#b45309'; }
+                else if (_eg.status === 'manual_graded') { _egLabel = 'ตรวจอัตนัยแล้ว (' + _eg.earnedPoints + '/' + _eg.maxPoints + ' คะแนน)'; _egColor = '#1e3a8a'; }
+              }
+            %>
             <div class="gov-q-block">
               <div class="gov-q-head">
                 <div class="gov-q-title">ข้อ <%= item.num %>. <%= item.title %></div>
+                <% if (_egLabel) { %>
+                  <div class="gov-q-meta" style="color:<%= _egColor %>;font-weight:700;"><%= _egLabel %></div>
+                <% } %>
               </div>
               <div class="gov-q-body">
                 <% if (!item.answered) { %>
@@ -722,6 +761,19 @@
                   </ul>
                 <% } else { %>
                   <div class="gov-ans-value"><%= item.displayText %></div>
+                <% } %>
+                <% if (_eg && (_eg.expectedAnswer || _eg.explanation || _eg.comment)) { %>
+                  <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;font-size:0.84rem;color:#334155;">
+                    <% if (_eg.expectedAnswer) { %>
+                      <div><strong>เฉลย:</strong> <%= Array.isArray(_eg.expectedAnswer) ? _eg.expectedAnswer.join(', ') : _eg.expectedAnswer %></div>
+                    <% } %>
+                    <% if (_eg.explanation) { %>
+                      <div style="color:#475569;"><strong>คำอธิบายเฉลย:</strong> <%= _eg.explanation %></div>
+                    <% } %>
+                    <% if (_eg.comment) { %>
+                      <div style="color:#1e3a8a;"><strong>หมายเหตุผู้ตรวจ:</strong> <%= _eg.comment %></div>
+                    <% } %>
+                  </div>
                 <% } %>
               </div>
             </div>

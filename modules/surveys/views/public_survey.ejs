@@ -459,6 +459,232 @@
     color: var(--sk-primary, #2563eb);
     text-decoration: underline;
   }
+
+  /* SurveyKing Exam Runtime, Navigator & E-Certificate */
+  .ps-exam-spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin: 1rem 0 1.15rem;
+  }
+  @media (min-width: 640px) {
+    .ps-exam-spec-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .ps-exam-spec-cell {
+    border: 1px solid var(--sk-border, #e2e8f0);
+    background: var(--sk-input-bg, #f8fafc);
+    border-radius: 10px;
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+  }
+  .ps-exam-spec-lbl {
+    font-size: 0.74rem;
+    color: var(--sk-muted, #64748b);
+    margin-bottom: 2px;
+  }
+  .ps-exam-spec-val {
+    font-family: 'JetBrains Mono', 'Anuphan', monospace;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--sk-text, #0f172a);
+    font-variant-numeric: tabular-nums;
+  }
+  .ps-exam-bar {
+    position: sticky;
+    top: 10px;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    background: var(--sk-card-bg, #ffffff);
+    border: 1px solid var(--sk-border, #cbd5e1);
+    border-radius: 12px;
+    padding: 0.6rem 0.85rem;
+    margin-bottom: 0.9rem;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+  }
+  .ps-exam-timer {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    padding: 0.24rem 0.6rem;
+    border-radius: 8px;
+    background: var(--sk-primary-soft, rgba(37,99,235,0.1));
+    color: var(--sk-primary, #2563eb);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .ps-exam-timer.is-warn { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+  .ps-exam-timer.is-danger { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+  .ps-exam-palette {
+    background: var(--sk-card-bg, #ffffff);
+    border: 1px solid var(--sk-border, #cbd5e1);
+    border-radius: 12px;
+    padding: 0.85rem;
+    margin-bottom: 0.9rem;
+  }
+  .ps-pal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+  .ps-pal-btn {
+    height: 34px;
+    border-radius: 7px;
+    border: 1px solid var(--sk-border, #cbd5e1);
+    background: var(--sk-input-bg, #f8fafc);
+    color: var(--sk-text, #0f172a);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .ps-pal-btn.is-answered { background: var(--sk-primary, #2563eb); border-color: var(--sk-primary, #2563eb); color: #ffffff; }
+  .ps-pal-btn.is-flagged { border-color: #d97706; box-shadow: inset 0 0 0 1.5px #d97706; }
+  .ps-pal-btn.is-flagged::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #d97706;
+  }
+  .ps-pal-btn.is-prac-ok { background: #15803d; border-color: #15803d; color: #ffffff; }
+  .ps-pal-btn.is-prac-err { background: #b91c1c; border-color: #b91c1c; color: #ffffff; }
+  .ps-flag-btn {
+    margin-left: auto;
+    border: 1px solid var(--sk-border, #cbd5e1);
+    background: transparent;
+    color: var(--sk-muted, #64748b);
+    border-radius: 6px;
+    padding: 0.14rem 0.5rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .ps-flag-btn.is-flagged {
+    border-color: #d97706;
+    background: rgba(217, 119, 6, 0.12);
+    color: #b45309;
+  }
+  .ps-practice-fb {
+    margin-top: 0.65rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    border: 1px solid var(--sk-border, #cbd5e1);
+    background: var(--sk-input-bg, #f8fafc);
+  }
+  .ps-practice-fb.is-ok { border-color: #86efac; background: rgba(22, 163, 74, 0.08); color: #166534; }
+  .ps-practice-fb.is-partial { border-color: #fcd34d; background: rgba(217, 119, 6, 0.1); color: #92400e; }
+  .ps-practice-fb.is-err { border-color: #fca5a5; background: rgba(220, 38, 38, 0.08); color: #991b1b; }
+  .ps-review-item {
+    border: 1px solid var(--sk-border, #e2e8f0);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    background: var(--sk-input-bg, #f8fafc);
+    text-align: left;
+    margin-bottom: 0.6rem;
+  }
+  .ps-anticheat-alert {
+    border: 1px solid #fca5a5;
+    background: rgba(220, 38, 38, 0.1);
+    color: #991b1b;
+    border-radius: 10px;
+    padding: 0.65rem 0.9rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .ps-card.is-prac-hidden { display: none !important; }
+
+  /* Printable A4 Landscape Certificate Overlay */
+  .ps-cert-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(15, 23, 42, 0.78);
+    overflow-y: auto;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .ps-cert-actions {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+  }
+  .ps-cert-sheet {
+    width: 100%;
+    max-width: 960px;
+    background: #fffdf7;
+    color: #0f172a;
+    border: 10px double #1e3a8a;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+    padding: 2.4rem 2.8rem;
+    position: relative;
+    text-align: center;
+    font-family: 'Sarabun', 'Anuphan', sans-serif;
+  }
+  .ps-cert-inner {
+    border: 1.5px solid #ca8a04;
+    padding: 2rem 2.2rem;
+  }
+  .ps-cert-logo { height: 68px; object-fit: contain; margin-bottom: 0.75rem; }
+  .ps-cert-org { font-size: 1.15rem; font-weight: 700; color: #1e3a8a; }
+  .ps-cert-kicker { font-size: 0.92rem; color: #475569; margin-top: 0.35rem; }
+  .ps-cert-name {
+    font-size: 1.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0.85rem 0 0.2rem;
+    border-bottom: 1.5px solid #cbd5e1;
+    display: inline-block;
+    padding: 0 1.8rem 0.2rem;
+  }
+  .ps-cert-dept { font-size: 1rem; color: #334155; margin-bottom: 1rem; }
+  .ps-cert-course { font-size: 1.24rem; font-weight: 700; color: #1e3a8a; margin: 0.4rem 0; }
+  .ps-cert-score { font-size: 0.96rem; color: #334155; font-variant-numeric: tabular-nums; margin-top: 0.35rem; }
+  .ps-cert-sign {
+    margin-top: 2.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    font-size: 0.92rem;
+    color: #1e293b;
+  }
+  @media print {
+    body.is-printing-cert .ps-page { display: none !important; }
+    body.is-printing-cert .ps-cert-overlay {
+      position: static !important;
+      background: #ffffff !important;
+      padding: 0 !important;
+    }
+    body.is-printing-cert .ps-cert-actions { display: none !important; }
+    body.is-printing-cert .ps-cert-sheet {
+      max-width: 100% !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -560,16 +786,118 @@
           <div class="fw-semibold">แบบสำรวจนี้ปิดรับคำตอบแล้ว</div>
         </div>
       <% } else { %>
-        <form id="psForm" novalidate>
+        <%
+          const _isExam = Boolean(survey.settings && survey.settings.isExamMode);
+          const _exCfg = (survey.settings && survey.settings.examConfig) || {};
+          const _exMeta = survey.examMeta || {};
+          const _fixedQCount = _exMeta.fixedQuestionCount != null ? _exMeta.fixedQuestionCount : (Array.isArray(survey.questions) ? survey.questions.filter(function(q) { return q.type !== 'section' && q.type !== 'section_header'; }).length : 0);
+          const _drawCount = _exCfg.randomDrawEnabled
+            ? (Array.isArray(_exCfg.randomRules) && _exCfg.randomRules.length > 0
+              ? _exCfg.randomRules.reduce(function(acc, r) { return acc + (Number(r && r.count) || 0); }, 0)
+              : Number(_exCfg.randomDrawCount || 0))
+            : 0;
+          const _totalShowQs = _fixedQCount + _drawCount;
+          const _timeLimit = Number((_exCfg.timeLimitMinutes != null ? _exCfg.timeLimitMinutes : survey.settings?.timeLimitMinutes) || 0);
+          const _passPct = Number((_exCfg.passingScore != null ? _exCfg.passingScore : survey.settings?.passingScore) ?? 75);
+        %>
+        <% if (_isExam) { %>
+        <div class="<%= _cardCls %>" id="psExamIntro">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+            <div>
+              <div class="small fw-semibold" style="color:var(--sk-primary);">โหมดการสอบและประเมินสมรรถนะ · SurveyKing Exam Engine</div>
+              <h2 class="h5 fw-bold mb-1">คำชี้แจงก่อนเริ่มทำแบบทดสอบ</h2>
+            </div>
+          </div>
+          <div class="ps-exam-spec-grid">
+            <div class="ps-exam-spec-cell">
+              <div class="ps-exam-spec-lbl">จำนวนข้อสอบ</div>
+              <div class="ps-exam-spec-val"><%= _totalShowQs %> ข้อ<% if (_drawCount > 0) { %> (สุ่ม <%= _drawCount %>)<% } %></div>
+            </div>
+            <div class="ps-exam-spec-cell">
+              <div class="ps-exam-spec-lbl">เวลาทำข้อสอบ</div>
+              <div class="ps-exam-spec-val"><%= _timeLimit > 0 ? (_timeLimit + ' นาที') : 'ไม่จำกัด' %></div>
+            </div>
+            <div class="ps-exam-spec-cell">
+              <div class="ps-exam-spec-lbl">เกณฑ์สอบผ่าน</div>
+              <div class="ps-exam-spec-val"><%= _passPct %>%</div>
+            </div>
+            <div class="ps-exam-spec-cell">
+              <div class="ps-exam-spec-lbl">โอกาสเข้าสอบ</div>
+              <div class="ps-exam-spec-val"><%= Number(_exCfg.maxAttempts || 0) > 0 ? (_exCfg.maxAttempts + ' ครั้ง') : 'ไม่จำกัด' %></div>
+            </div>
+          </div>
+          <% if (_exCfg.enableAntiCheat) { %>
+          <div class="ps-anticheat-alert">
+            <i class="bi bi-shield-exclamation me-1"></i>
+            ระบบคุมสอบอัตโนมัติ: ห้ามสลับแท็บหรือออกจากหน้าต่างสอบเกิน <strong><%= Number(_exCfg.maxScreenSwitches || 3) %> ครั้ง</strong><% if (_exCfg.disableCopyPaste) { %> · ปิดการคัดลอกข้อความระหว่างสอบ<% } %><% if (_exCfg.autoSubmitOnMaxSwitch) { %> · หากเกินกำหนดระบบจะส่งข้อสอบและตัดสิทธิ์อัตโนมัติ<% } %>
+          </div>
+          <% } %>
+          <% if (_t.showRespondentInfo !== false) { %>
+          <div class="row g-2 mb-3">
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">ชื่อ-นามสกุลผู้เข้าสอบ</label>
+              <input type="text" class="form-control form-control-sm" id="psIntroName" placeholder="ระบุชื่อ-นามสกุลเพื่อออกผลสอบ/เกียรติบัตร">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small fw-semibold">หน่วยงาน / สังกัด</label>
+              <input type="text" class="form-control form-control-sm" id="psIntroDept" placeholder="ระบุหน่วยงาน">
+            </div>
+          </div>
+          <% } %>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-2 border-top" style="border-color:var(--sk-border) !important;">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button type="button" class="ps-submit bs-<%= _t.buttonStyle || 'filled' %>" id="psStartExamBtn">
+                <i class="bi bi-play-circle-fill"></i> <%= _timeLimit > 0 ? 'เริ่มทำข้อสอบจับเวลา' : 'เริ่มทำข้อสอบ' %>
+              </button>
+              <% if (_exCfg.allowPracticeMode) { %>
+              <div class="d-inline-flex align-items-center gap-1">
+                <button type="button" class="ps-nav-btn" id="psStartPracticeBtn">
+                  <i class="bi bi-lightning-charge"></i> โหมดฝึกทำข้อสอบ (Practice)
+                </button>
+                <select class="form-select form-select-sm" id="psPracticeOrder" style="width:auto;">
+                  <option value="sequential">เรียงตามลำดับ</option>
+                  <option value="random">สุ่มข้อสอบ</option>
+                </select>
+              </div>
+              <% } %>
+            </div>
+            <span id="psStartStatus" class="small text-danger fw-medium"></span>
+          </div>
+        </div>
+
+        <div class="ps-exam-bar d-none" id="psExamBar">
+          <div class="d-flex align-items-center flex-wrap gap-2">
+            <span class="ps-exam-timer" id="psExamTimer"><i class="bi bi-stopwatch"></i> <span id="psTimerText">--:--</span></span>
+            <span class="small fw-semibold" id="psExamAnsCount" style="font-variant-numeric:tabular-nums;color:var(--sk-text);">ตอบแล้ว 0 / 0</span>
+            <span class="small" id="psExamFlagCount" style="font-variant-numeric:tabular-nums;color:#b45309;">· ปักธง 0</span>
+            <span class="small text-danger d-none" id="psExamSwitchBadge" style="font-variant-numeric:tabular-nums;">· สลับจอ <strong id="psSwitchNum">0</strong>/<span id="psSwitchMax">3</span></span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="ps-nav-btn py-1 px-2 small d-none" id="psWrongFilterBtn"><i class="bi bi-funnel"></i> ทบทวนเฉพาะข้อที่ผิด</button>
+            <button type="button" class="ps-nav-btn py-1 px-2 small" id="psTogglePaletteBtn"><i class="bi bi-grid-3x3-gap"></i> ผังข้อสอบ</button>
+          </div>
+        </div>
+
+        <div class="ps-exam-palette d-none" id="psExamPalette">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <span class="small fw-bold">ผังนำทางข้อสอบ (คลิกเพื่อไปยังข้อที่ต้องการ)</span>
+            <span class="small" style="color:var(--sk-muted);font-size:0.74rem;">สีเข้ม = ตอบแล้ว · จุดส้ม = ปักธงทบทวน</span>
+          </div>
+          <div class="ps-pal-grid" id="psPaletteGrid"></div>
+        </div>
+        <div id="psAntiCheatNotice" class="ps-anticheat-alert d-none"></div>
+        <% } %>
+
+        <form id="psForm" class="<%= _isExam ? 'd-none' : '' %>" novalidate>
           <% if (_t.showRespondentInfo !== false) { %>
           <div class="<%= _cardCls %>" id="psRespondentCard">
             <div class="row g-2">
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">ชื่อ-นามสกุล (ไม่บังคับ)</label>
+                <label class="form-label small fw-semibold">ชื่อ-นามสกุล<%= _isExam ? '' : ' (ไม่บังคับ)' %></label>
                 <input type="text" class="form-control form-control-sm" id="psName" placeholder="ระบุชื่อผู้ตอบ">
               </div>
               <div class="col-md-6">
-                <label class="form-label small fw-semibold">หน่วยงาน / สังกัด (ไม่บังคับ)</label>
+                <label class="form-label small fw-semibold">หน่วยงาน / สังกัด<%= _isExam ? '' : ' (ไม่บังคับ)' %></label>
                 <input type="text" class="form-control form-control-sm" id="psDept" placeholder="ระบุหน่วยงาน">
               </div>
             </div>
@@ -596,19 +924,25 @@
             <% } %>
             <button type="submit" class="ps-submit bs-<%= _t.buttonStyle || 'filled' %><%= _t.submitButtonWidth === 'full' ? ' is-full' : '' %>" id="psSubmitBtn">
               <% if (_t.submitButtonIcon) { %><i class="bi <%= _t.submitButtonIcon %>"></i><% } %>
-              <span id="psSubmitLabel"><%= _t.submitButtonText || 'ส่งคำตอบ' %></span>
+              <span id="psSubmitLabel"><%= _isExam ? 'ส่งคำตอบข้อสอบ' : (_t.submitButtonText || 'ส่งคำตอบ') %></span>
             </button>
           </div>
           <div id="psError" class="text-danger small mt-2 fw-medium"></div>
         </form>
 
-        <div class="<%= _cardCls %> text-center py-5 d-none" id="psDone">
-          <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2"></i>
+        <div class="<%= _cardCls %> text-center py-4 d-none" id="psDone">
+          <i class="bi bi-check-circle-fill text-success fs-1 d-block mb-2" id="psDoneIcon"></i>
           <h2 class="h5 fw-bold" id="psDoneTitle">บันทึกคำตอบของท่านเรียบร้อยแล้ว</h2>
           <p class="small mb-3" style="color:var(--sk-muted);" id="psDoneMsg">ขอขอบคุณที่ร่วมแสดงความคิดเห็น</p>
           <div id="psDoneExtra" class="mb-3"></div>
           <div id="psRedirectNotice" class="small text-primary mb-3 d-none"></div>
-          <a href="/core" class="btn btn-sm btn-outline-secondary">กลับหน้าหลัก EDMS</a>
+          <div class="d-flex justify-content-center flex-wrap gap-2">
+            <% if (_isExam) { %>
+              <button type="button" class="btn btn-sm btn-outline-primary d-none" id="psOpenCertBtn"><i class="bi bi-award-fill me-1"></i>เปิด / พิมพ์เกียรติบัตร (E-Certificate)</button>
+              <a href="/public/survey/<%= encodeURIComponent(survey.id) %>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>ทำแบบทดสอบอีกครั้ง</a>
+            <% } %>
+            <a href="/core" class="btn btn-sm btn-outline-secondary">กลับหน้าหลัก EDMS</a>
+          </div>
         </div>
       <% } %>
     <% } %>
@@ -638,6 +972,35 @@
           <a href="/cookie">ประกาศการใช้คุกกี้</a>
         </div>
       </footer>
+    </div>
+  </div>
+</div>
+
+<!-- Printable E-Certificate Overlay -->
+<div class="ps-cert-overlay d-none" id="psCertOverlay" role="dialog" aria-modal="true" aria-label="เกียรติบัตรอิเล็กทรอนิกส์">
+  <div class="ps-cert-actions">
+    <button type="button" class="btn btn-light btn-sm fw-semibold" id="psCertCloseBtn"><i class="bi bi-x-lg me-1"></i>ปิดหน้าต่าง</button>
+    <button type="button" class="btn btn-primary btn-sm fw-semibold" id="psCertPrintBtn"><i class="bi bi-printer-fill me-1"></i>พิมพ์ / บันทึกเกียรติบัตร (PDF)</button>
+  </div>
+  <div class="ps-cert-sheet">
+    <div class="ps-cert-inner">
+      <img src="<%= _logoUrl || '/ddpm-logo.svg' %>" alt="ตราหน่วยงาน" class="ps-cert-logo" onerror="this.style.display='none'">
+      <div class="ps-cert-org"><%= (typeof siteBrand !== 'undefined' && siteBrand && siteBrand.subtitle) ? siteBrand.subtitle : 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง' %></div>
+      <div class="ps-cert-kicker">ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</div>
+      <div class="ps-cert-name" id="psCertPersonName">ผู้เข้ารับการประเมิน</div>
+      <div class="ps-cert-dept" id="psCertPersonDept"></div>
+      <div class="small" style="color:#475569;">ได้ผ่านการประเมินความรู้และสมรรถนะในหลักสูตร</div>
+      <div class="ps-cert-course" id="psCertCourseTitle">แบบทดสอบออนไลน์</div>
+      <div class="ps-cert-score" id="psCertScoreText"></div>
+      <div class="small mt-2" style="color:#475569;" id="psCertDateText"></div>
+      <div class="ps-cert-sign">
+        <div class="text-start small" style="color:#64748b;">รหัสอ้างอิง: <span id="psCertRefId" style="font-family:'JetBrains Mono',monospace;">—</span></div>
+        <div class="text-center">
+          <div style="margin-bottom:4px;">(ลงชื่อ)....................................................</div>
+          <div class="fw-bold" id="psCertSignName">หัวหน้าสำนักงาน ปภ. จังหวัด</div>
+          <div class="small" id="psCertSignRole">ผู้ออกเกียรติบัตร</div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -701,6 +1064,19 @@
   }
 
   var qs = Array.isArray(survey.questions) ? survey.questions : [];
+  var isExamMode = Boolean(survey.settings && survey.settings.isExamMode);
+  var examCfg = (survey.settings && survey.settings.examConfig) || {};
+  var examToken = '';
+  var examAttemptMode = 'exam';
+  var examStarted = !isExamMode;
+  var examEnded = false;
+  var examTimerId = null;
+  var examRemainingSec = 0;
+  var screenSwitchCount = 0;
+  var flaggedMap = {};
+  var practiceChecks = {};
+  var wrongFilterOnly = false;
+  var lastSavedResult = null;
   var qCardEls = {};
   var qTitleEls = {};
   var qDescEls = {};
@@ -762,150 +1138,220 @@
     return html;
   }
 
-  var questionDispIdx = 0;
-  box.innerHTML = qs.map(function(q, i) {
-    var qid = String(q.id || ('q_' + (i + 1)));
-    var isCalc = hasCalculateFormula(q);
-    if (q.type === 'section' || q.type === 'section_header') {
-      return '<div class="' + cardStyleCls + '" data-card-qid="' + esc(qid) + '">' +
-        '<div class="fw-bold" data-title-qid="' + esc(qid) + '">' + esc(q.title || '') + '</div>' +
-        '<div class="ps-q-desc mb-0" data-desc-qid="' + esc(qid) + '">' + esc(q.description || '') + '</div>' +
+  function buildQuestionCards() {
+    qCardEls = {};
+    qTitleEls = {};
+    qDescEls = {};
+    qReqEls = {};
+    qErrEls = {};
+    qCalcEls = {};
+    var questionDispIdx = 0;
+    box.innerHTML = qs.map(function(q, i) {
+      var qid = String(q.id || ('q_' + (i + 1)));
+      var isCalc = hasCalculateFormula(q);
+      if (q.type === 'section' || q.type === 'section_header') {
+        return '<div class="' + cardStyleCls + '" data-card-qid="' + esc(qid) + '">' +
+          '<div class="fw-bold" data-title-qid="' + esc(qid) + '">' + esc(q.title || '') + '</div>' +
+          '<div class="ps-q-desc mb-0" data-desc-qid="' + esc(qid) + '">' + esc(q.description || '') + '</div>' +
+        '</div>';
+      }
+      questionDispIdx++;
+      var ctrl = '';
+      if (isCalc) {
+        ctrl = '<div class="ps-calc-out" data-calc-qid="' + esc(qid) + '">—</div>';
+      } else if (q.type === 'single_choice' || q.type === 'radio' || q.type === 'yes_no' || q.type === 'rsvp_status') {
+        var opts = Array.isArray(q.options) && q.options.length ? q.options : (q.type === 'yes_no' ? ['ใช่', 'ไม่ใช่'] : []);
+        ctrl = '<div class="ps-opt-grid cols-' + esc(optionCols) + '">' + opts.map(function(o, oi) {
+          var lbl = optLabel(o);
+          return '<label class="ps-opt-item" for="q_' + i + '_' + oi + '">' +
+            '<input class="form-check-input" type="radio" name="q_' + i + '" id="q_' + i + '_' + oi + '" value="' + esc(lbl) + '" data-qid="' + esc(qid) + '">' +
+            '<span class="small">' + esc(lbl) + '</span>' +
+          '</label>';
+        }).join('') + '</div>';
+      } else if (q.type === 'dropdown' || q.type === 'select') {
+        var dopts = Array.isArray(q.options) ? q.options : [];
+        ctrl = '<select class="form-select form-select-sm" data-qid="' + esc(qid) + '">' +
+          '<option value="">— กรุณาเลือก —</option>' +
+          dopts.map(function(o) { var lbl = optLabel(o); return '<option value="' + esc(lbl) + '">' + esc(lbl) + '</option>'; }).join('') +
+        '</select>';
+      } else if (q.type === 'multiple_choice' || q.type === 'checkbox') {
+        var mopts = Array.isArray(q.options) ? q.options : [];
+        ctrl = '<div class="ps-opt-grid cols-' + esc(optionCols) + '">' + mopts.map(function(o, oi) {
+          var lbl = optLabel(o);
+          return '<label class="ps-opt-item" for="q_' + i + '_' + oi + '">' +
+            '<input class="form-check-input" type="checkbox" id="q_' + i + '_' + oi + '" value="' + esc(lbl) + '" data-qid="' + esc(qid) + '" data-multi="1">' +
+            '<span class="small">' + esc(lbl) + '</span>' +
+          '</label>';
+        }).join('') + '</div>';
+      } else if (q.type === 'rating' || q.type === 'likert' || q.type === 'nps') {
+        ctrl = buildRatingControls(q, qid);
+      } else if (q.type === 'slider_score') {
+        var sMin = Number(q.minScore != null ? q.minScore : 0);
+        var sMax = Number(q.maxScore != null ? q.maxScore : 10);
+        var sStep = Number(q.step || 1);
+        var sMid = Math.round((sMin + sMax) / 2);
+        ctrl = '<div class="d-flex align-items-center gap-3">' +
+          '<span class="small text-muted">' + sMin + '</span>' +
+          '<input type="range" class="form-range flex-grow-1" min="' + sMin + '" max="' + sMax + '" step="' + sStep + '" value="' + sMid + '" data-qid="' + esc(qid) + '" data-slider="1">' +
+          '<span class="small text-muted">' + sMax + '</span>' +
+          '<span class="badge bg-secondary-subtle text-body" style="min-width:42px;font-family:\'JetBrains Mono\',monospace;" id="slv_' + esc(qid) + '">—</span>' +
+        '</div>';
+      } else if (q.type === 'matrix_rating') {
+        var mRows = Array.isArray(q.matrixRows) ? q.matrixRows : [];
+        var mCols = Array.isArray(q.matrixCols) ? q.matrixCols : [];
+        ctrl = '<div class="table-responsive"><table class="ps-matrix-table"><thead><tr><th class="text-start">รายการประเมิน</th>' +
+          mCols.map(function(c) { return '<th>' + esc(c.text || c.label || c.score) + '</th>'; }).join('') +
+          '</tr></thead><tbody>' +
+          mRows.map(function(row) {
+            return '<tr><td class="m-label">' + esc(row.text || row.label || row.id) + '</td>' +
+              mCols.map(function(c) {
+                var cVal = c.score != null ? c.score : (c.text || c.id);
+                return '<td class="m-cell"><input class="form-check-input" type="radio" name="mx_' + esc(qid) + '_' + esc(row.id) + '" value="' + esc(cVal) + '" data-qid="' + esc(qid) + '" data-mrow="' + esc(row.id) + '"></td>';
+              }).join('') +
+            '</tr>';
+          }).join('') +
+          '</tbody></table></div>';
+      } else if (q.type === 'ranking') {
+        var rItems = Array.isArray(q.rankingItems) ? q.rankingItems : [];
+        rankState[qid] = rItems.slice();
+        answers[qid] = rankState[qid].map(function(it) { return typeof it === 'string' ? it : (it.text || it.id); });
+        ctrl = '<div data-rank-box="' + esc(qid) + '">' + renderRankingList(q) + '</div>';
+      } else if (q.type === 'cascading_dropdown') {
+        var cData = q.cascadingData && typeof q.cascadingData === 'object' ? q.cascadingData : {};
+        var l1Keys = Object.keys(cData);
+        ctrl = '<div class="row g-2">' +
+          '<div class="col-md-6"><select class="form-select form-select-sm" data-qid="' + esc(qid) + '" data-casc="1"><option value="">— เลือกอำเภอ/ระดับ 1 —</option>' +
+          l1Keys.map(function(k) { return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('') +
+          '</select></div>' +
+          '<div class="col-md-6"><select class="form-select form-select-sm" data-qid="' + esc(qid) + '" data-casc="2" disabled><option value="">— เลือกตำบล/ระดับ 2 —</option></select></div>' +
+        '</div>';
+      } else if (q.type === 'contact_info') {
+        ctrl = '<div class="row g-2">' +
+          '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="ชื่อ-นามสกุล" data-qid="' + esc(qid) + '" data-cfield="name"></div>' +
+          '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="ตำแหน่ง" data-qid="' + esc(qid) + '" data-cfield="position"></div>' +
+          '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="หน่วยงาน / สังกัด" data-qid="' + esc(qid) + '" data-cfield="dept"></div>' +
+          '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="เบอร์โทรศัพท์ติดต่อ" data-qid="' + esc(qid) + '" data-cfield="phone"></div>' +
+        '</div>';
+      } else if (q.type === 'number') {
+        var nMin = q.minScore != null ? ' min="' + esc(q.minScore) + '"' : '';
+        var nMax = q.maxScore != null ? ' max="' + esc(q.maxScore) + '"' : '';
+        var nStep = q.step != null ? ' step="' + esc(q.step) + '"' : ' step="any"';
+        ctrl = '<input type="number" class="form-control form-control-sm" data-qid="' + esc(qid) + '"' + nMin + nMax + nStep + ' placeholder="' + esc(q.placeholder || 'ระบุตัวเลข') + '">';
+      } else if (q.type === 'date') {
+        ctrl = '<input type="date" class="form-control form-control-sm" data-qid="' + esc(qid) + '">';
+      } else if (q.type === 'signature') {
+        ctrl = '<canvas class="ps-sig-canvas" width="600" height="120" data-sig-qid="' + esc(qid) + '"></canvas>' +
+          '<div class="d-flex justify-content-between align-items-center mt-1"><span class="small" style="font-size:0.74rem;color:var(--sk-muted);">วาดลายมือชื่อภายในกรอบด้านบน</span><button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-sig-clear="' + esc(qid) + '">ล้าง</button></div>';
+      } else if (q.type === 'file_upload') {
+        ctrl = '<input type="file" class="form-control form-control-sm" data-qid="' + esc(qid) + '" data-file="1">';
+      } else if (q.type === 'textarea' || q.type === 'text_long' || q.type === 'long_text') {
+        ctrl = '<textarea class="form-control form-control-sm" rows="3" data-qid="' + esc(qid) + '" placeholder="' + esc(q.placeholder || 'พิมพ์คำตอบของท่าน') + '"></textarea>';
+      } else {
+        ctrl = '<input type="text" class="form-control form-control-sm" data-qid="' + esc(qid) + '" placeholder="' + esc(q.placeholder || 'พิมพ์คำตอบของท่าน') + '">';
+      }
+
+      var ptsHtml = (isExamMode && q.isScorable && Number(q.points) > 0)
+        ? '<span class="small fw-semibold" style="font-family:\'JetBrains Mono\',monospace;color:var(--sk-muted);font-size:0.74rem;">(' + esc(q.points) + ' คะแนน)</span>'
+        : '';
+      var flagBtnHtml = isExamMode
+        ? '<button type="button" class="ps-flag-btn" data-flag-qid="' + esc(qid) + '" title="ปักธงเพื่อกลับมาทบทวน"><i class="bi bi-flag"></i> ทบทวน</button>'
+        : '';
+      var practiceBtnHtml = (isExamMode && examAttemptMode === 'practice' && q.type !== 'contact_info')
+        ? '<div class="mt-2 d-flex align-items-center gap-2">' +
+            '<button type="button" class="btn btn-sm btn-outline-primary py-1 px-2" data-practice-check="' + esc(qid) + '"><i class="bi bi-check2-circle me-1"></i>ตรวจคำตอบข้อนี้</button>' +
+          '</div>' +
+          '<div class="ps-practice-fb d-none" data-practice-fb="' + esc(qid) + '"></div>'
+        : '';
+
+      return '<div class="' + cardStyleCls + (isCalc ? ' is-calculated' : '') + '" data-card-qid="' + esc(qid) + '">' +
+        '<div class="ps-q-title">' +
+          (showQNums ? '<span class="ps-q-num">' + questionDispIdx + '</span>' : '') +
+          '<span data-title-qid="' + esc(qid) + '">' + esc(q.title || ('คำถามที่ ' + (i + 1))) + '</span>' +
+          '<span class="text-danger' + (q.required ? '' : ' d-none') + '" data-req-qid="' + esc(qid) + '">*</span>' +
+          ptsHtml +
+          (isCalc ? '<span class="ps-calc-badge"><i class="bi bi-calculator me-1"></i>คำนวณอัตโนมัติ</span>' : '') +
+          flagBtnHtml +
+        '</div>' +
+        '<div class="ps-q-desc' + (q.description ? '' : ' d-none') + '" data-desc-qid="' + esc(qid) + '">' + esc(q.description || '') + '</div>' +
+        ctrl +
+        practiceBtnHtml +
+        '<div class="ps-q-err d-none" data-err-qid="' + esc(qid) + '"></div>' +
       '</div>';
+    }).join('');
+
+    qs.forEach(function(q, i) {
+      var qid = String(q.id || ('q_' + (i + 1)));
+      qCardEls[qid] = box.querySelector('[data-card-qid="' + qid.replace(/"/g, '\\"') + '"]');
+      qTitleEls[qid] = box.querySelector('[data-title-qid="' + qid.replace(/"/g, '\\"') + '"]');
+      qDescEls[qid] = box.querySelector('[data-desc-qid="' + qid.replace(/"/g, '\\"') + '"]');
+      qReqEls[qid] = box.querySelector('[data-req-qid="' + qid.replace(/"/g, '\\"') + '"]');
+      qErrEls[qid] = box.querySelector('[data-err-qid="' + qid.replace(/"/g, '\\"') + '"]');
+      qCalcEls[qid] = box.querySelector('[data-calc-qid="' + qid.replace(/"/g, '\\"') + '"]');
+    });
+
+    box.querySelectorAll('.ps-sig-canvas').forEach(function(canvas) {
+      var ctx = canvas.getContext('2d');
+      var drawing = false;
+      var qid = canvas.getAttribute('data-sig-qid');
+      function getPos(ev) {
+        var rect = canvas.getBoundingClientRect();
+        var pt = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+        return { x: (pt.clientX - rect.left) * (canvas.width / rect.width), y: (pt.clientY - rect.top) * (canvas.height / rect.height) };
+      }
+      function start(ev) { drawing = true; var p = getPos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+      function move(ev) { if (!drawing) return; ev.preventDefault(); var p = getPos(ev); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineTo(p.x, p.y); ctx.stroke(); }
+      function end() { if (!drawing) return; drawing = false; answers[qid] = canvas.toDataURL('image/png'); applyLogic(); }
+      canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', end);
+    });
+  }
+
+  function updateExamHudAndPalette() {
+    if (!isExamMode || !examStarted) return;
+    var visQs = qs.filter(function(q) {
+      var vis = !latestEval || !latestEval.visibleMap || latestEval.visibleMap[q.id];
+      return vis && q.type !== 'section' && q.type !== 'section_header';
+    });
+    var ansCnt = visQs.filter(function(q) { return !isBlank(answers[q.id]); }).length;
+    var flagCnt = visQs.filter(function(q) { return Boolean(flaggedMap[q.id]); }).length;
+    var ansEl = document.getElementById('psExamAnsCount');
+    var flagEl = document.getElementById('psExamFlagCount');
+    if (ansEl) ansEl.textContent = 'ตอบแล้ว ' + ansCnt + ' / ' + visQs.length;
+    if (flagEl) flagEl.textContent = '· ปักธง ' + flagCnt;
+
+    var palGrid = document.getElementById('psPaletteGrid');
+    if (palGrid) {
+      palGrid.innerHTML = visQs.map(function(q, idx) {
+        var cls = ['ps-pal-btn'];
+        if (!isBlank(answers[q.id])) cls.push('is-answered');
+        if (flaggedMap[q.id]) cls.push('is-flagged');
+        var pr = practiceChecks[q.id];
+        if (pr) {
+          if (pr.status === 'correct') cls.push('is-prac-ok');
+          else if (pr.status === 'wrong') cls.push('is-prac-err');
+        }
+        return '<button type="button" class="' + cls.join(' ') + '" data-jump-qid="' + esc(q.id) + '">' + (idx + 1) + '</button>';
+      }).join('');
     }
-    questionDispIdx++;
-    var ctrl = '';
-    if (isCalc) {
-      ctrl = '<div class="ps-calc-out" data-calc-qid="' + esc(qid) + '">—</div>';
-    } else if (q.type === 'single_choice' || q.type === 'radio' || q.type === 'yes_no' || q.type === 'rsvp_status') {
-      var opts = Array.isArray(q.options) && q.options.length ? q.options : (q.type === 'yes_no' ? ['ใช่', 'ไม่ใช่'] : []);
-      ctrl = '<div class="ps-opt-grid cols-' + esc(optionCols) + '">' + opts.map(function(o, oi) {
-        var lbl = optLabel(o);
-        return '<label class="ps-opt-item" for="q_' + i + '_' + oi + '">' +
-          '<input class="form-check-input" type="radio" name="q_' + i + '" id="q_' + i + '_' + oi + '" value="' + esc(lbl) + '" data-qid="' + esc(qid) + '">' +
-          '<span class="small">' + esc(lbl) + '</span>' +
-        '</label>';
-      }).join('') + '</div>';
-    } else if (q.type === 'dropdown' || q.type === 'select') {
-      var dopts = Array.isArray(q.options) ? q.options : [];
-      ctrl = '<select class="form-select form-select-sm" data-qid="' + esc(qid) + '">' +
-        '<option value="">— กรุณาเลือก —</option>' +
-        dopts.map(function(o) { var lbl = optLabel(o); return '<option value="' + esc(lbl) + '">' + esc(lbl) + '</option>'; }).join('') +
-      '</select>';
-    } else if (q.type === 'multiple_choice' || q.type === 'checkbox') {
-      var mopts = Array.isArray(q.options) ? q.options : [];
-      ctrl = '<div class="ps-opt-grid cols-' + esc(optionCols) + '">' + mopts.map(function(o, oi) {
-        var lbl = optLabel(o);
-        return '<label class="ps-opt-item" for="q_' + i + '_' + oi + '">' +
-          '<input class="form-check-input" type="checkbox" id="q_' + i + '_' + oi + '" value="' + esc(lbl) + '" data-qid="' + esc(qid) + '" data-multi="1">' +
-          '<span class="small">' + esc(lbl) + '</span>' +
-        '</label>';
-      }).join('') + '</div>';
-    } else if (q.type === 'rating' || q.type === 'likert' || q.type === 'nps') {
-      ctrl = buildRatingControls(q, qid);
-    } else if (q.type === 'slider_score') {
-      var sMin = Number(q.minScore != null ? q.minScore : 0);
-      var sMax = Number(q.maxScore != null ? q.maxScore : 10);
-      var sStep = Number(q.step || 1);
-      var sMid = Math.round((sMin + sMax) / 2);
-      ctrl = '<div class="d-flex align-items-center gap-3">' +
-        '<span class="small text-muted">' + sMin + '</span>' +
-        '<input type="range" class="form-range flex-grow-1" min="' + sMin + '" max="' + sMax + '" step="' + sStep + '" value="' + sMid + '" data-qid="' + esc(qid) + '" data-slider="1">' +
-        '<span class="small text-muted">' + sMax + '</span>' +
-        '<span class="badge bg-secondary-subtle text-body" style="min-width:42px;font-family:\'JetBrains Mono\',monospace;" id="slv_' + esc(qid) + '">—</span>' +
-      '</div>';
-    } else if (q.type === 'matrix_rating') {
-      var mRows = Array.isArray(q.matrixRows) ? q.matrixRows : [];
-      var mCols = Array.isArray(q.matrixCols) ? q.matrixCols : [];
-      ctrl = '<div class="table-responsive"><table class="ps-matrix-table"><thead><tr><th class="text-start">รายการประเมิน</th>' +
-        mCols.map(function(c) { return '<th>' + esc(c.text || c.label || c.score) + '</th>'; }).join('') +
-        '</tr></thead><tbody>' +
-        mRows.map(function(row) {
-          return '<tr><td class="m-label">' + esc(row.text || row.label || row.id) + '</td>' +
-            mCols.map(function(c) {
-              var cVal = c.score != null ? c.score : (c.text || c.id);
-              return '<td class="m-cell"><input class="form-check-input" type="radio" name="mx_' + esc(qid) + '_' + esc(row.id) + '" value="' + esc(cVal) + '" data-qid="' + esc(qid) + '" data-mrow="' + esc(row.id) + '"></td>';
-            }).join('') +
-          '</tr>';
-        }).join('') +
-        '</tbody></table></div>';
-    } else if (q.type === 'ranking') {
-      var rItems = Array.isArray(q.rankingItems) ? q.rankingItems : [];
-      rankState[qid] = rItems.slice();
-      answers[qid] = rankState[qid].map(function(it) { return typeof it === 'string' ? it : (it.text || it.id); });
-      ctrl = '<div data-rank-box="' + esc(qid) + '">' + renderRankingList(q) + '</div>';
-    } else if (q.type === 'cascading_dropdown') {
-      var cData = q.cascadingData && typeof q.cascadingData === 'object' ? q.cascadingData : {};
-      var l1Keys = Object.keys(cData);
-      ctrl = '<div class="row g-2">' +
-        '<div class="col-md-6"><select class="form-select form-select-sm" data-qid="' + esc(qid) + '" data-casc="1"><option value="">— เลือกอำเภอ/ระดับ 1 —</option>' +
-        l1Keys.map(function(k) { return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join('') +
-        '</select></div>' +
-        '<div class="col-md-6"><select class="form-select form-select-sm" data-qid="' + esc(qid) + '" data-casc="2" disabled><option value="">— เลือกตำบล/ระดับ 2 —</option></select></div>' +
-      '</div>';
-    } else if (q.type === 'contact_info') {
-      ctrl = '<div class="row g-2">' +
-        '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="ชื่อ-นามสกุล" data-qid="' + esc(qid) + '" data-cfield="name"></div>' +
-        '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="ตำแหน่ง" data-qid="' + esc(qid) + '" data-cfield="position"></div>' +
-        '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="หน่วยงาน / สังกัด" data-qid="' + esc(qid) + '" data-cfield="dept"></div>' +
-        '<div class="col-md-6"><input type="text" class="form-control form-control-sm" placeholder="เบอร์โทรศัพท์ติดต่อ" data-qid="' + esc(qid) + '" data-cfield="phone"></div>' +
-      '</div>';
-    } else if (q.type === 'number') {
-      var nMin = q.minScore != null ? ' min="' + esc(q.minScore) + '"' : '';
-      var nMax = q.maxScore != null ? ' max="' + esc(q.maxScore) + '"' : '';
-      var nStep = q.step != null ? ' step="' + esc(q.step) + '"' : ' step="any"';
-      ctrl = '<input type="number" class="form-control form-control-sm" data-qid="' + esc(qid) + '"' + nMin + nMax + nStep + ' placeholder="' + esc(q.placeholder || 'ระบุตัวเลข') + '">';
-    } else if (q.type === 'date') {
-      ctrl = '<input type="date" class="form-control form-control-sm" data-qid="' + esc(qid) + '">';
-    } else if (q.type === 'signature') {
-      ctrl = '<canvas class="ps-sig-canvas" width="600" height="120" data-sig-qid="' + esc(qid) + '"></canvas>' +
-        '<div class="d-flex justify-content-between align-items-center mt-1"><span class="small" style="font-size:0.74rem;color:var(--sk-muted);">วาดลายมือชื่อภายในกรอบด้านบน</span><button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-sig-clear="' + esc(qid) + '">ล้าง</button></div>';
-    } else if (q.type === 'file_upload') {
-      ctrl = '<input type="file" class="form-control form-control-sm" data-qid="' + esc(qid) + '" data-file="1">';
-    } else if (q.type === 'textarea' || q.type === 'text_long' || q.type === 'long_text') {
-      ctrl = '<textarea class="form-control form-control-sm" rows="3" data-qid="' + esc(qid) + '" placeholder="' + esc(q.placeholder || 'พิมพ์คำตอบของท่าน') + '"></textarea>';
+
+    if (wrongFilterOnly && examAttemptMode === 'practice') {
+      qs.forEach(function(q) {
+        var card = qCardEls[q.id];
+        if (!card) return;
+        var pr = practiceChecks[q.id];
+        var hide = pr && pr.status === 'correct';
+        card.classList.toggle('is-prac-hidden', Boolean(hide));
+      });
     } else {
-      ctrl = '<input type="text" class="form-control form-control-sm" data-qid="' + esc(qid) + '" placeholder="' + esc(q.placeholder || 'พิมพ์คำตอบของท่าน') + '">';
+      Object.keys(qCardEls).forEach(function(qid) {
+        if (qCardEls[qid]) qCardEls[qid].classList.remove('is-prac-hidden');
+      });
     }
+  }
 
-    return '<div class="' + cardStyleCls + (isCalc ? ' is-calculated' : '') + '" data-card-qid="' + esc(qid) + '">' +
-      '<div class="ps-q-title">' +
-        (showQNums ? '<span class="ps-q-num">' + questionDispIdx + '</span>' : '') +
-        '<span data-title-qid="' + esc(qid) + '">' + esc(q.title || ('คำถามที่ ' + (i + 1))) + '</span>' +
-        '<span class="text-danger' + (q.required ? '' : ' d-none') + '" data-req-qid="' + esc(qid) + '">*</span>' +
-        (isCalc ? '<span class="ps-calc-badge"><i class="bi bi-calculator me-1"></i>คำนวณอัตโนมัติ</span>' : '') +
-      '</div>' +
-      '<div class="ps-q-desc' + (q.description ? '' : ' d-none') + '" data-desc-qid="' + esc(qid) + '">' + esc(q.description || '') + '</div>' +
-      ctrl +
-      '<div class="ps-q-err d-none" data-err-qid="' + esc(qid) + '"></div>' +
-    '</div>';
-  }).join('');
-
-  qs.forEach(function(q, i) {
-    var qid = String(q.id || ('q_' + (i + 1)));
-    qCardEls[qid] = box.querySelector('[data-card-qid="' + qid.replace(/"/g, '\\"') + '"]');
-    qTitleEls[qid] = box.querySelector('[data-title-qid="' + qid.replace(/"/g, '\\"') + '"]');
-    qDescEls[qid] = box.querySelector('[data-desc-qid="' + qid.replace(/"/g, '\\"') + '"]');
-    qReqEls[qid] = box.querySelector('[data-req-qid="' + qid.replace(/"/g, '\\"') + '"]');
-    qErrEls[qid] = box.querySelector('[data-err-qid="' + qid.replace(/"/g, '\\"') + '"]');
-    qCalcEls[qid] = box.querySelector('[data-calc-qid="' + qid.replace(/"/g, '\\"') + '"]');
-  });
-
-  // Signature canvas wiring
-  box.querySelectorAll('.ps-sig-canvas').forEach(function(canvas) {
-    var ctx = canvas.getContext('2d');
-    var drawing = false;
-    var qid = canvas.getAttribute('data-sig-qid');
-    function getPos(ev) {
-      var rect = canvas.getBoundingClientRect();
-      var pt = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
-      return { x: (pt.clientX - rect.left) * (canvas.width / rect.width), y: (pt.clientY - rect.top) * (canvas.height / rect.height) };
-    }
-    function start(ev) { drawing = true; var p = getPos(ev); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
-    function move(ev) { if (!drawing) return; ev.preventDefault(); var p = getPos(ev); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineTo(p.x, p.y); ctx.stroke(); }
-    function end() { if (!drawing) return; drawing = false; answers[qid] = canvas.toDataURL('image/png'); applyLogic(); }
-    canvas.addEventListener('mousedown', start); canvas.addEventListener('mousemove', move); window.addEventListener('mouseup', end);
-    canvas.addEventListener('touchstart', start, { passive: false }); canvas.addEventListener('touchmove', move, { passive: false }); canvas.addEventListener('touchend', end);
-  });
+  if (!isExamMode) {
+    buildQuestionCards();
+  }
 
   function getVisiblePages() {
     var visQs = [];
@@ -1050,6 +1496,7 @@
     }
 
     applyPagination();
+    updateExamHudAndPalette();
   }
 
   var prevBtnEl = document.getElementById('psPrevPageBtn');
@@ -1094,7 +1541,52 @@
     });
   }
 
-  box.addEventListener('click', function(e) {
+  box.addEventListener('click', async function(e) {
+    var flagBtn = e.target.closest && e.target.closest('[data-flag-qid]');
+    if (flagBtn) {
+      var fqid = flagBtn.getAttribute('data-flag-qid');
+      flaggedMap[fqid] = !flaggedMap[fqid];
+      flagBtn.classList.toggle('is-flagged', Boolean(flaggedMap[fqid]));
+      updateExamHudAndPalette();
+      return;
+    }
+
+    var pChkBtn = e.target.closest && e.target.closest('[data-practice-check]');
+    if (pChkBtn) {
+      var pqid = pChkBtn.getAttribute('data-practice-check');
+      var qObjP = qs.find(function(x) { return String(x.id) === pqid; });
+      var fbEl = box.querySelector('[data-practice-fb="' + pqid.replace(/"/g, '\\"') + '"]');
+      pChkBtn.disabled = true;
+      try {
+        var pres = await fetch('/saraban/api/surveys/' + encodeURIComponent(survey.id) + '/practice-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            questionId: pqid,
+            bankQuestionId: (qObjP && qObjP.bankQuestionId) || null,
+            answer: answers[pqid] !== undefined ? answers[pqid] : null
+          })
+        });
+        var pj = await pres.json().catch(function() { return {}; });
+        if (pres.ok && pj.result && fbEl) {
+          var r = pj.result;
+          practiceChecks[pqid] = r;
+          fbEl.classList.remove('d-none', 'is-ok', 'is-partial', 'is-err');
+          var labelTxt = '';
+          if (r.status === 'correct') { fbEl.classList.add('is-ok'); labelTxt = '<i class="bi bi-check-circle-fill me-1"></i>ถูกต้อง (+' + esc(r.earnedPoints) + '/' + esc(r.maxPoints) + ' คะแนน)'; }
+          else if (r.status === 'partial') { fbEl.classList.add('is-partial'); labelTxt = '<i class="bi bi-dash-circle-fill me-1"></i>ถูกต้องบางส่วน (+' + esc(r.earnedPoints) + '/' + esc(r.maxPoints) + ' คะแนน)'; }
+          else if (r.status === 'pending_manual') { fbEl.classList.add('is-partial'); labelTxt = '<i class="bi bi-pencil-square me-1"></i>คำถามอัตนัย (เต็ม ' + esc(r.maxPoints) + ' คะแนน)'; }
+          else { fbEl.classList.add('is-err'); labelTxt = '<i class="bi bi-x-circle-fill me-1"></i>ยังไม่ถูกต้อง (' + esc(r.earnedPoints) + '/' + esc(r.maxPoints) + ' คะแนน)'; }
+          var expTxt = r.expectedAnswer ? '<div class="mt-1"><strong>เฉลย:</strong> ' + esc(Array.isArray(r.expectedAnswer) ? r.expectedAnswer.join(', ') : r.expectedAnswer) + '</div>' : '';
+          var explTxt = r.explanation ? '<div class="mt-1 small" style="opacity:0.9;"><strong>คำอธิบาย:</strong> ' + esc(r.explanation) + '</div>' : '';
+          fbEl.innerHTML = '<div class="fw-bold">' + labelTxt + '</div>' + expTxt + explTxt;
+          updateExamHudAndPalette();
+        }
+      } catch {}
+      pChkBtn.disabled = false;
+      return;
+    }
+
     var sigClr = e.target.closest && e.target.closest('[data-sig-clear]');
     if (sigClr) {
       var sq = sigClr.getAttribute('data-sig-clear');
@@ -1240,15 +1732,18 @@
     }
   });
 
-  document.getElementById('psForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    showErrors = true;
-    applyLogic();
+  async function submitFormPayload(opts) {
+    opts = opts || {};
+    var forceSubmit = Boolean(opts.autoSubmitted || opts.isDisqualified);
+    if (!forceSubmit) {
+      showErrors = true;
+      applyLogic();
+    }
     var btn = document.getElementById('psSubmitBtn');
     var errEl = document.getElementById('psError');
     errEl.textContent = '';
 
-    if (latestEval) {
+    if (!forceSubmit && latestEval) {
       var firstErrQid = null;
       for (var k = 0; k < qs.length; k++) {
         var q = qs[k];
@@ -1284,7 +1779,13 @@
           respondentName: (document.getElementById('psName') && document.getElementById('psName').value) || '',
           respondentDepartment: (document.getElementById('psDept') && document.getElementById('psDept').value) || '',
           timeSpentSeconds: Math.round((Date.now() - startTs) / 1000),
-          answers: answers
+          answers: answers,
+          examToken: examToken || undefined,
+          examAttemptMode: examAttemptMode,
+          autoSubmitted: Boolean(opts.autoSubmitted),
+          screenSwitchCount: screenSwitchCount,
+          isDisqualified: Boolean(opts.isDisqualified),
+          disqualificationReason: opts.disqualificationReason || ''
         })
       });
       var j = await res.json().catch(function() { return {}; });
@@ -1301,25 +1802,91 @@
         throw new Error(j.error || 'ส่งคำตอบไม่สำเร็จ');
       }
 
+      examEnded = true;
+      if (examTimerId) { clearInterval(examTimerId); examTimerId = null; }
+      var exBar = document.getElementById('psExamBar');
+      var exPal = document.getElementById('psExamPalette');
+      var exAc = document.getElementById('psAntiCheatNotice');
+      if (exBar) exBar.classList.add('d-none');
+      if (exPal) exPal.classList.add('d-none');
+      if (exAc) exAc.classList.add('d-none');
+
       var saved = j.data || {};
+      lastSavedResult = saved;
       document.getElementById('psForm').classList.add('d-none');
       document.getElementById('psDone').classList.remove('d-none');
-      var doneTitle = saved.pipedThankYouTitle || (survey.settings && survey.settings.thankYouTitle) || 'บันทึกคำตอบของท่านเรียบร้อยแล้ว';
-      var doneMsg = saved.finishMessage || saved.pipedThankYouMessage || (survey.settings && survey.settings.thankYouMessage) || 'ขอขอบคุณที่ร่วมแสดงความคิดเห็น';
+      var doneTitle = saved.isDisqualified
+        ? 'การสอบถูกยุติเนื่องจากสลับหน้าจอเกินกำหนด'
+        : (saved.pipedThankYouTitle || (survey.settings && survey.settings.thankYouTitle) || 'บันทึกคำตอบของท่านเรียบร้อยแล้ว');
+      var doneMsg = saved.isDisqualified
+        ? (saved.disqualificationReason || 'ระบบบันทึกผลเป็นไม่ผ่านเกณฑ์ตามมาตรการคุมสอบ')
+        : (saved.finishMessage || saved.pipedThankYouMessage || (survey.settings && survey.settings.thankYouMessage) || 'ขอขอบคุณที่ร่วมแสดงความคิดเห็น');
       document.getElementById('psDoneTitle').textContent = doneTitle;
       document.getElementById('psDoneMsg').textContent = doneMsg;
 
+      var doneIcon = document.getElementById('psDoneIcon');
+      if (doneIcon && isExamMode) {
+        if (saved.isDisqualified || saved.isPassed === false) {
+          doneIcon.className = 'bi bi-x-circle-fill text-danger fs-1 d-block mb-2';
+        } else if (saved.hasPendingManual) {
+          doneIcon.className = 'bi bi-hourglass-split text-warning fs-1 d-block mb-2';
+        } else {
+          doneIcon.className = 'bi bi-patch-check-fill text-success fs-1 d-block mb-2';
+        }
+      }
+
       var extraHtml = '';
+      if (saved.hasPendingManual && !saved.isDisqualified) {
+        extraHtml += '<div class="ps-banner is-finish justify-content-center mb-3"><i class="bi bi-pencil-square"></i><span>มีคำถามอัตนัย ' + esc(saved.pendingManualCount || 1) + ' ข้อ รอผู้สอนตรวจให้คะแนนเพิ่มเติม</span></div>';
+      }
       if (saved.maxScore != null && saved.totalScore != null) {
-        var passedBadge = saved.isPassed === true
-          ? '<span class="badge bg-success ms-2">ผ่านเกณฑ์</span>'
-          : (saved.isPassed === false ? '<span class="badge bg-danger ms-2">ไม่ผ่านเกณฑ์</span>' : '');
-        extraHtml += '<div class="p-3 rounded-3 d-inline-block" style="border:1px solid var(--sk-border);background:var(--sk-input-bg);">' +
+        var passedText = saved.isDisqualified
+          ? '<span class="fw-bold text-danger ms-2">· ถูกตัดสิทธิ์</span>'
+          : (saved.hasPendingManual
+            ? '<span class="fw-bold text-warning ms-2">· รอตรวจอัตนัย</span>'
+            : (saved.isPassed === true
+              ? '<span class="fw-bold text-success ms-2">· ผ่านเกณฑ์ (' + esc(saved.passingScore || 75) + '%)</span>'
+              : (saved.isPassed === false ? '<span class="fw-bold text-danger ms-2">· ไม่ผ่านเกณฑ์ (' + esc(saved.passingScore || 75) + '%)</span>' : '')));
+        var statsLine = saved.correctCount != null
+          ? '<div class="small mt-1" style="color:var(--sk-muted);font-variant-numeric:tabular-nums;">ถูก ' + esc(saved.correctCount) + ' ข้อ · ผิด ' + esc(saved.wrongCount) + ' ข้อ' + (saved.pendingManualCount ? ' · รอตรวจ ' + esc(saved.pendingManualCount) + ' ข้อ' : '') + '</div>'
+          : '';
+        extraHtml += '<div class="p-3 rounded-3 d-inline-block mb-3" style="border:1px solid var(--sk-border);background:var(--sk-input-bg);min-width:260px;">' +
           '<div class="small" style="color:var(--sk-muted);">ผลคะแนนแบบทดสอบ</div>' +
-          '<div class="h4 fw-bold mb-0">' + esc(saved.totalScore) + ' / ' + esc(saved.maxScore) + (saved.percentage != null ? ' (' + saved.percentage + '%)' : '') + passedBadge + '</div>' +
+          '<div class="h4 fw-bold mb-0" style="font-variant-numeric:tabular-nums;">' + esc(saved.totalScore) + ' / ' + esc(saved.maxScore) + (saved.percentage != null ? ' (' + saved.percentage + '%)' : '') + passedText + '</div>' +
+          statsLine +
         '</div>';
       }
+
+      if (saved.questionResults && typeof saved.questionResults === 'object') {
+        var qrList = Object.values(saved.questionResults);
+        if (qrList.length > 0) {
+          extraHtml += '<div class="text-start mt-2"><div class="small fw-bold mb-2" style="color:var(--sk-muted);">เฉลยและคำอธิบายรายข้อ</div>' +
+            qrList.map(function(qr, qi) {
+              var stBadge = qr.status === 'correct' ? '<span class="text-success fw-bold">ถูก +' + esc(qr.earnedPoints) + '/' + esc(qr.maxPoints) + '</span>'
+                : (qr.status === 'partial' ? '<span class="text-warning fw-bold">บางส่วน +' + esc(qr.earnedPoints) + '/' + esc(qr.maxPoints) + '</span>'
+                : (qr.status === 'pending_manual' ? '<span class="text-warning fw-bold">รอตรวจอัตนัย</span>'
+                : '<span class="text-danger fw-bold">ผิด ' + esc(qr.earnedPoints) + '/' + esc(qr.maxPoints) + '</span>'));
+              var uAns = Array.isArray(qr.userAnswer) ? qr.userAnswer.join(', ') : (qr.userAnswer == null || qr.userAnswer === '' ? '— ไม่ได้ตอบ —' : String(qr.userAnswer));
+              var expStr = qr.expectedAnswer ? '<div class="small text-success mt-1"><strong>เฉลย:</strong> ' + esc(Array.isArray(qr.expectedAnswer) ? qr.expectedAnswer.join(', ') : qr.expectedAnswer) + '</div>' : '';
+              var explStr = qr.explanation ? '<div class="small mt-1" style="color:var(--sk-muted);"><strong>คำอธิบาย:</strong> ' + esc(qr.explanation) + '</div>' : '';
+              return '<div class="ps-review-item">' +
+                '<div class="d-flex justify-content-between align-items-start gap-2 mb-1">' +
+                  '<div class="small fw-bold">' + (qi + 1) + '. ' + esc(qr.title) + '</div>' +
+                  '<div class="small text-nowrap" style="font-variant-numeric:tabular-nums;">' + stBadge + '</div>' +
+                '</div>' +
+                '<div class="small"><strong>คำตอบของคุณ:</strong> ' + esc(uAns) + '</div>' +
+                expStr + explStr +
+              '</div>';
+            }).join('') +
+          '</div>';
+        }
+      }
       document.getElementById('psDoneExtra').innerHTML = extraHtml;
+
+      var certBtn = document.getElementById('psOpenCertBtn');
+      if (certBtn) {
+        certBtn.classList.toggle('d-none', !Boolean(saved.certificateEligible));
+      }
 
       if (saved.redirectUrl && engine && engine.isSafeRedirectUrl(saved.redirectUrl)) {
         var rNotice = document.getElementById('psRedirectNotice');
@@ -1340,9 +1907,214 @@
       errEl.textContent = err.message || 'เกิดข้อผิดพลาด';
       btn.disabled = false;
     }
+  }
+
+  document.getElementById('psForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    submitFormPayload({});
   });
 
-  applyLogic();
+  if (isExamMode) {
+    function formatMmSs(sec) {
+      var s = Math.max(0, Number(sec || 0));
+      var h = Math.floor(s / 3600);
+      var m = Math.floor((s % 3600) / 60);
+      var r = s % 60;
+      if (h > 0) return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+    }
+
+    function startExamTimer(minutes) {
+      var tEl = document.getElementById('psExamTimer');
+      var tTxt = document.getElementById('psTimerText');
+      if (!minutes || minutes <= 0) {
+        if (tTxt) tTxt.textContent = examAttemptMode === 'practice' ? 'โหมดฝึกทำ' : 'ไม่จำกัดเวลา';
+        return;
+      }
+      examRemainingSec = Math.round(minutes * 60);
+      if (tTxt) tTxt.textContent = formatMmSs(examRemainingSec);
+      examTimerId = setInterval(function() {
+        examRemainingSec--;
+        if (tTxt) tTxt.textContent = formatMmSs(examRemainingSec);
+        if (tEl) {
+          tEl.classList.toggle('is-warn', examRemainingSec <= 120 && examRemainingSec > 30);
+          tEl.classList.toggle('is-danger', examRemainingSec <= 30);
+        }
+        if (examRemainingSec <= 0) {
+          clearInterval(examTimerId);
+          examTimerId = null;
+          submitFormPayload({ autoSubmitted: true });
+        }
+      }, 1000);
+    }
+
+    async function launchExamSession(mode) {
+      var statusEl = document.getElementById('psStartStatus');
+      var startBtn = document.getElementById('psStartExamBtn');
+      var pracBtn = document.getElementById('psStartPracticeBtn');
+      if (statusEl) statusEl.textContent = '';
+      if (startBtn) startBtn.disabled = true;
+      if (pracBtn) pracBtn.disabled = true;
+      try {
+        var orderEl = document.getElementById('psPracticeOrder');
+        var res = await fetch('/saraban/api/surveys/' + encodeURIComponent(survey.id) + '/exam-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: mode,
+            practiceOrder: orderEl ? orderEl.value : 'sequential'
+          })
+        });
+        var j = await res.json().catch(function() { return {}; });
+        if (!res.ok || !j.ok) throw new Error(j.error || 'ไม่สามารถเริ่มชุดข้อสอบได้');
+
+        examToken = j.examToken || '';
+        examAttemptMode = j.mode || mode;
+        qs = Array.isArray(j.questions) ? j.questions : qs;
+        survey.questions = qs;
+        examStarted = true;
+        startTs = Date.now();
+
+        var iN = document.getElementById('psIntroName');
+        var iD = document.getElementById('psIntroDept');
+        var fN = document.getElementById('psName');
+        var fD = document.getElementById('psDept');
+        if (iN && fN && iN.value.trim()) fN.value = iN.value.trim();
+        if (iD && fD && iD.value.trim()) fD.value = iD.value.trim();
+
+        var introEl = document.getElementById('psExamIntro');
+        var formEl = document.getElementById('psForm');
+        var barEl = document.getElementById('psExamBar');
+        if (introEl) introEl.classList.add('d-none');
+        if (formEl) formEl.classList.remove('d-none');
+        if (barEl) barEl.classList.remove('d-none');
+
+        var wrongBtn = document.getElementById('psWrongFilterBtn');
+        if (wrongBtn) wrongBtn.classList.toggle('d-none', examAttemptMode !== 'practice');
+
+        buildQuestionCards();
+        applyLogic();
+
+        var tl = Number((examCfg.timeLimitMinutes != null ? examCfg.timeLimitMinutes : survey.settings && survey.settings.timeLimitMinutes) || 0);
+        startExamTimer(examAttemptMode === 'practice' ? 0 : tl);
+
+        if (examAttemptMode === 'exam' && examCfg.enableAntiCheat) {
+          var maxSw = Math.max(1, Number(examCfg.maxScreenSwitches || 3));
+          var swBadge = document.getElementById('psExamSwitchBadge');
+          var swMaxEl = document.getElementById('psSwitchMax');
+          if (swBadge) swBadge.classList.remove('d-none');
+          if (swMaxEl) swMaxEl.textContent = String(maxSw);
+
+          document.addEventListener('visibilitychange', function() {
+            if (!examStarted || examEnded || !document.hidden) return;
+            screenSwitchCount++;
+            var swNumEl = document.getElementById('psSwitchNum');
+            if (swNumEl) swNumEl.textContent = String(screenSwitchCount);
+            var acEl = document.getElementById('psAntiCheatNotice');
+            if (acEl) {
+              acEl.classList.remove('d-none');
+              acEl.innerHTML = '<i class="bi bi-exclamation-triangle-fill me-1"></i>ตรวจพบการสลับหน้าต่างครั้งที่ <strong>' + screenSwitchCount + ' / ' + maxSw + '</strong> กรุณาอยู่ในหน้าจอทำข้อสอบตลอดเวลา';
+            }
+            if (examCfg.autoSubmitOnMaxSwitch && screenSwitchCount >= maxSw) {
+              submitFormPayload({
+                autoSubmitted: true,
+                isDisqualified: true,
+                disqualificationReason: 'สลับหน้าจอครบจำนวนสูงสุด (' + screenSwitchCount + '/' + maxSw + ' ครั้ง) ระหว่างทำข้อสอบ'
+              });
+            }
+          });
+
+          if (examCfg.disableCopyPaste) {
+            box.addEventListener('copy', function(ev) { ev.preventDefault(); });
+            box.addEventListener('contextmenu', function(ev) { ev.preventDefault(); });
+          }
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || 'เริ่มทำข้อสอบไม่สำเร็จ';
+        if (startBtn) startBtn.disabled = false;
+        if (pracBtn) pracBtn.disabled = false;
+      }
+    }
+
+    var startExamBtn = document.getElementById('psStartExamBtn');
+    if (startExamBtn) startExamBtn.addEventListener('click', function() { launchExamSession('exam'); });
+    var startPracBtn = document.getElementById('psStartPracticeBtn');
+    if (startPracBtn) startPracBtn.addEventListener('click', function() { launchExamSession('practice'); });
+
+    var togglePalBtn = document.getElementById('psTogglePaletteBtn');
+    if (togglePalBtn) {
+      togglePalBtn.addEventListener('click', function() {
+        var pal = document.getElementById('psExamPalette');
+        if (pal) pal.classList.toggle('d-none');
+      });
+    }
+    var palGridEl = document.getElementById('psPaletteGrid');
+    if (palGridEl) {
+      palGridEl.addEventListener('click', function(e) {
+        var b = e.target.closest && e.target.closest('[data-jump-qid]');
+        if (!b) return;
+        var jid = b.getAttribute('data-jump-qid');
+        if (usePaging) {
+          var pages = getVisiblePages();
+          for (var pi = 0; pi < pages.length; pi++) {
+            if (pages[pi].indexOf(jid) >= 0) {
+              currentPage = pi;
+              applyPagination();
+              break;
+            }
+          }
+        }
+        if (qCardEls[jid]) qCardEls[jid].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+    var wrongFilterBtn = document.getElementById('psWrongFilterBtn');
+    if (wrongFilterBtn) {
+      wrongFilterBtn.addEventListener('click', function() {
+        wrongFilterOnly = !wrongFilterOnly;
+        wrongFilterBtn.classList.toggle('active', wrongFilterOnly);
+        wrongFilterBtn.innerHTML = wrongFilterOnly
+          ? '<i class="bi bi-funnel-fill"></i> แสดงข้อสอบทั้งหมด'
+          : '<i class="bi bi-funnel"></i> ทบทวนเฉพาะข้อที่ผิด';
+        updateExamHudAndPalette();
+      });
+    }
+
+    var openCertBtn = document.getElementById('psOpenCertBtn');
+    var certOverlay = document.getElementById('psCertOverlay');
+    var certCloseBtn = document.getElementById('psCertCloseBtn');
+    var certPrintBtn = document.getElementById('psCertPrintBtn');
+    if (openCertBtn && certOverlay) {
+      openCertBtn.addEventListener('click', function() {
+        var r = lastSavedResult || {};
+        document.getElementById('psCertPersonName').textContent = r.respondentName || (document.getElementById('psName') && document.getElementById('psName').value) || 'ผู้เข้ารับการประเมิน';
+        document.getElementById('psCertPersonDept').textContent = r.respondentDepartment || (document.getElementById('psDept') && document.getElementById('psDept').value) || '';
+        document.getElementById('psCertCourseTitle').textContent = r.certificateTitle || examCfg.certificateTitle || survey.title || 'แบบทดสอบวัดผลสัมฤทธิ์';
+        document.getElementById('psCertScoreText').textContent = r.totalScore != null ? ('คะแนนที่ทำได้ ' + r.totalScore + ' / ' + r.maxScore + ' (' + r.percentage + '%)') : '';
+        document.getElementById('psCertRefId').textContent = r.id || '-';
+        var nowD = new Date();
+        var thMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        document.getElementById('psCertDateText').textContent = 'ให้ไว้ ณ วันที่ ' + nowD.getDate() + ' ' + thMonths[nowD.getMonth()] + ' พ.ศ. ' + (nowD.getFullYear() + 543);
+        document.getElementById('psCertSignName').textContent = examCfg.certificateSignName || 'หัวหน้าสำนักงาน ปภ. จังหวัด';
+        document.getElementById('psCertSignRole').textContent = examCfg.certificateSignRole || 'ผู้ออกเกียรติบัตร';
+        certOverlay.classList.remove('d-none');
+      });
+    }
+    if (certCloseBtn && certOverlay) {
+      certCloseBtn.addEventListener('click', function() {
+        certOverlay.classList.add('d-none');
+        document.body.classList.remove('is-printing-cert');
+      });
+    }
+    if (certPrintBtn) {
+      certPrintBtn.addEventListener('click', function() {
+        document.body.classList.add('is-printing-cert');
+        window.print();
+        setTimeout(function() { document.body.classList.remove('is-printing-cert'); }, 500);
+      });
+    }
+  } else {
+    applyLogic();
+  }
 })();
 </script>
 </body>

@@ -2,12 +2,12 @@
   "format": "edms-module-database-v1",
   "moduleId": "surveys",
   "subsystem": "surveys",
-  "version": "1.2.0",
-  "exportedAt": "2026-12-22T10:50:54.365Z",
+  "version": "1.5.0",
+  "exportedAt": "2026-12-25T09:00:00.000Z",
   "stats": {
-    "surveys": 9,
-    "survey_responses": 4,
-    "survey_question_bank": 0
+    "surveys": 11,
+    "survey_responses": 7,
+    "survey_question_bank": 16
   },
   "attachmentsCount": 0,
   "data": {
@@ -810,7 +810,29 @@
           "showCorrectAnswers": true,
           "certificateOnPass": true,
           "enablePaging": true,
-          "questionsPerPage": 2
+          "questionsPerPage": 2,
+          "examConfig": {
+            "isExamMode": true,
+            "timeLimitMinutes": 15,
+            "passingScore": 75,
+            "maxAttempts": 0,
+            "shuffleQuestions": false,
+            "shuffleOptions": false,
+            "allowPracticeMode": true,
+            "showScoreAfterSubmit": true,
+            "showCorrectAnswers": true,
+            "showExplanation": true,
+            "certificateOnPass": true,
+            "certificateTitle": "ผ่านการทดสอบสมรรถนะระบบบัญชาการเหตุการณ์ (ICS) ประจำปี 2569",
+            "certificateSignName": "หัวหน้าสำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง",
+            "certificateSignRole": "ผู้อำนวยการฝึกอบรมและประเมินสมรรถนะ",
+            "enableAntiCheat": false,
+            "maxScreenSwitches": 3,
+            "autoSubmitOnMaxSwitch": false,
+            "disableCopyPaste": false,
+            "randomDrawEnabled": false,
+            "randomDrawCount": 0
+          }
         },
         "questions": [
           {
@@ -937,9 +959,9 @@
         "creatorId": "admin",
         "creatorName": "ผู้ดูแลระบบ",
         "createdAt": "2026-09-15T05:25:06.370Z",
-        "updatedAt": "2026-09-22T05:25:06.370Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z",
         "viewCount": 132,
-        "responseCount": 1
+        "responseCount": 2
       },
       {
         "title": "แบบสำรวจ Net Promoter Score (NPS) และจัดลำดับความต้องการด้านสาธารณภัย (SurveyKing Enterprise)",
@@ -1264,6 +1286,226 @@
             ]
           }
         ]
+      },
+      {
+        "id": "survey_official_10",
+        "title": "แบบทดสอบวัดความรู้ระบบสารบรรณอิเล็กทรอนิกส์ (EDMS) และความมั่นคงปลอดภัยข้อมูล",
+        "description": "แบบทดสอบผสมผสานข้อสอบสุ่มจากคลังข้อสอบกลาง (Random Draw) พร้อมข้อสอบอัตนัยแสดงความคิดเห็น รองรับโหมดฝึกทำข้อสอบและตรวจให้คะแนนโดยผู้สอน",
+        "category": "training_quiz",
+        "categoryLabel": "แบบทดสอบ & วัดความรู้",
+        "department": "ฝ่ายบริหารทั่วไป",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "status": "published",
+        "viewCount": 68,
+        "responseCount": 2,
+        "createdAt": "2026-12-22T09:00:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z",
+        "settings": {
+          "status": "published",
+          "themeColor": "#1d4ed8",
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": false,
+          "requireLogin": false,
+          "enablePaging": true,
+          "questionsPerPage": 3,
+          "thankYouTitle": "บันทึกข้อสอบของท่านเรียบร้อยแล้ว",
+          "thankYouMessage": "ข้อสอบปรนัยได้รับการตรวจอัตโนมัติแล้ว สำหรับข้ออัตนัยเจ้าหน้าที่จะดำเนินการตรวจทานและยืนยันผลคะแนนต่อไป",
+          "isExamMode": true,
+          "passingScore": 70,
+          "timeLimitMinutes": 20,
+          "showScoreAfterSubmit": true,
+          "showCorrectAnswers": true,
+          "certificateOnPass": true,
+          "examConfig": {
+            "isExamMode": true,
+            "timeLimitMinutes": 20,
+            "passingScore": 70,
+            "maxAttempts": 3,
+            "shuffleQuestions": true,
+            "shuffleOptions": true,
+            "allowPracticeMode": true,
+            "showScoreAfterSubmit": true,
+            "showCorrectAnswers": true,
+            "showExplanation": true,
+            "certificateOnPass": true,
+            "certificateTitle": "ผู้ผ่านการทดสอบความรู้ระบบสารบรรณอิเล็กทรอนิกส์ (EDMS) และ PDPA",
+            "certificateSignName": "หัวหน้าฝ่ายบริหารทั่วไป",
+            "certificateSignRole": "ผู้รับรองผลการประเมินระบบ EDMS",
+            "enableAntiCheat": false,
+            "maxScreenSwitches": 3,
+            "randomDrawEnabled": true,
+            "randomDrawCount": 4,
+            "randomDrawCategory": "",
+            "randomDrawDifficulty": "all",
+            "randomDrawPoints": 5
+          },
+          "themeConfig": {
+            "presetId": "thai_gov",
+            "primaryColor": "#1e3a8a",
+            "accentColor": "#2563eb",
+            "fontFamily": "sarabun",
+            "headerStyle": "gradient",
+            "headerGradientFrom": "#1e3a8a",
+            "headerGradientTo": "#2563eb",
+            "buttonStyle": "filled"
+          }
+        },
+        "questions": [
+          {
+            "id": "q_edms_fixed_1",
+            "type": "single_choice",
+            "title": "ข้อใดคือประโยชน์หลักของการใช้ระบบสารบรรณอิเล็กทรอนิกส์ (EDMS) รวมศูนย์ในหน่วยงาน?",
+            "description": "ข้อสอบบังคับในชุด (5 คะแนน)",
+            "required": true,
+            "points": 5,
+            "options": [
+              {
+                "id": "o1",
+                "text": "ติดตามสถานะหนังสือ ตรวจสอบย้อนหลังได้ และลดการใช้กระดาษ"
+              },
+              {
+                "id": "o2",
+                "text": "ทำให้ไม่จำเป็นต้องลงทะเบียนรับหนังสือราชการอีกต่อไป"
+              },
+              {
+                "id": "o3",
+                "text": "ยกเลิกชั้นความลับของเอกสารทั้งหมดในหน่วยงาน"
+              },
+              {
+                "id": "o4",
+                "text": "พิมพ์เอกสารซ้ำหลายชุดเพื่อเก็บเข้าแฟ้มกระดาษทุกฉบับ"
+              }
+            ],
+            "correctOptionId": "o1",
+            "explanation": "EDMS ช่วยเพิ่มความโปร่งใส ตรวจสอบเส้นทางเอกสารและ SLA ได้แบบเรียลไทม์ พร้อมลดปริมาณการใช้กระดาษ"
+          },
+          {
+            "id": "q_edms_fixed_essay",
+            "type": "text_long",
+            "title": "จงยกตัวอย่างแนวทางลดความเสี่ยงการรั่วไหลของเอกสารชั้นความลับเมื่อใช้งานระบบสารบรรณออนไลน์ในหน่วยงานของท่าน",
+            "description": "ข้อสอบอัตนัย — ผู้ตรวจจะให้คะแนนภายหลัง (10 คะแนน)",
+            "required": true,
+            "points": 10,
+            "manualGrading": true,
+            "placeholder": "พิมพ์คำตอบเชิงปฏิบัติของท่าน...",
+            "explanation": "แนวคำตอบ: กำหนดสิทธิ์ RBAC ตามบทบาทหน้าที่ ตรวจสอบผู้รับก่อนส่งต่อ ไม่ส่งไฟล์ชั้นความลับออกนอกช่องทางที่กำหนด และออกจากระบบเมื่อใช้งานบนเครื่องสาธารณะ"
+          }
+        ]
+      },
+      {
+        "id": "survey_official_11",
+        "title": "ข้อสอบมาตรฐานการรับมือสารเคมีอันตราย (HAZMAT) และ Anti-Cheat Mode",
+        "description": "แบบทดสอบคุมเข้มพร้อมระบบ Anti-Cheat (ตรวจจับการสลับแท็บ ป้องกันการคัดลอก สลับข้อและตัวเลือก หักคะแนนเมื่อตอบผิด และให้คะแนนบางส่วน)",
+        "category": "training_quiz",
+        "categoryLabel": "แบบทดสอบ & วัดความรู้",
+        "department": "กลุ่มงานป้องกันและปฏิบัติการ",
+        "creatorId": "admin",
+        "creatorName": "ผู้ดูแลระบบ",
+        "status": "published",
+        "viewCount": 34,
+        "responseCount": 0,
+        "createdAt": "2026-12-23T10:00:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z",
+        "settings": {
+          "status": "published",
+          "themeColor": "#dc2626",
+          "headerLogoType": "ddpm",
+          "showProgressBar": true,
+          "showQuestionNumbers": true,
+          "allowAnonymous": false,
+          "requireLogin": false,
+          "thankYouTitle": "ส่งข้อสอบมาตรฐาน HAZMAT สำเร็จ",
+          "thankYouMessage": "ระบบได้ประมวลผลคะแนนและบันทึกประวัติการคุมสอบของท่านเรียบร้อยแล้ว",
+          "isExamMode": true,
+          "passingScore": 80,
+          "timeLimitMinutes": 20,
+          "showScoreAfterSubmit": true,
+          "showCorrectAnswers": true,
+          "certificateOnPass": true,
+          "examConfig": {
+            "isExamMode": true,
+            "timeLimitMinutes": 20,
+            "passingScore": 80,
+            "maxAttempts": 2,
+            "shuffleQuestions": true,
+            "shuffleOptions": true,
+            "allowPracticeMode": true,
+            "showScoreAfterSubmit": true,
+            "showCorrectAnswers": true,
+            "showExplanation": true,
+            "certificateOnPass": true,
+            "certificateTitle": "ผู้ผ่านการประเมินมาตรฐานการระงับเหตุสารเคมีและวัตถุอันตราย (HAZMAT Level I)",
+            "certificateSignName": "ผู้อำนวยการศูนย์ป้องกันและบรรเทาสาธารณภัย",
+            "certificateSignRole": "ประธานคณะกรรมการประเมินสมรรถนะ HAZMAT",
+            "enableAntiCheat": true,
+            "maxScreenSwitches": 2,
+            "autoSubmitOnMaxSwitch": true,
+            "disableCopyPaste": true,
+            "randomDrawEnabled": true,
+            "randomDrawCount": 3,
+            "randomDrawCategory": "วัตถุอันตราย (HAZMAT)",
+            "randomDrawDifficulty": "all",
+            "randomDrawPoints": 5
+          },
+          "themeConfig": {
+            "presetId": "disaster_alert",
+            "primaryColor": "#dc2626",
+            "accentColor": "#ea580c",
+            "fontFamily": "prompt",
+            "headerStyle": "gradient",
+            "headerGradientFrom": "#991b1b",
+            "headerGradientTo": "#ea580c",
+            "buttonStyle": "gradient"
+          }
+        },
+        "questions": [
+          {
+            "id": "q_haz_fixed_1",
+            "type": "multiple_choice",
+            "title": "อุปกรณ์ป้องกันอันตรายส่วนบุคคล (PPE) ที่จำเป็นสำหรับชุดปฏิบัติการเข้าพื้นที่เขตอันตราย (Hot Zone) สารเคมีรั่วไหล ได้แก่ข้อใดบ้าง?",
+            "description": "ตอบถูกบางส่วนได้คะแนนตามสัดส่วน (10 คะแนน)",
+            "required": true,
+            "points": 10,
+            "scoreMode": "partial",
+            "options": [
+              {
+                "id": "o1",
+                "text": "ชุดป้องกันสารเคมี Level A หรือ Level B ที่เหมาะสมกับชนิดสาร"
+              },
+              {
+                "id": "o2",
+                "text": "เครื่องช่วยหายใจชนิดถังอัดอากาศ (SCBA)"
+              },
+              {
+                "id": "o3",
+                "text": "ถุงมือและรองเท้าบู๊ททนสารเคมี"
+              },
+              {
+                "id": "o4",
+                "text": "หมวกแก๊ปผ้าและหน้ากากอนามัยทั่วไป"
+              }
+            ],
+            "correctOptionIds": [
+              "o1",
+              "o2",
+              "o3"
+            ],
+            "explanation": "การเข้าพื้นที่ Hot Zone ต้องใช้อุปกรณ์ Level A/B พร้อม SCBA และถุงมือ/รองเท้ากันสารเคมีเฉพาะ"
+          },
+          {
+            "id": "q_haz_fixed_2",
+            "type": "text_short",
+            "title": "เลขรหัสสากล 4 หลักที่ใช้ระบุชนิดของสารเคมีอันตรายบนป้าย Placard ข้างรถบรรทุกสารเคมีเรียกว่ารหัสใด? (ตัวอย่างเช่น UN Number หรือรหัสสหประชาชาติ)",
+            "required": true,
+            "points": 5,
+            "caseSensitive": false,
+            "correctAnswer": "UN|UN Number|รหัสสหประชาชาติ",
+            "explanation": "รหัสสหประชาชาติ (UN Number) ใช้จับคู่ตรวจสอบข้อมูลการระงับเหตุในคู่มือ ERG"
+          }
+        ]
       }
     ],
     "survey_responses": [
@@ -1289,7 +1531,70 @@
         "id": "resp_1790054717389_muap5",
         "submittedAt": "2026-09-22T05:25:17.389Z",
         "surveyId": "survey_official_7",
-        "survey_id": "survey_official_7"
+        "survey_id": "survey_official_7",
+        "total_score": 40,
+        "percentage": 100,
+        "reviewStatus": "auto_graded",
+        "screenSwitchCount": 0,
+        "isDisqualified": false,
+        "exam_result": {
+          "maxScore": 40,
+          "percentage": 100,
+          "isPassed": true,
+          "correctCount": 4,
+          "wrongCount": 0,
+          "partialCount": 0,
+          "pendingManualCount": 0,
+          "hasPendingManual": false,
+          "reviewStatus": "auto_graded",
+          "examAttemptMode": "exam",
+          "questionResults": {
+            "q_exam_ics1": {
+              "questionId": "q_exam_ics1",
+              "title": "1. ตามระบบบัญชาการเหตุการณ์ (ICS) ใครคือผู้มีอำนาจสั่งการสูงสุด ณ จุดเกิดเหตุสาธารณภัย?",
+              "type": "single_choice",
+              "status": "correct",
+              "earnedPoints": 10,
+              "maxPoints": 10,
+              "userAnswer": "ผู้บัญชาการเหตุการณ์ (Incident Commander: IC)",
+              "expectedAnswer": "ผู้บัญชาการเหตุการณ์ (Incident Commander: IC)",
+              "explanation": "Incident Commander คือผู้มีอำนาจสูงสุด ณ ที่เกิดเหตุ"
+            },
+            "q_exam_evac2": {
+              "questionId": "q_exam_evac2",
+              "title": "2. เมื่อระดับเตือนภัยสาธารณภัยเข้าสู่ \"ระดับ 3 (สีส้ม)\" เจ้าหน้าที่จะต้องดำเนินการอย่างไรเป็นอันดับแรก?",
+              "type": "single_choice",
+              "status": "correct",
+              "earnedPoints": 10,
+              "maxPoints": 10,
+              "userAnswer": "แจ้งเตือนประชาชนกลุ่มเปราะบางเตรียมพร้อมอพยพทันที และเปิดศูนย์พักพิงชั่วคราว",
+              "expectedAnswer": "แจ้งเตือนประชาชนกลุ่มเปราะบางเตรียมพร้อมอพยพทันที และเปิดศูนย์พักพิงชั่วคราว",
+              "explanation": "สัญญาณเตือนภัยระดับ 3 หมายถึงเตรียมอพยพกลุ่มเปราะบาง"
+            },
+            "q_exam_hazmat3": {
+              "questionId": "q_exam_hazmat3",
+              "title": "3. กรณีเกิดเหตุสารเคมีและวัตถุอันตรายรั่วไหล (HAZMAT) ทิศทางใดที่ควรใช้ในการตั้งศูนย์บัญชาการ?",
+              "type": "single_choice",
+              "status": "correct",
+              "earnedPoints": 10,
+              "maxPoints": 10,
+              "userAnswer": "เหนือลม (Upwind) และอยู่ในที่ดอน/พื้นที่สูงกว่าจุดรั่วไหล",
+              "expectedAnswer": "เหนือลม (Upwind) และอยู่ในที่ดอน/พื้นที่สูงกว่าจุดรั่วไหล",
+              "explanation": "ตั้งศูนย์บัญชาการเหนือลมเสมอ"
+            },
+            "q_exam_triage4": {
+              "questionId": "q_exam_triage4",
+              "title": "4. ในการคัดแยกผู้บาดเจ็บหมู่ (Triage) แถบสีแดง (Red Tag) หมายถึงกลุ่มผู้ป่วยประเภทใด?",
+              "type": "single_choice",
+              "status": "correct",
+              "earnedPoints": 10,
+              "maxPoints": 10,
+              "userAnswer": "ผู้บาดเจ็บขั้นวิกฤต คุกคามต่อชีวิต ต้องช่วยเหลือทันที (Immediate)",
+              "expectedAnswer": "ผู้บาดเจ็บขั้นวิกฤต คุกคามต่อชีวิต ต้องช่วยเหลือทันที (Immediate)",
+              "explanation": "สีแดงคือผู้ป่วยวิกฤตเร่งด่วนทันที"
+            }
+          }
+        }
       },
       {
         "id": "resp_demo_1",
@@ -1365,8 +1670,739 @@
           "q_nps_score": 8,
           "q_suggestions": "ขั้นตอนการขออนุมัติเครื่องจักรกลอยากให้ทำผ่านออนไลน์ได้ 100% เพื่อความสะดวกรวดเร็ว"
         }
+      },
+      {
+        "id": "resp_exam_7_fail",
+        "surveyId": "survey_official_7",
+        "survey_id": "survey_official_7",
+        "surveyTitle": "แบบทดสอบวัดความรู้และประเมินสมรรถนะการบัญชาการเหตุการณ์และกู้ภัย (SurveyKing Assessment Mode)",
+        "respondentName": "นายธนพล อุดมสุข",
+        "respondentDepartment": "อปพร. เทศบาลเมืองมาบตาพุด",
+        "respondentPosition": "อาสาสมัครป้องกันภัยฝ่ายพลเรือน",
+        "submittedAt": "2026-12-23T06:15:00.000Z",
+        "timeSpentSeconds": 218,
+        "total_score": 20,
+        "score": 20,
+        "maxScore": 40,
+        "percentage": 50,
+        "isPassed": false,
+        "reviewStatus": "auto_graded",
+        "screenSwitchCount": 1,
+        "isDisqualified": false,
+        "answers": {
+          "q_exam_info": {
+            "name": "นายธนพล อุดมสุข",
+            "dept": "อปพร. เทศบาลเมืองมาบตาพุด",
+            "position": "อาสาสมัครป้องกันภัยฝ่ายพลเรือน"
+          },
+          "q_exam_ics1": "ผู้บัญชาการเหตุการณ์ (Incident Commander: IC)",
+          "q_exam_evac2": "รอติดตามสภาพอากาศโดยยังไม่ต้องแจ้งประชาชน",
+          "q_exam_hazmat3": "เหนือลม (Upwind) และอยู่ในที่ดอน/พื้นที่สูงกว่าจุดรั่วไหล",
+          "q_exam_triage4": "ผู้บาดเจ็บปานกลาง รอการรักษาได้ไม่เกิน 2 ชั่วโมง (Delayed)"
+        },
+        "exam_result": {
+          "maxScore": 40,
+          "percentage": 50,
+          "isPassed": false,
+          "correctCount": 2,
+          "wrongCount": 2,
+          "partialCount": 0,
+          "pendingManualCount": 0,
+          "hasPendingManual": false,
+          "reviewStatus": "auto_graded",
+          "examAttemptMode": "exam",
+          "questionResults": {
+            "q_exam_ics1": {
+              "questionId": "q_exam_ics1",
+              "title": "1. ตามระบบบัญชาการเหตุการณ์ (ICS) ใครคือผู้มีอำนาจสั่งการสูงสุด ณ จุดเกิดเหตุสาธารณภัย?",
+              "type": "single_choice",
+              "status": "correct",
+              "earnedPoints": 10,
+              "maxPoints": 10,
+              "userAnswer": "ผู้บัญชาการเหตุการณ์ (Incident Commander: IC)",
+              "expectedAnswer": "ผู้บัญชาการเหตุการณ์ (Incident Commander: IC)"
+            },
+            "q_exam_evac2": {
+              "questionId": "q_exam_evac2",
+              "title": "2. เมื่อระดับเตือนภัยสาธารณภัยเข้าสู่ \"ระดับ 3 (สีส้ม)\" เจ้าหน้าที่จะต้องดำเนินการอย่างไรเป็นอันดับแรก?",
+              "type": "single_choice",
+              "status": "wrong",
+              "earnedPoints": 0,
+              "maxPoints": 10,
+              "userAnswer": "รอติดตามสภาพอากาศโดยยังไม่ต้องแจ้งประชาชน",
+              "expectedAnswer": "แจ้งเตือนประชาชนกลุ่มเปราะบางเตรียมพร้อมอพยพทันที และเปิดศูนย์พักพิงชั่วคราว"
+            },
+            "q_exam_hazmat3": {
+              "questionId": "q_exam_hazmat3",
+              "title": "3. กรณีเกิดเหตุสารเคมีและวัตถุอันตรายรั่วไหล (HAZMAT) ทิศทางใดที่ควรใช้ในการตั้งศูนย์บัญชาการ?",
+              "type": "single_choice",
+              "status": "correct",
+              "earnedPoints": 10,
+              "maxPoints": 10,
+              "userAnswer": "เหนือลม (Upwind) และอยู่ในที่ดอน/พื้นที่สูงกว่าจุดรั่วไหล",
+              "expectedAnswer": "เหนือลม (Upwind) และอยู่ในที่ดอน/พื้นที่สูงกว่าจุดรั่วไหล"
+            },
+            "q_exam_triage4": {
+              "questionId": "q_exam_triage4",
+              "title": "4. ในการคัดแยกผู้บาดเจ็บหมู่ (Triage) แถบสีแดง (Red Tag) หมายถึงกลุ่มผู้ป่วยประเภทใด?",
+              "type": "single_choice",
+              "status": "wrong",
+              "earnedPoints": 0,
+              "maxPoints": 10,
+              "userAnswer": "ผู้บาดเจ็บปานกลาง รอการรักษาได้ไม่เกิน 2 ชั่วโมง (Delayed)",
+              "expectedAnswer": "ผู้บาดเจ็บขั้นวิกฤต คุกคามต่อชีวิต ต้องช่วยเหลือทันที (Immediate)"
+            }
+          }
+        }
+      },
+      {
+        "id": "resp_exam_10_pending",
+        "surveyId": "survey_official_10",
+        "survey_id": "survey_official_10",
+        "surveyTitle": "แบบทดสอบวัดความรู้ระบบสารบรรณอิเล็กทรอนิกส์ (EDMS) และความมั่นคงปลอดภัยข้อมูล",
+        "respondentName": "นางสาวณัฐธิดา สุวรรณวงศ์",
+        "respondentDepartment": "กลุ่มงานยุทธศาสตร์และการจัดการ",
+        "respondentPosition": "นักวิเคราะห์นโยบายและแผนปฏิบัติการ",
+        "submittedAt": "2026-12-24T04:10:00.000Z",
+        "timeSpentSeconds": 342,
+        "total_score": 5,
+        "score": 5,
+        "maxScore": 15,
+        "percentage": 33.3,
+        "isPassed": null,
+        "reviewStatus": "pending",
+        "screenSwitchCount": 0,
+        "isDisqualified": false,
+        "answers": {
+          "q_edms_fixed_1": "ติดตามสถานะหนังสือ ตรวจสอบย้อนหลังได้ และลดการใช้กระดาษ",
+          "q_edms_fixed_essay": "กำหนดสิทธิ์เข้าถึงเอกสารชั้นความลับตามระดับผู้ใช้งาน (RBAC) ไม่แชร์รหัสผ่านร่วมกัน ตรวจสอบผู้รับทุกครั้งก่อนส่งออก และเปิดใช้งานบันทึกการเข้าดูเอกสารย้อนหลัง"
+        },
+        "exam_result": {
+          "maxScore": 15,
+          "percentage": 33.3,
+          "isPassed": null,
+          "correctCount": 1,
+          "wrongCount": 0,
+          "partialCount": 0,
+          "pendingManualCount": 1,
+          "hasPendingManual": true,
+          "reviewStatus": "pending",
+          "examAttemptMode": "exam",
+          "questionResults": {
+            "q_edms_fixed_1": {
+              "questionId": "q_edms_fixed_1",
+              "title": "ข้อใดคือประโยชน์หลักของการใช้ระบบสารบรรณอิเล็กทรอนิกส์ (EDMS) รวมศูนย์ในหน่วยงาน?",
+              "type": "single_choice",
+              "status": "correct",
+              "earnedPoints": 5,
+              "maxPoints": 5,
+              "userAnswer": "ติดตามสถานะหนังสือ ตรวจสอบย้อนหลังได้ และลดการใช้กระดาษ",
+              "expectedAnswer": "ติดตามสถานะหนังสือ ตรวจสอบย้อนหลังได้ และลดการใช้กระดาษ"
+            },
+            "q_edms_fixed_essay": {
+              "questionId": "q_edms_fixed_essay",
+              "title": "จงยกตัวอย่างแนวทางลดความเสี่ยงการรั่วไหลของเอกสารชั้นความลับเมื่อใช้งานระบบสารบรรณออนไลน์ในหน่วยงานของท่าน",
+              "type": "text_long",
+              "status": "pending_manual",
+              "earnedPoints": 0,
+              "maxPoints": 10,
+              "userAnswer": "กำหนดสิทธิ์เข้าถึงเอกสารชั้นความลับตามระดับผู้ใช้งาน (RBAC) ไม่แชร์รหัสผ่านร่วมกัน ตรวจสอบผู้รับทุกครั้งก่อนส่งออก และเปิดใช้งานบันทึกการเข้าดูเอกสารย้อนหลัง"
+            }
+          }
+        }
+      },
+      {
+        "id": "resp_exam_10_graded",
+        "surveyId": "survey_official_10",
+        "survey_id": "survey_official_10",
+        "surveyTitle": "แบบทดสอบวัดความรู้ระบบสารบรรณอิเล็กทรอนิกส์ (EDMS) และความมั่นคงปลอดภัยข้อมูล",
+        "respondentName": "นายวรพจน์ เจริญศิลป์",
+        "respondentDepartment": "ฝ่ายบริหารทั่วไป",
+        "respondentPosition": "เจ้าพนักงานธุรการปฏิบัติงาน",
+        "submittedAt": "2026-12-23T09:40:00.000Z",
+        "timeSpentSeconds": 295,
+        "total_score": 14,
+        "score": 14,
+        "maxScore": 15,
+        "percentage": 93.3,
+        "isPassed": true,
+        "reviewStatus": "graded",
+        "reviewedBy": "ผู้ดูแลระบบ",
+        "reviewedAt": "2026-12-23T11:00:00.000Z",
+        "reviewerNote": "ตอบครบถ้วนถูกต้องตามแนวปฏิบัติงานสารบรรณอิเล็กทรอนิกส์และ PDPA",
+        "screenSwitchCount": 0,
+        "isDisqualified": false,
+        "answers": {
+          "q_edms_fixed_1": "ติดตามสถานะหนังสือ ตรวจสอบย้อนหลังได้ และลดการใช้กระดาษ",
+          "q_edms_fixed_essay": "ใช้สิทธิ์ RBAC จำกัดการเปิดดูเอกสารลับ ล็อกหน้าจอเมื่อไม่อยู่ที่โต๊ะ และส่งไฟล์ผ่านระบบ EDMS แทนแชทส่วนตัว"
+        },
+        "exam_result": {
+          "maxScore": 15,
+          "percentage": 93.3,
+          "isPassed": true,
+          "correctCount": 1,
+          "wrongCount": 0,
+          "partialCount": 0,
+          "pendingManualCount": 0,
+          "hasPendingManual": false,
+          "reviewStatus": "graded",
+          "examAttemptMode": "exam",
+          "manualScores": {
+            "q_edms_fixed_essay": {
+              "score": 9,
+              "comment": "อธิบายชัดเจน ครอบคลุมหลักปฏิบัติจริง"
+            }
+          },
+          "questionResults": {
+            "q_edms_fixed_1": {
+              "questionId": "q_edms_fixed_1",
+              "title": "ข้อใดคือประโยชน์หลักของการใช้ระบบสารบรรณอิเล็กทรอนิกส์ (EDMS) รวมศูนย์ในหน่วยงาน?",
+              "type": "single_choice",
+              "status": "correct",
+              "earnedPoints": 5,
+              "maxPoints": 5,
+              "userAnswer": "ติดตามสถานะหนังสือ ตรวจสอบย้อนหลังได้ และลดการใช้กระดาษ",
+              "expectedAnswer": "ติดตามสถานะหนังสือ ตรวจสอบย้อนหลังได้ และลดการใช้กระดาษ"
+            },
+            "q_edms_fixed_essay": {
+              "questionId": "q_edms_fixed_essay",
+              "title": "จงยกตัวอย่างแนวทางลดความเสี่ยงการรั่วไหลของเอกสารชั้นความลับเมื่อใช้งานระบบสารบรรณออนไลน์ในหน่วยงานของท่าน",
+              "type": "text_long",
+              "status": "manual_graded",
+              "earnedPoints": 9,
+              "maxPoints": 10,
+              "userAnswer": "ใช้สิทธิ์ RBAC จำกัดการเปิดดูเอกสารลับ ล็อกหน้าจอเมื่อไม่อยู่ที่โต๊ะ และส่งไฟล์ผ่านระบบ EDMS แทนแชทส่วนตัว",
+              "comment": "อธิบายชัดเจน ครอบคลุมหลักปฏิบัติจริง"
+            }
+          }
+        }
       }
     ],
-    "survey_question_bank": []
+    "survey_question_bank": [
+      {
+        "id": "qb_ics_01",
+        "category": "ระบบบัญชาการเหตุการณ์ (ICS)",
+        "tags": [
+          "ICS",
+          "โครงสร้างสั่งการ",
+          "ปภ."
+        ],
+        "difficulty": "easy",
+        "type": "single_choice",
+        "title": "ในระบบบัญชาการเหตุการณ์ (ICS) สายงานหลักใดทำหน้าที่จัดทำแผนปฏิบัติการเผชิญเหตุ (IAP) และติดตามสถานการณ์?",
+        "description": "เลือกคำตอบที่ถูกต้องที่สุด",
+        "required": true,
+        "points": 5,
+        "wrongPoints": 0,
+        "scoreMode": "exact",
+        "options": [
+          {
+            "id": "o1",
+            "text": "ส่วนปฏิบัติการ (Operations Section)"
+          },
+          {
+            "id": "o2",
+            "text": "ส่วนวางแผน (Planning Section)"
+          },
+          {
+            "id": "o3",
+            "text": "ส่วนส่งกำลังบำรุง (Logistics Section)"
+          },
+          {
+            "id": "o4",
+            "text": "ส่วนการเงินและธุรการ (Finance/Admin Section)"
+          }
+        ],
+        "correctOptionId": "o2",
+        "explanation": "Planning Section Chief มีหน้าที่รวบรวมวิเคราะห์ข้อมูลสถานการณ์ จัดทำแผนเผชิญเหตุ (Incident Action Plan: IAP) และติดตามสถานะทรัพยากร",
+        "usageCount": 3,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:00:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_ics_02",
+        "category": "ระบบบัญชาการเหตุการณ์ (ICS)",
+        "tags": [
+          "ICS",
+          "Span of Control"
+        ],
+        "difficulty": "medium",
+        "type": "single_choice",
+        "title": "ช่วงการควบคุมบังคับบัญชา (Span of Control) ที่เหมาะสมตามมาตรฐานระบบ ICS คืออัตราส่วนใด?",
+        "required": true,
+        "points": 5,
+        "wrongPoints": 0,
+        "options": [
+          {
+            "id": "o1",
+            "text": "ผู้บังคับบัญชา 1 คน ต่อผู้ใต้บังคับบัญชา 1–2 คน"
+          },
+          {
+            "id": "o2",
+            "text": "ผู้บังคับบัญชา 1 คน ต่อผู้ใต้บังคับบัญชา 3–7 คน (เหมาะสมที่สุด 5 คน)"
+          },
+          {
+            "id": "o3",
+            "text": "ผู้บังคับบัญชา 1 คน ต่อผู้ใต้บังคับบัญชา 10–15 คน"
+          },
+          {
+            "id": "o4",
+            "text": "ไม่จำกัดจำนวนขึ้นอยู่กับขนาดเหตุการณ์"
+          }
+        ],
+        "correctOptionId": "o2",
+        "explanation": "มาตรฐาน ICS กำหนด Span of Control ที่ 1:3 ถึง 1:7 โดยมีค่าเหมาะสมที่สุดคือ 1:5 เพื่อให้สื่อสารและกำกับดูแลความปลอดภัยได้อย่างทั่วถึง",
+        "usageCount": 4,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:05:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_ics_03",
+        "category": "ระบบบัญชาการเหตุการณ์ (ICS)",
+        "tags": [
+          "ICS",
+          "Command Staff"
+        ],
+        "difficulty": "medium",
+        "type": "multiple_choice",
+        "title": "ข้อใดต่อไปนี้จัดอยู่ในฝ่ายอำนวยการบังคับบัญชา (Command Staff) ของระบบ ICS? (เลือกทั้งหมดที่ถูก)",
+        "required": true,
+        "points": 10,
+        "wrongPoints": 0,
+        "scoreMode": "partial",
+        "options": [
+          {
+            "id": "o1",
+            "text": "เจ้าหน้าที่ความปลอดภัย (Safety Officer)"
+          },
+          {
+            "id": "o2",
+            "text": "เจ้าหน้าที่ประชาสัมพันธ์ (Public Information Officer: PIO)"
+          },
+          {
+            "id": "o3",
+            "text": "เจ้าหน้าที่ประสานงาน (Liaison Officer)"
+          },
+          {
+            "id": "o4",
+            "text": "หัวหน้าส่วนส่งกำลังบำรุง (Logistics Section Chief)"
+          }
+        ],
+        "correctOptionIds": [
+          "o1",
+          "o2",
+          "o3"
+        ],
+        "explanation": "Command Staff ประกอบด้วย 3 ตำแหน่งหลัก คือ Safety Officer, Public Information Officer และ Liaison Officer ส่วน Logistics เป็น General Staff",
+        "usageCount": 2,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:10:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_ics_04",
+        "category": "ระบบบัญชาการเหตุการณ์ (ICS)",
+        "tags": [
+          "ICS",
+          "เอกภาพบังคับบัญชา"
+        ],
+        "difficulty": "easy",
+        "type": "yes_no",
+        "title": "ในการปฏิบัติการร่วมหลายหน่วยงาน (Unified Command) เจ้าหน้าที่แนวหน้ายังคงต้องรับคำสั่งโดยตรงจากหัวหน้าสายงานของตนเองเพียงผู้เดียว (Unity of Command) ใช่หรือไม่?",
+        "required": true,
+        "points": 5,
+        "options": [
+          {
+            "id": "yes",
+            "text": "ใช่"
+          },
+          {
+            "id": "no",
+            "text": "ไม่ใช่"
+          }
+        ],
+        "correctOptionId": "yes",
+        "explanation": "หลัก Unity of Command กำหนดให้กำลังพลแต่ละคนรายงานและรับคำสั่งจากผู้บังคับบัญชาโดยตรงเพียงหนึ่งคนเสมอแม้ทำงานในระบบ Unified Command",
+        "usageCount": 2,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:15:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_ics_05",
+        "category": "ระบบบัญชาการเหตุการณ์ (ICS)",
+        "tags": [
+          "ICS",
+          "คำย่อ"
+        ],
+        "difficulty": "medium",
+        "type": "text_short",
+        "title": "จงระบุตัวย่อภาษาอังกฤษของแผนปฏิบัติการเผชิญเหตุในระบบบัญชาการเหตุการณ์ (3 ตัวอักษร)",
+        "required": true,
+        "points": 5,
+        "caseSensitive": false,
+        "correctAnswer": "IAP|I.A.P.|Incident Action Plan",
+        "explanation": "IAP ย่อมาจาก Incident Action Plan ซึ่งเป็นเอกสารแผนการปฏิบัติงานประจำรอบปฏิบัติการ",
+        "usageCount": 1,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:20:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_dis_01",
+        "category": "การจัดการสาธารณภัย",
+        "tags": [
+          "แผน ปภ.",
+          "ระดับภัย"
+        ],
+        "difficulty": "medium",
+        "type": "single_choice",
+        "title": "ตามแผนการป้องกันและบรรเทาสาธารณภัยแห่งชาติ สาธารณภัยระดับ 2 (สาธารณภัยขนาดกลาง) ใครเป็นผู้บัญชาการเหตุการณ์?",
+        "required": true,
+        "points": 5,
+        "options": [
+          {
+            "id": "o1",
+            "text": "นายกองค์กรปกครองส่วนท้องถิ่น / นายอำเภอ"
+          },
+          {
+            "id": "o2",
+            "text": "ผู้ว่าราชการจังหวัด (ผู้อำนวยการจังหวัด)"
+          },
+          {
+            "id": "o3",
+            "text": "รัฐมนตรีว่าการกระทรวงมหาดไทย"
+          },
+          {
+            "id": "o4",
+            "text": "นายกรัฐมนตรี"
+          }
+        ],
+        "correctOptionId": "o2",
+        "explanation": "สาธารณภัยระดับ 2 เป็นระดับจังหวัด มีผู้ว่าราชการจังหวัดในฐานะผู้อำนวยการจังหวัดเป็นผู้บัญชาการเหตุการณ์",
+        "usageCount": 3,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:25:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_dis_02",
+        "category": "การจัดการสาธารณภัย",
+        "tags": [
+          "วงจรจัดการภัย",
+          "4 ระยะ"
+        ],
+        "difficulty": "easy",
+        "type": "multiple_choice",
+        "title": "วงจรการจัดการสาธารณภัย (Disaster Management Cycle) ประกอบด้วยระยะใดบ้าง? (เลือกทั้งหมดที่ถูก)",
+        "required": true,
+        "points": 10,
+        "scoreMode": "partial",
+        "options": [
+          {
+            "id": "o1",
+            "text": "การป้องกันและลดผลกระทบ (Mitigation)"
+          },
+          {
+            "id": "o2",
+            "text": "การเตรียมความพร้อม (Preparedness)"
+          },
+          {
+            "id": "o3",
+            "text": "การเผชิญเหตุ (Response)"
+          },
+          {
+            "id": "o4",
+            "text": "การฟื้นฟูหลังเกิดภัย (Recovery)"
+          }
+        ],
+        "correctOptionIds": [
+          "o1",
+          "o2",
+          "o3",
+          "o4"
+        ],
+        "explanation": "การจัดการภัยพิบัติครบวงจรประกอบด้วย 4 ระยะสำคัญ ได้แก่ ก่อนเกิดภัย (Mitigation + Preparedness) ขณะเกิดภัย (Response) และหลังเกิดภัย (Recovery)",
+        "usageCount": 2,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:30:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_dis_03",
+        "category": "การจัดการสาธารณภัย",
+        "tags": [
+          "สายด่วน",
+          "ฉุกเฉิน"
+        ],
+        "difficulty": "easy",
+        "type": "number",
+        "title": "หมายเลขสายด่วนแจ้งเหตุสาธารณภัยของกรมป้องกันและบรรเทาสาธารณภัย (ปภ.) ตลอด 24 ชั่วโมง คือเลขใด?",
+        "required": true,
+        "points": 5,
+        "correctAnswer": "1784",
+        "numericTolerance": 0,
+        "explanation": "สายด่วนนิรภัย กรมป้องกันและบรรเทาสาธารณภัย คือหมายเลข 1784",
+        "usageCount": 5,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:35:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_dis_04",
+        "category": "การจัดการสาธารณภัย",
+        "tags": [
+          "อพยพ",
+          "อัตนัย"
+        ],
+        "difficulty": "hard",
+        "type": "text_long",
+        "title": "อธิบายขั้นตอนสำคัญ 3 ประการในการเปิดและบริหารจัดการศูนย์พักพิงชั่วคราวสำหรับกลุ่มเปราะบางในพื้นที่จังหวัดระยอง",
+        "description": "ข้อสอบอัตนัย — ผู้สอนเป็นผู้ตรวจให้คะแนน",
+        "required": true,
+        "points": 10,
+        "manualGrading": true,
+        "explanation": "แนวคำตอบ: 1) คัดกรองและลงทะเบียนแยกกลุ่มเปราะบาง (ผู้ป่วยติดเตียง/ผู้สูงอายุ/เด็ก) 2) จัดระบบสาธารณูปโภค อาหาร น้ำดื่ม สุขาภิบาลและไฟฟ้าสำรอง 3) ประสานทีมแพทย์และ อสม. เฝ้าระวังโรคติดต่อและสุขภาพจิต",
+        "usageCount": 1,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:40:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_haz_01",
+        "category": "วัตถุอันตราย (HAZMAT)",
+        "tags": [
+          "HAZMAT",
+          "ERG",
+          "มาบตาพุด"
+        ],
+        "difficulty": "medium",
+        "type": "single_choice",
+        "title": "ในเหตุสารเคมีรั่วไหล พื้นที่โซนใด (Control Zone) ที่ห้ามบุคคลที่ไม่สวมชุดป้องกัน PPE ระดับสูงเข้าโดยเด็ดขาด?",
+        "required": true,
+        "points": 5,
+        "wrongPoints": 1,
+        "options": [
+          {
+            "id": "o1",
+            "text": "เขตอันตราย (Hot Zone / Exclusion Zone)"
+          },
+          {
+            "id": "o2",
+            "text": "เขตลดการปนเปื้อน (Warm Zone)"
+          },
+          {
+            "id": "o3",
+            "text": "เขตปลอดภัย (Cold Zone)"
+          },
+          {
+            "id": "o4",
+            "text": "จุดพักคอยสื่อมวลชน (Media Area)"
+          }
+        ],
+        "correctOptionId": "o1",
+        "explanation": "Hot Zone คือบริเวณที่มีการรั่วไหลและปนเปื้อนสารเคมีโดยตรง เข้าได้เฉพาะทีมกู้ภัยที่สวม PPE และ SCBA ตามมาตรฐาน",
+        "usageCount": 3,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:45:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_haz_02",
+        "category": "วัตถุอันตราย (HAZMAT)",
+        "tags": [
+          "HAZMAT",
+          "NFPA 704"
+        ],
+        "difficulty": "medium",
+        "type": "single_choice",
+        "title": "ป้ายสัญลักษณ์เพชร NFPA 704 สีน้ำเงิน (ตำแหน่งซ้าย) หมายถึงอันตรายด้านใด?",
+        "required": true,
+        "points": 5,
+        "options": [
+          {
+            "id": "o1",
+            "text": "อันตรายต่อสุขภาพ (Health Hazard)"
+          },
+          {
+            "id": "o2",
+            "text": "ความไวไฟ (Flammability)"
+          },
+          {
+            "id": "o3",
+            "text": "ความไม่เสถียร/การเกิดปฏิกิริยา (Instability)"
+          },
+          {
+            "id": "o4",
+            "text": "อันตรายเฉพาะ (Special Hazard)"
+          }
+        ],
+        "correctOptionId": "o1",
+        "explanation": "NFPA 704: สีน้ำเงิน=สุขภาพ (ซ้าย), สีแดง=ไวไฟ (บน), สีเหลือง=ปฏิกิริยา (ขวา), สีขาว=อันตรายเฉพาะ (ล่าง)",
+        "usageCount": 3,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:50:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_haz_03",
+        "category": "วัตถุอันตราย (HAZMAT)",
+        "tags": [
+          "HAZMAT",
+          "Decontamination"
+        ],
+        "difficulty": "easy",
+        "type": "yes_no",
+        "title": "สถานีชำระล้างการปนเปื้อนสารเคมี (Decontamination Corridor) ต้องจัดตั้งอยู่ในพื้นที่เขตอุ่น (Warm Zone) ระหว่างเขตอันตรายกับเขตปลอดภัย ใช่หรือไม่?",
+        "required": true,
+        "points": 5,
+        "options": [
+          {
+            "id": "yes",
+            "text": "ใช่"
+          },
+          {
+            "id": "no",
+            "text": "ไม่ใช่"
+          }
+        ],
+        "correctOptionId": "yes",
+        "explanation": "Warm Zone เป็นเขตรอยต่อสำหรับตั้งจุด Decon เพื่อป้องกันไม่ให้สารเคมีแพร่กระจายออกสู่ Cold Zone",
+        "usageCount": 2,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T08:55:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_haz_04",
+        "category": "วัตถุอันตราย (HAZMAT)",
+        "tags": [
+          "HAZMAT",
+          "คู่มือ ERG"
+        ],
+        "difficulty": "hard",
+        "type": "text_short",
+        "title": "คู่มือตอบสนองเหตุฉุกเฉินสารเคมีและวัตถุอันตรายฉบับสากลที่ ปภ. ใช้หน้างานมีชื่อย่อ 3 ตัวอักษรว่าอย่างไร?",
+        "required": true,
+        "points": 5,
+        "caseSensitive": false,
+        "correctAnswer": "ERG|E.R.G.|Emergency Response Guidebook",
+        "explanation": "ERG (Emergency Response Guidebook) ใช้ระบุระยะปลอดภัยและแนวทางระงับเหตุเบื้องต้นจากเลข UN Number",
+        "usageCount": 1,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T09:00:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_edms_01",
+        "category": "สารบรรณอิเล็กทรอนิกส์ (EDMS)",
+        "tags": [
+          "สารบรรณ",
+          "ชั้นความเร็ว"
+        ],
+        "difficulty": "easy",
+        "type": "single_choice",
+        "title": "ตามระเบียบสำนักนายกรัฐมนตรีว่าด้วยงานสารบรรณ หนังสือราชการที่มีชั้นความเร็ว \"ด่วนที่สุด\" กำหนดให้เจ้าหน้าที่ปฏิบัติอย่างไร?",
+        "required": true,
+        "points": 5,
+        "options": [
+          {
+            "id": "o1",
+            "text": "ให้เจ้าหน้าที่ปฏิบัติในทันทีที่ได้รับหนังสือนั้น"
+          },
+          {
+            "id": "o2",
+            "text": "ให้ปฏิบัติภายใน 24 ชั่วโมงนับแต่ลงรับ"
+          },
+          {
+            "id": "o3",
+            "text": "ให้ปฏิบัติภายใน 3 วันทำการ"
+          },
+          {
+            "id": "o4",
+            "text": "ให้รอนำเสนอในวาระการประชุมประจำสัปดาห์"
+          }
+        ],
+        "correctOptionId": "o1",
+        "explanation": "ชั้นความเร็ว \"ด่วนที่สุด\" หมายถึงต้องดำเนินการทันทีที่ได้รับ \"ด่วนมาก\" ปฏิบัติโดยเร็ว \"ด่วน\" ปฏิบัติเร็วกว่าปกติ",
+        "usageCount": 2,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T09:05:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_edms_02",
+        "category": "สารบรรณอิเล็กทรอนิกส์ (EDMS)",
+        "tags": [
+          "สารบรรณ",
+          "ความมั่นคงปลอดภัย"
+        ],
+        "difficulty": "medium",
+        "type": "multiple_choice",
+        "title": "แนวปฏิบัติที่ดีในการรักษาความมั่นคงปลอดภัยของระบบ EDMS และข้อมูลส่วนบุคคล (PDPA) ได้แก่ข้อใดบ้าง?",
+        "required": true,
+        "points": 10,
+        "scoreMode": "partial",
+        "options": [
+          {
+            "id": "o1",
+            "text": "ไม่เปิดเผยหรือแชร์รหัสผ่านบัญชีผู้ใช้ให้ผู้อื่นใช้งานแทน"
+          },
+          {
+            "id": "o2",
+            "text": "จำกัดสิทธิ์การเข้าถึงหนังสือชั้นความลับเฉพาะผู้มีหน้าที่เกี่ยวข้อง (RBAC)"
+          },
+          {
+            "id": "o3",
+            "text": "ตรวจสอบผู้รับและความถูกต้องก่อนส่งออกเอกสารที่มีข้อมูลส่วนบุคคล"
+          },
+          {
+            "id": "o4",
+            "text": "ตั้งรหัสผ่านเป็นชื่อย่อหน่วยงานเพื่อให้ทุกคนจำได้ง่าย"
+          }
+        ],
+        "correctOptionIds": [
+          "o1",
+          "o2",
+          "o3"
+        ],
+        "explanation": "การจำกัดสิทธิ์ RBAC ไม่แชร์บัญชี และตรวจสอบข้อมูลก่อนส่งออกเป็นหัวใจของความมั่นคงปลอดภัยเอกสารราชการและ PDPA",
+        "usageCount": 2,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T09:10:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      },
+      {
+        "id": "qb_edms_03",
+        "category": "สารบรรณอิเล็กทรอนิกส์ (EDMS)",
+        "tags": [
+          "สารบรรณ",
+          "ลายมือชื่ออิเล็กทรอนิกส์"
+        ],
+        "difficulty": "medium",
+        "type": "yes_no",
+        "title": "เอกสารอิเล็กทรอนิกส์ที่ลงลายมือชื่อดิจิทัลพร้อมบันทึกประวัติการตรวจสอบ (Audit Log) สามารถใช้เป็นหลักฐานอ้างอิงตามระเบียบงานสารบรรณอิเล็กทรอนิกส์ได้ ใช่หรือไม่?",
+        "required": true,
+        "points": 5,
+        "options": [
+          {
+            "id": "yes",
+            "text": "ใช่"
+          },
+          {
+            "id": "no",
+            "text": "ไม่ใช่"
+          }
+        ],
+        "correctOptionId": "yes",
+        "explanation": "ระเบียบงานสารบรรณฯ พ.ศ. 2564 รองรับระบบสารบรรณอิเล็กทรอนิกส์และลายมือชื่ออิเล็กทรอนิกส์ที่มีความน่าเชื่อถือและตรวจสอบย้อนหลังได้",
+        "usageCount": 2,
+        "createdBy": "ผู้ดูแลระบบ",
+        "createdAt": "2026-12-20T09:15:00.000Z",
+        "updatedAt": "2026-12-25T09:00:00.000Z"
+      }
+    ]
   }
 }

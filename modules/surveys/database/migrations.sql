@@ -33,6 +33,10 @@ ALTER TABLE `survey_responses` ADD COLUMN `reviewed_at` VARCHAR(50) DEFAULT NULL
 ALTER TABLE `survey_responses` ADD COLUMN `screen_switch_count` INT DEFAULT 0;
 ALTER TABLE `survey_responses` ADD COLUMN `is_disqualified` TINYINT(1) DEFAULT 0;
 ALTER TABLE `survey_responses` ADD COLUMN `disqualification_reason` VARCHAR(500) DEFAULT NULL;
+ALTER TABLE `survey_responses` ADD COLUMN `exam_result` LONGTEXT;
+
+ALTER TABLE `survey_question_bank` ADD COLUMN `difficulty` VARCHAR(32) DEFAULT 'medium';
+ALTER TABLE `survey_question_bank` ADD COLUMN `meta` LONGTEXT;
 
 CREATE INDEX `idx_category` ON `surveys` (`category`);
 CREATE INDEX `idx_status` ON `surveys` (`status`);

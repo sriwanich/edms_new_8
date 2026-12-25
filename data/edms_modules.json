@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 05:07:03",
+  "updatedAt": "2026-12-25 09:41:06",
   "modules": [
     {
       "id": "saraban",
@@ -1153,8 +1153,8 @@
       "id": "surveys",
       "name": "ระบบแบบสำรวจและประเมินผล",
       "shortName": "แบบสำรวจ",
-      "version": "1.4.0",
-      "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) พร้อมระบบตรรกะและตกแต่งธีมเต็มรูปแบบสไตล์ SurveyKing (10 Presets, ฟอนต์ไทย, แบนเนอร์, โลโก้, พื้นหลัง, การ์ด, ไอคอนให้คะแนน, ลายน้ำ, แบ่งหน้า และ Live Preview) และรายงานสรุปผลมาตรฐานหน่วยงานราชการ A4 (พิมพ์/PDF, Word .doc, Excel .csv)",
+      "version": "1.5.0",
+      "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม และรายงานราชการ A4",
       "author": "EDMS Core",
       "icon": "bi-clipboard2-check",
       "category": "แบบสำรวจและประเมินผล",
@@ -1170,9 +1170,14 @@
       "requiresAuth": true,
       "quickLinks": [
         {
-          "label": "แบบสำรวจทั้งหมด",
+          "label": "แบบสำรวจ & ข้อสอบ",
           "path": "/surveys",
           "icon": "bi-clipboard2-check"
+        },
+        {
+          "label": "คลังข้อสอบกลาง",
+          "path": "/surveys?view=bank",
+          "icon": "bi-journal-bookmark"
         },
         {
           "label": "สร้างแบบสำรวจใหม่",
@@ -1190,17 +1195,17 @@
           "icon": "bi-bar-chart-line"
         }
       ],
-      "packageSha256": "fedaed1cea45186b2fcf9617c35fea374eb02743b882a01877a158c244125c40",
+      "packageSha256": "337eda8bc0020f50ccd3b0bdebb80658b7b5c53a373968cfce3fe3df552cea23",
       "installedAt": "2026-12-24 12:50:54",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-24 12:50:54",
+      "updatedAt": "2026-12-25T02:42:16.787Z",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,
       "databaseSummary": {
-        "surveys": 9,
-        "survey_responses": 4,
-        "survey_question_bank": 0
+        "surveys": 11,
+        "survey_responses": 7,
+        "survey_question_bank": 16
       }
     },
     {
