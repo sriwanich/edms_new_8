@@ -971,6 +971,30 @@
     body.is-printing-cert-preview #srvCertPreviewModal .modal-body { padding: 0 !important; background: #fff !important; }
     body.is-printing-cert-preview #srvCertPreviewModal .cert-preview-frame { max-width: 100% !important; box-shadow: none !important; }
   }
+  #srvAiModal, #srvPickBankModal { z-index: 1070; }
+  .srv-ai-preview-item {
+    background: var(--vc-bg);
+    border: 1px solid var(--vc-border);
+    border-radius: 10px;
+    padding: 0.75rem 0.9rem;
+    margin-bottom: 0.65rem;
+  }
+  .srv-ai-preview-opt {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 6px;
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface);
+  }
+  .srv-ai-preview-opt.is-correct {
+    border-color: rgba(22, 163, 74, 0.55);
+    background: rgba(22, 163, 74, 0.1);
+    color: #15803d;
+    font-weight: 600;
+  }
+  [data-theme="dark"] .srv-ai-preview-opt.is-correct {
+    color: #4ade80;
+  }
 </style>
 </head>
 <body class="surveys-page">
@@ -1069,6 +1093,7 @@
           <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
             <div class="fw-semibold small"><i class="bi bi-list-check me-1"></i>รายการคำถาม เฉลยข้อสอบ และตรรกะเงื่อนไข</div>
             <div class="d-flex gap-2 flex-wrap">
+              <button type="button" class="srv-btn-ghost" id="srvAiGenerateBtn"><i class="bi bi-robot text-primary"></i> AI สร้างข้อสอบ</button>
               <button type="button" class="srv-btn-ghost" id="srvPickFromBankBtn"><i class="bi bi-journal-bookmark"></i> ดึงข้อสอบจากคลัง</button>
               <button type="button" class="srv-btn-ghost" id="srvAddQuestionBtn"><i class="bi bi-plus-lg"></i> เพิ่มคำถาม</button>
             </div>
@@ -1168,6 +1193,92 @@
       <div class="modal-footer">
         <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ยกเลิก</button>
         <button type="button" class="srv-btn-primary" id="srvPickBankConfirmBtn"><i class="bi bi-plus-circle"></i> เพิ่มข้อที่เลือก</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI Exam Generator Modal -->
+<div class="modal fade" id="srvAiModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title d-flex align-items-center gap-2"><i class="bi bi-robot text-primary"></i><span>AI ช่วยออกข้อสอบอัจฉริยะ</span></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <div id="srvAiStepConfig">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label small fw-semibold" for="srvAiTopic">หัวข้อ / เนื้อหา / วิชาที่ต้องการออกข้อสอบ <span class="text-danger">*</span></label>
+              <input type="text" class="form-control form-control-sm" id="srvAiTopic" placeholder="เช่น ระเบียบสำนักนายกรัฐมนตรีว่าด้วยงานสารบรรณ, การปฐมพยาบาลเบื้องต้น, พระราชบัญญัติป้องกันและบรรเทาสาธารณภัย">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="srvAiCount">จำนวนข้อ (1–30 ข้อ)</label>
+              <input type="number" class="form-control form-control-sm" id="srvAiCount" min="1" max="30" value="5">
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="srvAiDifficulty">ระดับความยาก</label>
+              <select class="form-select form-select-sm" id="srvAiDifficulty">
+                <option value="ง่าย">ง่าย (ความรู้พื้นฐาน/ความจำ)</option>
+                <option value="ปานกลาง" selected>ปานกลาง (ความเข้าใจ/ประยุกต์)</option>
+                <option value="ยาก">ยาก (วิเคราะห์สถานการณ์)</option>
+                <option value="คละระดับ">คละทุกระดับ (ง่าย / ปานกลาง / ยาก)</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="srvAiType">รูปแบบข้อสอบ</label>
+              <select class="form-select form-select-sm" id="srvAiType">
+                <option value="single_choice" selected>ปรนัย 4 ตัวเลือก (1 คำตอบ)</option>
+                <option value="multiple_choice">ปรนัยหลายคำตอบ</option>
+                <option value="yes_no">ถูก / ผิด (ใช่ / ไม่ใช่)</option>
+                <option value="text_short">เติมคำสั้น</option>
+                <option value="mixed">คละรูปแบบ</option>
+              </select>
+            </div>
+            <div class="col-sm-4">
+              <label class="form-label small fw-semibold" for="srvAiPoints">คะแนนต่อข้อ</label>
+              <input type="number" class="form-control form-control-sm" id="srvAiPoints" min="0.5" max="100" step="0.5" value="1">
+            </div>
+            <div class="col-sm-8">
+              <label class="form-label small fw-semibold" for="srvAiCategory">หมวดวิชา (สำหรับคลังข้อสอบ)</label>
+              <input type="text" class="form-control form-control-sm" id="srvAiCategory" placeholder="เว้นว่างเพื่อใช้ตามหัวข้อที่ระบุ">
+            </div>
+            <div class="col-12">
+              <label class="form-label small fw-semibold" for="srvAiInstructions">รายละเอียดเพิ่มเติม / ขอบเขต / เนื้อหาอ้างอิง (ไม่บังคับ)</label>
+              <textarea class="form-control form-control-sm" id="srvAiInstructions" rows="3" placeholder="ระบุกลุ่มผู้เข้าสอบ ตัวอย่างประเด็นที่ต้องการเน้น หรือวางสรุปเนื้อหาประกอบการออกข้อสอบ..."></textarea>
+            </div>
+            <div class="col-12" id="srvAiEditorOpts">
+              <div class="d-flex flex-wrap gap-3 pt-1">
+                <label class="form-check form-switch mb-0 small d-inline-flex align-items-center gap-2">
+                  <input class="form-check-input" type="checkbox" id="srvAiEnableExam" checked>
+                  <span>เปิดใช้งานโหมดข้อสอบ (Exam Mode) อัตโนมัติ</span>
+                </label>
+                <label class="form-check form-switch mb-0 small d-inline-flex align-items-center gap-2">
+                  <input class="form-check-input" type="checkbox" id="srvAiAlsoBank">
+                  <span>บันทึกลงคลังข้อสอบกลางด้วย</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="srvAiStepPreview" class="d-none">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+            <div class="small fw-semibold" id="srvAiPreviewSummary">ข้อสอบที่ AI สร้าง</div>
+            <div class="d-flex gap-2">
+              <button type="button" class="srv-btn-ghost py-0 px-2" id="srvAiSelectAllBtn">เลือกทั้งหมด</button>
+              <button type="button" class="srv-btn-ghost py-0 px-2" id="srvAiBackBtn"><i class="bi bi-sliders"></i> แก้ไขเงื่อนไข</button>
+            </div>
+          </div>
+          <div id="srvAiPreviewList" style="max-height:55vh;overflow-y:auto;"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="button" class="srv-btn-ghost d-none" id="srvAiRegenerateBtn"><i class="bi bi-arrow-clockwise"></i> สร้างใหม่</button>
+        <button type="button" class="srv-btn-primary" id="srvAiConfirmBtn"><i class="bi bi-magic"></i> สร้างข้อสอบด้วย AI</button>
+        <button type="button" class="srv-btn-primary d-none" id="srvAiApplyBtn"><i class="bi bi-check2-circle"></i> นำเข้าข้อสอบที่เลือก</button>
       </div>
     </div>
   </div>
@@ -1301,6 +1412,8 @@
     respSubTab: 'list',
     reviewContext: null,
     pendingDelete: null,
+    aiTarget: 'editor',
+    aiGenerated: [],
     coreFooterText: <%- typeof coreFooterText !== 'undefined' ? JSON.stringify(String(coreFooterText)) : JSON.stringify((typeof siteBrand !== 'undefined' && siteBrand && siteBrand.footerText) ? String(siteBrand.footerText) : ('© ' + (new Date().getFullYear() + 543) + ' สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง')) %>
   };
 
@@ -1542,6 +1655,7 @@
       '<p class="srv-page-sub">บริหารจัดการข้อสอบสำหรับสุ่มออกข้อสอบอัตโนมัติและดึงเข้าแบบทดสอบ · รองรับนำเข้าแบบข้อความ (SurveyKing Text Format)</p></div>' +
       '<div class="d-flex gap-2 flex-wrap">' +
         '<button type="button" class="srv-btn-ghost" data-act="restore-samples"><i class="bi bi-cloud-download"></i> โหลดตัวอย่าง</button>' +
+        '<button type="button" class="srv-btn-ghost" id="srvQbAiBtn"><i class="bi bi-robot text-primary"></i> AI สร้างข้อสอบ</button>' +
         '<button type="button" class="srv-btn-ghost" id="srvQbOpenImportBtn"><i class="bi bi-file-earmark-text"></i> นำเข้าแบบข้อความ</button>' +
         '<button type="button" class="srv-btn-primary" id="srvQbCreateBtn"><i class="bi bi-plus-lg"></i> เพิ่มข้อสอบเข้าคลัง</button>' +
       '</div></div>' +
@@ -1650,6 +1764,8 @@
     if (cb2) cb2.addEventListener('click', function() { openQbModal(null); });
     var ib = document.getElementById('srvQbOpenImportBtn');
     if (ib) ib.addEventListener('click', function() { openQbImportModal(); });
+    var aib = document.getElementById('srvQbAiBtn');
+    if (aib) aib.addEventListener('click', function() { openAiExamModal('bank'); });
   }
 
   var CERT_FONT_MAP = {
@@ -2856,6 +2972,7 @@
         '<div class="d-flex flex-wrap gap-2 align-items-center mb-2">' +
           '<span class="small fw-bold font-monospace" style="color:var(--vc-text-muted);">#' + (idx + 1) + '</span>' +
           (q.fromQuestionBank ? '<span class="small" style="color:#2563eb;"><i class="bi bi-journal-bookmark me-1"></i>คลัง</span>' : '') +
+          (q.difficulty ? '<span class="srv-tag">' + esc(QB_DIFF_LABELS[q.difficulty] || q.difficulty) + '</span>' : '') +
           '<input type="text" class="form-control form-control-sm flex-grow-1" style="min-width:180px;" data-qf="title" data-idx="' + idx + '" placeholder="หัวข้อคำถาม (รองรับ {{q_id}})" value="' + esc(q.title || '') + '">' +
           '<select class="form-select form-select-sm" style="width:auto;" data-qf="type" data-idx="' + idx + '">' + typeOpts + '</select>' +
           '<button type="button" class="srv-btn-ghost' + (isLogicOpen || lc > 0 ? ' is-active' : '') + '" data-qf="toggle-logic" data-idx="' + idx + '" title="ตั้งค่าตรรกะ"><i class="bi bi-diagram-3"></i> ตรรกะ</button>' +
@@ -3960,6 +4077,244 @@
   });
   document.getElementById('srvPickFromBankBtn').addEventListener('click', function() {
     openPickFromBankModal();
+  });
+  function setAiModalStep(step) {
+    var isPreview = step === 'preview';
+    document.getElementById('srvAiStepConfig').classList.toggle('d-none', isPreview);
+    document.getElementById('srvAiStepPreview').classList.toggle('d-none', !isPreview);
+    document.getElementById('srvAiConfirmBtn').classList.toggle('d-none', isPreview);
+    document.getElementById('srvAiRegenerateBtn').classList.toggle('d-none', !isPreview);
+    document.getElementById('srvAiApplyBtn').classList.toggle('d-none', !isPreview);
+  }
+
+  function updateAiApplyCount() {
+    var checked = document.querySelectorAll('#srvAiPreviewList [data-ai-pick]:checked').length;
+    var applyBtn = document.getElementById('srvAiApplyBtn');
+    if (!applyBtn) return;
+    applyBtn.disabled = checked === 0;
+    applyBtn.innerHTML = state.aiTarget === 'bank'
+      ? ('<i class="bi bi-journal-plus"></i> บันทึกเข้าคลัง (' + checked + ' ข้อ)')
+      : ('<i class="bi bi-check2-circle"></i> เพิ่มข้อสอบเข้าชุดข้อสอบ (' + checked + ' ข้อ)');
+  }
+
+  function renderAiPreviewList() {
+    var list = Array.isArray(state.aiGenerated) ? state.aiGenerated : [];
+    var box = document.getElementById('srvAiPreviewList');
+    var sumEl = document.getElementById('srvAiPreviewSummary');
+    if (!box) return;
+    if (sumEl) {
+      sumEl.textContent = 'AI สร้างข้อสอบเรียบร้อยแล้ว ' + list.length + ' ข้อ (เลือกข้อที่ต้องการนำเข้า)';
+    }
+    box.innerHTML = list.map(function(q, idx) {
+      var opts = Array.isArray(q.options) ? q.options : [];
+      var corrIds = Array.isArray(q.correctOptionIds) ? q.correctOptionIds : [];
+      var corrTxts = Array.isArray(q.correctAnswers) ? q.correctAnswers : [];
+      var bodyHtml = '';
+      if (q.type === 'text_short') {
+        bodyHtml = '<div class="small text-success fw-semibold mt-1"><i class="bi bi-check2-circle me-1"></i>เฉลยที่ยอมรับ: ' + esc((corrTxts.length ? corrTxts : [q.correctAnswer]).filter(Boolean).join(' | ') || '—') + '</div>';
+      } else if (opts.length > 0) {
+        bodyHtml = '<div class="d-grid gap-1 mt-2" style="grid-template-columns:repeat(auto-fit,minmax(210px,1fr));">' +
+          opts.map(function(o, oi) {
+            var oid = (o && o.id) ? o.id : ('opt_' + (oi + 1));
+            var olbl = optLabel(o);
+            var isCorr = q.type === 'multiple_choice'
+              ? (corrIds.indexOf(oid) >= 0 || corrTxts.indexOf(olbl) >= 0)
+              : (q.correctOptionId === oid || q.correctAnswer === olbl);
+            return '<div class="srv-ai-preview-opt' + (isCorr ? ' is-correct' : '') + '">' +
+              (isCorr ? '<i class="bi bi-check-circle-fill me-1"></i>' : '<span class="text-muted me-1">' + (oi + 1) + '.</span>') +
+              esc(olbl) + '</div>';
+          }).join('') +
+        '</div>';
+      }
+      return '<div class="srv-ai-preview-item">' +
+        '<div class="d-flex align-items-start gap-2">' +
+          '<input class="form-check-input mt-1" type="checkbox" data-ai-pick="' + idx + '" checked>' +
+          '<div class="flex-grow-1" style="min-width:0;">' +
+            '<div class="d-flex justify-content-between align-items-start flex-wrap gap-1">' +
+              '<div class="fw-semibold small">' + (idx + 1) + '. ' + esc(q.title) + '</div>' +
+              '<div class="d-flex gap-1 flex-shrink-0">' +
+                '<span class="srv-tag">' + esc(QB_TYPE_LABELS[q.type] || q.type) + '</span>' +
+                '<span class="srv-tag">' + esc(QB_DIFF_LABELS[q.difficulty] || 'ปานกลาง') + '</span>' +
+                '<span class="srv-tag">' + esc(q.points || 1) + ' คะแนน</span>' +
+              '</div>' +
+            '</div>' +
+            bodyHtml +
+            (q.explanation ? '<div class="small mt-2" style="font-size:0.75rem;color:var(--vc-text-muted);"><i class="bi bi-lightbulb me-1"></i>' + esc(q.explanation) + '</div>' : '') +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+    updateAiApplyCount();
+  }
+
+  function openAiExamModal(target) {
+    state.aiTarget = target === 'bank' ? 'bank' : 'editor';
+    state.aiGenerated = [];
+    if (state.aiTarget === 'editor') {
+      var topicVal = document.getElementById('srvTitle').value.trim();
+      if (topicVal && !document.getElementById('srvAiTopic').value.trim()) {
+        document.getElementById('srvAiTopic').value = topicVal;
+      }
+    }
+    document.getElementById('srvAiEditorOpts').classList.toggle('d-none', state.aiTarget === 'bank');
+    setAiModalStep('config');
+    var modalEl = document.getElementById('srvAiModal');
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    setTimeout(function() {
+      var backdrops = document.querySelectorAll('.modal-backdrop');
+      if (backdrops.length > 1) {
+        backdrops[backdrops.length - 1].style.zIndex = '1065';
+      }
+    }, 30);
+  }
+
+  var aiModalEl = document.getElementById('srvAiModal');
+  if (aiModalEl) {
+    aiModalEl.addEventListener('hidden.bs.modal', function() {
+      var editEl = document.getElementById('srvEditModal');
+      if (editEl && editEl.classList.contains('show')) {
+        document.body.classList.add('modal-open');
+      }
+    });
+  }
+
+  async function runAiExamGeneration(triggerBtn) {
+    var topic = document.getElementById('srvAiTopic').value.trim();
+    var count = Math.max(1, Math.min(30, Number(document.getElementById('srvAiCount').value) || 5));
+    var difficulty = document.getElementById('srvAiDifficulty').value;
+    var questionType = document.getElementById('srvAiType').value;
+    var points = Number(document.getElementById('srvAiPoints').value) || 1;
+    var category = document.getElementById('srvAiCategory').value.trim();
+    var instructions = document.getElementById('srvAiInstructions').value.trim();
+
+    if (!topic) {
+      toast('กรุณาระบุหัวข้อหรือเนื้อหาสำหรับออกข้อสอบ', 'danger');
+      document.getElementById('srvAiTopic').focus();
+      return;
+    }
+
+    var origHtml = triggerBtn.innerHTML;
+    triggerBtn.disabled = true;
+    document.getElementById('srvAiConfirmBtn').disabled = true;
+    document.getElementById('srvAiRegenerateBtn').disabled = true;
+    triggerBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> กำลังให้ AI ออกข้อสอบ...';
+
+    try {
+      var resp = await fetch('/saraban/api/surveys/ai/generate-exam', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          topic: topic,
+          count: count,
+          difficulty: difficulty,
+          questionType: questionType,
+          points: points,
+          category: category || topic,
+          instructions: instructions
+        })
+      });
+      var res = await resp.json().catch(function() { return {}; });
+      if (!resp.ok || !res.ok) throw new Error(res.error || 'ไม่สามารถสร้างข้อสอบด้วย AI ได้');
+      var newQs = Array.isArray(res.questions) ? res.questions : [];
+      if (newQs.length === 0) throw new Error('AI ไม่ได้ส่งรายการข้อสอบกลับมา กรุณาลองใหม่');
+      state.aiGenerated = newQs;
+      renderAiPreviewList();
+      setAiModalStep('preview');
+      toast('AI สร้างข้อสอบสำเร็จ ' + newQs.length + ' ข้อ ตรวจสอบความถูกต้องก่อนนำเข้าได้เลย', 'success');
+    } catch (err) {
+      toast(err.message || 'เกิดข้อผิดพลาดในการสร้างข้อสอบด้วย AI', 'danger');
+    } finally {
+      triggerBtn.disabled = false;
+      triggerBtn.innerHTML = origHtml;
+      document.getElementById('srvAiConfirmBtn').disabled = false;
+      document.getElementById('srvAiRegenerateBtn').disabled = false;
+    }
+  }
+
+  document.getElementById('srvAiGenerateBtn').addEventListener('click', function() {
+    openAiExamModal('editor');
+  });
+  document.getElementById('srvAiConfirmBtn').addEventListener('click', function() {
+    runAiExamGeneration(this);
+  });
+  document.getElementById('srvAiRegenerateBtn').addEventListener('click', function() {
+    runAiExamGeneration(this);
+  });
+  document.getElementById('srvAiBackBtn').addEventListener('click', function() {
+    setAiModalStep('config');
+  });
+  document.getElementById('srvAiSelectAllBtn').addEventListener('click', function() {
+    var boxes = Array.from(document.querySelectorAll('#srvAiPreviewList [data-ai-pick]'));
+    var allChecked = boxes.length > 0 && boxes.every(function(b) { return b.checked; });
+    boxes.forEach(function(b) { b.checked = !allChecked; });
+    updateAiApplyCount();
+  });
+  document.getElementById('srvAiPreviewList').addEventListener('change', function(e) {
+    if (e.target && e.target.hasAttribute('data-ai-pick')) {
+      updateAiApplyCount();
+    }
+  });
+  document.getElementById('srvAiApplyBtn').addEventListener('click', async function() {
+    var pickedIndices = Array.from(document.querySelectorAll('#srvAiPreviewList [data-ai-pick]:checked'))
+      .map(function(b) { return Number(b.getAttribute('data-ai-pick')); });
+    var chosen = pickedIndices.map(function(i) { return state.aiGenerated[i]; }).filter(Boolean);
+    if (chosen.length === 0) {
+      toast('กรุณาเลือกข้อสอบอย่างน้อย 1 ข้อ', 'danger');
+      return;
+    }
+
+    var applyBtn = this;
+    var alsoBank = state.aiTarget === 'bank' || Boolean(document.getElementById('srvAiAlsoBank').checked);
+    if (alsoBank) {
+      applyBtn.disabled = true;
+      var origApply = applyBtn.innerHTML;
+      applyBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> กำลังบันทึกเข้าคลัง...';
+      try {
+        var bRes = await fetch('/saraban/api/surveys/question-bank/bulk-import', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: chosen })
+        });
+        var bj = await bRes.json().catch(function() { return {}; });
+        if (!bRes.ok) throw new Error(bj.error || 'บันทึกเข้าคลังข้อสอบไม่สำเร็จ');
+        if (state.aiTarget === 'bank') {
+          bootstrap.Modal.getOrCreateInstance(document.getElementById('srvAiModal')).hide();
+          await refresh();
+          toast('บันทึกข้อสอบจาก AI เข้าคลังแล้ว ' + (bj.count || chosen.length) + ' ข้อ!', 'success');
+          applyBtn.disabled = false;
+          applyBtn.innerHTML = origApply;
+          return;
+        }
+      } catch (err) {
+        toast(err.message || 'บันทึกเข้าคลังข้อสอบไม่สำเร็จ', 'danger');
+        applyBtn.disabled = false;
+        applyBtn.innerHTML = origApply;
+        return;
+      }
+      applyBtn.disabled = false;
+      applyBtn.innerHTML = origApply;
+    }
+
+    chosen.forEach(function(q) {
+      var copy = JSON.parse(JSON.stringify(q));
+      if (!copy.logicRules) copy.logicRules = [];
+      state.editQuestions.push(copy);
+    });
+    if (document.getElementById('srvAiEnableExam').checked) {
+      ensureExamConfigObj().isExamMode = true;
+      state.editSettings.isExamMode = true;
+    }
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('srvAiModal')).hide();
+    renderQuestionEditor();
+    if (alsoBank) {
+      fetch('/saraban/api/surveys/question-bank', { credentials: 'same-origin' })
+        .then(function(r) { return r.json(); })
+        .then(function(qbj) { if (Array.isArray(qbj.items)) state.questionBank = qbj.items; })
+        .catch(function() {});
+    }
+    toast('เพิ่มข้อสอบจาก AI เข้าชุดข้อสอบแล้ว ' + chosen.length + ' ข้อ' + (alsoBank ? ' (และบันทึกเข้าคลังแล้ว)' : ''), 'success');
   });
   document.getElementById('srvPickBankConfirmBtn').addEventListener('click', function() {
     var checkedIds = Array.from(document.querySelectorAll('#srvPickBankBody [data-pick-q]:checked')).map(function(el) { return el.value; });

@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import QRCode from 'qrcode';
 import { fileURLToPath, pathToFileURL } from 'url';
+import { GoogleGenAI } from '@google/genai';
 
 const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get('v') || String(Date.now()));
 const [dbMod, logicMod, themeMod] = await Promise.all([
@@ -805,6 +806,7 @@ export function createModule(ctx, { Router }) {
           'calculation_logic',
           'text_piping',
           'redirect_logic',
+          'ai_exam_generator',
         ],
         entryUrl: '/surveys',
         mobileEntryUrl: '/m_surveys',
@@ -1517,6 +1519,385 @@ export function createModule(ctx, { Router }) {
       res.json({ ok: true, success: true });
     } catch (err) {
       res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  // ─── AI Exam Generator Route (@google/genai + AI Hub fallback) ──
+  function getGeminiClient() {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) return null;
+    return new GoogleGenAI({
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+    });
+  }
+
+  function extractInteractionText(interaction) {
+    const directText = String(interaction?.output_text || '').trim();
+    if (directText) return directText;
+    if (Array.isArray(interaction?.steps)) {
+      const stepText = interaction.steps
+        .filter((s) => s && s.type === 'model_output' && Array.isArray(s.content))
+        .flatMap((s) => s.content)
+        .filter((c) => c && c.type === 'text' && typeof c.text === 'string')
+        .map((c) => c.text)
+        .join('')
+        .trim();
+      if (stepText) return stepText;
+    }
+    return '';
+  }
+
+  function parseAiJsonSafe(rawText) {
+    const trimmed = String(rawText || '').trim();
+    if (!trimmed) return { questions: [] };
+    const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    let jsonCandidate = fenceMatch && fenceMatch[1] ? fenceMatch[1].trim() : trimmed;
+    const firstBrace = jsonCandidate.indexOf('{');
+    const lastBrace = jsonCandidate.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      jsonCandidate = jsonCandidate.slice(firstBrace, lastBrace + 1);
+    }
+    return JSON.parse(jsonCandidate);
+  }
+
+  function normalizeAiDifficulty(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (s === 'easy' || s === 'ง่าย') return { code: 'easy', th: 'ง่าย' };
+    if (s === 'hard' || s === 'ยาก') return { code: 'hard', th: 'ยาก' };
+    if (s === 'mixed' || s === 'ผสม' || s === 'คละ' || s === 'คละระดับ') return { code: 'mixed', th: 'คละระดับ (ง่าย ปานกลาง ยาก)' };
+    return { code: 'medium', th: 'ปานกลาง' };
+  }
+
+  function normalizeAiQuestionType(raw) {
+    const s = String(raw || '').trim().toLowerCase();
+    if (s === 'multiple_choice' || s === 'checkbox') return 'multiple_choice';
+    if (s === 'yes_no' || s === 'boolean') return 'yes_no';
+    if (s === 'text_short' || s === 'short') return 'text_short';
+    if (s === 'mixed') return 'mixed';
+    return 'single_choice';
+  }
+
+  function matchOptionByToken(opts, rawToken) {
+    const tok = String(rawToken ?? '').trim();
+    if (!tok || opts.length === 0) return null;
+    const exact = opts.find((o) => o.text === tok || o.id === tok);
+    if (exact) return exact;
+    const normTok = tok.toLowerCase();
+    const ci = opts.find((o) => o.text.toLowerCase() === normTok);
+    if (ci) return ci;
+    const letterMap = { a: 0, b: 1, c: 2, d: 3, e: 4, 'ก': 0, 'ข': 1, 'ค': 2, 'ง': 3, 'จ': 4 };
+    const cleanLetter = normTok.replace(/[\.)\s]/g, '');
+    if (letterMap[cleanLetter] !== undefined && opts[letterMap[cleanLetter]]) {
+      return opts[letterMap[cleanLetter]];
+    }
+    if (/^\d+$/.test(cleanLetter)) {
+      const idx = Number(cleanLetter) - 1;
+      if (opts[idx]) return opts[idx];
+    }
+    const stripped = tok.replace(/^(?:[A-Da-dก-ง]|[1-4])\s*[\.):\-]\s*/, '').trim().toLowerCase();
+    if (stripped) {
+      const partial = opts.find((o) => o.text.toLowerCase() === stripped || o.text.toLowerCase().includes(stripped));
+      if (partial) return partial;
+    }
+    return null;
+  }
+
+  function normalizeGeneratedExamQuestions(rawQuestions, opts) {
+    const { topic, category, requestedDiff, requestedType, pointsPerQ } = opts;
+    const diffLabelMap = { easy: 'ง่าย', medium: 'ปานกลาง', hard: 'ยาก' };
+    const stamp = Date.now();
+    return (Array.isArray(rawQuestions) ? rawQuestions : [])
+      .map((raw, idx) => {
+        const title = String(raw?.title || raw?.question || '').trim();
+        if (!title) return null;
+
+        let qType = requestedType === 'mixed'
+          ? normalizeAiQuestionType(raw?.type)
+          : requestedType;
+        if (qType === 'mixed') qType = 'single_choice';
+
+        let itemDiff = requestedDiff.code === 'mixed'
+          ? normalizeAiDifficulty(raw?.difficulty).code
+          : requestedDiff.code;
+        if (itemDiff === 'mixed') itemDiff = 'medium';
+
+        const qId = `q_ai_${stamp}_${idx}_${crypto.randomBytes(2).toString('hex')}`;
+        const pts = Number(raw?.points) > 0 ? Number(raw.points) : pointsPerQ;
+        const explanation = String(raw?.explanation || '').trim();
+        const tags = ['AI', diffLabelMap[itemDiff] || 'ปานกลาง'];
+
+        if (qType === 'yes_no') {
+          const ynOpts = [{ id: 'yes', text: 'ใช่' }, { id: 'no', text: 'ไม่ใช่' }];
+          const caRaw = String(raw?.correctAnswer || '').trim().toLowerCase();
+          const isNo = caRaw === 'ไม่ใช่' || caRaw === 'no' || caRaw === 'false' || caRaw === 'ผิด' || caRaw === 'เท็จ';
+          const ansText = isNo ? 'ไม่ใช่' : 'ใช่';
+          return {
+            id: qId,
+            title,
+            type: 'yes_no',
+            difficulty: itemDiff,
+            category: category || topic.slice(0, 80),
+            tags,
+            options: ynOpts,
+            correctOptionId: isNo ? 'no' : 'yes',
+            correctOptionIds: [],
+            correctAnswer: ansText,
+            correctAnswers: [],
+            points: pts,
+            explanation,
+            required: true,
+            logicRules: [],
+          };
+        }
+
+        if (qType === 'text_short') {
+          const rawAcc = Array.isArray(raw?.correctAnswers) && raw.correctAnswers.length > 0
+            ? raw.correctAnswers
+            : (raw?.correctAnswer ? String(raw.correctAnswer).split('|') : []);
+          const accepted = rawAcc.map((x) => String(x || '').trim()).filter(Boolean);
+          return {
+            id: qId,
+            title,
+            type: 'text_short',
+            difficulty: itemDiff,
+            category: category || topic.slice(0, 80),
+            tags,
+            options: [],
+            correctOptionId: '',
+            correctOptionIds: [],
+            correctAnswer: accepted[0] || '',
+            correctAnswers: accepted,
+            points: pts,
+            explanation,
+            required: true,
+            logicRules: [],
+          };
+        }
+
+        const rawOpts = Array.isArray(raw?.options)
+          ? raw.options.map((o) => (o && typeof o === 'object' ? String(o.text || o.label || o.value || '') : String(o || '')).trim()).filter(Boolean)
+          : [];
+        while (rawOpts.length < 4) {
+          rawOpts.push(`ตัวเลือกที่ ${rawOpts.length + 1}`);
+        }
+        const optObjs = rawOpts.slice(0, 6).map((txt, oi) => ({
+          id: `opt_${oi + 1}`,
+          text: txt,
+        }));
+
+        if (qType === 'multiple_choice') {
+          const rawCorrectList = Array.isArray(raw?.correctAnswers) && raw.correctAnswers.length > 0
+            ? raw.correctAnswers
+            : (raw?.correctAnswer ? String(raw.correctAnswer).split('|') : []);
+          const matchedOpts = [];
+          for (const tok of rawCorrectList) {
+            const m = matchOptionByToken(optObjs, tok);
+            if (m && !matchedOpts.some((x) => x.id === m.id)) matchedOpts.push(m);
+          }
+          if (matchedOpts.length === 0) matchedOpts.push(optObjs[0]);
+          return {
+            id: qId,
+            title,
+            type: 'multiple_choice',
+            difficulty: itemDiff,
+            category: category || topic.slice(0, 80),
+            tags,
+            scoreMode: 'exact',
+            options: optObjs,
+            correctOptionId: '',
+            correctOptionIds: matchedOpts.map((m) => m.id),
+            correctAnswer: matchedOpts[0].text,
+            correctAnswers: matchedOpts.map((m) => m.text),
+            points: pts,
+            explanation,
+            required: true,
+            logicRules: [],
+          };
+        }
+
+        const matchedSingle = matchOptionByToken(optObjs, raw?.correctAnswer) || optObjs[0];
+        return {
+          id: qId,
+          title,
+          type: 'single_choice',
+          difficulty: itemDiff,
+          category: category || topic.slice(0, 80),
+          tags,
+          options: optObjs,
+          correctOptionId: matchedSingle.id,
+          correctOptionIds: [],
+          correctAnswer: matchedSingle.text,
+          correctAnswers: [],
+          points: pts,
+          explanation,
+          required: true,
+          logicRules: [],
+        };
+      })
+      .filter(Boolean);
+  }
+
+  rootRouter.post('/saraban/api/surveys/ai/generate-exam', requireApiAuth, async (req, res) => {
+    try {
+      const topic = String(req.body?.topic || '').trim().slice(0, 500);
+      const count = Math.max(1, Math.min(30, Math.round(Number(req.body?.count) || 5)));
+      const diffInfo = normalizeAiDifficulty(req.body?.difficulty || 'ปานกลาง');
+      const requestedType = normalizeAiQuestionType(req.body?.questionType || req.body?.type || 'single_choice');
+      const pointsRaw = Number(req.body?.points);
+      const pointsPerQ = Number.isFinite(pointsRaw) && pointsRaw > 0 ? Math.min(100, pointsRaw) : 1;
+      const instructions = String(req.body?.instructions || '').trim().slice(0, 2000);
+      const category = String(req.body?.category || topic).trim().slice(0, 100);
+      const saveToBank = Boolean(req.body?.saveToBank);
+
+      if (!topic) {
+        res.status(400).json({ ok: false, error: 'กรุณาระบุหัวข้อหรือเนื้อหาสำหรับออกข้อสอบ' });
+        return;
+      }
+
+      const typeInstruction =
+        requestedType === 'multiple_choice'
+          ? 'All questions MUST be "multiple_choice" with 4 distinct Thai options and 2-3 correct answers listed in "correctAnswers" (exact matching strings from options).'
+          : requestedType === 'yes_no'
+            ? 'All questions MUST be "yes_no" (true/false statements in Thai). Use options ["ใช่", "ไม่ใช่"] and set "correctAnswer" to either "ใช่" or "ไม่ใช่".'
+            : requestedType === 'text_short'
+              ? 'All questions MUST be "text_short" (concise fill-in-the-blank or short-answer questions in Thai). Set "options" to [] and provide 1-3 accepted Thai answers in "correctAnswers" and primary answer in "correctAnswer".'
+              : requestedType === 'mixed'
+                ? 'Mix question types naturally across "single_choice" (majority), "multiple_choice", "yes_no", and "text_short".'
+                : 'All questions MUST be "single_choice" with 4 plausible, distinct choices in Thai and exact matching string in "correctAnswer".';
+
+      const difficultyGuidance =
+        diffInfo.code === 'easy'
+          ? 'Difficulty "ง่าย" (Easy): foundational recall, clear definitions, direct facts, straightforward wording.'
+          : diffInfo.code === 'hard'
+            ? 'Difficulty "ยาก" (Hard): scenario-based analysis, application of principles/regulations, subtle distractors, critical thinking.'
+            : diffInfo.code === 'mixed'
+              ? 'Difficulty "คละระดับ" (Mixed): balance questions across easy ("easy"), medium ("medium"), and hard ("hard"), tagging each question difficulty accurately.'
+              : 'Difficulty "ปานกลาง" (Medium): comprehension and practical application with well-crafted plausible distractors.';
+
+      const promptText = `Create ${count} high-quality Thai examination questions on the topic: "${topic}".
+${instructions ? `Additional context / requirements from examiner:\n${instructions}\n` : ''}
+Requirements:
+1. Language: Clear, accurate, professional Thai appropriate for official training / assessment.
+2. ${difficultyGuidance}
+3. ${typeInstruction}
+4. Each question MUST include:
+   - title: question stem in Thai (no leading numbering like "1.")
+   - type: one of "single_choice", "multiple_choice", "yes_no", "text_short"
+   - difficulty: one of "easy", "medium", "hard"
+   - options: array of option strings (4 options for choice types, ["ใช่","ไม่ใช่"] for yes_no, [] for text_short)
+   - correctAnswer: exact string matching the primary correct option (or "ใช่"/"ไม่ใช่", or primary short answer)
+   - correctAnswers: array of exact correct option strings (for multiple_choice or accepted text_short answers; can be [] for single_choice)
+   - points: ${pointsPerQ}
+   - explanation: concise Thai explanation of why the answer is correct.
+Return strictly valid JSON with property "questions" containing exactly ${count} items.`;
+
+      const systemInstruction = 'You are a senior Thai examination expert and instructional designer. Output strictly valid JSON matching the requested schema with accurate Thai terminology and unambiguous answer keys.';
+
+      let parsedData = null;
+      let usedModel = 'gemini-helium';
+      const ai = getGeminiClient();
+
+      if (ai) {
+        const interaction = await ai.interactions.create({
+          model: 'gemini-helium',
+          input: promptText,
+          system_instruction: systemInstruction,
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: {
+              type: 'object',
+              properties: {
+                questions: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      title: { type: 'string' },
+                      type: { type: 'string', enum: ['single_choice', 'multiple_choice', 'yes_no', 'text_short'] },
+                      difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
+                      options: { type: 'array', items: { type: 'string' } },
+                      correctAnswer: { type: 'string' },
+                      correctAnswers: { type: 'array', items: { type: 'string' } },
+                      points: { type: 'number' },
+                      explanation: { type: 'string' },
+                    },
+                    required: ['title', 'type', 'difficulty', 'options', 'correctAnswer', 'points', 'explanation'],
+                  },
+                },
+              },
+              required: ['questions'],
+            },
+          },
+        });
+        const rawOut = extractInteractionText(interaction);
+        parsedData = parseAiJsonSafe(rawOut);
+      } else if (ctx.aiHub && typeof ctx.aiHub.isReady === 'function' && ctx.aiHub.isReady()) {
+        const hubRes = await ctx.aiHub.generateStructuredJson({
+          prompt: promptText,
+          systemInstruction,
+          schemaHint: '{ "questions": [{ "title": "string", "type": "single_choice|multiple_choice|yes_no|text_short", "difficulty": "easy|medium|hard", "options": ["string"], "correctAnswer": "string", "correctAnswers": ["string"], "points": number, "explanation": "string" }] }',
+          maxTokens: 4000,
+        });
+        parsedData = hubRes?.data || { questions: [] };
+        usedModel = hubRes?.model || 'ai-hub';
+      } else {
+        res.status(503).json({
+          ok: false,
+          code: 'GEMINI_KEY_MISSING',
+          error: 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY บนเซิร์ฟเวอร์ หรือเปิดใช้งาน AI Connected ในตั้งค่าระบบ',
+        });
+        return;
+      }
+
+      const questions = normalizeGeneratedExamQuestions(parsedData?.questions, {
+        topic,
+        category,
+        requestedDiff: diffInfo,
+        requestedType,
+        pointsPerQ,
+      });
+
+      if (questions.length === 0) {
+        res.status(502).json({
+          ok: false,
+          error: 'AI ไม่สามารถสร้างข้อสอบได้ตามรูปแบบที่กำหนด กรุณาลองใหม่อีกครั้ง',
+        });
+        return;
+      }
+
+      let savedBankItems = [];
+      if (saveToBank) {
+        const u = res.locals.currentUser;
+        const actor = {
+          id: u?.id,
+          name: `${u?.first_name || ''} ${u?.last_name || ''}`.trim() || u?.username || 'ผู้ดูแลระบบ',
+        };
+        savedBankItems = await db.bulkImportQuestionBank(questions, actor);
+      }
+
+      logSurveyAudit(
+        res,
+        'SURVEY_AI_GENERATE_EXAM',
+        null,
+        `AI สร้างข้อสอบเรื่อง "${topic}" จำนวน ${questions.length} ข้อ (ระดับ: ${diffInfo.th}, รูปแบบ: ${requestedType})${saveToBank ? ` + บันทึกลงคลัง ${savedBankItems.length} ข้อ` : ''}`
+      );
+      res.json({
+        ok: true,
+        success: true,
+        model: usedModel,
+        difficulty: diffInfo.th,
+        questions,
+        savedToBankCount: savedBankItems.length,
+        savedBankItems,
+      });
+    } catch (err) {
+      res.status(502).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'ไม่สามารถสร้างข้อสอบด้วย AI ได้ในขณะนี้',
+      });
     }
   });
 
