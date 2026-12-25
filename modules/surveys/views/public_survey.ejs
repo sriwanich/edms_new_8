@@ -435,13 +435,23 @@
     opacity: 0.85;
     margin-bottom: 0.2rem;
   }
-  .ps-footer-shared .ps-app-footer {
+  .ps-footer-shared .app-footer {
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
     margin: 0 !important;
     color: var(--sk-muted, #64748b) !important;
     font-size: 0.78rem;
+  }
+  .ps-footer-shared .app-footer .footer-org {
+    color: var(--sk-muted, #64748b) !important;
+    font-weight: 400 !important;
+  }
+  .ps-footer-shared .app-footer .perf {
+    color: var(--sk-muted, #64748b) !important;
+  }
+  .ps-footer-shared .app-footer .footer-cache-icon-btn {
+    color: var(--sk-muted, #64748b) !important;
   }
   .ps-footer-shared .footer-legal {
     display: flex;
@@ -962,16 +972,12 @@
       <% if (_customFooter && _customFooter !== _coreFooter) { %>
         <div class="ps-footer-custom"><%= _customFooter %></div>
       <% } %>
-      <footer class="app-footer ps-app-footer">
-        <span class="footer-org"><%= _coreFooter %></span>
-        <div class="footer-legal">
-          <a href="/privacy">นโยบายคุ้มครองข้อมูลส่วนบุคคล</a>
-          <span aria-hidden="true">·</span>
-          <a href="/terms">ข้อกำหนดการใช้งาน</a>
-          <span aria-hidden="true">·</span>
-          <a href="/cookie">ประกาศการใช้คุกกี้</a>
-        </div>
-      </footer>
+      <%- include('partials/dashboard_footer', {
+        currentVersion: typeof currentVersion !== 'undefined' && currentVersion ? currentVersion : '1.0',
+        currentYearBE: typeof currentYearBE !== 'undefined' ? currentYearBE : _yearBE,
+        generationTime: typeof generationTime !== 'undefined' && generationTime ? generationTime : '0.001',
+        hideGlobalDutyDock: true
+      }) %>
     </div>
   </div>
 </div>

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 10:06:07",
+  "updatedAt": "2026-12-25 11:02:26",
   "modules": [
     {
       "id": "saraban",
@@ -1153,7 +1153,7 @@
       "id": "surveys",
       "name": "ระบบแบบสำรวจและประเมินผล",
       "shortName": "แบบสำรวจ",
-      "version": "1.6.0",
+      "version": "1.6.2",
       "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (forms.dpmpry.online)",
       "author": "EDMS Core",
       "icon": "bi-clipboard2-check",
@@ -1212,6 +1212,8 @@
           "description": "กำหนดโดเมน Subdomain เฉพาะสำหรับลิงก์แบบสำรวจและข้อสอบสาธารณะ (เช่น https://forms.dpmpry.online)",
           "scope": "PUT /saraban/api/surveys/settings",
           "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
           "sensitive": true,
           "defaults": {
             "admin": true,
@@ -1220,7 +1222,7 @@
           }
         }
       ],
-      "packageSha256": "1fd505c48fa4f8c710bc9f2fe2c5c6726c525cd957d2e6a504c08a0571a39113",
+      "packageSha256": "cbe657773692b137a3d70290025e1db628c9a25a2b9384a766e80488e020aeac",
       "installedAt": "2026-12-24 12:50:54",
       "installedBy": "sriwanich",
       "updatedAt": "2026-12-25 10:06:07",

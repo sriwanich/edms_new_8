@@ -1058,7 +1058,25 @@ export function createModule(ctx, { Router }) {
     }
   });
 
+  const getFooterMeta = (res, startNs) => {
+    const elapsed = startNs
+      ? Math.max(0.001, Number(process.hrtime.bigint() - startNs) / 1_000_000_000).toFixed(3)
+      : '0.001';
+    let ver = '';
+    try {
+      ver = typeof ctx.getAppVersion === 'function' ? String(ctx.getAppVersion() || '').trim() : '';
+    } catch {}
+    if (!ver) ver = String(res.locals?.currentVersion || '1.0').trim();
+    const yearBE = Number(res.locals?.currentYearBE) || (new Date().getFullYear() + 543);
+    return {
+      currentVersion: ver,
+      currentYearBE: yearBE,
+      generationTime: elapsed,
+    };
+  };
+
   const renderSurveyReportPage = async (req, res) => {
+    const startNs = process.hrtime.bigint();
     try {
       const id = String(req.params.id || '').trim();
       const requestedRespId = String(req.query?.responseId || '').trim();
@@ -1096,6 +1114,7 @@ export function createModule(ctx, { Router }) {
       const locals = {
         ...(req.app?.locals || {}),
         ...(res.locals || {}),
+        ...getFooterMeta(res, startNs),
         survey,
         responses: responsesList,
         selectedResponse,
@@ -1523,7 +1542,7 @@ export function createModule(ctx, { Router }) {
 
   // Protected Surveys Manager Page Routes
   const renderSurveysModule = (expectedDevice) => async (req, res) => {
-    const startMs = Date.now();
+    const startNs = process.hrtime.bigint();
     const pairedPath = expectedDevice === 'desktop' ? '/m_surveys' : '/surveys';
     if (auth.redirectIfWrongDevice(req, res, expectedDevice, pairedPath)) return;
 
@@ -1573,7 +1592,7 @@ export function createModule(ctx, { Router }) {
       workgroupsJson: serializeInlineJson(workgroups),
       departmentsJson: serializeInlineJson(workgroupNames),
       sarabanBootstrapJson: serializeInlineJson(bootstrapPayload),
-      generationTime: ((Date.now() - startMs) / 1000).toFixed(3),
+      ...getFooterMeta(res, startNs),
     });
   };
 
@@ -1582,6 +1601,7 @@ export function createModule(ctx, { Router }) {
 
   // Public survey viewer (for QR codes, shared links, and subdomain short URLs)
   const renderPublicSurveyPage = async (req, res, opts = {}) => {
+    const startNs = process.hrtime.bigint();
     try {
       const id = String(req.params.id || '').trim();
       const survey = await db.getSurveyById(id);
@@ -1608,6 +1628,7 @@ export function createModule(ctx, { Router }) {
           backLabel,
           publicUrl: publicUrlInfo.url,
           notFound: true,
+          ...getFooterMeta(res, startNs),
         }, 404);
         return;
       }
@@ -1636,10 +1657,17 @@ export function createModule(ctx, { Router }) {
         backLabel,
         publicUrl: publicUrlInfo.url,
         notFound: false,
+        ...getFooterMeta(res, startNs),
       });
     } catch (err) {
       res.status(500).type('text/html; charset=utf-8').send(`<h3>เกิดข้อผิดพลาดในการโหลดแบบสำรวจ</h3><p>${err instanceof Error ? err.message : String(err)}</p>`);
     }
+  };
+
+  const isSampleSurvey = (s) => {
+    if (!s || typeof s !== 'object') return false;
+    const id = String(s.id || '').trim().toLowerCase();
+    return id.startsWith('survey_official_') || Boolean(s.settings?.isSample);
   };
 
   // Public Survey Portal (shown at https://<subdomainHost>/)
@@ -1647,7 +1675,7 @@ export function createModule(ctx, { Router }) {
     const startNs = process.hrtime.bigint();
     const listRes = await db.listSurveysWithStats().catch(() => ({ surveys: [] }));
     const publishedSurveys = (listRes.surveys || [])
-      .filter((s) => s && s.status === 'published')
+      .filter((s) => s && s.status === 'published' && !isSampleSurvey(s))
       .map((s) => ({
         id: s.id,
         title: s.title,
@@ -1661,7 +1689,6 @@ export function createModule(ctx, { Router }) {
         primaryColor: s.settings?.themeConfig?.primaryColor || s.settings?.themeColor || '#2563eb',
         href: isSubdomain ? `/${encodeURIComponent(s.id)}` : `/public/survey/${encodeURIComponent(s.id)}`,
       }));
-    const elapsedSec = Math.max(0.001, Number(process.hrtime.bigint() - startNs) / 1_000_000_000).toFixed(3);
     await ctx.renderModuleView(req, res, 'public_portal', {
       isSubdomain: Boolean(isSubdomain),
       surveys: publishedSurveys,
@@ -1669,7 +1696,7 @@ export function createModule(ctx, { Router }) {
       baseUrl: getBaseUrl(req),
       coreFooterText: getCoreFooterText(res),
       googleFontsHref: GOOGLE_THAI_FONTS_HREF,
-      generationTime: elapsedSec,
+      ...getFooterMeta(res, startNs),
     });
   };
 
@@ -1738,6 +1765,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreSurveysDatabase,
       purgeDatabase: db.purgeSurveysDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.6.0 (Subdomain forms.dpmpry.online, SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
+    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.6.2 (Subdomain forms.dpmpry.online, SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
   };
 }

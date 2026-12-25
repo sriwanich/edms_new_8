@@ -585,7 +585,7 @@ const DETACHABLE_SUBSYSTEM_SPECS: Record<
     id: 'surveys',
     name: 'ระบบแบบสำรวจและประเมินผล',
     shortName: 'แบบสำรวจ',
-    version: '1.6.0',
+    version: '1.6.2',
     description: 'สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) คลังคำถาม และลิงก์แชร์สาธารณะ พร้อมรองรับ Subdomain เฉพาะทาง (forms.dpmpry.online)',
     author: 'EDMS Core',
     icon: 'bi-clipboard2-check',
