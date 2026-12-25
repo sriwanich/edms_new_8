@@ -1,9 +1,31 @@
+# Dependencies
 node_modules/
+
+# Build artifacts & outputs
+dist/
 build/
-dist/*
-!dist/server.js
-coverage/
-.DS_Store
+.cache/
+.parcel-cache/
+.vite/
+
+# System updates, module packages, backups & zip archives
+smart-updates/
+module-packages/
+*.zip
+
+# Logs & debug files
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment files & secrets
 .env*
 !.env.example
+
+# OS metadata & temporary files
+.DS_Store
+Thumbs.db
+*.tmp
+*.temp
