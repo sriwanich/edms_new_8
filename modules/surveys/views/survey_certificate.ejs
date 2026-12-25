@@ -296,9 +296,9 @@
     gap: 2.2rem;
     flex-wrap: wrap;
   }
-  .cert-signer { text-align: center; min-width: 170px; }
-  .cert-sig-img { height: <%= _sigHeight %>px; object-fit: contain; display: block; margin: 0 auto 2px; max-width: 190px; }
-  .cert-sign-line { margin-bottom: 4px; color: <%= _mutedColor %>; font-size: 0.88rem; }
+  .cert-signer { text-align: center; min-width: 170px; position: relative; }
+  .cert-sig-img { height: <%= _sigHeight %>px; object-fit: contain; display: block; margin: 0 auto <%= _showSignLine ? '-12px' : '4px' %>; max-width: 210px; position: relative; z-index: 2; }
+  .cert-sign-line { margin-bottom: 4px; color: <%= _mutedColor %>; font-size: 0.88rem; position: relative; z-index: 1; }
   .cert-sign-name { font-weight: 700; color: <%= _textColor %>; font-size: 0.96rem; }
   .cert-sign-role { font-size: 0.84rem; color: <%= _mutedColor %>; }
   .cert-foot-note {

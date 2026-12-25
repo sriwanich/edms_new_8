@@ -786,7 +786,7 @@ export function createModule(ctx, { Router }) {
         ok: true,
         moduleId: 'surveys',
         subsystem: 'surveys',
-        version: '1.6.6',
+        version: '1.6.7',
         features: [
           'subdomain_routing',
           'surveyking_logic_engine',
@@ -1377,14 +1377,42 @@ export function createModule(ctx, { Router }) {
         settings: surveysSettings,
         actor: actorName,
       });
+      const rawCertCfg = sanitizeCertificateConfig(surveysSettings?.certificateConfig || DEFAULT_CERTIFICATE_CONFIG);
+      const resolvedCertCfg = { ...rawCertCfg };
+      if (ctx.signatures) {
+        try {
+          const s1 = rawCertCfg.signatureId
+            ? await ctx.signatures.resolveDataUriById(rawCertCfg.signatureId)
+            : (!rawCertCfg.signatureImageUrl && (rawCertCfg.signName || exCfg.certificateSignName)
+              ? await ctx.signatures.resolveDefaultForPersonnel(rawCertCfg.signName || exCfg.certificateSignName)
+              : null);
+          if (s1 && s1.dataUri) {
+            resolvedCertCfg.signatureImageUrl = s1.dataUri;
+            if (!resolvedCertCfg.signName && s1.personnelName) resolvedCertCfg.signName = s1.personnelName;
+            if (!resolvedCertCfg.signRole && s1.position) resolvedCertCfg.signRole = s1.position;
+          }
+          if (rawCertCfg.showSecondSigner) {
+            const s2 = rawCertCfg.secondSignatureId
+              ? await ctx.signatures.resolveDataUriById(rawCertCfg.secondSignatureId)
+              : (!rawCertCfg.secondSignatureImageUrl && rawCertCfg.secondSignName
+                ? await ctx.signatures.resolveDefaultForPersonnel(rawCertCfg.secondSignName)
+                : null);
+            if (s2 && s2.dataUri) {
+              resolvedCertCfg.secondSignatureImageUrl = s2.dataUri;
+              if (!resolvedCertCfg.secondSignName && s2.personnelName) resolvedCertCfg.secondSignName = s2.personnelName;
+              if (!resolvedCertCfg.secondSignRole && s2.position) resolvedCertCfg.secondSignRole = s2.position;
+            }
+          }
+        } catch {}
+      }
       await ctx.renderModuleView(req, res, 'survey_certificate', {
         survey,
         response,
         certTitle: String(survey.title || exCfg.certificateTitle || 'แบบทดสอบวัดผลสัมฤทธิ์').trim(),
         certQr,
-        certConfig: sanitizeCertificateConfig(surveysSettings?.certificateConfig || DEFAULT_CERTIFICATE_CONFIG),
+        certConfig: resolvedCertCfg,
         certLogoUrl: resolvedLogo,
-        certDateThai: `${String(surveysSettings?.certificateConfig?.datePrefix || 'ให้ไว้ ณ').trim()} ${formatThaiDateFull(issuedDate)}`.trim(),
+        certDateThai: `${String(resolvedCertCfg.datePrefix || 'ให้ไว้ ณ').trim()} ${formatThaiDateFull(issuedDate)}`.trim(),
         backUrl,
         backLabel,
         errorMessage: '',
@@ -1860,6 +1888,9 @@ export function createModule(ctx, { Router }) {
       subdomainHost: String(surveysSettings.subdomainHost || ''),
     };
 
+    const coreSignatures = ctx.signatures
+      ? await ctx.signatures.list({ activeOnly: true }).catch(() => [])
+      : [];
     const coreFooterText = getCoreFooterText(res);
     await ctx.renderModuleView(req, res, 'surveys', {
       isMobile: expectedDevice === 'mobile',
@@ -1877,6 +1908,7 @@ export function createModule(ctx, { Router }) {
       certificatePresetsJson: serializeInlineJson(CERTIFICATE_PRESETS),
       certificateDefaultsJson: serializeInlineJson(DEFAULT_CERTIFICATE_CONFIG),
       presetLogosJson: serializeInlineJson(PRESET_LOGOS),
+      coreSignaturesJson: serializeInlineJson(coreSignatures),
       surveysDataJson: serializeInlineJson(surveysData),
       questionBankJson: serializeInlineJson(questionBank),
       workgroupsJson: serializeInlineJson(workgroups),
@@ -1933,13 +1965,42 @@ export function createModule(ctx, { Router }) {
       if (isExam && safeSurveyForClient.examMeta) {
         safeSurveyForClient.examMeta.bankAvailableCount = bankCount;
       }
+      const rawPubCertCfg = sanitizeCertificateConfig(settings?.certificateConfig || DEFAULT_CERTIFICATE_CONFIG);
+      const resolvedPubCertCfg = { ...rawPubCertCfg };
+      if (ctx.signatures) {
+        try {
+          const exCfgPub = (survey.settings && survey.settings.examConfig) || {};
+          const ps1 = rawPubCertCfg.signatureId
+            ? await ctx.signatures.resolveDataUriById(rawPubCertCfg.signatureId)
+            : (!rawPubCertCfg.signatureImageUrl && (rawPubCertCfg.signName || exCfgPub.certificateSignName)
+              ? await ctx.signatures.resolveDefaultForPersonnel(rawPubCertCfg.signName || exCfgPub.certificateSignName)
+              : null);
+          if (ps1 && ps1.dataUri) {
+            resolvedPubCertCfg.signatureImageUrl = ps1.dataUri;
+            if (!resolvedPubCertCfg.signName && ps1.personnelName) resolvedPubCertCfg.signName = ps1.personnelName;
+            if (!resolvedPubCertCfg.signRole && ps1.position) resolvedPubCertCfg.signRole = ps1.position;
+          }
+          if (rawPubCertCfg.showSecondSigner) {
+            const ps2 = rawPubCertCfg.secondSignatureId
+              ? await ctx.signatures.resolveDataUriById(rawPubCertCfg.secondSignatureId)
+              : (!rawPubCertCfg.secondSignatureImageUrl && rawPubCertCfg.secondSignName
+                ? await ctx.signatures.resolveDefaultForPersonnel(rawPubCertCfg.secondSignName)
+                : null);
+            if (ps2 && ps2.dataUri) {
+              resolvedPubCertCfg.secondSignatureImageUrl = ps2.dataUri;
+              if (!resolvedPubCertCfg.secondSignName && ps2.personnelName) resolvedPubCertCfg.secondSignName = ps2.personnelName;
+              if (!resolvedPubCertCfg.secondSignRole && ps2.position) resolvedPubCertCfg.secondSignRole = ps2.position;
+            }
+          }
+        } catch {}
+      }
       await ctx.renderModuleView(req, res, 'public_survey', {
         isMobile: auth.isEffectiveMobile(req),
         survey: safeSurveyForClient,
         surveyJson: serializeInlineJson(safeSurveyForClient),
         themeBundle,
         resolvedLogoUrl,
-        certConfig: sanitizeCertificateConfig(settings?.certificateConfig || DEFAULT_CERTIFICATE_CONFIG),
+        certConfig: resolvedPubCertCfg,
         coreFooterText,
         googleFontsHref: CERTIFICATE_FONTS_HREF,
         isSubdomain,
@@ -2074,6 +2135,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreSurveysDatabase,
       purgeDatabase: db.purgeSurveysDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'ระบบแบบฟอร์มออนไลน์ v1.6.6 (Settings Hub, Subdomain forms.dpmpry.online, Full E-Certificate Designer + Auto QR Generator, SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
+    healthCheck: () => ({ ok: true, detail: 'ระบบแบบฟอร์มออนไลน์ v1.6.7 (Core E-Signature Integration, Settings Hub, Subdomain forms.dpmpry.online, Full E-Certificate Designer + Auto QR Generator, SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
   };
 }

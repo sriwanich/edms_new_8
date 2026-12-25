@@ -36,6 +36,8 @@ export type PermissionKey =
   | 'manage_persons'
   | 'page_positions'
   | 'manage_positions'
+  | 'page_signatures'
+  | 'manage_signatures'
   | 'page_duty_status'
   | 'manage_duty_status'
   | 'page_ceremonial_teams'

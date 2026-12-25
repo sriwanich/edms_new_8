@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 11:59:03",
+  "updatedAt": "2026-12-25 12:18:29",
   "modules": [
     {
       "id": "saraban",
@@ -1153,11 +1153,11 @@
       "id": "surveys",
       "name": "ระบบแบบฟอร์มออนไลน์",
       "shortName": "แบบฟอร์ม",
-      "version": "1.6.6",
+      "version": "1.6.7",
       "description": "สร้างแบบฟอร์ม แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (forms.dpmpry.online)",
       "author": "EDMS Core",
       "icon": "bi-clipboard2-check",
-      "category": "แบบฟอร์มออนไลน์",
+      "category": "แบบสำรวจและประเมินผล",
       "sourceType": "zip",
       "subsystem": "surveys",
       "installed": true,
@@ -1228,10 +1228,10 @@
           }
         }
       ],
-      "packageSha256": "e06142f88a4d52bd9f67bb6d85de0a47ce86eb7b37f45fef7ef5f2ceea7a7715",
+      "packageSha256": "0c275e567b74434b5e484e7580c85c632153a9a1ba7b2b72787c00bf6343a4a4",
       "installedAt": "2026-12-24 12:50:54",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-25 12:00:00",
+      "updatedAt": "2026-12-25 12:19:00",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,

@@ -14,6 +14,7 @@ import {
   listInstalledModules,
 } from '../services/edmsModuleManager.ts';
 import { formatThaiShortDate, formatTimeHM, formatYMD, getBangkokNow } from '../utils/thai.ts';
+import { getElectronicSignatureSummary } from '../services/electronicSignatureService.ts';
 
 export interface EdmsRouterOptions {
   appRoot: string;
@@ -116,6 +117,8 @@ export async function createEdmsRouter(_opts?: EdmsRouterOptions): Promise<Route
       (rec) => String(rec.end_datetime || '').slice(0, 10) >= today
     );
 
+    const signatureSummary = await getElectronicSignatureSummary().catch(() => ({ total: 0, active: 0, personnelWithSignatures: 0, defaults: 0, mode: 'local_json' as const }));
+
     res.render('edms_core', {
       isMobile: expectedDevice === 'mobile',
       todayIso: today,
@@ -129,6 +132,7 @@ export async function createEdmsRouter(_opts?: EdmsRouterOptions): Promise<Route
         departmentsCount: (data.department_options || []).length,
         usersCount: (data.users || []).length,
         onlineUsersCount: getActiveLoggedInUsersCount(),
+        signaturesCount: signatureSummary.active,
         dbMode: scheduleMysql.connected || coreDbStatus.online ? 'unified_mysql' : 'local_json',
         dbOnline: Boolean(scheduleMysql.connected || coreDbStatus.online),
         dbName: scheduleMysql.database || coreDbStatus.database || 'local_store',

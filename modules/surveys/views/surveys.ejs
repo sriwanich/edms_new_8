@@ -930,17 +930,22 @@
   .ecert-signer {
     text-align: center;
     min-width: 110px;
+    position: relative;
   }
   .ecert-sig-img {
     display: block;
-    margin: 0 auto 2px;
+    margin: 0 auto -8px;
     object-fit: contain;
-    max-width: 150px;
+    max-width: 160px;
+    position: relative;
+    z-index: 2;
   }
   .ecert-sign-line {
     font-size: clamp(0.52rem, 0.85vw, 0.78rem);
     margin-bottom: 2px;
     white-space: nowrap;
+    position: relative;
+    z-index: 1;
   }
   .ecert-sign-name { font-size: clamp(0.58rem, 0.95vw, 0.86rem); font-weight: 700; line-height: 1.25; }
   .ecert-sign-role { font-size: clamp(0.52rem, 0.82vw, 0.75rem); line-height: 1.25; }
@@ -1257,6 +1262,7 @@
     certPresets: <%- typeof certificatePresetsJson !== 'undefined' ? certificatePresetsJson : '[]' %>,
     certDefaults: <%- typeof certificateDefaultsJson !== 'undefined' ? certificateDefaultsJson : '{}' %>,
     presetLogos: <%- typeof presetLogosJson !== 'undefined' ? presetLogosJson : '[]' %>,
+    coreSignatures: <%- typeof coreSignaturesJson !== 'undefined' ? coreSignaturesJson : '[]' %>,
     questionBank: <%- typeof questionBankJson !== 'undefined' ? questionBankJson : '[]' %>,
     workgroups: <%- typeof workgroupsJson !== 'undefined' ? workgroupsJson : '[]' %>,
     departments: <%- typeof departmentsJson !== 'undefined' ? departmentsJson : '[]' %>,
@@ -1716,8 +1722,18 @@
       '</div>';
     }
 
+    var sig1Obj = cfg.signatureId
+      ? (state.coreSignatures || []).find(function(x) { return x.id === cfg.signatureId; })
+      : null;
+    var sig1Src = (sig1Obj && sig1Obj.imageUrl) || cfg.signatureImageUrl || '';
+    var sig2Obj = cfg.secondSignatureId
+      ? (state.coreSignatures || []).find(function(x) { return x.id === cfg.secondSignatureId; })
+      : null;
+    var sig2Src = (sig2Obj && sig2Obj.imageUrl) || cfg.secondSignatureImageUrl || '';
+    var sigMarginStyle = cfg.showSignLine ? 'margin:0 auto -8px;' : 'margin:0 auto 3px;';
+
     var sign1Html = '<div class="ecert-signer">' +
-      (cfg.signatureImageUrl ? ('<img src="' + esc(cfg.signatureImageUrl) + '" alt="ลายมือชื่อ" class="ecert-sig-img" style="height:' + sigH + 'px;">') : '') +
+      (sig1Src ? ('<img src="' + esc(sig1Src) + '" alt="ลายมือชื่อ" class="ecert-sig-img" style="height:' + sigH + 'px;' + sigMarginStyle + '">') : '') +
       (cfg.showSignLine ? ('<div class="ecert-sign-line" style="color:' + esc(cfg.mutedColor) + ';">(ลงชื่อ).........................................</div>') : '') +
       '<div class="ecert-sign-name" style="color:' + esc(cfg.textColor) + ';">' + esc(signName1) + '</div>' +
       '<div class="ecert-sign-role" style="color:' + esc(cfg.mutedColor) + ';">' + esc(signRole1) + '</div>' +
@@ -1725,7 +1741,7 @@
 
     var sign2Html = cfg.showSecondSigner
       ? ('<div class="ecert-signer">' +
-          (cfg.secondSignatureImageUrl ? ('<img src="' + esc(cfg.secondSignatureImageUrl) + '" alt="ลายมือชื่อผู้ลงนามร่วม" class="ecert-sig-img" style="height:' + sigH + 'px;">') : '') +
+          (sig2Src ? ('<img src="' + esc(sig2Src) + '" alt="ลายมือชื่อผู้ลงนามร่วม" class="ecert-sig-img" style="height:' + sigH + 'px;' + sigMarginStyle + '">') : '') +
           (cfg.showSignLine ? ('<div class="ecert-sign-line" style="color:' + esc(cfg.mutedColor) + ';">(ลงชื่อ).........................................</div>') : '') +
           '<div class="ecert-sign-name" style="color:' + esc(cfg.textColor) + ';">' + esc(signName2) + '</div>' +
           '<div class="ecert-sign-role" style="color:' + esc(cfg.mutedColor) + ';">' + esc(signRole2) + '</div>' +
@@ -2047,9 +2063,28 @@
               '<span class="small" style="color:var(--vc-text-muted)">สูงลายเซ็น <strong id="lblCertSigH">' + esc(cfg.signatureHeight) + '</strong>px</span>' +
             '</div>' +
             '<input type="range" class="form-range" min="24" max="90" step="2" data-cert-range="signatureHeight" value="' + esc(cfg.signatureHeight) + '">' +
-            '<div class="small fw-semibold">ผู้ลงนามหลัก (ค่าเริ่มต้นกรณีไม่ได้ระบุในแบบทดสอบ)</div>' +
+            '<div class="d-flex justify-content-between align-items-center">' +
+              '<div class="small fw-semibold">ผู้ลงนามหลัก (ค่าเริ่มต้นกรณีไม่ได้ระบุในแบบทดสอบ)</div>' +
+              '<a href="/signatures" target="_blank" rel="noopener" class="small text-decoration-none"><i class="bi bi-pen-fill me-1"></i>จัดการคลังลายเซ็น</a>' +
+            '</div>' +
+            '<div class="p-2 rounded-3 border" style="background:rgba(37,99,235,0.03);border-color:var(--vc-border) !important;">' +
+              '<label class="form-label small mb-1 text-primary fw-medium"><i class="bi bi-shield-check me-1"></i>เลือกจากคลังลายเซ็นอิเล็กทรอนิกส์ (EDMS Core)</label>' +
+              '<div class="d-flex gap-1">' +
+                '<select class="form-select form-select-sm" data-cert-core-sig="1">' +
+                  '<option value="">-- ไม่ผูกคลังกลาง (ใช้อัปโหลดแยก / อัตโนมัติตามชื่อ) --</option>' +
+                  (state.coreSignatures || []).map(function(cs) {
+                    return '<option value="' + esc(cs.id) + '"' + (cfg.signatureId === cs.id ? ' selected' : '') + '>' + esc(cs.personnelName + (cs.label ? ' — ' + cs.label : '') + (cs.position ? ' (' + cs.position + ')' : '')) + '</option>';
+                  }).join('') +
+                '</select>' +
+                (cfg.signatureId ? '<button type="button" class="srv-btn-ghost btn-sm" data-cert-clear-core-sig="1" title="ยกเลิกการผูกลายเซ็น"><i class="bi bi-x-lg"></i></button>' : '') +
+              '</div>' +
+              ((function() {
+                var sel1 = cfg.signatureId ? (state.coreSignatures || []).find(function(x) { return x.id === cfg.signatureId; }) : null;
+                return sel1 ? '<div class="mt-2 d-flex align-items-center gap-2"><img src="' + esc(sel1.imageUrl) + '" style="height:34px;max-width:120px;object-fit:contain;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:2px 6px;" alt="ลายเซ็นที่เลือก"><span class="small text-muted">' + esc(sel1.personnelName + (sel1.position ? ' · ' + sel1.position : '')) + '</span></div>' : (!(state.coreSignatures || []).length ? '<div class="small text-muted mt-1">ยังไม่มีลายเซ็นในคลังกลาง — กด "จัดการคลังลายเซ็น" เพื่อเพิ่มข้อมูล</div>' : '');
+              })()) +
+            '</div>' +
             '<div class="d-flex gap-1 align-items-center">' +
-              '<input type="text" class="form-control form-control-sm" data-cert-field="signatureImageUrl" value="' + esc(cfg.signatureImageUrl) + '" placeholder="URL ภาพลายมือชื่อ (PNG พื้นใส)">' +
+              '<input type="text" class="form-control form-control-sm" data-cert-field="signatureImageUrl" value="' + esc(cfg.signatureImageUrl) + '" placeholder="หรือระบุ URL ภาพลายมือชื่อ (PNG พื้นใส)">' +
               '<label class="srv-btn-ghost btn-sm mb-0 text-nowrap" style="cursor:pointer;"><i class="bi bi-upload"></i> อัปโหลด<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-cert-upload="signatureImageUrl"></label>' +
               '<button type="button" class="srv-btn-ghost btn-sm" data-cert-clear="signatureImageUrl"><i class="bi bi-x-lg"></i></button>' +
             '</div>' +
@@ -2060,8 +2095,20 @@
             '<hr class="my-1" style="border-color:var(--vc-border);">' +
             '<div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="ccSecondSigner" data-cert-bool="showSecondSigner"' + (cfg.showSecondSigner ? ' checked' : '') + '><label class="form-check-label small fw-medium" for="ccSecondSigner">เปิดใช้ผู้ลงนามคนที่ 2 (ลงนามร่วม)</label></div>' +
             '<div id="ccSecondSignerFields" class="' + (cfg.showSecondSigner ? '' : 'd-none') + ' d-flex flex-column gap-2">' +
+              '<div class="p-2 rounded-3 border" style="background:rgba(37,99,235,0.03);border-color:var(--vc-border) !important;">' +
+                '<label class="form-label small mb-1 text-primary fw-medium"><i class="bi bi-shield-check me-1"></i>เลือกผู้ลงนามร่วมจากคลังลายเซ็นกลาง</label>' +
+                '<div class="d-flex gap-1">' +
+                  '<select class="form-select form-select-sm" data-cert-core-sig="2">' +
+                    '<option value="">-- ไม่ผูกคลังกลาง --</option>' +
+                    (state.coreSignatures || []).map(function(cs) {
+                      return '<option value="' + esc(cs.id) + '"' + (cfg.secondSignatureId === cs.id ? ' selected' : '') + '>' + esc(cs.personnelName + (cs.label ? ' — ' + cs.label : '') + (cs.position ? ' (' + cs.position + ')' : '')) + '</option>';
+                    }).join('') +
+                  '</select>' +
+                  (cfg.secondSignatureId ? '<button type="button" class="srv-btn-ghost btn-sm" data-cert-clear-core-sig="2" title="ยกเลิกการผูกลายเซ็น"><i class="bi bi-x-lg"></i></button>' : '') +
+                '</div>' +
+              '</div>' +
               '<div class="d-flex gap-1 align-items-center">' +
-                '<input type="text" class="form-control form-control-sm" data-cert-field="secondSignatureImageUrl" value="' + esc(cfg.secondSignatureImageUrl) + '" placeholder="URL ภาพลายมือชื่อผู้ลงนามร่วม">' +
+                '<input type="text" class="form-control form-control-sm" data-cert-field="secondSignatureImageUrl" value="' + esc(cfg.secondSignatureImageUrl) + '" placeholder="หรือระบุ URL ภาพลายมือชื่อผู้ลงนามร่วม">' +
                 '<label class="srv-btn-ghost btn-sm mb-0 text-nowrap" style="cursor:pointer;"><i class="bi bi-upload"></i> อัปโหลด<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="d-none" data-cert-upload="secondSignatureImageUrl"></label>' +
                 '<button type="button" class="srv-btn-ghost btn-sm" data-cert-clear="secondSignatureImageUrl"><i class="bi bi-x-lg"></i></button>' +
               '</div>' +
@@ -2318,6 +2365,46 @@
         var draft = ensureCertDraft();
         draft.logoUrl = btn.getAttribute('data-cert-setlogo') || '';
         draft.showLogo = true;
+        renderSettingsView();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-core-sig]').forEach(function(sel) {
+      sel.addEventListener('change', function() {
+        var slot = sel.getAttribute('data-cert-core-sig');
+        var sigId = sel.value || '';
+        var draft = ensureCertDraft();
+        var found = sigId ? (state.coreSignatures || []).find(function(x) { return x.id === sigId; }) : null;
+        if (slot === '1') {
+          draft.signatureId = sigId;
+          draft.signaturePersonnelId = found ? (found.personnelKey || '') : '';
+          if (found) {
+            if (found.personnelName) draft.signName = found.personnelName;
+            if (found.position) draft.signRole = found.position;
+          }
+        } else {
+          draft.secondSignatureId = sigId;
+          draft.secondSignaturePersonnelId = found ? (found.personnelKey || '') : '';
+          if (found) {
+            if (found.personnelName) draft.secondSignName = found.personnelName;
+            if (found.position) draft.secondSignRole = found.position;
+          }
+        }
+        renderSettingsView();
+      });
+    });
+
+    appEl.querySelectorAll('[data-cert-clear-core-sig]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var slot = btn.getAttribute('data-cert-clear-core-sig');
+        var draft = ensureCertDraft();
+        if (slot === '1') {
+          draft.signatureId = '';
+          draft.signaturePersonnelId = '';
+        } else {
+          draft.secondSignatureId = '';
+          draft.secondSignaturePersonnelId = '';
+        }
         renderSettingsView();
       });
     });

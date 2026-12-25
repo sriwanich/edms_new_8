@@ -29,6 +29,7 @@ import * as adminHelpersUtils from '../utils/adminHelpers.ts';
 import { isOutOfRayongLocation } from '../utils/locationProvince.ts';
 import { computeEventFieldChanges, enrichSyncActivityLogs } from '../utils/syncActivityMeta.ts';
 import { emitSyncStatusChange, subscribeSyncRealtime } from '../utils/syncRealtimeBus.ts';
+import { electronicSignatureService } from './electronicSignatureService.ts';
 import {
   clearGoogleCalendarCaches,
   deleteEventFromGoogleCalendar,
@@ -585,7 +586,7 @@ const DETACHABLE_SUBSYSTEM_SPECS: Record<
     id: 'surveys',
     name: 'ระบบแบบฟอร์มออนไลน์',
     shortName: 'แบบฟอร์ม',
-    version: '1.6.6',
+    version: '1.6.7',
     description: 'สร้างแบบฟอร์ม แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) คลังคำถาม และลิงก์แชร์สาธารณะ พร้อมรองรับ Subdomain เฉพาะทาง (forms.dpmpry.online)',
     author: 'EDMS Core',
     icon: 'bi-clipboard2-check',
@@ -1205,6 +1206,7 @@ function buildModuleRuntimeContext(moduleId: string, moduleDir: string) {
       createAssigneeTagResolver,
       ...personProfileUtils,
     },
+    signatures: electronicSignatureService,
     services: {
       isOutOfRayongLocation,
       computeEventFieldChanges,

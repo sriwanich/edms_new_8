@@ -372,7 +372,7 @@
       <% } %>
       <%
         const _canSysSettingsNav = _canPage('page_system_settings') && (_can('manage_system_settings') || _can('manage_legal_documents') || _can('manage_fail2ban') || _can('manage_system_totp') || _can('view_server_status') || _can('clear_system_cache'));
-        const _hasPeopleUsersCat = _canPage('page_persons') || _canPage('page_positions') || _canPage('page_departments') || _canPage('page_users') || _canPage('page_permissions') || _can('view_online_users');
+        const _hasPeopleUsersCat = _canPage('page_persons') || _canPage('page_positions') || _canPage('page_signatures') || _canPage('page_departments') || _canPage('page_users') || _canPage('page_permissions') || _can('view_online_users');
         const _hasSystemCat = _isAdmin || _canSysSettingsNav || _can('manage_integrations') || _can('manage_api_keys') || _can('view_audit_log') || _can('inspect_duplicate_files') || _can('backup_system') || _can('manage_changelog') || _canPage('page_changelogs') || _canPage('page_manual');
         const _visibleCoreCatCount = (_hasPeopleUsersCat ? 1 : 0) + (_hasSystemCat ? 1 : 0);
       %>
@@ -397,6 +397,12 @@
               <a class="main-menu-item <%= _activeNav === 'positions' ? 'active' : '' %>" href="/positions">
                 <span class="main-menu-ic purple"><i class="bi bi-briefcase-fill"></i></span>
                 <span class="main-menu-label">ข้อมูลตำแหน่ง</span>
+              </a>
+              <% } %>
+              <% if (_canPage('page_signatures')) { %>
+              <a class="main-menu-item <%= _activeNav === 'signatures' ? 'active' : '' %>" href="<%= _isMob ? '/m_signatures' : '/signatures' %>">
+                <span class="main-menu-ic teal"><i class="bi bi-pen-fill"></i></span>
+                <span class="main-menu-label">คลังลายเซ็นอิเล็กทรอนิกส์</span>
               </a>
               <% } %>
               <% if (_canPage('page_departments')) { %>

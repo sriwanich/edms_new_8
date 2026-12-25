@@ -2024,6 +2024,10 @@
           <span class="core-foundation-label">บัญชีผู้ใช้งาน</span>
           <span class="core-foundation-val"><%= (_coreStats.usersCount || 0).toLocaleString('th-TH') %> <span class="core-foundation-unit">บัญชี · ออนไลน์ <%= (_coreStats.onlineUsersCount || 0).toLocaleString('th-TH') %></span></span>
         </div>
+        <a href="/signatures" class="core-foundation-item text-decoration-none">
+          <span class="core-foundation-label">คลังลายเซ็นกลาง</span>
+          <span class="core-foundation-val"><%= (_coreStats.signaturesCount || 0).toLocaleString('th-TH') %> <span class="core-foundation-unit">รายการ</span></span>
+        </a>
         <div class="core-foundation-item">
           <span class="core-foundation-label">ฐานข้อมูลกลาง</span>
           <span class="core-foundation-val">

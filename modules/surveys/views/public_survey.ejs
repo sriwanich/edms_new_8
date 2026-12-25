@@ -1104,16 +1104,16 @@
         <% } %>
         <div style="display:flex;align-items:flex-end;gap:1.8rem;flex-wrap:wrap;<%= _pccQrPos === 'center' ? 'order:3;' : '' %>">
           <% if (_pcc.showSecondSigner) { %>
-            <div class="text-center">
-              <% if (_pcc.secondSignatureImageUrl) { %><img src="<%= _pcc.secondSignatureImageUrl %>" alt="ลายมือชื่อผู้ลงนามร่วม" style="height:<%= _pccSigH %>px;object-fit:contain;display:block;margin:0 auto 2px;max-width:170px;" onerror="this.style.display='none'"><% } %>
-              <% if (_pcc.showSignLine !== false) { %><div style="margin-bottom:4px;color:<%= _pccMut %>;">(ลงชื่อ)....................................................</div><% } %>
+            <div class="text-center" style="position:relative;">
+              <% if (_pcc.secondSignatureImageUrl) { %><img src="<%= _pcc.secondSignatureImageUrl %>" alt="ลายมือชื่อผู้ลงนามร่วม" style="height:<%= _pccSigH %>px;object-fit:contain;display:block;margin:0 auto <%= _pcc.showSignLine !== false ? '-12px' : '4px' %>;max-width:200px;position:relative;z-index:2;" onerror="this.style.display='none'"><% } %>
+              <% if (_pcc.showSignLine !== false) { %><div style="margin-bottom:4px;color:<%= _pccMut %>;position:relative;z-index:1;">(ลงชื่อ)....................................................</div><% } %>
               <div class="fw-bold" style="color:<%= _pccTxt %>;"><%= _pcc.secondSignName || 'ผู้อำนวยการศูนย์ฯ' %></div>
               <div class="small" style="color:<%= _pccMut %>;"><%= _pcc.secondSignRole || 'ผู้รับรองเกียรติบัตร' %></div>
             </div>
           <% } %>
-          <div class="text-center">
-            <% if (_pcc.signatureImageUrl) { %><img src="<%= _pcc.signatureImageUrl %>" alt="ลายมือชื่อ" style="height:<%= _pccSigH %>px;object-fit:contain;display:block;margin:0 auto 2px;max-width:170px;" onerror="this.style.display='none'"><% } %>
-            <% if (_pcc.showSignLine !== false) { %><div style="margin-bottom:4px;color:<%= _pccMut %>;">(ลงชื่อ)....................................................</div><% } %>
+          <div class="text-center" style="position:relative;">
+            <% if (_pcc.signatureImageUrl) { %><img src="<%= _pcc.signatureImageUrl %>" alt="ลายมือชื่อ" style="height:<%= _pccSigH %>px;object-fit:contain;display:block;margin:0 auto <%= _pcc.showSignLine !== false ? '-12px' : '4px' %>;max-width:200px;position:relative;z-index:2;" onerror="this.style.display='none'"><% } %>
+            <% if (_pcc.showSignLine !== false) { %><div style="margin-bottom:4px;color:<%= _pccMut %>;position:relative;z-index:1;">(ลงชื่อ)....................................................</div><% } %>
             <div class="fw-bold" id="psCertSignName" style="color:<%= _pccTxt %>;">หัวหน้าสำนักงาน ปภ. จังหวัด</div>
             <div class="small" id="psCertSignRole" style="color:<%= _pccMut %>;">ผู้ออกเกียรติบัตร</div>
           </div>

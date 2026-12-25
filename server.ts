@@ -22,6 +22,7 @@ import maintenanceRouter from './src/routes/maintenance.ts';
 import smartUpdateRouter from './src/routes/smartUpdate.ts';
 import adminRouter from './src/routes/admin.ts';
 import modulesRouter from './src/routes/modules.ts';
+import signaturesRouter from './src/routes/signatures.ts';
 import { createEdmsRouter } from './src/routes/edms.ts';
 
 import { getCoreMysqlStatus } from './src/db/subsystemDb.ts';
@@ -404,6 +405,7 @@ async function bootstrapServer() {
   app.use('/', maintenanceRouter);
   app.use('/', smartUpdateRouter);
   app.use('/', adminRouter);
+  app.use('/', signaturesRouter);
 
   // Global error handler
   app.use((err: any, req: Request, res: Response, _next: NextFunction) => {
