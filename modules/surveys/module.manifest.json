@@ -2,8 +2,8 @@
   "id": "surveys",
   "name": "ระบบแบบสำรวจและประเมินผล",
   "shortName": "แบบสำรวจ",
-  "version": "1.5.0",
-  "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม และรายงานราชการ A4",
+  "version": "1.6.0",
+  "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (forms.dpmpry.online)",
   "author": "EDMS Core",
   "icon": "bi-clipboard2-check",
   "category": "แบบสำรวจและประเมินผล",
@@ -39,6 +39,31 @@
       "label": "ความพึงพอใจ (ก.พ.ร.)",
       "path": "/surveys?cat=satisfaction",
       "icon": "bi-bar-chart-line"
+    },
+    {
+      "label": "ตั้งค่า Subdomain",
+      "path": "/surveys?view=settings",
+      "icon": "bi-globe2",
+      "requiredPermission": "surveys_manage_settings"
+    }
+  ],
+  "permissions": [
+    {
+      "key": "surveys_manage_settings",
+      "type": "feature",
+      "moduleId": "surveys",
+      "category": "ระบบแบบสำรวจและประเมินผล",
+      "categoryIcon": "bi-clipboard2-check",
+      "label": "ตั้งค่า Subdomain ระบบแบบสำรวจ",
+      "description": "กำหนดโดเมน Subdomain เฉพาะสำหรับลิงก์แบบสำรวจและข้อสอบสาธารณะ (เช่น https://forms.dpmpry.online)",
+      "scope": "PUT /saraban/api/surveys/settings",
+      "riskLevel": "elevated",
+      "sensitive": true,
+      "defaults": {
+        "admin": true,
+        "editor": false,
+        "user": false
+      }
     }
   ],
   "database": {
@@ -52,7 +77,8 @@
     "tables": [
       "surveys",
       "survey_responses",
-      "survey_question_bank"
+      "survey_question_bank",
+      "survey_settings"
     ]
   }
 }

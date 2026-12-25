@@ -15,15 +15,16 @@
 </head>
 <body>
   <div class="card">
-    <h1>ระบบแบบสำรวจและประเมินผล (v1.5.0)</h1>
-    <p>สร้างแบบสำรวจ แบบตอบรับ &amp; ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์ครบวงจรสไตล์ SurveyKing (คลังข้อสอบกลาง, สุ่มข้อสอบจากคลัง, จับเวลา, Anti-Cheat, โหมดฝึกทำข้อสอบ, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และ E-Certificate) พร้อมระบบตรรกะ ตกแต่งธีม และรายงานราชการ A4</p>
+    <h1>ระบบแบบสำรวจและประเมินผล (v1.6.0)</h1>
+    <p>สร้างแบบสำรวจ แบบตอบรับ &amp; ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์ครบวงจรสไตล์ SurveyKing (คลังข้อสอบกลาง, สุ่มข้อสอบจากคลัง, จับเวลา, Anti-Cheat, โหมดฝึกทำข้อสอบ, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และ E-Certificate) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (<code>forms.dpmpry.online</code>)</p>
     <a class="btn" href="/surveys" target="_top">เข้าสู่ระบบแบบสำรวจและข้อสอบ</a>
     <ul>
-      <li>หน้าจัดการแบบสำรวจ คลังข้อสอบ ตกแต่งธีม &amp; ตรวจคะแนน: <code>/surveys</code> / <code>/surveys?view=bank</code> / <code>/m_surveys</code></li>
-      <li>หน้าสาธารณะสำหรับตอบแบบสำรวจและทำข้อสอบ: <code>/public/survey/:id</code></li>
+      <li>หน้าจัดการแบบสำรวจ คลังข้อสอบ ตกแต่งธีม &amp; ตั้งค่า Subdomain: <code>/surveys</code> / <code>/surveys?view=bank</code> / <code>/surveys?view=settings</code> / <code>/m_surveys</code></li>
+      <li>หน้าสาธารณะสำหรับตอบแบบสำรวจและทำข้อสอบ: <code>/public/survey/:id</code> หรือ <code>https://forms.dpmpry.online/:id</code></li>
+      <li>หน้ารวมแบบฟอร์มบน Subdomain: <code>https://forms.dpmpry.online/</code></li>
       <li>รายงานสรุปผลราชการ (A4 / Word / Excel): <code>/saraban/api/surveys/:id/report</code>, <code>/saraban/api/surveys/:id/export-csv</code></li>
       <li>Question Bank &amp; Exam API: <code>/saraban/api/surveys/question-bank*</code>, <code>/saraban/api/surveys/:id/exam-session</code>, <code>/saraban/api/surveys/:id/exam-analytics</code></li>
-      <li>Theme &amp; Logic Engine API: <code>/saraban/api/surveys/theme-engine.js</code>, <code>/saraban/api/surveys/logic-engine.js</code></li>
+      <li>Settings &amp; Theme/Logic Engine API: <code>/saraban/api/surveys/settings</code>, <code>/saraban/api/surveys/theme-engine.js</code>, <code>/saraban/api/surveys/logic-engine.js</code></li>
     </ul>
   </div>
 </body>

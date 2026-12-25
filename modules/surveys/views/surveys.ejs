@@ -540,6 +540,61 @@
   .sk-pv-btn.is-full { width: 100%; }
   .sk-img-row { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; }
   .sk-img-thumb { width: 38px; height: 28px; object-fit: cover; border-radius: 5px; border: 1px solid var(--vc-border-strong); background: #fff; }
+  .srv-settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 992px) {
+    .srv-settings-grid { grid-template-columns: 1fr; }
+  }
+  .srv-panel {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+  }
+  .srv-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--vc-border);
+  }
+  .srv-panel-title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--vc-text);
+  }
+  .srv-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+  .srv-code-block {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.8rem;
+    background: var(--vc-bg);
+    border: 1px solid var(--vc-border);
+    border-radius: 8px;
+    padding: 0.55rem 0.75rem;
+    color: var(--vc-text);
+    word-break: break-all;
+  }
+  .srv-code-inline {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.78rem;
+    background: var(--vc-bg);
+    border: 1px solid var(--vc-border);
+    border-radius: 5px;
+    padding: 0.1rem 0.35rem;
+    color: var(--vc-text);
+  }
 </style>
 </head>
 <body class="surveys-page">
@@ -553,6 +608,7 @@
 <%
   const _initCat = typeof initialCat !== 'undefined' ? String(initialCat) : 'all';
   const _initView = typeof initialView !== 'undefined' ? String(initialView) : 'surveys';
+  const _canManageSettings = typeof canManageSettings !== 'undefined' ? Boolean(canManageSettings) : false;
 %>
 <nav class="subsystem-subnav" aria-label="เมนูย่อยระบบแบบสำรวจและประเมินผล">
   <div class="subsystem-subnav-label">
@@ -560,13 +616,16 @@
     <span>แบบสำรวจ &amp; ประเมินผล</span>
   </div>
   <div class="subsystem-subnav-links" id="srvSubnavLinks">
-    <a href="?cat=all" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initCat === 'all') ? 'active' : '' %>" data-srv-cat="all" data-srv-view="surveys"><i class="bi bi-grid"></i> ทั้งหมด</a>
-    <a href="?cat=rsvp_acknowledgment" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initCat === 'rsvp_acknowledgment') ? 'active' : '' %>" data-srv-cat="rsvp_acknowledgment" data-srv-view="surveys"><i class="bi bi-check2-square"></i> แบบตอบรับ &amp; ยืนยัน</a>
-    <a href="?cat=satisfaction" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initCat === 'satisfaction') ? 'active' : '' %>" data-srv-cat="satisfaction" data-srv-view="surveys"><i class="bi bi-bar-chart-line"></i> ความพึงพอใจ (ก.พ.ร.)</a>
-    <a href="?cat=disaster_readiness" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initCat === 'disaster_readiness') ? 'active' : '' %>" data-srv-cat="disaster_readiness" data-srv-view="surveys"><i class="bi bi-shield-exclamation"></i> ความพร้อมรับมือภัย</a>
-    <a href="?cat=training_quiz" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initCat === 'training_quiz') ? 'active' : '' %>" data-srv-cat="training_quiz" data-srv-view="surveys"><i class="bi bi-mortarboard"></i> แบบทดสอบ/ข้อสอบ</a>
-    <a href="?cat=general" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initCat === 'general') ? 'active' : '' %>" data-srv-cat="general" data-srv-view="surveys"><i class="bi bi-ui-checks"></i> ทั่วไป</a>
+    <a href="?cat=all" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'all') ? 'active' : '' %>" data-srv-cat="all" data-srv-view="surveys"><i class="bi bi-grid"></i> ทั้งหมด</a>
+    <a href="?cat=rsvp_acknowledgment" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'rsvp_acknowledgment') ? 'active' : '' %>" data-srv-cat="rsvp_acknowledgment" data-srv-view="surveys"><i class="bi bi-check2-square"></i> แบบตอบรับ &amp; ยืนยัน</a>
+    <a href="?cat=satisfaction" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'satisfaction') ? 'active' : '' %>" data-srv-cat="satisfaction" data-srv-view="surveys"><i class="bi bi-bar-chart-line"></i> ความพึงพอใจ (ก.พ.ร.)</a>
+    <a href="?cat=disaster_readiness" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'disaster_readiness') ? 'active' : '' %>" data-srv-cat="disaster_readiness" data-srv-view="surveys"><i class="bi bi-shield-exclamation"></i> ความพร้อมรับมือภัย</a>
+    <a href="?cat=training_quiz" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'training_quiz') ? 'active' : '' %>" data-srv-cat="training_quiz" data-srv-view="surveys"><i class="bi bi-mortarboard"></i> แบบทดสอบ/ข้อสอบ</a>
+    <a href="?cat=general" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'general') ? 'active' : '' %>" data-srv-cat="general" data-srv-view="surveys"><i class="bi bi-ui-checks"></i> ทั่วไป</a>
     <a href="?view=bank" class="subsystem-subnav-link <%= _initView === 'bank' ? 'active' : '' %>" data-srv-view="bank"><i class="bi bi-journal-bookmark"></i> คลังข้อสอบ</a>
+    <% if (_canManageSettings) { %>
+      <a href="?view=settings" class="subsystem-subnav-link <%= _initView === 'settings' ? 'active' : '' %>" data-srv-view="settings"><i class="bi bi-globe2"></i> ตั้งค่า Subdomain</a>
+    <% } %>
   </div>
 </nav>
 
@@ -797,6 +856,9 @@
   var themeEngine = window.SurveyThemeEngine;
   var state = {
     data: <%- typeof surveysDataJson !== 'undefined' ? surveysDataJson : '{"summary":{},"surveys":[],"mode":"local_json"}' %>,
+    settings: <%- typeof surveysSettingsJson !== 'undefined' ? surveysSettingsJson : '{"subdomainEnabled":false,"publicBaseUrl":"https://forms.dpmpry.online","subdomainHost":"forms.dpmpry.online","subdomainRootBehavior":"portal","mainFallbackUrl":""}' %>,
+    baseUrl: <%- JSON.stringify(typeof baseUrl !== 'undefined' ? String(baseUrl) : '') %> || window.location.origin,
+    canManageSettings: <%- JSON.stringify(_canManageSettings) %>,
     questionBank: <%- typeof questionBankJson !== 'undefined' ? questionBankJson : '[]' %>,
     workgroups: <%- typeof workgroupsJson !== 'undefined' ? workgroupsJson : '[]' %>,
     departments: <%- typeof departmentsJson !== 'undefined' ? departmentsJson : '[]' %>,
@@ -914,17 +976,49 @@
     return engine ? engine.countQuestionLogicRules(q) : (Array.isArray(q.logicRules) ? q.logicRules.length : 0);
   }
 
+  function getSurveySettings() {
+    var st = state.settings || {};
+    return {
+      subdomainEnabled: Boolean(st.subdomainEnabled),
+      publicBaseUrl: String(st.publicBaseUrl || '').replace(/\/+$/, ''),
+      subdomainHost: String(st.subdomainHost || ''),
+      subdomainRootBehavior: st.subdomainRootBehavior === 'redirect_main' ? 'redirect_main' : 'portal',
+      mainFallbackUrl: String(st.mainFallbackUrl || ''),
+      updatedAt: String(st.updatedAt || '')
+    };
+  }
+
+  function buildPublicSurveyUrl(surveyId, absolute) {
+    var enc = encodeURIComponent(String(surveyId || ''));
+    var st = getSurveySettings();
+    if (st.subdomainEnabled && st.publicBaseUrl) {
+      return st.publicBaseUrl + '/' + enc;
+    }
+    if (absolute) {
+      return (state.baseUrl || window.location.origin).replace(/\/+$/, '') + '/public/survey/' + enc;
+    }
+    return '/public/survey/' + enc;
+  }
+
   function syncNav() {
+    if (state.view === 'settings' && !state.canManageSettings) {
+      state.view = 'surveys';
+    }
     document.querySelectorAll('#srvSubnavLinks [data-srv-view]').forEach(function(el) {
       var v = el.getAttribute('data-srv-view');
       var c = el.getAttribute('data-srv-cat');
-      var isAct = state.view === 'bank' ? (v === 'bank') : (v !== 'bank' && c === state.cat);
+      var isAct = (state.view === 'bank')
+        ? (v === 'bank')
+        : (state.view === 'settings' ? (v === 'settings') : (v !== 'bank' && v !== 'settings' && c === state.cat));
       el.classList.toggle('active', isAct);
     });
     try {
       var u = new URL(window.location.href);
       if (state.view === 'bank') {
         u.searchParams.set('view', 'bank');
+        u.searchParams.delete('cat');
+      } else if (state.view === 'settings') {
+        u.searchParams.set('view', 'settings');
         u.searchParams.delete('cat');
       } else {
         u.searchParams.delete('view');
@@ -957,6 +1051,15 @@
     ]);
     if (!results[0].ok) throw new Error('โหลดข้อมูลไม่สำเร็จ');
     state.data = await results[0].json();
+    if (state.data && state.data.settings) {
+      state.settings = state.data.settings;
+    }
+    if (state.data && state.data.baseUrl) {
+      state.baseUrl = state.data.baseUrl;
+    }
+    if (state.data && typeof state.data.canManageSettings === 'boolean') {
+      state.canManageSettings = state.data.canManageSettings;
+    }
     if (results[1].ok) {
       var qbj = await results[1].json().catch(function() { return {}; });
       if (Array.isArray(qbj.items)) state.questionBank = qbj.items;
@@ -1130,10 +1233,143 @@
     if (ib) ib.addEventListener('click', function() { openQbImportModal(); });
   }
 
+  function renderSettingsView() {
+    if (!state.canManageSettings) {
+      state.view = 'surveys';
+      render();
+      return;
+    }
+    var st = getSurveySettings();
+    var sampleId = (((state.data && state.data.surveys) || [])[0] && state.data.surveys[0].id) || 'survey_official_1';
+    var effectiveUrl = st.publicBaseUrl || 'https://forms.dpmpry.online';
+    var baseOrigin = (state.baseUrl || window.location.origin).replace(/\/+$/, '');
+    var previewMain = (st.subdomainEnabled && st.publicBaseUrl)
+      ? (st.publicBaseUrl + '/' + encodeURIComponent(sampleId))
+      : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
+    var previewShort = (st.subdomainEnabled && st.publicBaseUrl)
+      ? (st.publicBaseUrl + '/s/' + encodeURIComponent(sampleId))
+      : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
+    var previewHost = st.subdomainHost || effectiveUrl.replace(/^https?:\/\//i, '').split('/')[0];
+
+    var html = '<div class="srv-page-head">' +
+      '<div><h1 class="srv-page-title"><i class="bi bi-globe2"></i> ตั้งค่า Subdomain ระบบแบบสำรวจ</h1>' +
+      '<p class="srv-page-sub">กำหนดโดเมนย่อยเฉพาะสำหรับลิงก์แบบสำรวจและแบบทดสอบสาธารณะ เช่น <span class="srv-mono">https://forms.dpmpry.online/&lt;รหัสแบบฟอร์ม&gt;</span></p></div>' +
+      '</div>' +
+
+      '<div class="srv-settings-grid">' +
+        '<form class="srv-panel mb-0" id="srvSettingsForm">' +
+          '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-sliders"></i> การตั้งค่าโดเมนสาธารณะ</h2></div>' +
+          '<div class="form-check form-switch mb-3">' +
+            '<input class="form-check-input" type="checkbox" id="ssSubdomainEnabled"' + (st.subdomainEnabled ? ' checked' : '') + '>' +
+            '<label class="form-check-label fw-medium" for="ssSubdomainEnabled">เปิดใช้งาน Subdomain สำหรับลิงก์แบบสำรวจและข้อสอบสาธารณะ</label>' +
+            '<div class="form-text small" style="color:var(--vc-text-muted)">เมื่อเปิดใช้งาน ระบบจะสร้างลิงก์แบบสั้นผ่าน Subdomain ในปุ่มเปิดแบบฟอร์มและคัดลอกลิงก์ทันที (ลิงก์เดิม /public/survey/... ยังใช้งานได้ปกติ)</div>' +
+          '</div>' +
+          '<div class="mb-3">' +
+            '<label class="form-label small fw-medium" for="ssPublicBaseUrl">Subdomain URL หลัก (Public Forms Base URL)</label>' +
+            '<input type="url" class="form-control form-control-sm srv-mono" id="ssPublicBaseUrl" value="' + esc(st.publicBaseUrl || 'https://forms.dpmpry.online') + '" placeholder="https://forms.dpmpry.online">' +
+            '<div class="form-text small" style="color:var(--vc-text-muted)">ระบุเฉพาะโปรโตคอลและโดเมน เช่น <span class="srv-mono">https://forms.dpmpry.online</span> ไม่ต้องใส่ / ท้าย URL</div>' +
+          '</div>' +
+          '<div class="row g-3 mb-3">' +
+            '<div class="col-md-6">' +
+              '<label class="form-label small fw-medium" for="ssRootBehavior">เมื่อมีผู้เปิดเข้าหน้าแรก Subdomain (/)</label>' +
+              '<select class="form-select form-select-sm" id="ssRootBehavior">' +
+                '<option value="portal"' + (st.subdomainRootBehavior !== 'redirect_main' ? ' selected' : '') + '>แสดงหน้ารวมแบบสำรวจและค้นหารหัส (Forms Portal)</option>' +
+                '<option value="redirect_main"' + (st.subdomainRootBehavior === 'redirect_main' ? ' selected' : '') + '>ส่งต่อไปยัง URL หลักที่กำหนด</option>' +
+              '</select>' +
+            '</div>' +
+            '<div class="col-md-6">' +
+              '<label class="form-label small fw-medium" for="ssMainFallbackUrl">URL ปลายทางเมื่อเลือกส่งต่อ (Redirect)</label>' +
+              '<input type="text" class="form-control form-control-sm srv-mono" id="ssMainFallbackUrl" value="' + esc(st.mainFallbackUrl || '') + '" placeholder="https://edms.dpmpry.online">' +
+            '</div>' +
+          '</div>' +
+          '<div class="d-flex gap-2 justify-content-end pt-2" style="border-top:1px solid var(--vc-border)">' +
+            '<button type="submit" class="srv-btn-primary" id="ssSaveBtn"><i class="bi bi-check2-circle"></i> บันทึกการตั้งค่า Subdomain</button>' +
+          '</div>' +
+        '</form>' +
+
+        '<div class="d-flex flex-column gap-3">' +
+          '<div class="srv-panel mb-0">' +
+            '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-eye"></i> ตัวอย่างลิงก์ที่จะได้</h2></div>' +
+            '<div class="small mb-1" style="color:var(--vc-text-muted)">ลิงก์แบบสำรวจ / ข้อสอบ (หลัก):</div>' +
+            '<div class="srv-code-block mb-3" id="ssPreviewMainUrl">' + esc(previewMain) + '</div>' +
+            '<div class="small mb-1" style="color:var(--vc-text-muted)">ลิงก์แบบสั้นสำรอง (/s/):</div>' +
+            '<div class="srv-code-block mb-3" id="ssPreviewShortUrl">' + esc(previewShort) + '</div>' +
+            '<div class="small mb-2" style="color:var(--vc-text-muted)">ลิงก์เดิมบนโดเมนหลัก (ใช้งานได้ตลอด): <span class="srv-code-inline">' + esc(baseOrigin + '/public/survey/' + sampleId) + '</span></div>' +
+            '<div class="small" style="color:var(--vc-text-muted)">Host ที่ระบบจะตรวจจับ: <strong class="srv-mono" style="color:var(--vc-text)" id="ssPreviewHost">' + esc(previewHost) + '</strong></div>' +
+          '</div>' +
+
+          '<div class="srv-panel mb-0">' +
+            '<div class="srv-panel-head"><h2 class="srv-panel-title"><i class="bi bi-hdd-network"></i> คู่มือเตรียม DNS &amp; Plesk / Proxy ฝั่งเซิร์ฟเวอร์</h2></div>' +
+            '<ol class="small mb-0 ps-3 d-flex flex-column gap-2" style="color:var(--vc-text-muted)">' +
+              '<li>เพิ่มระเบียน <strong style="color:var(--vc-text)">DNS (A Record หรือ CNAME)</strong> ของ Subdomain <span class="srv-code-inline">forms.dpmpry.online</span> ชี้ไปยัง IP เซิร์ฟเวอร์เดียวกับระบบหลัก</li>' +
+              '<li>ใน <strong style="color:var(--vc-text)">Plesk / Nginx / Apache</strong> ให้เพิ่ม Domain Alias หรือ Subdomain ให้ชี้ Proxy มายังพอร์ต Node.js ของ EDMS Core และเปิดใช้งาน SSL (Let&#39;s Encrypt)</li>' +
+              '<li>ตรวจสอบให้ Reverse Proxy ส่ง Header <span class="srv-code-inline">Host</span> หรือ <span class="srv-code-inline">X-Forwarded-Host</span> และ <span class="srv-code-inline">X-Forwarded-Proto</span> มายังแอปตามปกติ</li>' +
+              '<li>หน้าจัดการผู้ดูแลระบบยังคงเข้าใช้ที่โดเมนหลัก (<span class="srv-code-inline">/surveys</span>) ส่วน Subdomain จะให้บริการเฉพาะหน้ารวมแบบฟอร์มและหน้าตอบแบบสำรวจ/ทำข้อสอบสาธารณะ</li>' +
+            '</ol>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('srvApp').innerHTML = html;
+
+    var sForm = document.getElementById('srvSettingsForm');
+    if (sForm) {
+      var updateSample = function() {
+        var enabledEl = document.getElementById('ssSubdomainEnabled');
+        var urlEl = document.getElementById('ssPublicBaseUrl');
+        var mainEl = document.getElementById('ssPreviewMainUrl');
+        var shortEl = document.getElementById('ssPreviewShortUrl');
+        var hostEl = document.getElementById('ssPreviewHost');
+        var rawUrl = (urlEl ? urlEl.value : '').trim().replace(/\/+$/, '');
+        if (rawUrl && !/^https?:\/\//i.test(rawUrl)) rawUrl = 'https://' + rawUrl;
+        var useSub = Boolean(enabledEl && enabledEl.checked && rawUrl);
+        if (mainEl) mainEl.textContent = useSub ? (rawUrl + '/' + encodeURIComponent(sampleId)) : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
+        if (shortEl) shortEl.textContent = useSub ? (rawUrl + '/s/' + encodeURIComponent(sampleId)) : (baseOrigin + '/public/survey/' + encodeURIComponent(sampleId));
+        if (hostEl) hostEl.textContent = rawUrl ? rawUrl.replace(/^https?:\/\//i, '').split('/')[0] : '—';
+      };
+      ['ssSubdomainEnabled', 'ssPublicBaseUrl'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', updateSample);
+      });
+      sForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        var saveBtn = document.getElementById('ssSaveBtn');
+        if (saveBtn) saveBtn.disabled = true;
+        try {
+          var body = {
+            subdomainEnabled: Boolean(document.getElementById('ssSubdomainEnabled').checked),
+            publicBaseUrl: document.getElementById('ssPublicBaseUrl').value.trim(),
+            subdomainRootBehavior: document.getElementById('ssRootBehavior').value,
+            mainFallbackUrl: document.getElementById('ssMainFallbackUrl').value.trim()
+          };
+          var res = await fetch('/saraban/api/surveys/settings', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          var j = await res.json().catch(function() { return {}; });
+          if (!res.ok) { toast(j.error || 'บันทึกการตั้งค่าไม่สำเร็จ', 'danger'); return; }
+          if (j.data) state.settings = j.data;
+          toast('บันทึกการตั้งค่า Subdomain เรียบร้อย', 'success');
+          await refresh();
+        } catch (err) {
+          toast(err.message || 'บันทึกการตั้งค่าไม่สำเร็จ', 'danger');
+        } finally {
+          if (saveBtn) saveBtn.disabled = false;
+        }
+      });
+    }
+  }
+
   function render() {
     syncNav();
     if (state.view === 'bank') {
       renderQuestionBankView();
+      return;
+    }
+    if (state.view === 'settings') {
+      renderSettingsView();
       return;
     }
     var sum = (state.data && state.data.summary) || {};
@@ -1141,7 +1377,7 @@
     var wgList = getWorkgroupNames();
     var html = '<div class="srv-page-head">' +
       '<div><h1 class="srv-page-title"><i class="bi bi-clipboard2-check"></i> ระบบแบบสำรวจและประเมินผล</h1>' +
-      '<p class="srv-page-sub">จัดการแบบฟอร์ม แบบทดสอบออนไลน์ คลังข้อสอบ ระบบตรรกะเงื่อนไข (SurveyKing Engine) และรายงานราชการ · ' + esc(state.data.mode === 'unified_mysql' ? 'MySQL' : 'Local JSON') + '</p></div>' +
+      '<p class="srv-page-sub">จัดการแบบฟอร์ม แบบทดสอบออนไลน์ คลังข้อสอบ ระบบตรรกะเงื่อนไข (SurveyKing Engine) และรายงานราชการ · ' + esc(state.data.mode === 'unified_mysql' ? 'MySQL' : 'Local JSON') + (getSurveySettings().subdomainEnabled && getSurveySettings().subdomainHost ? (' · Subdomain: ' + esc(getSurveySettings().subdomainHost)) : '') + '</p></div>' +
       '<div class="d-flex gap-2 flex-wrap">' +
         '<button type="button" class="srv-btn-ghost" data-act="restore-samples"><i class="bi bi-cloud-download"></i> โหลดตัวอย่าง</button>' +
         '<button type="button" class="srv-btn-ghost" id="srvGoBankBtn"><i class="bi bi-journal-bookmark"></i> คลังข้อสอบ (' + (state.questionBank ? state.questionBank.length : 0) + ')</button>' +
@@ -1184,7 +1420,7 @@
     } else {
       html += '<div class="srv-grid">';
       items.forEach(function(s) {
-        var pubUrl = '/public/survey/' + encodeURIComponent(s.id);
+        var pubUrl = buildPublicSurveyUrl(s.id, false);
         var lc = Number(s.logicRulesCount || (engine ? engine.countSurveyLogicRules(s) : 0));
         var isExam = Boolean(s.settings && s.settings.isExamMode);
         var examCfg = (s.settings && s.settings.examConfig) || {};
@@ -3257,7 +3493,7 @@
       e.preventDefault();
       var v = navLink.getAttribute('data-srv-view') || 'surveys';
       state.view = v;
-      if (v !== 'bank') {
+      if (v !== 'bank' && v !== 'settings') {
         state.cat = navLink.getAttribute('data-srv-cat') || 'all';
       }
       render();
@@ -3292,9 +3528,9 @@
       var found = ((state.data && state.data.surveys) || []).find(function(s) { return s.id === id; });
       if (found) openEditModal(found, 'questions');
     } else if (act === 'copy') {
-      var link = window.location.origin + '/public/survey/' + encodeURIComponent(id);
+      var link = buildPublicSurveyUrl(id, true);
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(link).then(function() { toast('คัดลอกลิงก์แบบสำรวจแล้ว', 'success'); }).catch(function() { toast(link, 'info'); });
+        navigator.clipboard.writeText(link).then(function() { toast('คัดลอกลิงก์แบบสำรวจแล้ว: ' + link, 'success'); }).catch(function() { toast(link, 'info'); });
       } else {
         toast(link, 'info');
       }

@@ -1,6 +1,13 @@
-# ระบบแบบสำรวจและประเมินผล (surveys v1.5.0 — SurveyKing Exam, Question Bank, Logic, Theme & Gov Report)
+# ระบบแบบสำรวจและประเมินผล (surveys v1.6.0 — Subdomain forms.dpmpry.online, SurveyKing Exam, Question Bank, Logic, Theme & Gov Report)
 
-สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบ (อ้างอิงแนวคิดจาก SurveyKing) พร้อมคลังข้อสอบ ระบบตรรกะ การตกแต่งธีม ลิงก์แชร์สาธารณะ และรายงานสรุปผลมาตรฐานหน่วยงานราชการ (A4 / Word / Excel)
+สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบ (อ้างอิงแนวคิดจาก SurveyKing) พร้อมคลังข้อสอบ ระบบตรรกะ การตกแต่งธีม ลิงก์แชร์สาธารณะ รองรับ Subdomain (`https://forms.dpmpry.online`) และรายงานสรุปผลมาตรฐานหน่วยงานราชการ (A4 / Word / Excel)
+
+## ระบบ Subdomain เฉพาะ (`https://forms.dpmpry.online`)
+- **ตั้งค่า Subdomain ในหน้า `/surveys?view=settings`**: เปิด/ปิด Subdomain, กำหนด URL (`https://forms.dpmpry.online`), เลือกพฤติกรรมหน้าแรก (`portal` แสดงหน้ารวมแบบฟอร์มและค้นหารหัส หรือ `redirect_main` ส่งต่อไปยัง URL หลัก) และเก็บลงตาราง `survey_settings` (MySQL + Local JSON)
+- **Short URL & Portal บน Subdomain**:
+  - `https://forms.dpmpry.online/` — หน้ารวมแบบสำรวจ/ข้อสอบที่เปิดรับคำตอบ (`views/public_portal.ejs`)
+  - `https://forms.dpmpry.online/<survey_id>` หรือ `/s/<survey_id>` — หน้าทำแบบสำรวจ/ข้อสอบโดยตรง
+  - ลิงก์เดิม `/public/survey/:id` ยังคงใช้งานได้ตามปกติทั้งบนโดเมนหลักและ Subdomain
 
 ## ระบบสอบออนไลน์และคลังข้อสอบ (`logicEngine.mjs` — SurveyKing Exam Engine)
 - **คลังข้อสอบกลาง (`survey_question_bank`)**: จัดการข้อสอบแยกหมวดหมู่ แท็ก และระดับความยาก (`easy` / `medium` / `hard`) พร้อมระบบนำเข้าข้อสอบจำนวนมากจากข้อความรูปแบบ SurveyKing และดึงข้อสอบเข้าแบบทดสอบหรือกำหนดกฎสุ่มข้อสอบจากคลังอัตโนมัติ
@@ -38,8 +45,8 @@
 - `module.manifest.json` — ข้อมูลโมดูล เส้นทาง และสเปกฐานข้อมูล
 - `themeEngine.mjs` — แกนจัดการธีม การกรองค่าความปลอดภัย (สี/URL/SVG) และสร้าง CSS Variables ร่วมกันทั้งฝั่งเซิร์ฟเวอร์และเบราว์เซอร์
 - `logicEngine.mjs` — แกนประมวลผลตรรกะ ตัวแปลสูตร และระบบสอบ SurveyKing แบบปลอดภัย
-- `index.mjs` — Express Router และ API ทั้งหมด (`/surveys`, `/m_surveys`, `/public/survey/:id`, `/saraban/api/surveys*`, `/saraban/api/surveys/question-bank*`, `/saraban/api/surveys/:id/exam-session`, `/saraban/api/surveys/:id/practice-check`, `/saraban/api/surveys/:id/exam-analytics`, `/saraban/api/surveys/:id/responses/:respId/review`, `/saraban/api/surveys/:id/report`, `/saraban/api/surveys/:id/export-csv`)
-- `db.mjs` — ชั้นเชื่อมต่อฐานข้อมูล MySQL + Local JSON พร้อม normalization ของธีม ตรรกะ คลังข้อสอบ และการให้คะแนนสอบ
-- `views/` — เทมเพลตหน้าจอ `surveys.ejs`, `public_survey.ejs` และ `survey_report.ejs`
+- `index.mjs` — Express Router, Subdomain Short-URL Dispatchers และ API ทั้งหมด (`/surveys`, `/surveys?view=settings`, `/m_surveys`, `/public/survey/:id`, `/:id` และ `/s/:id` บน Subdomain, `/saraban/api/surveys*`, `/saraban/api/surveys/settings`, `/saraban/api/surveys/question-bank*`, `/saraban/api/surveys/:id/exam-session`, `/saraban/api/surveys/:id/practice-check`, `/saraban/api/surveys/:id/exam-analytics`, `/saraban/api/surveys/:id/responses/:respId/review`, `/saraban/api/surveys/:id/report`, `/saraban/api/surveys/:id/export-csv`)
+- `db.mjs` — ชั้นเชื่อมต่อฐานข้อมูล MySQL + Local JSON พร้อม normalization ของธีม ตรรกะ คลังข้อสอบ การให้คะแนนสอบ และการตั้งค่า Subdomain (`survey_settings`)
+- `views/` — เทมเพลตหน้าจอ `surveys.ejs`, `public_survey.ejs`, `public_portal.ejs` และ `survey_report.ejs`
 - `database/` — ไฟล์ `schema.sql`, `migrations.sql`, `seed.sql`, `drop.sql`, `data.json`
 - `public/index.html` — หน้าสรุปและปุ่มเข้าใช้งานโมดูล

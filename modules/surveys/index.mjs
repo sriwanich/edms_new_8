@@ -193,6 +193,66 @@ const serializeInlineJson = (value) =>
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
 
+const SUBDOMAIN_RESERVED_ROOTS = new Set([
+  'api', 'qr', 'm_qr', 'login', 'logout', 'core', 'modules', 'm_modules',
+  'edms', 'm_edms', 'saraban', 'schedule', 'm_schedule', 'surveys', 'm_surveys',
+  'forms', 'public', 'static', 's',
+  'uploads', 'images', 'assets', 'vendor', 'fonts', 'icons',
+  'favicon.ico', 'theme.js', 'manifest.json', 'robots.txt', 'sw.js', 'service-worker.js',
+  'offline.html', 'design-system.css', 'device-switch.js', 'passkey-client.js',
+  'smart-update-client.js', 'webp-upload.js', 'ddpm-logo.svg', 'garuda-authentic-clean.png',
+]);
+
+function getRequestHostWithPort(req) {
+  return String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost:3000')
+    .split(',')[0]
+    .trim()
+    .replace(/[^a-zA-Z0-9.:[\]-]/g, '');
+}
+
+function getRequestHostname(req) {
+  const hostWithPort = getRequestHostWithPort(req).toLowerCase();
+  if (!hostWithPort) return '';
+  if (hostWithPort.startsWith('[')) {
+    const endIdx = hostWithPort.indexOf(']');
+    return endIdx > 0 ? hostWithPort.slice(0, endIdx + 1) : hostWithPort;
+  }
+  return hostWithPort.split(':')[0];
+}
+
+function getBaseUrl(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  const host = getRequestHostWithPort(req) || 'localhost:3000';
+  const safeProto = proto === 'https' ? 'https' : 'http';
+  return `${safeProto}://${host}`;
+}
+
+function isSurveysSubdomainRequest(req, settings) {
+  if (!settings || !settings.subdomainEnabled || !settings.subdomainHost) return false;
+  const reqHost = getRequestHostname(req);
+  return Boolean(reqHost && reqHost === String(settings.subdomainHost).toLowerCase());
+}
+
+function buildPublicSurveyUrl(surveyId, baseUrl, settings) {
+  const encId = encodeURIComponent(String(surveyId || ''));
+  const legacyUrl = `${baseUrl}/public/survey/${encId}`;
+  if (settings && settings.subdomainEnabled && settings.publicBaseUrl) {
+    const subBase = String(settings.publicBaseUrl).replace(/\/+$/, '');
+    return {
+      url: `${subBase}/${encId}`,
+      shortUrl: `${subBase}/s/${encId}`,
+      legacyUrl,
+      usesSubdomain: true,
+    };
+  }
+  return {
+    url: legacyUrl,
+    shortUrl: legacyUrl,
+    legacyUrl,
+    usesSubdomain: false,
+  };
+}
+
 const THAI_MONTHS_FULL = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
   'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม',
@@ -578,8 +638,9 @@ export function createModule(ctx, { Router }) {
         ok: true,
         moduleId: 'surveys',
         subsystem: 'surveys',
-        version: '1.5.0',
+        version: '1.6.0',
         features: [
+          'subdomain_routing',
           'surveyking_logic_engine',
           'surveyking_theme_engine',
           'surveyking_exam_engine',
@@ -611,6 +672,26 @@ export function createModule(ctx, { Router }) {
   const requireApiAuth = (req, res, next) => {
     if (!req.session?.logged_in || !res.locals.currentUser) {
       res.status(401).json({ ok: false, success: false, error: 'กรุณาเข้าสู่ระบบก่อนดำเนินการ' });
+      return;
+    }
+    next();
+  };
+
+  const canUserManageSettings = (user) => {
+    if (!user) return false;
+    const role = String(user.role || '').toLowerCase();
+    if (role === 'admin') return true;
+    try {
+      if (typeof auth?.hasPermission === 'function') {
+        return Boolean(auth.hasPermission(role, 'surveys_manage_settings'));
+      }
+    } catch {}
+    return false;
+  };
+
+  const requireSettingsPerm = (req, res, next) => {
+    if (!canUserManageSettings(res.locals.currentUser)) {
+      res.status(403).json({ ok: false, success: false, error: 'คุณไม่มีสิทธิ์แก้ไขการตั้งค่า Subdomain ของระบบแบบสำรวจ' });
       return;
     }
     next();
@@ -1144,14 +1225,54 @@ export function createModule(ctx, { Router }) {
     }
   });
 
-  // Surveys REST APIs
-  rootRouter.get('/saraban/api/surveys', requireApiAuth, async (_req, res) => {
+  // ─── Surveys Subdomain Settings REST APIs (must come BEFORE /saraban/api/surveys/:id) ──
+  rootRouter.get('/saraban/api/surveys/settings', requireApiAuth, requireSettingsPerm, async (_req, res) => {
     try {
-      const [result, workgroups] = await Promise.all([
+      const settings = await db.getSettings(true);
+      res.json({ ok: true, success: true, data: settings });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.put('/saraban/api/surveys/settings', requireApiAuth, requireSettingsPerm, async (req, res) => {
+    try {
+      const saved = await db.saveSettings(req.body || {});
+      logSurveyAudit(
+        res,
+        'SURVEY_UPDATE_SETTINGS',
+        null,
+        `อัปเดตการตั้งค่าระบบแบบสำรวจ (Subdomain: ${saved?.subdomainEnabled ? (saved?.subdomainHost || 'เปิด') : 'ปิด'})`
+      );
+      res.json({ ok: true, success: true, data: saved });
+    } catch (err) {
+      res.status(400).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถบันทึกการตั้งค่าได้' });
+    }
+  });
+
+  // Surveys REST APIs
+  rootRouter.get('/saraban/api/surveys', requireApiAuth, async (req, res) => {
+    try {
+      const [result, workgroups, settings] = await Promise.all([
         db.listSurveysWithStats(),
         getCoreWorkgroups(),
+        db.getSettings(true),
       ]);
-      res.json({ ok: true, success: true, ...result, workgroups });
+      const baseUrl = getBaseUrl(req);
+      const canManageSettings = canUserManageSettings(res.locals.currentUser);
+      res.json({
+        ok: true,
+        success: true,
+        ...result,
+        workgroups,
+        baseUrl,
+        canManageSettings,
+        settings: canManageSettings ? settings : {
+          subdomainEnabled: Boolean(settings.subdomainEnabled),
+          publicBaseUrl: String(settings.publicBaseUrl || ''),
+          subdomainHost: String(settings.subdomainHost || ''),
+        },
+      });
     } catch (err) {
       res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
     }
@@ -1406,19 +1527,33 @@ export function createModule(ctx, { Router }) {
     const pairedPath = expectedDevice === 'desktop' ? '/m_surveys' : '/surveys';
     if (auth.redirectIfWrongDevice(req, res, expectedDevice, pairedPath)) return;
 
-    const [surveysData, workgroups, questionBank] = await Promise.all([
+    const [surveysData, workgroups, questionBank, surveysSettings] = await Promise.all([
       (async () => {
         await store.ensureSynced().catch(() => undefined);
         return db.listSurveysWithStats();
       })(),
       getCoreWorkgroups(),
       db.listQuestionBank({}).catch(() => []),
+      db.getSettings(true).catch(() => ({
+        subdomainEnabled: false,
+        publicBaseUrl: 'https://forms.dpmpry.online',
+        subdomainHost: 'forms.dpmpry.online',
+        subdomainRootBehavior: 'portal',
+        mainFallbackUrl: '',
+      })),
     ]);
     const workgroupNames = workgroups.map((g) => g.name);
     const initialCat = String(req.query?.cat || 'all').toLowerCase();
     const initialAction = String(req.query?.action || '').toLowerCase();
     const initialView = String(req.query?.view || 'surveys').toLowerCase();
     const bootstrapPayload = buildSsoBootstrap(req, res);
+    const canManageSettings = canUserManageSettings(res.locals.currentUser);
+    const baseUrl = getBaseUrl(req);
+    const safeSettings = canManageSettings ? surveysSettings : {
+      subdomainEnabled: Boolean(surveysSettings.subdomainEnabled),
+      publicBaseUrl: String(surveysSettings.publicBaseUrl || ''),
+      subdomainHost: String(surveysSettings.subdomainHost || ''),
+    };
 
     const coreFooterText = getCoreFooterText(res);
     await ctx.renderModuleView(req, res, 'surveys', {
@@ -1430,6 +1565,9 @@ export function createModule(ctx, { Router }) {
       googleFontsHref: GOOGLE_THAI_FONTS_HREF,
       surveysSummary: surveysData.summary,
       dbMode: surveysData.mode,
+      baseUrl,
+      canManageSettings,
+      surveysSettingsJson: serializeInlineJson(safeSettings),
       surveysDataJson: serializeInlineJson(surveysData),
       questionBankJson: serializeInlineJson(questionBank),
       workgroupsJson: serializeInlineJson(workgroups),
@@ -1442,11 +1580,18 @@ export function createModule(ctx, { Router }) {
   rootRouter.get('/surveys', auth.requireAuth, renderSurveysModule('desktop'));
   rootRouter.get('/m_surveys', auth.requireAuth, renderSurveysModule('mobile'));
 
-  // Public survey viewer (for QR codes & shared links)
-  const renderPublicSurveyPage = async (req, res) => {
+  // Public survey viewer (for QR codes, shared links, and subdomain short URLs)
+  const renderPublicSurveyPage = async (req, res, opts = {}) => {
     try {
       const id = String(req.params.id || '').trim();
       const survey = await db.getSurveyById(id);
+      const settings = await db.getSettings().catch(() => null);
+      const isSubdomain = opts.isSubdomain !== undefined ? Boolean(opts.isSubdomain) : isSurveysSubdomainRequest(req, settings);
+      const baseUrl = getBaseUrl(req);
+      const publicUrlInfo = buildPublicSurveyUrl(id, baseUrl, settings);
+      const retryUrl = isSubdomain ? `/${encodeURIComponent(id)}` : `/public/survey/${encodeURIComponent(id)}`;
+      const backUrl = isSubdomain ? '/' : '/core';
+      const backLabel = isSubdomain ? 'หน้ารวมแบบฟอร์ม' : 'หน้าหลัก EDMS';
       const coreFooterText = getCoreFooterText(res);
       if (!survey) {
         await ctx.renderModuleView(req, res, 'public_survey', {
@@ -1457,6 +1602,11 @@ export function createModule(ctx, { Router }) {
           resolvedLogoUrl: '',
           coreFooterText,
           googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          isSubdomain,
+          retryUrl,
+          backUrl,
+          backLabel,
+          publicUrl: publicUrlInfo.url,
           notFound: true,
         }, 404);
         return;
@@ -1480,6 +1630,11 @@ export function createModule(ctx, { Router }) {
         resolvedLogoUrl,
         coreFooterText,
         googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+        isSubdomain,
+        retryUrl,
+        backUrl,
+        backLabel,
+        publicUrl: publicUrlInfo.url,
         notFound: false,
       });
     } catch (err) {
@@ -1487,10 +1642,91 @@ export function createModule(ctx, { Router }) {
     }
   };
 
-  rootRouter.get('/public/survey/:id', renderPublicSurveyPage);
-  rootRouter.get('/saraban/public/survey/:id', renderPublicSurveyPage);
-  rootRouter.get('/saraban/survey/:id', renderPublicSurveyPage);
-  rootRouter.get('/saraban/view/survey/:id', renderPublicSurveyPage);
+  // Public Survey Portal (shown at https://<subdomainHost>/)
+  const renderPublicPortalPage = async (req, res, isSubdomain) => {
+    const startNs = process.hrtime.bigint();
+    const listRes = await db.listSurveysWithStats().catch(() => ({ surveys: [] }));
+    const publishedSurveys = (listRes.surveys || [])
+      .filter((s) => s && s.status === 'published')
+      .map((s) => ({
+        id: s.id,
+        title: s.title,
+        description: s.description || '',
+        category: s.category || 'general',
+        categoryLabel: s.categoryLabel || s.category || 'แบบสำรวจ',
+        department: s.department || '',
+        isExamMode: Boolean(s.settings?.isExamMode),
+        questionCount: Array.isArray(s.questions) ? s.questions.filter((q) => q && q.type !== 'section' && q.type !== 'section_header').length : 0,
+        responseCount: Number(s.responseCount || 0),
+        primaryColor: s.settings?.themeConfig?.primaryColor || s.settings?.themeColor || '#2563eb',
+        href: isSubdomain ? `/${encodeURIComponent(s.id)}` : `/public/survey/${encodeURIComponent(s.id)}`,
+      }));
+    const elapsedSec = Math.max(0.001, Number(process.hrtime.bigint() - startNs) / 1_000_000_000).toFixed(3);
+    await ctx.renderModuleView(req, res, 'public_portal', {
+      isSubdomain: Boolean(isSubdomain),
+      surveys: publishedSurveys,
+      lookupPrefix: isSubdomain ? '/' : '/public/survey/',
+      baseUrl: getBaseUrl(req),
+      coreFooterText: getCoreFooterText(res),
+      googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+      generationTime: elapsedSec,
+    });
+  };
+
+  // ── Subdomain Short-URL Dispatchers (only active when Host matches configured subdomainHost) ──
+  rootRouter.get('/', async (req, res, next) => {
+    try {
+      const settings = await db.getSettings();
+      if (!isSurveysSubdomainRequest(req, settings)) {
+        next();
+        return;
+      }
+      if (settings.subdomainRootBehavior === 'redirect_main' && settings.mainFallbackUrl) {
+        res.redirect(302, settings.mainFallbackUrl);
+        return;
+      }
+      await renderPublicPortalPage(req, res, true);
+    } catch {
+      next();
+    }
+  });
+
+  rootRouter.get('/s/:id', async (req, res, next) => {
+    try {
+      const settings = await db.getSettings();
+      if (!isSurveysSubdomainRequest(req, settings)) {
+        next();
+        return;
+      }
+      await renderPublicSurveyPage(req, res, { isSubdomain: true });
+    } catch {
+      next();
+    }
+  });
+
+  rootRouter.get('/:id', async (req, res, next) => {
+    try {
+      const rawSeg = String(req.params.id || '').trim();
+      if (!rawSeg || SUBDOMAIN_RESERVED_ROOTS.has(rawSeg.toLowerCase()) || rawSeg.includes('.')) {
+        next();
+        return;
+      }
+      const settings = await db.getSettings();
+      if (!isSurveysSubdomainRequest(req, settings)) {
+        next();
+        return;
+      }
+      await renderPublicSurveyPage(req, res, { isSubdomain: true });
+    } catch {
+      next();
+    }
+  });
+
+  // ── Standard Public Survey Routes (always work on main domain & subdomain) ──
+  rootRouter.get('/public/survey/:id', (req, res) => renderPublicSurveyPage(req, res));
+  rootRouter.get('/saraban/public/survey/:id', (req, res) => renderPublicSurveyPage(req, res));
+  rootRouter.get('/saraban/survey/:id', (req, res) => renderPublicSurveyPage(req, res));
+  rootRouter.get('/saraban/view/survey/:id', (req, res) => renderPublicSurveyPage(req, res));
 
   return {
     router,
@@ -1502,6 +1738,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreSurveysDatabase,
       purgeDatabase: db.purgeSurveysDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.5.0 (SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
+    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.6.0 (Subdomain forms.dpmpry.online, SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
   };
 }

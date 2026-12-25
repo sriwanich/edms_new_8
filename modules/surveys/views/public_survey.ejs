@@ -920,7 +920,7 @@
 
           <div id="psSubmitRow" class="d-flex justify-content-<%= _t.submitButtonWidth === 'full' ? 'stretch' : 'between' %> align-items-center mt-3 flex-wrap gap-2">
             <% if (_t.submitButtonWidth !== 'full') { %>
-              <a href="/core" class="small text-decoration-none" style="color:var(--sk-muted);"><i class="bi bi-arrow-left me-1"></i>หน้าหลัก EDMS</a>
+              <a href="<%= typeof backUrl !== 'undefined' && backUrl ? backUrl : '/core' %>" class="small text-decoration-none" style="color:var(--sk-muted);"><i class="bi bi-arrow-left me-1"></i><%= typeof backLabel !== 'undefined' && backLabel ? backLabel : 'หน้าหลัก EDMS' %></a>
             <% } %>
             <button type="submit" class="ps-submit bs-<%= _t.buttonStyle || 'filled' %><%= _t.submitButtonWidth === 'full' ? ' is-full' : '' %>" id="psSubmitBtn">
               <% if (_t.submitButtonIcon) { %><i class="bi <%= _t.submitButtonIcon %>"></i><% } %>
@@ -939,9 +939,9 @@
           <div class="d-flex justify-content-center flex-wrap gap-2">
             <% if (_isExam) { %>
               <button type="button" class="btn btn-sm btn-outline-primary d-none" id="psOpenCertBtn"><i class="bi bi-award-fill me-1"></i>เปิด / พิมพ์เกียรติบัตร (E-Certificate)</button>
-              <a href="/public/survey/<%= encodeURIComponent(survey.id) %>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>ทำแบบทดสอบอีกครั้ง</a>
+              <a href="<%= typeof retryUrl !== 'undefined' && retryUrl ? retryUrl : ('/public/survey/' + encodeURIComponent(survey.id)) %>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>ทำแบบทดสอบอีกครั้ง</a>
             <% } %>
-            <a href="/core" class="btn btn-sm btn-outline-secondary">กลับหน้าหลัก EDMS</a>
+            <a href="<%= typeof backUrl !== 'undefined' && backUrl ? backUrl : '/core' %>" class="btn btn-sm btn-outline-secondary"><%= typeof backLabel !== 'undefined' && backLabel ? backLabel : 'กลับหน้าหลัก EDMS' %></a>
           </div>
         </div>
       <% } %>

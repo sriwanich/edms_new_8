@@ -33,7 +33,89 @@ export const SURVEYS_ONLY_MYSQL_TABLES = [
   'surveys',
   'survey_responses',
   'survey_question_bank',
+  'survey_settings',
 ];
+
+export const SURVEYS_DEFAULT_SETTINGS = {
+  subdomainEnabled: false,
+  publicBaseUrl: 'https://forms.dpmpry.online',
+  subdomainHost: 'forms.dpmpry.online',
+  subdomainRootBehavior: 'portal',
+  mainFallbackUrl: '',
+  updatedAt: '',
+};
+
+export function validateSafeTargetUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/[\x00-\x1f\x7f]/.test(s)) return null;
+  if (s.startsWith('/') && !s.startsWith('//')) {
+    return s.slice(0, 2000);
+  }
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString().slice(0, 2000);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function validateSubdomainBaseUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return { ok: true, publicBaseUrl: '', subdomainHost: '' };
+  if (/[\x00-\x1f\x7f\s]/.test(s)) {
+    return { ok: false, error: 'URL ของ Subdomain ต้องไม่มีช่องว่างหรืออักขระควบคุม' };
+  }
+  const withProto = /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  let parsed;
+  try {
+    parsed = new URL(withProto);
+  } catch {
+    return { ok: false, error: 'รูปแบบ Subdomain URL ไม่ถูกต้อง (ตัวอย่าง: https://forms.dpmpry.online)' };
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return { ok: false, error: 'รองรับเฉพาะโปรโตคอล https:// หรือ http://' };
+  }
+  if (parsed.username || parsed.password) {
+    return { ok: false, error: 'ไม่อนุญาตให้ระบุชื่อผู้ใช้หรือรหัสผ่านใน URL' };
+  }
+  const hostname = String(parsed.hostname || '').toLowerCase();
+  if (!hostname || hostname.length > 253 || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(hostname)) {
+    return { ok: false, error: 'ชื่อโดเมน/Subdomain ไม่ถูกต้อง (ตัวอย่าง: forms.dpmpry.online)' };
+  }
+  if (hostname === 'localhost' || hostname.endsWith('.local') || hostname.endsWith('.internal')) {
+    return { ok: false, error: 'ไม่อนุญาตให้ใช้โดเมนภายในเครื่องเป็น Subdomain สาธารณะ' };
+  }
+  const portPart = parsed.port ? `:${parsed.port}` : '';
+  return {
+    ok: true,
+    publicBaseUrl: `${parsed.protocol}//${hostname}${portPart}`,
+    subdomainHost: hostname,
+  };
+}
+
+export function sanitizeSurveySettings(raw) {
+  const obj = safeJsonParse(raw, {});
+  const hasExplicitUrl = obj && typeof obj === 'object' && obj.publicBaseUrl !== undefined;
+  const rawUrl = hasExplicitUrl ? obj.publicBaseUrl : SURVEYS_DEFAULT_SETTINGS.publicBaseUrl;
+  const parsedUrl = validateSubdomainBaseUrl(rawUrl || '');
+  const publicBaseUrl = parsedUrl.ok ? parsedUrl.publicBaseUrl : '';
+  const subdomainHost = parsedUrl.ok ? parsedUrl.subdomainHost : '';
+  const enabled = Boolean(obj?.subdomainEnabled) && Boolean(publicBaseUrl);
+  const rootBehavior = String(obj?.subdomainRootBehavior || 'portal') === 'redirect_main' ? 'redirect_main' : 'portal';
+  const checkedFallback = validateSafeTargetUrl(obj?.mainFallbackUrl || '');
+  return {
+    subdomainEnabled: enabled,
+    publicBaseUrl,
+    subdomainHost,
+    subdomainRootBehavior: rootBehavior,
+    mainFallbackUrl: checkedFallback && checkedFallback !== null ? checkedFallback : '',
+    updatedAt: String(obj?.updatedAt || ''),
+  };
+}
 
 const SURVEY_CATEGORY_LABELS = {
   satisfaction: 'ความพึงพอใจ (ก.พ.ร.)',
@@ -326,6 +408,11 @@ const DEFAULT_SURVEYS_DDL = [
     \`created_at\` VARCHAR(50),
     \`updated_at\` VARCHAR(50)
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+  `CREATE TABLE IF NOT EXISTS \`survey_settings\` (
+    \`k\` VARCHAR(64) PRIMARY KEY,
+    \`v\` TEXT NULL,
+    \`updatedAt\` VARCHAR(40) NOT NULL
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
 ];
 
 export function createSurveysDb(ctx) {
@@ -598,6 +685,12 @@ export function createSurveysDb(ctx) {
             stats[col] = arr.length;
           }
         }
+        const curSettingsMysql = await getSettings(true);
+        const settingRowsMysql = settingsObjectToRows(curSettingsMysql);
+        if (!Array.isArray(data.survey_settings) || data.survey_settings.length === 0) {
+          data.survey_settings = settingRowsMysql;
+          stats.survey_settings = settingRowsMysql.length;
+        }
         return { data, stats };
       } catch {
         // fall through to JSON
@@ -611,7 +704,136 @@ export function createSurveysDb(ctx) {
       data[col] = arr;
       stats[col] = arr.length;
     }
+    const curSettingsLocal = sanitizeSurveySettings(localDb.survey_settings);
+    const settingRowsLocal = settingsObjectToRows(curSettingsLocal);
+    data.survey_settings = settingRowsLocal;
+    stats.survey_settings = settingRowsLocal.length;
     return { data, stats };
+  }
+
+  let _settingsCache = null;
+
+  function settingsObjectToRows(s) {
+    const clean = sanitizeSurveySettings(s);
+    const updatedAt = clean.updatedAt || '';
+    return [
+      { k: 'subdomainEnabled', v: clean.subdomainEnabled ? 'true' : 'false', updatedAt },
+      { k: 'publicBaseUrl', v: clean.publicBaseUrl || '', updatedAt },
+      { k: 'subdomainHost', v: clean.subdomainHost || '', updatedAt },
+      { k: 'subdomainRootBehavior', v: clean.subdomainRootBehavior || 'portal', updatedAt },
+      { k: 'mainFallbackUrl', v: clean.mainFallbackUrl || '', updatedAt },
+    ];
+  }
+
+  function settingsRowsToObject(rows) {
+    const m = {};
+    for (const row of (Array.isArray(rows) ? rows : [])) {
+      if (row && row.k) m[String(row.k)] = row.v;
+    }
+    return sanitizeSurveySettings({
+      subdomainEnabled: m.subdomainEnabled === 'true' || m.subdomainEnabled === '1',
+      publicBaseUrl: m.publicBaseUrl !== undefined ? m.publicBaseUrl : SURVEYS_DEFAULT_SETTINGS.publicBaseUrl,
+      subdomainRootBehavior: m.subdomainRootBehavior || 'portal',
+      mainFallbackUrl: m.mainFallbackUrl || '',
+      updatedAt: m.updatedAt || '',
+    });
+  }
+
+  async function getSettings(forceFresh = false) {
+    if (_settingsCache && !forceFresh) return _settingsCache;
+    const status = getSurveysDbStatus();
+    if (status.online && ctx.db.isMysqlConfigured()) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        const [rows] = await conn.query('SELECT `k`, `v`, `updatedAt` FROM `survey_settings`');
+        if (Array.isArray(rows) && rows.length > 0) {
+          _settingsCache = settingsRowsToObject(rows);
+          return _settingsCache;
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/doesn't exist|no such table/i.test(msg)) {
+          await ensureSurveysSchemaAfterInstall().catch(() => {});
+        } else {
+          console.warn('[SurveysDb] getSettings MySQL fallback:', msg);
+        }
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const localDb = readLocalDbStore();
+    if (Array.isArray(localDb.survey_settings)) {
+      _settingsCache = settingsRowsToObject(localDb.survey_settings);
+    } else if (localDb.survey_settings && typeof localDb.survey_settings === 'object') {
+      _settingsCache = sanitizeSurveySettings(localDb.survey_settings);
+    } else {
+      _settingsCache = sanitizeSurveySettings(SURVEYS_DEFAULT_SETTINGS);
+    }
+    return _settingsCache;
+  }
+
+  async function saveSettings(input = {}) {
+    const cur = await getSettings(true);
+    const nextRawUrl = input.publicBaseUrl !== undefined ? String(input.publicBaseUrl || '').trim() : cur.publicBaseUrl;
+    const checkedUrl = validateSubdomainBaseUrl(nextRawUrl);
+    if (!checkedUrl.ok) {
+      throw new Error(checkedUrl.error || 'URL ของ Subdomain ไม่ถูกต้อง');
+    }
+    const enabledReq = input.subdomainEnabled !== undefined ? Boolean(input.subdomainEnabled) : cur.subdomainEnabled;
+    if (enabledReq && !checkedUrl.publicBaseUrl) {
+      throw new Error('กรุณาระบุ Subdomain URL ก่อนเปิดใช้งาน (เช่น https://forms.dpmpry.online)');
+    }
+    let mainFallbackUrl = cur.mainFallbackUrl;
+    if (input.mainFallbackUrl !== undefined) {
+      const checkedFb = validateSafeTargetUrl(input.mainFallbackUrl);
+      if (checkedFb === null) {
+        throw new Error('URL หน้าหลักปลายทางไม่ถูกต้อง (รองรับเฉพาะ https://, http:// หรือ /path)');
+      }
+      mainFallbackUrl = checkedFb;
+    }
+
+    const updatedAt = new Date().toISOString();
+    const nextSettings = sanitizeSurveySettings({
+      subdomainEnabled: enabledReq,
+      publicBaseUrl: checkedUrl.publicBaseUrl,
+      subdomainRootBehavior: input.subdomainRootBehavior !== undefined ? input.subdomainRootBehavior : cur.subdomainRootBehavior,
+      mainFallbackUrl,
+      updatedAt,
+    });
+
+    const localDb = readLocalDbStore();
+    localDb.survey_settings = nextSettings;
+    writeLocalDbStore(localDb);
+    _settingsCache = nextSettings;
+
+    const status = getSurveysDbStatus();
+    if (status.online && ctx.db.isMysqlConfigured()) {
+      await ensureSurveysSchemaAfterInstall();
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        const entries = [
+          ['subdomainEnabled', nextSettings.subdomainEnabled ? 'true' : 'false'],
+          ['publicBaseUrl', nextSettings.publicBaseUrl],
+          ['subdomainHost', nextSettings.subdomainHost],
+          ['subdomainRootBehavior', nextSettings.subdomainRootBehavior],
+          ['mainFallbackUrl', nextSettings.mainFallbackUrl],
+          ['updatedAt', nextSettings.updatedAt],
+        ];
+        for (const [k, v] of entries) {
+          await conn.query(
+            'INSERT INTO `survey_settings` (`k`, `v`, `updatedAt`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `v` = VALUES(`v`), `updatedAt` = VALUES(`updatedAt`)',
+            [k, String(v ?? ''), updatedAt]
+          );
+        }
+      } catch (err) {
+        console.warn('[SurveysDb] saveSettings MySQL warning:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    return nextSettings;
   }
 
   async function purgeSurveysDatabase() {
@@ -620,8 +842,10 @@ export function createSurveysDb(ctx) {
       for (const col of SURVEYS_ONLY_COLLECTIONS) {
         delete localDb[col];
       }
+      delete localDb.survey_settings;
       writeLocalDbStore(localDb);
     }
+    _settingsCache = null;
 
     if (ctx.db.isMysqlConfigured()) {
       let conn = null;
@@ -660,6 +884,19 @@ export function createSurveysDb(ctx) {
         stats[col] = localDb[col].length;
       }
     }
+    let restoredSettings = sanitizeSurveySettings(SURVEYS_DEFAULT_SETTINGS);
+    if (Array.isArray(snapshot.survey_settings) && snapshot.survey_settings.length > 0) {
+      restoredSettings = settingsRowsToObject(snapshot.survey_settings);
+    } else if (snapshot.survey_settings && typeof snapshot.survey_settings === 'object') {
+      restoredSettings = sanitizeSurveySettings(snapshot.survey_settings);
+    } else if (localDb.survey_settings) {
+      restoredSettings = Array.isArray(localDb.survey_settings)
+        ? settingsRowsToObject(localDb.survey_settings)
+        : sanitizeSurveySettings(localDb.survey_settings);
+    }
+    localDb.survey_settings = restoredSettings;
+    _settingsCache = restoredSettings;
+    stats.survey_settings = settingsObjectToRows(restoredSettings).length;
     writeLocalDbStore(localDb);
     if (opts?.setupMysql !== false && ctx.db.isMysqlConfigured()) {
       await ensureSurveysSchemaAfterInstall();
@@ -743,6 +980,21 @@ export function createSurveysDb(ctx) {
               normQ.points, normQ.explanation || null, JSON.stringify(metaObj), normQ.usageCount,
               normQ.createdBy, normQ.createdAt || null, normQ.updatedAt || null,
             ]
+          ).catch(() => {});
+        }
+        const sUpdatedAt = restoredSettings.updatedAt || new Date().toISOString();
+        const sEntries = [
+          ['subdomainEnabled', restoredSettings.subdomainEnabled ? 'true' : 'false'],
+          ['publicBaseUrl', restoredSettings.publicBaseUrl],
+          ['subdomainHost', restoredSettings.subdomainHost],
+          ['subdomainRootBehavior', restoredSettings.subdomainRootBehavior],
+          ['mainFallbackUrl', restoredSettings.mainFallbackUrl],
+          ['updatedAt', sUpdatedAt],
+        ];
+        for (const [k, v] of sEntries) {
+          await conn.query(
+            'INSERT INTO `survey_settings` (`k`, `v`, `updatedAt`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `v` = VALUES(`v`), `updatedAt` = VALUES(`updatedAt`)',
+            [k, String(v ?? ''), sUpdatedAt]
           ).catch(() => {});
         }
       } catch (err) {
@@ -1825,5 +2077,9 @@ export function createSurveysDb(ctx) {
     incrementQuestionBankUsage,
     restoreSampleSurveys,
     analyzeSurveyLogic,
+    getSettings,
+    saveSettings,
+    sanitizeSurveySettings,
+    validateSubdomainBaseUrl,
   };
 }

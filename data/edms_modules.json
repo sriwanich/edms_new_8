@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 09:41:06",
+  "updatedAt": "2026-12-25 10:06:07",
   "modules": [
     {
       "id": "saraban",
@@ -1153,8 +1153,8 @@
       "id": "surveys",
       "name": "ระบบแบบสำรวจและประเมินผล",
       "shortName": "แบบสำรวจ",
-      "version": "1.5.0",
-      "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม และรายงานราชการ A4",
+      "version": "1.6.0",
+      "description": "สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) และระบบสอบออนไลน์เต็มรูปแบบสไตล์ SurveyKing (คลังข้อสอบ, สุ่มข้อสอบ/ตัวเลือก, จับเวลา, โหมดฝึกทำ, Anti-Cheat, ตรวจให้คะแนนอัตนัย, วิเคราะห์ข้อสอบรายข้อ, กระดานอันดับ และใบประกาศนียบัตร) พร้อมระบบตรรกะ ตกแต่งธีม รายงานราชการ A4 และรองรับ Subdomain (forms.dpmpry.online)",
       "author": "EDMS Core",
       "icon": "bi-clipboard2-check",
       "category": "แบบสำรวจและประเมินผล",
@@ -1193,19 +1193,45 @@
           "label": "ความพึงพอใจ (ก.พ.ร.)",
           "path": "/surveys?cat=satisfaction",
           "icon": "bi-bar-chart-line"
+        },
+        {
+          "label": "ตั้งค่า Subdomain",
+          "path": "/surveys?view=settings",
+          "icon": "bi-globe2",
+          "requiredPermission": "surveys_manage_settings"
         }
       ],
-      "packageSha256": "337eda8bc0020f50ccd3b0bdebb80658b7b5c53a373968cfce3fe3df552cea23",
+      "permissions": [
+        {
+          "key": "surveys_manage_settings",
+          "type": "feature",
+          "moduleId": "surveys",
+          "category": "ระบบแบบสำรวจและประเมินผล",
+          "categoryIcon": "bi-clipboard2-check",
+          "label": "ตั้งค่า Subdomain ระบบแบบสำรวจ",
+          "description": "กำหนดโดเมน Subdomain เฉพาะสำหรับลิงก์แบบสำรวจและข้อสอบสาธารณะ (เช่น https://forms.dpmpry.online)",
+          "scope": "PUT /saraban/api/surveys/settings",
+          "riskLevel": "elevated",
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        }
+      ],
+      "packageSha256": "1fd505c48fa4f8c710bc9f2fe2c5c6726c525cd957d2e6a504c08a0571a39113",
       "installedAt": "2026-12-24 12:50:54",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-25T02:42:16.787Z",
+      "updatedAt": "2026-12-25 10:06:07",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,
       "databaseSummary": {
         "surveys": 11,
         "survey_responses": 7,
-        "survey_question_bank": 16
+        "survey_question_bank": 16,
+        "survey_settings": 5
       }
     },
     {
