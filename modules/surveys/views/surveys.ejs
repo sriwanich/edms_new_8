@@ -2289,6 +2289,7 @@
           '<div class="col-md-4"><label class="form-label small mb-1">ชื่อผู้ลงนามรับรอง</label><input type="text" class="form-control form-control-sm" data-ex="certificateSignName" value="' + esc(cfg.certificateSignName || '') + '" placeholder="หัวหน้าสำนักงานป้องกันและบรรเทาสาธารณภัย"></div>' +
           '<div class="col-md-3"><label class="form-label small mb-1">ตำแหน่งผู้ลงนาม</label><input type="text" class="form-control form-control-sm" data-ex="certificateSignRole" value="' + esc(cfg.certificateSignRole || '') + '" placeholder="ผู้อำนวยการศูนย์ฝึกอบรม"></div>' +
         '</div>' +
+        '<div class="small mt-2" style="color:var(--vc-text-muted);font-size:0.74rem;"><i class="bi bi-info-circle me-1"></i>เมื่อผู้สอบผ่านเกณฑ์ จะมีปุ่ม <strong>เปิด / พิมพ์เกียรติบัตร (E-Certificate)</strong> แสดงทันทีหลังส่งข้อสอบ และผู้ดูแลสามารถเปิดพิมพ์ย้อนหลังได้จากหน้า <strong>รายชื่อผู้สอบ &amp; ตรวจคะแนน</strong></div>' +
       '</div>' +
     '</div>';
   }
@@ -2512,6 +2513,8 @@
           var scoreCell = isExam
             ? '<td class="text-end fw-semibold small">' + (r.totalScore != null ? esc(r.totalScore + (r.maxScore ? ('/' + r.maxScore) : '') + (r.percentage != null ? (' · ' + r.percentage + '%') : '')) : '—') + '</td>'
             : '<td>' + esc(r.totalScore != null ? r.totalScore : '—') + '</td>';
+          var rCertUrl = '/surveys/certificate/' + encodeURIComponent(survey.id) + '/' + encodeURIComponent(r.id);
+          var canOpenCert = isExam && !r.isDisqualified && r.reviewStatus !== 'pending' && r.isPassed === true;
           return '<tr>' +
             '<td class="small text-muted">' + (idx + 1) + '</td>' +
             '<td class="fw-semibold small">' + esc(r.respondentName || 'ผู้ตอบไม่ระบุชื่อ') + '</td>' +
@@ -2520,6 +2523,7 @@
             scoreCell + statusCell +
             '<td class="text-end">' +
               '<div class="d-inline-flex gap-1 flex-wrap justify-content-end">' +
+                (canOpenCert ? '<a class="srv-btn-primary text-decoration-none" style="padding:0.24rem 0.55rem;font-size:0.74rem;background:#1e3a8a;border-color:#1e3a8a;" href="' + rCertUrl + '" target="_blank" rel="noopener"><i class="bi bi-award-fill"></i> เกียรติบัตร</a>' : '') +
                 (isExam ? '<button type="button" class="srv-btn-ghost py-1 px-2" data-resp-review="' + esc(r.id) + '" style="font-size:0.74rem;"><i class="bi bi-award"></i> ' + (r.reviewStatus === 'pending' ? 'ตรวจข้อสอบ' : 'แก้ไขคะแนน') + '</button>' : '') +
                 '<a class="srv-btn-primary text-decoration-none" style="padding:0.24rem 0.55rem;font-size:0.74rem;" href="' + rPrintUrl + '" target="_blank" rel="noopener"><i class="bi bi-printer-fill"></i> พิมพ์</a>' +
                 '<a class="srv-btn-ghost text-decoration-none" style="padding:0.24rem 0.55rem;font-size:0.74rem;" href="' + rWordUrl + '"><i class="bi bi-file-earmark-word"></i> Word</a>' +

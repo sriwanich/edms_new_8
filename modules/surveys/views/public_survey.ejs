@@ -948,7 +948,8 @@
           <div id="psRedirectNotice" class="small text-primary mb-3 d-none"></div>
           <div class="d-flex justify-content-center flex-wrap gap-2">
             <% if (_isExam) { %>
-              <button type="button" class="btn btn-sm btn-outline-primary d-none" id="psOpenCertBtn"><i class="bi bi-award-fill me-1"></i>เปิด / พิมพ์เกียรติบัตร (E-Certificate)</button>
+              <button type="button" class="btn btn-sm btn-primary d-none" id="psOpenCertBtn"><i class="bi bi-award-fill me-1"></i>เปิด / พิมพ์เกียรติบัตร (E-Certificate)</button>
+              <a href="#" class="btn btn-sm btn-outline-primary d-none" id="psOpenCertLink" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>เปิดลิงก์เกียรติบัตร</a>
               <a href="<%= typeof retryUrl !== 'undefined' && retryUrl ? retryUrl : ('/public/survey/' + encodeURIComponent(survey.id)) %>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>ทำแบบทดสอบอีกครั้ง</a>
             <% } %>
             <a href="<%= typeof backUrl !== 'undefined' && backUrl ? backUrl : '/core' %>" class="btn btn-sm btn-outline-secondary"><%= typeof backLabel !== 'undefined' && backLabel ? backLabel : 'กลับหน้าหลัก EDMS' %></a>
@@ -1890,8 +1891,21 @@
       document.getElementById('psDoneExtra').innerHTML = extraHtml;
 
       var certBtn = document.getElementById('psOpenCertBtn');
+      var certLink = document.getElementById('psOpenCertLink');
+      var certEligible = Boolean(saved.certificateEligible);
       if (certBtn) {
-        certBtn.classList.toggle('d-none', !Boolean(saved.certificateEligible));
+        certBtn.classList.toggle('d-none', !certEligible);
+      }
+      if (certLink) {
+        if (certEligible && saved.id) {
+          var isSub = <%- JSON.stringify(typeof isSubdomain !== 'undefined' ? Boolean(isSubdomain) : false) %>;
+          certLink.href = isSub
+            ? ('/' + encodeURIComponent(survey.id) + '/certificate/' + encodeURIComponent(saved.id))
+            : ('/public/survey/' + encodeURIComponent(survey.id) + '/certificate/' + encodeURIComponent(saved.id));
+          certLink.classList.remove('d-none');
+        } else {
+          certLink.classList.add('d-none');
+        }
       }
 
       if (saved.redirectUrl && engine && engine.isSafeRedirectUrl(saved.redirectUrl)) {

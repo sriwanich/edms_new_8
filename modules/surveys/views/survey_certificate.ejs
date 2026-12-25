@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<%
+  const _s = (typeof survey !== 'undefined' && survey) ? survey : {};
+  const _r = (typeof response !== 'undefined' && response) ? response : {};
+  const _exCfg = (_s.settings && _s.settings.examConfig) || {};
+  const _brand = (typeof siteBrand !== 'undefined' && siteBrand) ? siteBrand : {};
+  const _agencyName = String(_brand.subtitle || _brand.shortSubtitle || _brand.title || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง').trim();
+  const _logoUrl = (typeof certLogoUrl !== 'undefined' && certLogoUrl) ? String(certLogoUrl) : String(_brand.logoUrl || '/ddpm-logo.svg');
+  const _personName = String(_r.respondentName || 'ผู้เข้ารับการประเมิน').trim();
+  const _personDept = String(_r.respondentDepartment || '').trim();
+  const _courseTitle = String(_exCfg.certificateTitle || _s.title || 'แบบทดสอบวัดผลสัมฤทธิ์').trim();
+  const _signName = String(_exCfg.certificateSignName || 'หัวหน้าสำนักงาน ปภ. จังหวัด').trim();
+  const _signRole = String(_exCfg.certificateSignRole || 'ผู้ออกเกียรติบัตร').trim();
+  const _dateText = typeof certDateThai !== 'undefined' && certDateThai ? String(certDateThai) : '';
+  const _refId = String(_r.id || '—');
+  const _scoreText = (_r.totalScore != null && _r.maxScore != null)
+    ? ('คะแนนที่ทำได้ ' + _r.totalScore + ' / ' + _r.maxScore + (_r.percentage != null ? (' (' + _r.percentage + '%)') : ''))
+    : '';
+  const _backUrl = typeof backUrl !== 'undefined' && backUrl ? String(backUrl) : '/surveys';
+  const _backLabel = typeof backLabel !== 'undefined' && backLabel ? String(backLabel) : 'กลับหน้าระบบแบบสำรวจ';
+  const _errorMsg = typeof errorMessage !== 'undefined' && errorMessage ? String(errorMessage) : '';
+%>
+<title>เกียรติบัตรอิเล็กทรอนิกส์ — <%= _courseTitle %></title>
+<link rel="icon" href="/favicon.ico">
+<script src="/theme.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="<%= (typeof googleFontsHref !== 'undefined' && googleFontsHref) ? googleFontsHref : 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap' %>" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    background: #0f172a;
+    color: #0f172a;
+    font-family: 'Sarabun', 'Anuphan', sans-serif;
+    display: flex;
+    flex-direction: column;
+  }
+  .cert-page-wrap {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem 2rem;
+  }
+  .cert-actions {
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    font-family: 'Anuphan', sans-serif;
+  }
+  .cert-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.48rem 0.95rem;
+    border-radius: 8px;
+    font-family: 'Anuphan', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: opacity 140ms ease, background-color 140ms ease;
+  }
+  .cert-btn-light {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+  }
+  .cert-btn-light:hover { background: #f1f5f9; }
+  .cert-btn-primary {
+    background: #2563eb;
+    color: #ffffff;
+  }
+  .cert-btn-primary:hover { background: #1d4ed8; }
+  .cert-sheet {
+    width: 100%;
+    max-width: 960px;
+    background: #fffdf7;
+    color: #0f172a;
+    border: 10px double #1e3a8a;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.36);
+    padding: 2.4rem 2.8rem;
+    text-align: center;
+  }
+  .cert-inner {
+    border: 1.5px solid #ca8a04;
+    padding: 2rem 2.2rem;
+  }
+  .cert-logo { height: 68px; object-fit: contain; margin-bottom: 0.75rem; }
+  .cert-org { font-size: 1.15rem; font-weight: 700; color: #1e3a8a; }
+  .cert-kicker { font-size: 0.95rem; color: #475569; margin-top: 0.4rem; }
+  .cert-name {
+    font-size: 1.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0.9rem 0 0.25rem;
+    border-bottom: 1.5px solid #cbd5e1;
+    display: inline-block;
+    padding: 0 1.8rem 0.2rem;
+  }
+  .cert-dept { font-size: 1rem; color: #334155; margin-bottom: 1rem; min-height: 1.2rem; }
+  .cert-course { font-size: 1.28rem; font-weight: 700; color: #1e3a8a; margin: 0.45rem 0; }
+  .cert-score { font-size: 0.96rem; color: #334155; font-variant-numeric: tabular-nums; margin-top: 0.35rem; }
+  .cert-date { font-size: 0.92rem; color: #475569; margin-top: 0.65rem; }
+  .cert-sign {
+    margin-top: 2.3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .cert-ref {
+    text-align: left;
+    font-size: 0.8rem;
+    color: #64748b;
+  }
+  .cert-ref code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: #334155;
+  }
+  .cert-error-card {
+    width: 100%;
+    max-width: 560px;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 2.2rem 1.8rem;
+    text-align: center;
+    margin-top: 2rem;
+    font-family: 'Anuphan', sans-serif;
+  }
+  .cert-error-card i { font-size: 2.2rem; color: #dc2626; display: block; margin-bottom: 0.6rem; }
+  .cert-error-card h1 { margin: 0 0 0.4rem; font-size: 1.15rem; font-weight: 700; }
+  .cert-error-card p { margin: 0 0 1.1rem; font-size: 0.88rem; color: #52525b; }
+  .app-footer {
+    background: #111827;
+    color: #94a3b8;
+    text-align: center;
+    padding: 1.15rem 1.5rem;
+    font-family: 'Anuphan', 'Sarabun', sans-serif;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    border-top: 1px solid #1f2937;
+  }
+  .app-footer .footer-org { color: #e2e8f0; font-weight: 500; }
+  .app-footer .perf {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+    color: #94a3b8;
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .app-footer .footer-cache-icon-btn {
+    background: transparent;
+    border: 0;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    padding: 0 3px;
+    margin: 0 2px;
+    cursor: pointer;
+  }
+  .app-footer .footer-legal {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    margin-top: 6px;
+    font-size: 0.74rem;
+  }
+  .app-footer .footer-legal a { color: #94a3b8; text-decoration: none; }
+  .app-footer .footer-legal a:hover { color: #f8fafc; text-decoration: underline; }
+  @media (max-width: 640px) {
+    .cert-sheet { padding: 1.2rem; }
+    .cert-inner { padding: 1.2rem 1rem; }
+    .cert-name { font-size: 1.45rem; }
+    .cert-course { font-size: 1.05rem; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    html, body { background: #ffffff !important; }
+    .no-print { display: none !important; }
+    .cert-page-wrap { padding: 0 !important; }
+    .cert-sheet {
+      max-width: 100% !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="cert-page-wrap">
+    <div class="cert-actions no-print">
+      <a href="<%= _backUrl %>" class="cert-btn cert-btn-light"><i class="bi bi-arrow-left"></i> <%= _backLabel %></a>
+      <% if (!_errorMsg) { %>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" class="cert-btn cert-btn-primary" onclick="window.print()"><i class="bi bi-printer-fill"></i> พิมพ์ / บันทึกเกียรติบัตร (PDF)</button>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (_errorMsg) { %>
+      <div class="cert-error-card">
+        <i class="bi bi-award"></i>
+        <h1>ไม่สามารถออกเกียรติบัตรได้</h1>
+        <p><%= _errorMsg %></p>
+        <a href="<%= _backUrl %>" class="cert-btn cert-btn-primary"><%= _backLabel %></a>
+      </div>
+    <% } else { %>
+      <section class="cert-sheet" aria-label="เกียรติบัตรอิเล็กทรอนิกส์">
+        <div class="cert-inner">
+          <img src="<%= _logoUrl %>" alt="ตราหน่วยงาน" class="cert-logo" onerror="this.style.display='none'">
+          <div class="cert-org"><%= _agencyName %></div>
+          <div class="cert-kicker">ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</div>
+          <div class="cert-name"><%= _personName %></div>
+          <div class="cert-dept"><%= _personDept %></div>
+          <div style="font-size:0.9rem;color:#475569;">ได้ผ่านการประเมินความรู้และสมรรถนะในหลักสูตร</div>
+          <div class="cert-course"><%= _courseTitle %></div>
+          <% if (_scoreText) { %>
+            <div class="cert-score"><%= _scoreText %></div>
+          <% } %>
+          <div class="cert-date"><%= _dateText %></div>
+          <div class="cert-sign">
+            <div class="cert-ref">รหัสอ้างอิง: <code><%= _refId %></code></div>
+            <div style="text-align:center;">
+              <div style="margin-bottom:4px;">(ลงชื่อ)....................................................</div>
+              <div style="font-weight:700;"><%= _signName %></div>
+              <div style="font-size:0.86rem;color:#334155;"><%= _signRole %></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    <% } %>
+  </main>
+
+  <div class="no-print">
+    <%- include('partials/dashboard_footer', {
+      currentVersion: typeof currentVersion !== 'undefined' && currentVersion ? currentVersion : '1.0',
+      currentYearBE: typeof currentYearBE !== 'undefined' ? currentYearBE : (new Date().getFullYear() + 543),
+      generationTime: typeof generationTime !== 'undefined' && generationTime ? generationTime : '0.001',
+      hideGlobalDutyDock: true
+    }) %>
+  </div>
+</body>
+</html>

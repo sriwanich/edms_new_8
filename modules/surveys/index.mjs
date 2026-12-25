@@ -1152,6 +1152,93 @@ export function createModule(ctx, { Router }) {
   rootRouter.get('/saraban/api/surveys/:id/report', requireApiAuth, renderSurveyReportPage);
   rootRouter.get('/surveys/report/:id', auth.requireAuth, renderSurveyReportPage);
 
+  // Standalone Printable E-Certificate page (for admins & passing examinees)
+  const renderSurveyCertificatePage = async (req, res, opts = {}) => {
+    const startNs = process.hrtime.bigint();
+    try {
+      const id = String(req.params.id || '').trim();
+      const responseId = String(req.params.responseId || '').trim();
+      const isAdminRoute = Boolean(opts.isAdminRoute);
+      const isSubdomain = Boolean(opts.isSubdomain);
+      const backUrl = isAdminRoute ? '/surveys' : (isSubdomain ? `/${encodeURIComponent(id)}` : `/public/survey/${encodeURIComponent(id)}`);
+      const backLabel = isAdminRoute ? 'กลับหน้าระบบแบบสำรวจ' : 'กลับหน้าแบบทดสอบ';
+      const survey = await db.getSurveyById(id);
+      if (!survey) {
+        await ctx.renderModuleView(req, res, 'survey_certificate', {
+          survey: null,
+          response: null,
+          errorMessage: 'ไม่พบแบบทดสอบที่ระบุ',
+          backUrl,
+          backLabel,
+          googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          ...getFooterMeta(res, startNs),
+        }, 404);
+        return;
+      }
+      const allResponses = await db.listSurveyResponses(survey.id);
+      const response = allResponses.find((r) => String(r.id) === responseId) || null;
+      if (!response) {
+        await ctx.renderModuleView(req, res, 'survey_certificate', {
+          survey,
+          response: null,
+          errorMessage: 'ไม่พบข้อมูลผลการสอบที่ระบุ',
+          backUrl,
+          backLabel,
+          googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          ...getFooterMeta(res, startNs),
+        }, 404);
+        return;
+      }
+      const exCfg = (survey.settings && survey.settings.examConfig) || {};
+      const certEnabled = Boolean(survey.settings?.certificateOnPass || exCfg.certificateOnPass);
+      const eligible = Boolean(
+        !response.isDisqualified &&
+        response.reviewStatus !== 'pending' &&
+        response.isPassed === true &&
+        (isAdminRoute || certEnabled)
+      );
+      if (!eligible) {
+        const reason = response.isDisqualified
+          ? 'ผลการสอบนี้ถูกตัดสิทธิ์ จึงไม่สามารถออกเกียรติบัตรได้'
+          : (response.reviewStatus === 'pending'
+            ? 'ยังมีข้อสอบอัตนัยที่รอผู้ดูแลตรวจให้คะแนน'
+            : (!certEnabled && !isAdminRoute
+              ? 'แบบทดสอบนี้ไม่ได้เปิดใช้งานการออกเกียรติบัตรเมื่อสอบผ่าน'
+              : 'ผลการสอบนี้ยังไม่ผ่านเกณฑ์ที่กำหนด'));
+        await ctx.renderModuleView(req, res, 'survey_certificate', {
+          survey,
+          response,
+          errorMessage: reason,
+          backUrl,
+          backLabel,
+          googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          ...getFooterMeta(res, startNs),
+        }, 403);
+        return;
+      }
+      const themeBundle = buildThemeCssVars(survey.settings?.themeConfig, survey.settings?.themeColor);
+      const resolvedLogo = resolveHeaderLogoUrl(themeBundle.theme, survey.settings) || resolveReportLogoUrl(survey, res.locals?.siteBrand || null);
+      const issuedDate = response.reviewedAt || response.submittedAt || new Date().toISOString();
+      await ctx.renderModuleView(req, res, 'survey_certificate', {
+        survey,
+        response,
+        certLogoUrl: resolvedLogo,
+        certDateThai: `ให้ไว้ ณ ${formatThaiDateFull(issuedDate)}`,
+        backUrl,
+        backLabel,
+        errorMessage: '',
+        googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+        ...getFooterMeta(res, startNs),
+      });
+    } catch (err) {
+      res.status(500).type('text/html; charset=utf-8').send(`<h3>เกิดข้อผิดพลาดในการสร้างเกียรติบัตร</h3><p>${err instanceof Error ? err.message : String(err)}</p>`);
+    }
+  };
+
+  rootRouter.get('/surveys/certificate/:id/:responseId', auth.requireAuth, (req, res) => renderSurveyCertificatePage(req, res, { isAdminRoute: true }));
+  rootRouter.get('/saraban/api/surveys/:id/certificate/:responseId', requireApiAuth, (req, res) => renderSurveyCertificatePage(req, res, { isAdminRoute: true }));
+  rootRouter.get('/public/survey/:id/certificate/:responseId', (req, res) => renderSurveyCertificatePage(req, res, { isAdminRoute: false, isSubdomain: false }));
+
   // ─── Question Bank REST APIs (must come BEFORE /saraban/api/surveys/:id) ──
   rootRouter.get('/saraban/api/surveys/question-bank', requireApiAuth, async (req, res) => {
     try {
@@ -1731,6 +1818,24 @@ export function createModule(ctx, { Router }) {
     }
   });
 
+  rootRouter.get('/:id/certificate/:responseId', async (req, res, next) => {
+    try {
+      const rawSeg = String(req.params.id || '').trim();
+      if (!rawSeg || SUBDOMAIN_RESERVED_ROOTS.has(rawSeg.toLowerCase()) || rawSeg.includes('.')) {
+        next();
+        return;
+      }
+      const settings = await db.getSettings();
+      if (!isSurveysSubdomainRequest(req, settings)) {
+        next();
+        return;
+      }
+      await renderSurveyCertificatePage(req, res, { isAdminRoute: false, isSubdomain: true });
+    } catch {
+      next();
+    }
+  });
+
   rootRouter.get('/:id', async (req, res, next) => {
     try {
       const rawSeg = String(req.params.id || '').trim();
@@ -1765,6 +1870,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreSurveysDatabase,
       purgeDatabase: db.purgeSurveysDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.6.2 (Subdomain forms.dpmpry.online, SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
+    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.6.3 (Subdomain forms.dpmpry.online, SurveyKing Exam, E-Certificate, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
   };
 }
