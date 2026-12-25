@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><%= (typeof survey !== 'undefined' && survey) ? survey.title : 'แบบสำรวจออนไลน์' %> — EDMS</title>
+<title><%= (typeof survey !== 'undefined' && survey) ? survey.title : 'แบบฟอร์มออนไลน์' %> — EDMS</title>
 <link rel="icon" href="/favicon.ico">
 <script src="/theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -435,13 +435,23 @@
     opacity: 0.85;
     margin-bottom: 0.2rem;
   }
-  .ps-footer-shared .ps-app-footer {
+  .ps-footer-shared .app-footer {
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
     margin: 0 !important;
     color: var(--sk-muted, #64748b) !important;
     font-size: 0.78rem;
+  }
+  .ps-footer-shared .app-footer .footer-org {
+    color: var(--sk-muted, #64748b) !important;
+    font-weight: 400 !important;
+  }
+  .ps-footer-shared .app-footer .perf {
+    color: var(--sk-muted, #64748b) !important;
+  }
+  .ps-footer-shared .app-footer .footer-cache-icon-btn {
+    color: var(--sk-muted, #64748b) !important;
   }
   .ps-footer-shared .footer-legal {
     display: flex;
@@ -671,6 +681,38 @@
     font-size: 0.92rem;
     color: #1e293b;
   }
+  .ps-cert-qr-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: left;
+    font-size: 0.78rem;
+    color: #475569;
+  }
+  .ps-cert-qr-box {
+    width: 84px;
+    height: 84px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ps-cert-qr-box img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: contain;
+  }
+  .ps-cert-qr-title {
+    font-weight: 700;
+    color: #1e3a8a;
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+  }
   @media print {
     body.is-printing-cert .ps-page { display: none !important; }
     body.is-printing-cert .ps-cert-overlay {
@@ -714,8 +756,8 @@
     <% if (typeof notFound !== 'undefined' && notFound || !survey) { %>
       <div class="<%= _cardCls %> text-center py-5">
         <i class="bi bi-clipboard-x fs-1 text-muted d-block mb-2"></i>
-        <h1 class="h5 fw-bold">ไม่พบแบบสำรวจที่ระบุ</h1>
-        <p class="small text-muted mb-3">ลิงก์อาจหมดอายุหรือแบบสำรวจถูกลบออกไปแล้ว</p>
+        <h1 class="h5 fw-bold">ไม่พบแบบฟอร์มที่ระบุ</h1>
+        <p class="small text-muted mb-3">ลิงก์อาจหมดอายุหรือแบบฟอร์มถูกลบออกไปแล้ว</p>
         <a href="/core" class="btn btn-sm btn-outline-secondary">กลับหน้าหลัก EDMS</a>
       </div>
     <% } else { %>
@@ -783,7 +825,7 @@
       <% if (survey.status !== 'published') { %>
         <div class="<%= _cardCls %> text-center py-4">
           <i class="bi bi-lock-fill fs-2 text-muted d-block mb-2"></i>
-          <div class="fw-semibold">แบบสำรวจนี้ปิดรับคำตอบแล้ว</div>
+          <div class="fw-semibold">แบบฟอร์มนี้ปิดรับคำตอบแล้ว</div>
         </div>
       <% } else { %>
         <%
@@ -920,7 +962,7 @@
 
           <div id="psSubmitRow" class="d-flex justify-content-<%= _t.submitButtonWidth === 'full' ? 'stretch' : 'between' %> align-items-center mt-3 flex-wrap gap-2">
             <% if (_t.submitButtonWidth !== 'full') { %>
-              <a href="/core" class="small text-decoration-none" style="color:var(--sk-muted);"><i class="bi bi-arrow-left me-1"></i>หน้าหลัก EDMS</a>
+              <a href="<%= typeof backUrl !== 'undefined' && backUrl ? backUrl : '/core' %>" class="small text-decoration-none" style="color:var(--sk-muted);"><i class="bi bi-arrow-left me-1"></i><%= typeof backLabel !== 'undefined' && backLabel ? backLabel : 'หน้าหลัก EDMS' %></a>
             <% } %>
             <button type="submit" class="ps-submit bs-<%= _t.buttonStyle || 'filled' %><%= _t.submitButtonWidth === 'full' ? ' is-full' : '' %>" id="psSubmitBtn">
               <% if (_t.submitButtonIcon) { %><i class="bi <%= _t.submitButtonIcon %>"></i><% } %>
@@ -938,10 +980,11 @@
           <div id="psRedirectNotice" class="small text-primary mb-3 d-none"></div>
           <div class="d-flex justify-content-center flex-wrap gap-2">
             <% if (_isExam) { %>
-              <button type="button" class="btn btn-sm btn-outline-primary d-none" id="psOpenCertBtn"><i class="bi bi-award-fill me-1"></i>เปิด / พิมพ์เกียรติบัตร (E-Certificate)</button>
-              <a href="/public/survey/<%= encodeURIComponent(survey.id) %>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>ทำแบบทดสอบอีกครั้ง</a>
+              <button type="button" class="btn btn-sm btn-primary d-none" id="psOpenCertBtn"><i class="bi bi-award-fill me-1"></i>เปิด / พิมพ์เกียรติบัตร (E-Certificate)</button>
+              <a href="#" class="btn btn-sm btn-outline-primary d-none" id="psOpenCertLink" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i>เปิดลิงก์เกียรติบัตร</a>
+              <a href="<%= typeof retryUrl !== 'undefined' && retryUrl ? retryUrl : ('/public/survey/' + encodeURIComponent(survey.id)) %>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-clockwise me-1"></i>ทำแบบทดสอบอีกครั้ง</a>
             <% } %>
-            <a href="/core" class="btn btn-sm btn-outline-secondary">กลับหน้าหลัก EDMS</a>
+            <a href="<%= typeof backUrl !== 'undefined' && backUrl ? backUrl : '/core' %>" class="btn btn-sm btn-outline-secondary"><%= typeof backLabel !== 'undefined' && backLabel ? backLabel : 'กลับหน้าหลัก EDMS' %></a>
           </div>
         </div>
       <% } %>
@@ -962,45 +1005,123 @@
       <% if (_customFooter && _customFooter !== _coreFooter) { %>
         <div class="ps-footer-custom"><%= _customFooter %></div>
       <% } %>
-      <footer class="app-footer ps-app-footer">
-        <span class="footer-org"><%= _coreFooter %></span>
-        <div class="footer-legal">
-          <a href="/privacy">นโยบายคุ้มครองข้อมูลส่วนบุคคล</a>
-          <span aria-hidden="true">·</span>
-          <a href="/terms">ข้อกำหนดการใช้งาน</a>
-          <span aria-hidden="true">·</span>
-          <a href="/cookie">ประกาศการใช้คุกกี้</a>
-        </div>
-      </footer>
+      <%- include('partials/dashboard_footer', {
+        currentVersion: typeof currentVersion !== 'undefined' && currentVersion ? currentVersion : '1.0',
+        currentYearBE: typeof currentYearBE !== 'undefined' ? currentYearBE : _yearBE,
+        generationTime: typeof generationTime !== 'undefined' && generationTime ? generationTime : '0.001',
+        hideGlobalDutyDock: true
+      }) %>
     </div>
   </div>
 </div>
 
 <!-- Printable E-Certificate Overlay -->
+<%
+  const _pcc = (typeof certConfig !== 'undefined' && certConfig && typeof certConfig === 'object') ? certConfig : {};
+  const _pccFontMap = {
+    sarabun: "'Sarabun', 'Anuphan', sans-serif",
+    anuphan: "'Anuphan', 'Sarabun', sans-serif",
+    prompt: "'Prompt', 'Anuphan', sans-serif",
+    kanit: "'Kanit', 'Anuphan', sans-serif",
+    noto_serif_thai: "'Noto Serif Thai', 'Sarabun', serif",
+  };
+  const _pccPri = _pcc.primaryColor || '#1e3a8a';
+  const _pccAcc = _pcc.accentColor || '#ca8a04';
+  const _pccTxt = _pcc.textColor || '#0f172a';
+  const _pccMut = _pcc.mutedColor || '#475569';
+  const _pccBg = _pcc.bgColor || '#fffdf7';
+  const _pccBgTo = _pcc.bgGradientTo || _pccBg;
+  const _pccBgImg = String(_pcc.bgImageUrl || '').trim();
+  const _pccBgOp = Number.isFinite(Number(_pcc.bgImageOpacity)) ? Number(_pcc.bgImageOpacity) : 0.12;
+  const _pccBorderStyle = String(_pcc.borderStyle || 'double_gold');
+  const _pccBw = Number.isFinite(Number(_pcc.borderWidth)) ? Number(_pcc.borderWidth) : 10;
+  const _pccBr = Number.isFinite(Number(_pcc.borderRadius)) ? Number(_pcc.borderRadius) : 0;
+  const _pccInnerBorder = _pcc.innerBorderVisible !== false;
+  const _pccFont = _pccFontMap[_pcc.fontFamily] || _pccFontMap.sarabun;
+  const _pccAlign = _pcc.titleAlign === 'left' ? 'left' : 'center';
+  const _pccNameSz = _pcc.nameSize === 'md' ? '1.65rem' : (_pcc.nameSize === 'xl' ? '2.4rem' : '1.95rem');
+  const _pccLogo = String(_pcc.logoUrl || _logoUrl || '/ddpm-logo.svg').trim();
+  const _pccLogoH = Number.isFinite(Number(_pcc.logoHeight)) ? Number(_pcc.logoHeight) : 68;
+  const _pccSigH = Number.isFinite(Number(_pcc.signatureHeight)) ? Number(_pcc.signatureHeight) : 46;
+  const _pccQrSize = Number.isFinite(Number(_pcc.qrSize)) ? Number(_pcc.qrSize) : 84;
+  let _pccOuterBorderCss = 'border:none;';
+  if (_pccBorderStyle === 'double_gold') _pccOuterBorderCss = `border:${Math.max(2, _pccBw)}px double ${_pccPri};`;
+  else if (_pccBorderStyle === 'solid_classic') _pccOuterBorderCss = `border:${Math.max(1, _pccBw)}px solid ${_pccPri};`;
+  else if (_pccBorderStyle === 'ornate_corner') _pccOuterBorderCss = `border:${Math.max(2, Math.round(_pccBw / 2))}px solid ${_pccPri};`;
+  else if (_pccBorderStyle === 'minimal_bar') _pccOuterBorderCss = `border:1px solid rgba(15,23,42,0.12);border-top:${Math.max(4, _pccBw)}px solid ${_pccPri};border-bottom:${Math.max(2, Math.round(_pccBw / 2))}px solid ${_pccAcc};`;
+  const _pccInnerBorderCss = _pccInnerBorder ? `border:1.5px solid ${_pccAcc};` : 'border:none;';
+  const _pccQrPos = (_pcc.qrPosition === 'center' || _pcc.qrPosition === 'right') ? _pcc.qrPosition : 'left';
+%>
 <div class="ps-cert-overlay d-none" id="psCertOverlay" role="dialog" aria-modal="true" aria-label="เกียรติบัตรอิเล็กทรอนิกส์">
   <div class="ps-cert-actions">
     <button type="button" class="btn btn-light btn-sm fw-semibold" id="psCertCloseBtn"><i class="bi bi-x-lg me-1"></i>ปิดหน้าต่าง</button>
     <button type="button" class="btn btn-primary btn-sm fw-semibold" id="psCertPrintBtn"><i class="bi bi-printer-fill me-1"></i>พิมพ์ / บันทึกเกียรติบัตร (PDF)</button>
   </div>
-  <div class="ps-cert-sheet">
-    <div class="ps-cert-inner">
-      <img src="<%= _logoUrl || '/ddpm-logo.svg' %>" alt="ตราหน่วยงาน" class="ps-cert-logo" onerror="this.style.display='none'">
-      <div class="ps-cert-org"><%= (typeof siteBrand !== 'undefined' && siteBrand && siteBrand.subtitle) ? siteBrand.subtitle : 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง' %></div>
-      <div class="ps-cert-kicker">ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า</div>
-      <div class="ps-cert-name" id="psCertPersonName">ผู้เข้ารับการประเมิน</div>
-      <div class="ps-cert-dept" id="psCertPersonDept"></div>
-      <div class="small" style="color:#475569;">ได้ผ่านการประเมินความรู้และสมรรถนะในหลักสูตร</div>
-      <div class="ps-cert-course" id="psCertCourseTitle">แบบทดสอบออนไลน์</div>
-      <div class="ps-cert-score" id="psCertScoreText"></div>
-      <div class="small mt-2" style="color:#475569;" id="psCertDateText"></div>
-      <div class="ps-cert-sign">
-        <div class="text-start small" style="color:#64748b;">รหัสอ้างอิง: <span id="psCertRefId" style="font-family:'JetBrains Mono',monospace;">—</span></div>
-        <div class="text-center">
-          <div style="margin-bottom:4px;">(ลงชื่อ)....................................................</div>
-          <div class="fw-bold" id="psCertSignName">หัวหน้าสำนักงาน ปภ. จังหวัด</div>
-          <div class="small" id="psCertSignRole">ผู้ออกเกียรติบัตร</div>
+  <div class="ps-cert-sheet" style="position:relative;overflow:hidden;padding:16px 20px;background:linear-gradient(155deg, <%= _pccBg %> 0%, <%= _pccBgTo %> 100%);color:<%= _pccTxt %>;<%- _pccOuterBorderCss %>border-radius:<%= _pccBr %>px;font-family:<%- _pccFont %>;-webkit-print-color-adjust:exact;print-color-adjust:exact;">
+    <% if (_pccBgImg) { %>
+      <div style="position:absolute;inset:0;background-image:url('<%= _pccBgImg.replace(/'/g, '%27') %>');background-size:cover;background-position:center;opacity:<%= _pccBgOp %>;pointer-events:none;z-index:0;"></div>
+    <% } %>
+    <% if (_pcc.showWatermark && _pcc.watermarkText) { %>
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:1;overflow:hidden;"><span style="transform:rotate(-24deg);font-size:clamp(2.2rem,5.5vw,4.5rem);font-weight:700;color:<%= _pccPri %>;opacity:0.06;white-space:nowrap;letter-spacing:0.08em;"><%= _pcc.watermarkText %></span></div>
+    <% } %>
+    <% if (_pccBorderStyle === 'ornate_corner') { %>
+      <span style="position:absolute;top:10px;left:10px;width:44px;height:44px;border-top:4px solid <%= _pccAcc %>;border-left:4px solid <%= _pccAcc %>;pointer-events:none;z-index:2;"></span>
+      <span style="position:absolute;top:10px;right:10px;width:44px;height:44px;border-top:4px solid <%= _pccAcc %>;border-right:4px solid <%= _pccAcc %>;pointer-events:none;z-index:2;"></span>
+      <span style="position:absolute;bottom:10px;left:10px;width:44px;height:44px;border-bottom:4px solid <%= _pccAcc %>;border-left:4px solid <%= _pccAcc %>;pointer-events:none;z-index:2;"></span>
+      <span style="position:absolute;bottom:10px;right:10px;width:44px;height:44px;border-bottom:4px solid <%= _pccAcc %>;border-right:4px solid <%= _pccAcc %>;pointer-events:none;z-index:2;"></span>
+    <% } %>
+    <div class="ps-cert-inner" style="position:relative;z-index:3;<%- _pccInnerBorderCss %>border-radius:<%= Math.max(0, _pccBr - 3) %>px;text-align:<%= _pccAlign %>;">
+      <% if (_pcc.showLogo !== false) { %>
+        <img src="<%= _pccLogo %>" alt="ตราหน่วยงาน" class="ps-cert-logo" style="height:<%= _pccLogoH %>px;<%= _pccAlign === 'left' ? 'margin-left:0;' : '' %>" onerror="this.style.display='none'">
+      <% } %>
+      <div class="ps-cert-org" style="color:<%= _pccPri %>;"><%= _pcc.orgName || ((typeof siteBrand !== 'undefined' && siteBrand && siteBrand.subtitle) ? siteBrand.subtitle : 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง') %></div>
+      <% if (_pcc.showSealBadge !== false && _pcc.sealText) { %>
+        <div style="margin-top:0.25rem;"><span style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.75rem;font-weight:700;padding:0.2rem 0.8rem;border-radius:999px;border:1px solid <%= _pccAcc %>;color:<%= _pccAcc %>;background:rgba(255,255,255,0.78);"><i class="bi bi-patch-check-fill"></i> <%= _pcc.sealText %></span></div>
+      <% } %>
+      <div class="ps-cert-kicker" style="color:<%= _pccMut %>;"><%= _pcc.kickerText || 'ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า' %></div>
+      <div class="ps-cert-name" id="psCertPersonName" style="font-size:<%= _pccNameSz %>;color:<%= _pccTxt %>;">ผู้เข้ารับการประเมิน</div>
+      <div class="ps-cert-dept<%= _pcc.showDepartment === false ? ' d-none' : '' %>" id="psCertPersonDept" style="color:<%= _pccMut %>;"></div>
+      <div class="small" style="color:<%= _pccMut %>;"><%= _pcc.subLineText || 'ได้ผ่านการประเมินความรู้และสมรรถนะในหลักสูตร' %></div>
+      <div class="ps-cert-course" id="psCertCourseTitle" style="color:<%= _pccPri %>;">แบบทดสอบออนไลน์</div>
+      <div class="ps-cert-score<%= _pcc.showScore === false ? ' d-none' : '' %>" id="psCertScoreText" style="color:<%= _pccMut %>;"></div>
+      <div class="small mt-2<%= _pcc.showDate === false ? ' d-none' : '' %>" style="color:<%= _pccMut %>;" id="psCertDateText"></div>
+      <div class="ps-cert-sign" style="flex-direction:<%= _pccQrPos === 'right' ? 'row-reverse' : 'row' %>;">
+        <% if (_pcc.showQrCode !== false) { %>
+          <div class="ps-cert-qr-wrap" style="<%= _pccQrPos === 'center' ? 'order:2;margin:0 auto;' : '' %>color:<%= _pccMut %>;">
+            <div class="ps-cert-qr-box d-none" id="psCertQrBox" style="width:<%= _pccQrSize %>px;height:<%= _pccQrSize %>px;">
+              <img id="psCertQrImg" alt="QR Code ตรวจสอบเกียรติบัตร">
+            </div>
+            <div style="line-height:1.5;">
+              <% if (_pcc.qrTitle || _pcc.qrTitle === undefined) { %>
+                <div class="ps-cert-qr-title" style="color:<%= _pccPri %>;"><%= _pcc.qrTitle || 'สแกนตรวจสอบเกียรติบัตร' %></div>
+              <% } %>
+              <% if (_pcc.showRefId !== false) { %>
+                <div>รหัสอ้างอิง: <span id="psCertRefId" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:<%= _pccTxt %>;">—</span></div>
+              <% } %>
+              <div class="d-none" id="psCertQrCodeRow">รหัส QR: <span id="psCertQrCode" style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:<%= _pccTxt %>;">—</span></div>
+            </div>
+          </div>
+        <% } %>
+        <div style="display:flex;align-items:flex-end;gap:1.8rem;flex-wrap:wrap;<%= _pccQrPos === 'center' ? 'order:3;' : '' %>">
+          <% if (_pcc.showSecondSigner) { %>
+            <div class="text-center" style="position:relative;">
+              <% if (_pcc.secondSignatureImageUrl) { %><img src="<%= _pcc.secondSignatureImageUrl %>" alt="ลายมือชื่อผู้ลงนามร่วม" style="height:<%= _pccSigH %>px;object-fit:contain;display:block;margin:0 auto <%= _pcc.showSignLine !== false ? '-12px' : '4px' %>;max-width:200px;position:relative;z-index:2;" onerror="this.style.display='none'"><% } %>
+              <% if (_pcc.showSignLine !== false) { %><div style="margin-bottom:4px;color:<%= _pccMut %>;position:relative;z-index:1;">(ลงชื่อ)....................................................</div><% } %>
+              <div class="fw-bold" style="color:<%= _pccTxt %>;"><%= _pcc.secondSignName || 'ผู้อำนวยการศูนย์ฯ' %></div>
+              <div class="small" style="color:<%= _pccMut %>;"><%= _pcc.secondSignRole || 'ผู้รับรองเกียรติบัตร' %></div>
+            </div>
+          <% } %>
+          <div class="text-center" style="position:relative;">
+            <% if (_pcc.signatureImageUrl) { %><img src="<%= _pcc.signatureImageUrl %>" alt="ลายมือชื่อ" style="height:<%= _pccSigH %>px;object-fit:contain;display:block;margin:0 auto <%= _pcc.showSignLine !== false ? '-12px' : '4px' %>;max-width:200px;position:relative;z-index:2;" onerror="this.style.display='none'"><% } %>
+            <% if (_pcc.showSignLine !== false) { %><div style="margin-bottom:4px;color:<%= _pccMut %>;position:relative;z-index:1;">(ลงชื่อ)....................................................</div><% } %>
+            <div class="fw-bold" id="psCertSignName" style="color:<%= _pccTxt %>;">หัวหน้าสำนักงาน ปภ. จังหวัด</div>
+            <div class="small" id="psCertSignRole" style="color:<%= _pccMut %>;">ผู้ออกเกียรติบัตร</div>
+          </div>
         </div>
       </div>
+      <% if (_pcc.footerNote) { %>
+        <div style="font-size:0.74rem;color:<%= _pccMut %>;opacity:0.82;text-align:center;margin-top:0.65rem;"><%= _pcc.footerNote %></div>
+      <% } %>
     </div>
   </div>
 </div>
@@ -1463,7 +1584,7 @@
     var submitLabel = document.getElementById('psSubmitLabel');
     if (latestEval.finishTriggered) {
       finishBanner.classList.remove('d-none');
-      document.getElementById('psFinishBannerText').textContent = latestEval.finishTriggered.message || 'จบแบบสำรวจตามเงื่อนไขที่กำหนด';
+      document.getElementById('psFinishBannerText').textContent = latestEval.finishTriggered.message || 'จบแบบฟอร์มตามเงื่อนไขที่กำหนด';
       jumpBanner.classList.add('d-none');
       submitLabel.textContent = defaultSubmitText + ' (จบตามเงื่อนไข)';
     } else {
@@ -1884,8 +2005,21 @@
       document.getElementById('psDoneExtra').innerHTML = extraHtml;
 
       var certBtn = document.getElementById('psOpenCertBtn');
+      var certLink = document.getElementById('psOpenCertLink');
+      var certEligible = Boolean(saved.certificateEligible);
       if (certBtn) {
-        certBtn.classList.toggle('d-none', !Boolean(saved.certificateEligible));
+        certBtn.classList.toggle('d-none', !certEligible);
+      }
+      if (certLink) {
+        if (certEligible && saved.id) {
+          var isSub = <%- JSON.stringify(typeof isSubdomain !== 'undefined' ? Boolean(isSubdomain) : false) %>;
+          certLink.href = isSub
+            ? ('/' + encodeURIComponent(survey.id) + '/certificate/' + encodeURIComponent(saved.id))
+            : ('/public/survey/' + encodeURIComponent(survey.id) + '/certificate/' + encodeURIComponent(saved.id));
+          certLink.classList.remove('d-none');
+        } else {
+          certLink.classList.add('d-none');
+        }
       }
 
       if (saved.redirectUrl && engine && engine.isSafeRedirectUrl(saved.redirectUrl)) {
@@ -2079,6 +2213,7 @@
       });
     }
 
+    var certCfg = <%- JSON.stringify(typeof certConfig !== 'undefined' && certConfig ? certConfig : {}) %>;
     var openCertBtn = document.getElementById('psOpenCertBtn');
     var certOverlay = document.getElementById('psCertOverlay');
     var certCloseBtn = document.getElementById('psCertCloseBtn');
@@ -2088,14 +2223,39 @@
         var r = lastSavedResult || {};
         document.getElementById('psCertPersonName').textContent = r.respondentName || (document.getElementById('psName') && document.getElementById('psName').value) || 'ผู้เข้ารับการประเมิน';
         document.getElementById('psCertPersonDept').textContent = r.respondentDepartment || (document.getElementById('psDept') && document.getElementById('psDept').value) || '';
-        document.getElementById('psCertCourseTitle').textContent = r.certificateTitle || examCfg.certificateTitle || survey.title || 'แบบทดสอบวัดผลสัมฤทธิ์';
+        document.getElementById('psCertCourseTitle').textContent = survey.title || r.certificateTitle || examCfg.certificateTitle || 'แบบทดสอบวัดผลสัมฤทธิ์';
         document.getElementById('psCertScoreText').textContent = r.totalScore != null ? ('คะแนนที่ทำได้ ' + r.totalScore + ' / ' + r.maxScore + ' (' + r.percentage + '%)') : '';
-        document.getElementById('psCertRefId').textContent = r.id || '-';
+        var refEl = document.getElementById('psCertRefId');
+        if (refEl) refEl.textContent = r.id || '-';
+        var qrInfo = r.certificateQr || null;
+        var qrBoxEl = document.getElementById('psCertQrBox');
+        var qrImgEl = document.getElementById('psCertQrImg');
+        var qrCodeRowEl = document.getElementById('psCertQrCodeRow');
+        var qrCodeEl = document.getElementById('psCertQrCode');
+        if (qrBoxEl && qrImgEl) {
+          if (qrInfo && qrInfo.imageDataUrl) {
+            qrImgEl.src = qrInfo.imageDataUrl;
+            qrBoxEl.classList.remove('d-none');
+          } else {
+            qrImgEl.removeAttribute('src');
+            qrBoxEl.classList.add('d-none');
+          }
+        }
+        if (qrCodeRowEl && qrCodeEl) {
+          if (certCfg.showQrCodeText !== false && qrInfo && qrInfo.code) {
+            qrCodeEl.textContent = qrInfo.code;
+            qrCodeRowEl.classList.remove('d-none');
+          } else {
+            qrCodeEl.textContent = '—';
+            qrCodeRowEl.classList.add('d-none');
+          }
+        }
         var nowD = new Date();
         var thMonths = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-        document.getElementById('psCertDateText').textContent = 'ให้ไว้ ณ วันที่ ' + nowD.getDate() + ' ' + thMonths[nowD.getMonth()] + ' พ.ศ. ' + (nowD.getFullYear() + 543);
-        document.getElementById('psCertSignName').textContent = examCfg.certificateSignName || 'หัวหน้าสำนักงาน ปภ. จังหวัด';
-        document.getElementById('psCertSignRole').textContent = examCfg.certificateSignRole || 'ผู้ออกเกียรติบัตร';
+        var datePref = (certCfg.datePrefix || 'ให้ไว้ ณ').trim();
+        document.getElementById('psCertDateText').textContent = datePref + ' วันที่ ' + nowD.getDate() + ' ' + thMonths[nowD.getMonth()] + ' พ.ศ. ' + (nowD.getFullYear() + 543);
+        document.getElementById('psCertSignName').textContent = certCfg.signName || examCfg.certificateSignName || 'หัวหน้าสำนักงาน ปภ. จังหวัด';
+        document.getElementById('psCertSignRole').textContent = certCfg.signRole || examCfg.certificateSignRole || 'ผู้ออกเกียรติบัตร';
         certOverlay.classList.remove('d-none');
       });
     }

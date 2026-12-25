@@ -29,6 +29,7 @@ import * as adminHelpersUtils from '../utils/adminHelpers.ts';
 import { isOutOfRayongLocation } from '../utils/locationProvince.ts';
 import { computeEventFieldChanges, enrichSyncActivityLogs } from '../utils/syncActivityMeta.ts';
 import { emitSyncStatusChange, subscribeSyncRealtime } from '../utils/syncRealtimeBus.ts';
+import { electronicSignatureService } from './electronicSignatureService.ts';
 import {
   clearGoogleCalendarCaches,
   deleteEventFromGoogleCalendar,
@@ -583,27 +584,31 @@ const DETACHABLE_SUBSYSTEM_SPECS: Record<
   },
   surveys: {
     id: 'surveys',
-    name: 'ระบบแบบสำรวจและประเมินผล',
-    shortName: 'แบบสำรวจ',
-    version: '1.0.0',
-    description: 'สร้างแบบสำรวจ แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) คลังคำถาม และลิงก์แชร์สาธารณะ พร้อมฐานข้อมูล',
+    name: 'ระบบแบบฟอร์มออนไลน์',
+    shortName: 'แบบฟอร์ม',
+    version: '1.6.7',
+    description: 'สร้างแบบฟอร์ม แบบตอบรับ & ยืนยันการรับทราบ แบบประเมินความพึงพอใจ (ก.พ.ร.) คลังคำถาม และลิงก์แชร์สาธารณะ พร้อมรองรับ Subdomain เฉพาะทาง (forms.dpmpry.online)',
     author: 'EDMS Core',
     icon: 'bi-clipboard2-check',
-    category: 'แบบสำรวจและประเมินผล',
+    category: 'แบบฟอร์มออนไลน์',
     entryUrl: '/surveys',
     mobileEntryUrl: '/m_surveys',
     apiPrefix: '/saraban/api/surveys',
     requiresAuth: true,
     quickLinks: [
-      { label: 'แบบสำรวจทั้งหมด', path: '/surveys', icon: 'bi-clipboard2-check' },
-      { label: 'สร้างแบบสำรวจใหม่', path: '/surveys?action=create', icon: 'bi-plus-circle' },
+      { label: 'แบบฟอร์ม & ข้อสอบ', path: '/surveys', icon: 'bi-clipboard2-check' },
+      { label: 'คลังข้อสอบกลาง', path: '/surveys?view=bank', icon: 'bi-journal-bookmark' },
+      { label: 'สร้างแบบฟอร์มออนไลน์', path: '/surveys?action=create', icon: 'bi-plus-circle' },
       { label: 'แบบตอบรับ & ยืนยัน', path: '/surveys?cat=rsvp_acknowledgment', icon: 'bi-check2-square' },
       { label: 'ความพึงพอใจ (ก.พ.ร.)', path: '/surveys?cat=satisfaction', icon: 'bi-bar-chart-line' },
+      { label: 'ตั้งค่า', path: '/surveys?view=settings', icon: 'bi-gear', requiredPermission: 'surveys_manage_settings' },
+      { label: 'ตกแต่ง E-Certificate', path: '/surveys?view=settings&stab=certificate', icon: 'bi-award', requiredPermission: 'surveys_manage_settings' },
     ],
     mysqlTables: [
       'surveys',
       'survey_responses',
       'survey_question_bank',
+      'survey_settings',
     ],
   },
 };
@@ -1201,6 +1206,7 @@ function buildModuleRuntimeContext(moduleId: string, moduleDir: string) {
       createAssigneeTagResolver,
       ...personProfileUtils,
     },
+    signatures: electronicSignatureService,
     services: {
       isOutOfRayongLocation,
       computeEventFieldChanges,
@@ -1579,14 +1585,18 @@ function extractCreateTablesFromUnifiedSql(targetTables: string[]): string {
   \`time_spent_seconds\` INT DEFAULT 0,
   \`total_score\` DECIMAL(10,2) DEFAULT NULL,
   \`answers\` LONGTEXT,
-  \`review_status\` VARCHAR(32) DEFAULT 'pending',
+  \`exam_result\` LONGTEXT,
+  \`review_status\` VARCHAR(50) DEFAULT 'pending',
   \`reviewer_note\` TEXT DEFAULT NULL,
   \`reviewed_by\` VARCHAR(255) DEFAULT NULL,
   \`reviewed_at\` VARCHAR(50) DEFAULT NULL,
   \`screen_switch_count\` INT DEFAULT 0,
   \`is_disqualified\` TINYINT(1) DEFAULT 0,
-  \`disqualification_reason\` TEXT DEFAULT NULL,
-  \`submitted_at\` VARCHAR(50)
+  \`disqualification_reason\` VARCHAR(500) DEFAULT NULL,
+  \`submitted_at\` VARCHAR(50),
+  INDEX idx_survey_id (survey_id),
+  INDEX idx_submitted_at (submitted_at),
+  INDEX idx_review_status (review_status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
     survey_question_bank: `CREATE TABLE IF NOT EXISTS \`survey_question_bank\` (
   \`id\` VARCHAR(100) PRIMARY KEY,
@@ -1595,6 +1605,7 @@ function extractCreateTablesFromUnifiedSql(targetTables: string[]): string {
   \`category\` VARCHAR(100) DEFAULT 'general',
   \`tags\` LONGTEXT,
   \`type\` VARCHAR(64) NOT NULL DEFAULT 'single_choice',
+  \`difficulty\` VARCHAR(32) DEFAULT 'medium',
   \`required\` TINYINT(1) DEFAULT 1,
   \`options\` LONGTEXT,
   \`matrix_rows\` LONGTEXT,
@@ -1605,10 +1616,16 @@ function extractCreateTablesFromUnifiedSql(targetTables: string[]): string {
   \`correct_answer\` LONGTEXT,
   \`points\` DECIMAL(10,2) DEFAULT NULL,
   \`explanation\` TEXT DEFAULT NULL,
+  \`meta\` LONGTEXT,
   \`usage_count\` INT DEFAULT 0,
   \`created_by\` VARCHAR(255) DEFAULT 'ระบบกลาง',
   \`created_at\` VARCHAR(50),
   \`updated_at\` VARCHAR(50)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+    survey_settings: `CREATE TABLE IF NOT EXISTS \`survey_settings\` (
+  \`k\` VARCHAR(64) PRIMARY KEY,
+  \`v\` TEXT NULL,
+  \`updatedAt\` VARCHAR(40) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
     schedule_settings: `CREATE TABLE IF NOT EXISTS \`schedule_settings\` (
   \`setting_key\` VARCHAR(100) NOT NULL,
@@ -1714,6 +1731,7 @@ function buildSeedSqlForSubsystem(subsystem: EdmsSubsystemType, snapshotData: Re
       time_spent_seconds: Number(r.time_spent_seconds ?? r.timeSpentSeconds ?? 0) || 0,
       total_score: r.total_score ?? r.score ?? null,
       answers: typeof r.answers === 'object' && r.answers !== null ? JSON.stringify(r.answers) : r.answers,
+      exam_result: typeof r.exam_result === 'object' && r.exam_result !== null ? JSON.stringify(r.exam_result) : (r.exam_result ?? null),
       review_status: r.review_status ?? r.reviewStatus ?? 'pending',
       reviewer_note: r.reviewer_note ?? r.reviewerNote ?? null,
       reviewed_by: r.reviewed_by ?? r.reviewedBy ?? null,
@@ -1730,6 +1748,24 @@ function buildSeedSqlForSubsystem(subsystem: EdmsSubsystemType, snapshotData: Re
       matrix_rows: typeof q.matrix_rows === 'object' && q.matrix_rows !== null ? JSON.stringify(q.matrix_rows) : q.matrix_rows,
       matrix_cols: typeof q.matrix_cols === 'object' && q.matrix_cols !== null ? JSON.stringify(q.matrix_cols) : q.matrix_cols,
       correct_answer: typeof q.correct_answer === 'object' && q.correct_answer !== null ? JSON.stringify(q.correct_answer) : q.correct_answer,
+      meta: typeof q.meta === 'object' && q.meta !== null ? JSON.stringify(q.meta) : (q.meta ?? null),
+    }));
+    const rawSettings = snapshotData.survey_settings;
+    const settingsRows = Array.isArray(rawSettings)
+      ? rawSettings
+      : (rawSettings && typeof rawSettings === 'object'
+        ? Object.entries(rawSettings as Record<string, unknown>)
+          .filter(([k]) => k !== 'updatedAt')
+          .map(([k, v]) => ({
+            k,
+            v: typeof v === 'boolean' ? (v ? 'true' : 'false') : String(v ?? ''),
+            updatedAt: String((rawSettings as Record<string, unknown>).updatedAt || new Date().toISOString()),
+          }))
+        : []);
+    appendRowsInsert('survey_settings', settingsRows, (row) => ({
+      k: String(row.k || ''),
+      v: typeof row.v === 'boolean' ? (row.v ? 'true' : 'false') : String(row.v ?? ''),
+      updatedAt: String(row.updatedAt || new Date().toISOString()),
     }));
   } else {
     appendRowsInsert('event_categories', (snapshotData.event_categories as unknown[]) || []);
@@ -2655,14 +2691,35 @@ export async function buildAndDetachModulePackage(
   // Fallback to existing module/database/uploads when packaging offline without live uploads/DB rows
   const liveTotalRecords = Object.values(stats).reduce((sum, n) => sum + (Number(n) || 0), 0);
   const existingDataPath = path.join(modDir, 'database', 'data.json');
-  if (liveTotalRecords === 0 && fs.existsSync(existingDataPath)) {
+  if (fs.existsSync(existingDataPath)) {
     try {
       const existingParsed = JSON.parse(fs.readFileSync(existingDataPath, 'utf8'));
       const existingStats = (existingParsed?.stats || {}) as Record<string, number>;
       const existingTotal = Object.values(existingStats).reduce((sum, n) => sum + (Number(n) || 0), 0);
-      if (existingTotal > 0 && existingParsed?.data && typeof existingParsed.data === 'object') {
+      if (liveTotalRecords === 0 && existingTotal > 0 && existingParsed?.data && typeof existingParsed.data === 'object') {
         snapshotData = existingParsed.data as Record<string, unknown>;
         stats = existingStats;
+      } else if (moduleId === 'surveys' && existingParsed?.data && typeof existingParsed.data === 'object') {
+        // Default survey_settings rows must not mask empty primary survey tables during offline packaging
+        const existingData = existingParsed.data as Record<string, unknown>;
+        const livePrimaryCount =
+          (Array.isArray(snapshotData.surveys) ? snapshotData.surveys.length : 0) +
+          (Array.isArray(snapshotData.survey_responses) ? snapshotData.survey_responses.length : 0) +
+          (Array.isArray(snapshotData.survey_question_bank) ? snapshotData.survey_question_bank.length : 0);
+        const existingPrimaryCount =
+          (Array.isArray(existingData.surveys) ? existingData.surveys.length : 0) +
+          (Array.isArray(existingData.survey_responses) ? existingData.survey_responses.length : 0) +
+          (Array.isArray(existingData.survey_question_bank) ? existingData.survey_question_bank.length : 0);
+        if (livePrimaryCount === 0 && existingPrimaryCount > 0) {
+          snapshotData = {
+            ...existingData,
+            ...(snapshotData.survey_settings !== undefined ? { survey_settings: snapshotData.survey_settings } : {}),
+          };
+          stats = {
+            ...existingStats,
+            ...(stats.survey_settings !== undefined ? { survey_settings: stats.survey_settings } : {}),
+          };
+        }
       }
     } catch {}
   }
@@ -2676,7 +2733,15 @@ export async function buildAndDetachModulePackage(
     }
   }
 
-  const schemaSql = extractCreateTablesFromUnifiedSql(spec.mysqlTables);
+  const diskSchemaPath = path.join(modDir, 'database', 'schema.sql');
+  let schemaSql = extractCreateTablesFromUnifiedSql(spec.mysqlTables);
+  if (moduleId === 'surveys' && fs.existsSync(diskSchemaPath)) {
+    const diskSchema = fs.readFileSync(diskSchemaPath, 'utf8');
+    const hasAllTables = spec.mysqlTables.every((tbl) => new RegExp(`CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?\`?${tbl}\`?\\b`, 'i').test(diskSchema));
+    if (hasAllTables) {
+      schemaSql = diskSchema;
+    }
+  }
   const seedSql = buildSeedSqlForSubsystem(moduleId, snapshotData);
   const dropSql = buildDropSqlForTables(spec.mysqlTables);
 

@@ -75,4 +75,10 @@ CREATE TABLE IF NOT EXISTS `survey_question_bank` (
   `updated_at` VARCHAR(50)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `survey_settings` (
+  `k` VARCHAR(64) PRIMARY KEY,
+  `v` TEXT NULL,
+  `updatedAt` VARCHAR(40) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

@@ -33,14 +33,325 @@ export const SURVEYS_ONLY_MYSQL_TABLES = [
   'surveys',
   'survey_responses',
   'survey_question_bank',
+  'survey_settings',
 ];
+
+export const CERTIFICATE_PRESETS = [
+  {
+    id: 'royal_navy',
+    label: 'ราชการกรมท่า-ทอง',
+    primaryColor: '#1e3a8a',
+    accentColor: '#ca8a04',
+    textColor: '#0f172a',
+    mutedColor: '#475569',
+    bgColor: '#fffdf7',
+    bgGradientTo: '#fef9e7',
+    borderStyle: 'double_gold',
+    borderWidth: 10,
+    innerBorderVisible: true,
+    borderRadius: 0,
+    fontFamily: 'sarabun',
+  },
+  {
+    id: 'official_gold',
+    label: 'ทองสง่างาม (Official Gold)',
+    primaryColor: '#78350f',
+    accentColor: '#d97706',
+    textColor: '#1c1917',
+    mutedColor: '#57534e',
+    bgColor: '#fffbeb',
+    bgGradientTo: '#fef3c7',
+    borderStyle: 'ornate_corner',
+    borderWidth: 8,
+    innerBorderVisible: true,
+    borderRadius: 4,
+    fontFamily: 'noto_serif_thai',
+  },
+  {
+    id: 'modern_blue',
+    label: 'โมเดิร์นฟ้า-กรม',
+    primaryColor: '#0f4c81',
+    accentColor: '#0284c7',
+    textColor: '#0f172a',
+    mutedColor: '#475569',
+    bgColor: '#ffffff',
+    bgGradientTo: '#f0f9ff',
+    borderStyle: 'minimal_bar',
+    borderWidth: 10,
+    innerBorderVisible: false,
+    borderRadius: 8,
+    fontFamily: 'anuphan',
+  },
+  {
+    id: 'emerald_gov',
+    label: 'เขียวมรกตสถาบัน',
+    primaryColor: '#065f46',
+    accentColor: '#b45309',
+    textColor: '#0f172a',
+    mutedColor: '#3f3f46',
+    bgColor: '#f8fffc',
+    bgGradientTo: '#ecfdf5',
+    borderStyle: 'double_gold',
+    borderWidth: 10,
+    innerBorderVisible: true,
+    borderRadius: 2,
+    fontFamily: 'prompt',
+  },
+  {
+    id: 'minimalist_slate',
+    label: 'มินิมอลร่วมสมัย',
+    primaryColor: '#18181b',
+    accentColor: '#2563eb',
+    textColor: '#09090b',
+    mutedColor: '#52525b',
+    bgColor: '#ffffff',
+    bgGradientTo: '#f8fafc',
+    borderStyle: 'solid_classic',
+    borderWidth: 4,
+    innerBorderVisible: true,
+    borderRadius: 6,
+    fontFamily: 'anuphan',
+  },
+];
+
+export const DEFAULT_CERTIFICATE_CONFIG = {
+  presetId: 'royal_navy',
+  primaryColor: '#1e3a8a',
+  accentColor: '#ca8a04',
+  textColor: '#0f172a',
+  mutedColor: '#475569',
+  bgColor: '#fffdf7',
+  bgGradientTo: '#fef9e7',
+  bgImageUrl: '',
+  bgImageOpacity: 0.12,
+  borderStyle: 'double_gold',
+  borderWidth: 10,
+  innerBorderVisible: true,
+  borderRadius: 0,
+  fontFamily: 'sarabun',
+  titleAlign: 'center',
+  nameSize: 'lg',
+  showLogo: true,
+  logoUrl: '',
+  logoHeight: 68,
+  showSealBadge: true,
+  sealText: 'ผ่านเกณฑ์การประเมิน',
+  orgName: '',
+  kickerText: 'ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า',
+  subLineText: 'ได้ผ่านการประเมินความรู้และสมรรถนะในหลักสูตร',
+  showDepartment: true,
+  showScore: true,
+  showDate: true,
+  datePrefix: 'ให้ไว้ ณ',
+  signatureId: '',
+  signaturePersonnelId: '',
+  signatureImageUrl: '',
+  signatureHeight: 46,
+  signName: '',
+  signRole: '',
+  showSignLine: true,
+  showSecondSigner: false,
+  secondSignatureId: '',
+  secondSignaturePersonnelId: '',
+  secondSignatureImageUrl: '',
+  secondSignName: '',
+  secondSignRole: '',
+  showQrCode: true,
+  qrPosition: 'left',
+  qrSize: 88,
+  qrTitle: 'สแกนตรวจสอบเกียรติบัตร',
+  showRefId: true,
+  showQrCodeText: true,
+  showWatermark: false,
+  watermarkText: 'เอกสารอิเล็กทรอนิกส์',
+  footerNote: '',
+};
+
+const CERT_ALLOWED_BORDERS = new Set(['double_gold', 'solid_classic', 'ornate_corner', 'minimal_bar', 'none']);
+const CERT_ALLOWED_FONTS = new Set(['sarabun', 'anuphan', 'prompt', 'kanit', 'noto_serif_thai']);
+const CERT_ALLOWED_NAME_SIZES = new Set(['md', 'lg', 'xl']);
+const CERT_ALLOWED_QR_POS = new Set(['left', 'center', 'right']);
+
+function sanitizeCertHex(raw, fallback) {
+  const s = String(raw || '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toLowerCase() : fallback;
+}
+
+function sanitizeCertImageUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/[\x00-\x1f\x7f]/.test(s)) return '';
+  if (s.startsWith('/') && !s.startsWith('//')) return s.slice(0, 500);
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString().slice(0, 1000);
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
+
+export function sanitizeCertificateConfig(raw) {
+  const src = safeJsonParse(raw, {});
+  const obj = src && typeof src === 'object' ? src : {};
+  const d = DEFAULT_CERTIFICATE_CONFIG;
+  const presetId = CERTIFICATE_PRESETS.some((p) => p.id === String(obj.presetId || ''))
+    ? String(obj.presetId)
+    : 'custom';
+  const borderStyle = CERT_ALLOWED_BORDERS.has(String(obj.borderStyle || '')) ? String(obj.borderStyle) : d.borderStyle;
+  const fontFamily = CERT_ALLOWED_FONTS.has(String(obj.fontFamily || '')) ? String(obj.fontFamily) : d.fontFamily;
+  const titleAlign = String(obj.titleAlign || '') === 'left' ? 'left' : 'center';
+  const nameSize = CERT_ALLOWED_NAME_SIZES.has(String(obj.nameSize || '')) ? String(obj.nameSize) : d.nameSize;
+  const qrPosition = CERT_ALLOWED_QR_POS.has(String(obj.qrPosition || '')) ? String(obj.qrPosition) : d.qrPosition;
+  const clampNum = (v, min, max, fallback) => {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  };
+  return {
+    presetId,
+    primaryColor: sanitizeCertHex(obj.primaryColor, d.primaryColor),
+    accentColor: sanitizeCertHex(obj.accentColor, d.accentColor),
+    textColor: sanitizeCertHex(obj.textColor, d.textColor),
+    mutedColor: sanitizeCertHex(obj.mutedColor, d.mutedColor),
+    bgColor: sanitizeCertHex(obj.bgColor, d.bgColor),
+    bgGradientTo: sanitizeCertHex(obj.bgGradientTo, d.bgGradientTo),
+    bgImageUrl: sanitizeCertImageUrl(obj.bgImageUrl),
+    bgImageOpacity: Math.round(clampNum(obj.bgImageOpacity, 0, 1, d.bgImageOpacity) * 100) / 100,
+    borderStyle,
+    borderWidth: Math.round(clampNum(obj.borderWidth, 0, 20, d.borderWidth)),
+    innerBorderVisible: obj.innerBorderVisible !== undefined ? Boolean(obj.innerBorderVisible) : d.innerBorderVisible,
+    borderRadius: Math.round(clampNum(obj.borderRadius, 0, 24, d.borderRadius)),
+    fontFamily,
+    titleAlign,
+    nameSize,
+    showLogo: obj.showLogo !== undefined ? Boolean(obj.showLogo) : d.showLogo,
+    logoUrl: sanitizeCertImageUrl(obj.logoUrl),
+    logoHeight: Math.round(clampNum(obj.logoHeight, 36, 120, d.logoHeight)),
+    showSealBadge: obj.showSealBadge !== undefined ? Boolean(obj.showSealBadge) : d.showSealBadge,
+    sealText: String(obj.sealText !== undefined ? obj.sealText : d.sealText).trim().slice(0, 60),
+    orgName: String(obj.orgName !== undefined ? obj.orgName : d.orgName).trim().slice(0, 180),
+    kickerText: String(obj.kickerText !== undefined ? obj.kickerText : d.kickerText).trim().slice(0, 160),
+    subLineText: String(obj.subLineText !== undefined ? obj.subLineText : d.subLineText).trim().slice(0, 160),
+    showDepartment: obj.showDepartment !== undefined ? Boolean(obj.showDepartment) : d.showDepartment,
+    showScore: obj.showScore !== undefined ? Boolean(obj.showScore) : d.showScore,
+    showDate: obj.showDate !== undefined ? Boolean(obj.showDate) : d.showDate,
+    datePrefix: String(obj.datePrefix !== undefined ? obj.datePrefix : d.datePrefix).trim().slice(0, 60),
+    signatureId: String(obj.signatureId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80),
+    signaturePersonnelId: String(obj.signaturePersonnelId || '').trim().slice(0, 120),
+    signatureImageUrl: sanitizeCertImageUrl(obj.signatureImageUrl),
+    signatureHeight: Math.round(clampNum(obj.signatureHeight, 24, 90, d.signatureHeight)),
+    signName: String(obj.signName !== undefined ? obj.signName : d.signName).trim().slice(0, 120),
+    signRole: String(obj.signRole !== undefined ? obj.signRole : d.signRole).trim().slice(0, 120),
+    showSignLine: obj.showSignLine !== undefined ? Boolean(obj.showSignLine) : d.showSignLine,
+    showSecondSigner: obj.showSecondSigner !== undefined ? Boolean(obj.showSecondSigner) : d.showSecondSigner,
+    secondSignatureId: String(obj.secondSignatureId || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 80),
+    secondSignaturePersonnelId: String(obj.secondSignaturePersonnelId || '').trim().slice(0, 120),
+    secondSignatureImageUrl: sanitizeCertImageUrl(obj.secondSignatureImageUrl),
+    secondSignName: String(obj.secondSignName !== undefined ? obj.secondSignName : d.secondSignName).trim().slice(0, 120),
+    secondSignRole: String(obj.secondSignRole !== undefined ? obj.secondSignRole : d.secondSignRole).trim().slice(0, 120),
+    showQrCode: obj.showQrCode !== undefined ? Boolean(obj.showQrCode) : d.showQrCode,
+    qrPosition,
+    qrSize: Math.round(clampNum(obj.qrSize, 60, 124, d.qrSize)),
+    qrTitle: String(obj.qrTitle !== undefined ? obj.qrTitle : d.qrTitle).trim().slice(0, 80),
+    showRefId: obj.showRefId !== undefined ? Boolean(obj.showRefId) : d.showRefId,
+    showQrCodeText: obj.showQrCodeText !== undefined ? Boolean(obj.showQrCodeText) : d.showQrCodeText,
+    showWatermark: obj.showWatermark !== undefined ? Boolean(obj.showWatermark) : d.showWatermark,
+    watermarkText: String(obj.watermarkText !== undefined ? obj.watermarkText : d.watermarkText).trim().slice(0, 80),
+    footerNote: String(obj.footerNote !== undefined ? obj.footerNote : d.footerNote).trim().slice(0, 200),
+  };
+}
+
+export const SURVEYS_DEFAULT_SETTINGS = {
+  subdomainEnabled: false,
+  publicBaseUrl: 'https://forms.dpmpry.online',
+  subdomainHost: 'forms.dpmpry.online',
+  subdomainRootBehavior: 'portal',
+  mainFallbackUrl: '',
+  certificateConfig: { ...DEFAULT_CERTIFICATE_CONFIG },
+  updatedAt: '',
+};
+
+export function validateSafeTargetUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (/[\x00-\x1f\x7f]/.test(s)) return null;
+  if (s.startsWith('/') && !s.startsWith('//')) {
+    return s.slice(0, 2000);
+  }
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return parsed.toString().slice(0, 2000);
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function validateSubdomainBaseUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return { ok: true, publicBaseUrl: '', subdomainHost: '' };
+  if (/[\x00-\x1f\x7f\s]/.test(s)) {
+    return { ok: false, error: 'URL ของ Subdomain ต้องไม่มีช่องว่างหรืออักขระควบคุม' };
+  }
+  const withProto = /^https?:\/\//i.test(s) ? s : `https://${s}`;
+  let parsed;
+  try {
+    parsed = new URL(withProto);
+  } catch {
+    return { ok: false, error: 'รูปแบบ Subdomain URL ไม่ถูกต้อง (ตัวอย่าง: https://forms.dpmpry.online)' };
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return { ok: false, error: 'รองรับเฉพาะโปรโตคอล https:// หรือ http://' };
+  }
+  if (parsed.username || parsed.password) {
+    return { ok: false, error: 'ไม่อนุญาตให้ระบุชื่อผู้ใช้หรือรหัสผ่านใน URL' };
+  }
+  const hostname = String(parsed.hostname || '').toLowerCase();
+  if (!hostname || hostname.length > 253 || !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(hostname)) {
+    return { ok: false, error: 'ชื่อโดเมน/Subdomain ไม่ถูกต้อง (ตัวอย่าง: forms.dpmpry.online)' };
+  }
+  if (hostname === 'localhost' || hostname.endsWith('.local') || hostname.endsWith('.internal')) {
+    return { ok: false, error: 'ไม่อนุญาตให้ใช้โดเมนภายในเครื่องเป็น Subdomain สาธารณะ' };
+  }
+  const portPart = parsed.port ? `:${parsed.port}` : '';
+  return {
+    ok: true,
+    publicBaseUrl: `${parsed.protocol}//${hostname}${portPart}`,
+    subdomainHost: hostname,
+  };
+}
+
+export function sanitizeSurveySettings(raw) {
+  const obj = safeJsonParse(raw, {});
+  const hasExplicitUrl = obj && typeof obj === 'object' && obj.publicBaseUrl !== undefined;
+  const rawUrl = hasExplicitUrl ? obj.publicBaseUrl : SURVEYS_DEFAULT_SETTINGS.publicBaseUrl;
+  const parsedUrl = validateSubdomainBaseUrl(rawUrl || '');
+  const publicBaseUrl = parsedUrl.ok ? parsedUrl.publicBaseUrl : '';
+  const subdomainHost = parsedUrl.ok ? parsedUrl.subdomainHost : '';
+  const enabled = Boolean(obj?.subdomainEnabled) && Boolean(publicBaseUrl);
+  const rootBehavior = String(obj?.subdomainRootBehavior || 'portal') === 'redirect_main' ? 'redirect_main' : 'portal';
+  const checkedFallback = validateSafeTargetUrl(obj?.mainFallbackUrl || '');
+  return {
+    subdomainEnabled: enabled,
+    publicBaseUrl,
+    subdomainHost,
+    subdomainRootBehavior: rootBehavior,
+    mainFallbackUrl: checkedFallback && checkedFallback !== null ? checkedFallback : '',
+    certificateConfig: sanitizeCertificateConfig(obj?.certificateConfig ?? obj?.certificateConfigJson),
+    updatedAt: String(obj?.updatedAt || ''),
+  };
+}
 
 const SURVEY_CATEGORY_LABELS = {
   satisfaction: 'ความพึงพอใจ (ก.พ.ร.)',
   rsvp_acknowledgment: 'แบบตอบรับ & ยืนยัน',
   disaster_readiness: 'ความพร้อมรับมือภัย',
   training_quiz: 'แบบทดสอบ / อบรม',
-  general: 'แบบสำรวจทั่วไป',
+  general: 'แบบฟอร์มทั่วไป',
 };
 
 function safeJsonParse(val, fallback) {
@@ -146,7 +457,7 @@ function normalizeSurvey(row, overrideRespCount) {
   };
   const surveyObj = {
     id: String(row?.id || ''),
-    title: String(row?.title || 'แบบสำรวจไม่มีชื่อ'),
+    title: String(row?.title || 'แบบฟอร์มไม่มีชื่อ'),
     description: String(row?.description || ''),
     category,
     categoryLabel: String(row?.category_label || row?.categoryLabel || SURVEY_CATEGORY_LABELS[category] || category),
@@ -325,6 +636,11 @@ const DEFAULT_SURVEYS_DDL = [
     \`created_by\` VARCHAR(255) DEFAULT 'ระบบกลาง',
     \`created_at\` VARCHAR(50),
     \`updated_at\` VARCHAR(50)
+  ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+  `CREATE TABLE IF NOT EXISTS \`survey_settings\` (
+    \`k\` VARCHAR(64) PRIMARY KEY,
+    \`v\` TEXT NULL,
+    \`updatedAt\` VARCHAR(40) NOT NULL
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
 ];
 
@@ -598,6 +914,12 @@ export function createSurveysDb(ctx) {
             stats[col] = arr.length;
           }
         }
+        const curSettingsMysql = await getSettings(true);
+        const settingRowsMysql = settingsObjectToRows(curSettingsMysql);
+        if (!Array.isArray(data.survey_settings) || data.survey_settings.length === 0) {
+          data.survey_settings = settingRowsMysql;
+          stats.survey_settings = settingRowsMysql.length;
+        }
         return { data, stats };
       } catch {
         // fall through to JSON
@@ -611,7 +933,144 @@ export function createSurveysDb(ctx) {
       data[col] = arr;
       stats[col] = arr.length;
     }
+    const curSettingsLocal = sanitizeSurveySettings(localDb.survey_settings);
+    const settingRowsLocal = settingsObjectToRows(curSettingsLocal);
+    data.survey_settings = settingRowsLocal;
+    stats.survey_settings = settingRowsLocal.length;
     return { data, stats };
+  }
+
+  let _settingsCache = null;
+
+  function settingsObjectToRows(s) {
+    const clean = sanitizeSurveySettings(s);
+    const updatedAt = clean.updatedAt || '';
+    return [
+      { k: 'subdomainEnabled', v: clean.subdomainEnabled ? 'true' : 'false', updatedAt },
+      { k: 'publicBaseUrl', v: clean.publicBaseUrl || '', updatedAt },
+      { k: 'subdomainHost', v: clean.subdomainHost || '', updatedAt },
+      { k: 'subdomainRootBehavior', v: clean.subdomainRootBehavior || 'portal', updatedAt },
+      { k: 'mainFallbackUrl', v: clean.mainFallbackUrl || '', updatedAt },
+      { k: 'certificateConfigJson', v: JSON.stringify(clean.certificateConfig || DEFAULT_CERTIFICATE_CONFIG), updatedAt },
+    ];
+  }
+
+  function settingsRowsToObject(rows) {
+    const m = {};
+    for (const row of (Array.isArray(rows) ? rows : [])) {
+      if (row && row.k) m[String(row.k)] = row.v;
+    }
+    return sanitizeSurveySettings({
+      subdomainEnabled: m.subdomainEnabled === 'true' || m.subdomainEnabled === '1',
+      publicBaseUrl: m.publicBaseUrl !== undefined ? m.publicBaseUrl : SURVEYS_DEFAULT_SETTINGS.publicBaseUrl,
+      subdomainRootBehavior: m.subdomainRootBehavior || 'portal',
+      mainFallbackUrl: m.mainFallbackUrl || '',
+      certificateConfigJson: m.certificateConfigJson || '',
+      updatedAt: m.updatedAt || '',
+    });
+  }
+
+  async function getSettings(forceFresh = false) {
+    if (_settingsCache && !forceFresh) return _settingsCache;
+    const status = getSurveysDbStatus();
+    if (status.online && ctx.db.isMysqlConfigured()) {
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        const [rows] = await conn.query('SELECT `k`, `v`, `updatedAt` FROM `survey_settings`');
+        if (Array.isArray(rows) && rows.length > 0) {
+          _settingsCache = settingsRowsToObject(rows);
+          return _settingsCache;
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/doesn't exist|no such table/i.test(msg)) {
+          await ensureSurveysSchemaAfterInstall().catch(() => {});
+        } else {
+          console.warn('[SurveysDb] getSettings MySQL fallback:', msg);
+        }
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    const localDb = readLocalDbStore();
+    if (Array.isArray(localDb.survey_settings)) {
+      _settingsCache = settingsRowsToObject(localDb.survey_settings);
+    } else if (localDb.survey_settings && typeof localDb.survey_settings === 'object') {
+      _settingsCache = sanitizeSurveySettings(localDb.survey_settings);
+    } else {
+      _settingsCache = sanitizeSurveySettings(SURVEYS_DEFAULT_SETTINGS);
+    }
+    return _settingsCache;
+  }
+
+  async function saveSettings(input = {}) {
+    const cur = await getSettings(true);
+    const nextRawUrl = input.publicBaseUrl !== undefined ? String(input.publicBaseUrl || '').trim() : cur.publicBaseUrl;
+    const checkedUrl = validateSubdomainBaseUrl(nextRawUrl);
+    if (!checkedUrl.ok) {
+      throw new Error(checkedUrl.error || 'URL ของ Subdomain ไม่ถูกต้อง');
+    }
+    const enabledReq = input.subdomainEnabled !== undefined ? Boolean(input.subdomainEnabled) : cur.subdomainEnabled;
+    if (enabledReq && !checkedUrl.publicBaseUrl) {
+      throw new Error('กรุณาระบุ Subdomain URL ก่อนเปิดใช้งาน (เช่น https://forms.dpmpry.online)');
+    }
+    let mainFallbackUrl = cur.mainFallbackUrl;
+    if (input.mainFallbackUrl !== undefined) {
+      const checkedFb = validateSafeTargetUrl(input.mainFallbackUrl);
+      if (checkedFb === null) {
+        throw new Error('URL หน้าหลักปลายทางไม่ถูกต้อง (รองรับเฉพาะ https://, http:// หรือ /path)');
+      }
+      mainFallbackUrl = checkedFb;
+    }
+
+    const nextCertificateConfig = input.certificateConfig !== undefined
+      ? sanitizeCertificateConfig(input.certificateConfig)
+      : sanitizeCertificateConfig(cur.certificateConfig);
+
+    const updatedAt = new Date().toISOString();
+    const nextSettings = sanitizeSurveySettings({
+      subdomainEnabled: enabledReq,
+      publicBaseUrl: checkedUrl.publicBaseUrl,
+      subdomainRootBehavior: input.subdomainRootBehavior !== undefined ? input.subdomainRootBehavior : cur.subdomainRootBehavior,
+      mainFallbackUrl,
+      certificateConfig: nextCertificateConfig,
+      updatedAt,
+    });
+
+    const localDb = readLocalDbStore();
+    localDb.survey_settings = nextSettings;
+    writeLocalDbStore(localDb);
+    _settingsCache = nextSettings;
+
+    const status = getSurveysDbStatus();
+    if (status.online && ctx.db.isMysqlConfigured()) {
+      await ensureSurveysSchemaAfterInstall();
+      let conn = null;
+      try {
+        conn = await ctx.db.openMysqlConnection();
+        const entries = [
+          ['subdomainEnabled', nextSettings.subdomainEnabled ? 'true' : 'false'],
+          ['publicBaseUrl', nextSettings.publicBaseUrl],
+          ['subdomainHost', nextSettings.subdomainHost],
+          ['subdomainRootBehavior', nextSettings.subdomainRootBehavior],
+          ['mainFallbackUrl', nextSettings.mainFallbackUrl],
+          ['certificateConfigJson', JSON.stringify(nextSettings.certificateConfig)],
+          ['updatedAt', nextSettings.updatedAt],
+        ];
+        for (const [k, v] of entries) {
+          await conn.query(
+            'INSERT INTO `survey_settings` (`k`, `v`, `updatedAt`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `v` = VALUES(`v`), `updatedAt` = VALUES(`updatedAt`)',
+            [k, String(v ?? ''), updatedAt]
+          );
+        }
+      } catch (err) {
+        console.warn('[SurveysDb] saveSettings MySQL warning:', err instanceof Error ? err.message : String(err));
+      } finally {
+        if (conn) await conn.end().catch(() => {});
+      }
+    }
+    return nextSettings;
   }
 
   async function purgeSurveysDatabase() {
@@ -620,8 +1079,10 @@ export function createSurveysDb(ctx) {
       for (const col of SURVEYS_ONLY_COLLECTIONS) {
         delete localDb[col];
       }
+      delete localDb.survey_settings;
       writeLocalDbStore(localDb);
     }
+    _settingsCache = null;
 
     if (ctx.db.isMysqlConfigured()) {
       let conn = null;
@@ -644,7 +1105,7 @@ export function createSurveysDb(ctx) {
 
   async function restoreSurveysDatabase(snapshot, opts = {}) {
     if (!snapshot || typeof snapshot !== 'object') {
-      throw new Error('ข้อมูลฐานข้อมูลของโมดูลแบบสำรวจไม่ถูกต้อง');
+      throw new Error('ข้อมูลฐานข้อมูลของโมดูลแบบฟอร์มไม่ถูกต้อง');
     }
     const localDb = readLocalDbStore();
     const stats = {};
@@ -660,6 +1121,19 @@ export function createSurveysDb(ctx) {
         stats[col] = localDb[col].length;
       }
     }
+    let restoredSettings = sanitizeSurveySettings(SURVEYS_DEFAULT_SETTINGS);
+    if (Array.isArray(snapshot.survey_settings) && snapshot.survey_settings.length > 0) {
+      restoredSettings = settingsRowsToObject(snapshot.survey_settings);
+    } else if (snapshot.survey_settings && typeof snapshot.survey_settings === 'object') {
+      restoredSettings = sanitizeSurveySettings(snapshot.survey_settings);
+    } else if (localDb.survey_settings) {
+      restoredSettings = Array.isArray(localDb.survey_settings)
+        ? settingsRowsToObject(localDb.survey_settings)
+        : sanitizeSurveySettings(localDb.survey_settings);
+    }
+    localDb.survey_settings = restoredSettings;
+    _settingsCache = restoredSettings;
+    stats.survey_settings = settingsObjectToRows(restoredSettings).length;
     writeLocalDbStore(localDb);
     if (opts?.setupMysql !== false && ctx.db.isMysqlConfigured()) {
       await ensureSurveysSchemaAfterInstall();
@@ -743,6 +1217,21 @@ export function createSurveysDb(ctx) {
               normQ.points, normQ.explanation || null, JSON.stringify(metaObj), normQ.usageCount,
               normQ.createdBy, normQ.createdAt || null, normQ.updatedAt || null,
             ]
+          ).catch(() => {});
+        }
+        const sUpdatedAt = restoredSettings.updatedAt || new Date().toISOString();
+        const sEntries = [
+          ['subdomainEnabled', restoredSettings.subdomainEnabled ? 'true' : 'false'],
+          ['publicBaseUrl', restoredSettings.publicBaseUrl],
+          ['subdomainHost', restoredSettings.subdomainHost],
+          ['subdomainRootBehavior', restoredSettings.subdomainRootBehavior],
+          ['mainFallbackUrl', restoredSettings.mainFallbackUrl],
+          ['updatedAt', sUpdatedAt],
+        ];
+        for (const [k, v] of sEntries) {
+          await conn.query(
+            'INSERT INTO `survey_settings` (`k`, `v`, `updatedAt`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `v` = VALUES(`v`), `updatedAt` = VALUES(`updatedAt`)',
+            [k, String(v ?? ''), sUpdatedAt]
           ).catch(() => {});
         }
       } catch (err) {
@@ -1825,5 +2314,10 @@ export function createSurveysDb(ctx) {
     incrementQuestionBankUsage,
     restoreSampleSurveys,
     analyzeSurveyLogic,
+    getSettings,
+    saveSettings,
+    sanitizeSurveySettings,
+    sanitizeCertificateConfig,
+    validateSubdomainBaseUrl,
   };
 }

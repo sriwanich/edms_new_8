@@ -2,14 +2,17 @@ import crypto from 'crypto';
 import ejs from 'ejs';
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import QRCode from 'qrcode';
+import { fileURLToPath, pathToFileURL } from 'url';
 
 const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get('v') || String(Date.now()));
-const [{ createSurveysDb }, logicMod, themeMod] = await Promise.all([
+const [dbMod, logicMod, themeMod] = await Promise.all([
   import(`./db.mjs?v=${_reloadTag}`),
   import(`./logicEngine.mjs?v=${_reloadTag}`),
   import(`./themeEngine.mjs?v=${_reloadTag}`),
 ]);
+const { createSurveysDb, DEFAULT_CERTIFICATE_CONFIG, CERTIFICATE_PRESETS, sanitizeCertificateConfig } = dbMod;
+const CERTIFICATE_FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap';
 
 const {
   evaluateSurveyLogic,
@@ -192,6 +195,77 @@ const serializeInlineJson = (value) =>
     .replace(/&/g, '\\u0026')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029');
+
+const SUBDOMAIN_RESERVED_ROOTS = new Set([
+  'api', 'qr', 'm_qr', 'login', 'logout', 'core', 'modules', 'm_modules',
+  'edms', 'm_edms', 'saraban', 'schedule', 'm_schedule', 'surveys', 'm_surveys',
+  'forms', 'public', 'static', 's',
+  'uploads', 'images', 'assets', 'vendor', 'fonts', 'icons',
+  'favicon.ico', 'theme.js', 'manifest.json', 'robots.txt', 'sw.js', 'service-worker.js',
+  'offline.html', 'design-system.css', 'device-switch.js', 'passkey-client.js',
+  'smart-update-client.js', 'webp-upload.js', 'ddpm-logo.svg', 'garuda-authentic-clean.png',
+]);
+
+function getRequestHostWithPort(req) {
+  return String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost:3000')
+    .split(',')[0]
+    .trim()
+    .replace(/[^a-zA-Z0-9.:[\]-]/g, '');
+}
+
+function getRequestHostname(req) {
+  const hostWithPort = getRequestHostWithPort(req).toLowerCase();
+  if (!hostWithPort) return '';
+  if (hostWithPort.startsWith('[')) {
+    const endIdx = hostWithPort.indexOf(']');
+    return endIdx > 0 ? hostWithPort.slice(0, endIdx + 1) : hostWithPort;
+  }
+  return hostWithPort.split(':')[0];
+}
+
+function getBaseUrl(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+  const host = getRequestHostWithPort(req) || 'localhost:3000';
+  const safeProto = proto === 'https' ? 'https' : 'http';
+  return `${safeProto}://${host}`;
+}
+
+function isSurveysSubdomainRequest(req, settings) {
+  if (!settings || !settings.subdomainEnabled || !settings.subdomainHost) return false;
+  const reqHost = getRequestHostname(req);
+  return Boolean(reqHost && reqHost === String(settings.subdomainHost).toLowerCase());
+}
+
+function buildPublicSurveyUrl(surveyId, baseUrl, settings) {
+  const encId = encodeURIComponent(String(surveyId || ''));
+  const legacyUrl = `${baseUrl}/public/survey/${encId}`;
+  if (settings && settings.subdomainEnabled && settings.publicBaseUrl) {
+    const subBase = String(settings.publicBaseUrl).replace(/\/+$/, '');
+    return {
+      url: `${subBase}/${encId}`,
+      shortUrl: `${subBase}/s/${encId}`,
+      legacyUrl,
+      usesSubdomain: true,
+    };
+  }
+  return {
+    url: legacyUrl,
+    shortUrl: legacyUrl,
+    legacyUrl,
+    usesSubdomain: false,
+  };
+}
+
+function buildCertificateUrl(surveyId, responseId, baseUrl, settings) {
+  const encId = encodeURIComponent(String(surveyId || ''));
+  const encResp = encodeURIComponent(String(responseId || ''));
+  const legacyUrl = `${baseUrl}/public/survey/${encId}/certificate/${encResp}`;
+  if (settings && settings.subdomainEnabled && settings.publicBaseUrl) {
+    const subBase = String(settings.publicBaseUrl).replace(/\/+$/, '');
+    return `${subBase}/${encId}/certificate/${encResp}`;
+  }
+  return legacyUrl;
+}
 
 const THAI_MONTHS_FULL = [
   'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
@@ -570,6 +644,140 @@ export function createModule(ctx, { Router }) {
     return resolved.length > 0 ? resolved : null;
   }
 
+  let _qrDbInstance = undefined;
+  let _qrDbPromise = null;
+  async function getQrDbIfInstalled() {
+    if (_qrDbInstance !== undefined) return _qrDbInstance;
+    if (_qrDbPromise) return _qrDbPromise;
+    _qrDbPromise = (async () => {
+      try {
+        const qrDir = path.resolve(appRoot, 'modules', 'qr');
+        const qrDbPath = path.join(qrDir, 'db.mjs');
+        if (!fs.existsSync(qrDbPath)) {
+          _qrDbInstance = null;
+          return null;
+        }
+        const mod = await import(`${pathToFileURL(qrDbPath).href}?v=${encodeURIComponent(_reloadTag)}`);
+        if (typeof mod?.createQrDb !== 'function') {
+          _qrDbInstance = null;
+          return null;
+        }
+        _qrDbInstance = mod.createQrDb({ ...ctx, moduleDir: qrDir, appRoot });
+        return _qrDbInstance;
+      } catch (err) {
+        console.warn('[Surveys] Optional QR Generator integration unavailable:', err instanceof Error ? err.message : String(err));
+        _qrDbInstance = null;
+        return null;
+      } finally {
+        _qrDbPromise = null;
+      }
+    })();
+    return _qrDbPromise;
+  }
+
+  async function ensureCertificateQrRecord({ req, res, survey, response, settings, actor = 'surveys-module' }) {
+    const baseUrl = getBaseUrl(req);
+    const certUrl = buildCertificateUrl(survey?.id, response?.id, baseUrl, settings);
+    const refId = String(response?.id || '').trim();
+    const surveyTitle = String(survey?.title || 'แบบทดสอบวัดผลสัมฤทธิ์').trim();
+    const respondentName = String(response?.respondentName || 'ผู้เข้ารับการประเมิน').trim();
+    const brand = res?.locals?.siteBrand || {};
+    const issuer = String(survey?.department || brand.subtitle || brand.shortSubtitle || brand.title || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง').trim();
+    const qrTitle = `เกียรติบัตร: ${surveyTitle} (${respondentName})`.slice(0, 255);
+    const qrDesc = `เกียรติบัตรอิเล็กทรอนิกส์ผ่านเกณฑ์ "${surveyTitle}" ออกให้แก่ ${respondentName}`.slice(0, 3000);
+
+    let qrRecord = null;
+    let qrScanUrl = certUrl;
+    let qrVerifyUrl = certUrl;
+
+    if (refId) {
+      try {
+        const qrDb = await getQrDbIfInstalled();
+        if (qrDb) {
+          const snap = await qrDb.getWorkspaceSnapshot();
+          const list = Array.isArray(snap?.qrCodes) ? snap.qrCodes : [];
+          let existing = list.find(
+            (q) =>
+              q &&
+              ((String(q.refNumber || '').trim() === refId && String(q.category || '').toLowerCase() === 'certificate') ||
+                (certUrl && String(q.targetUrl || '').trim() === certUrl))
+          ) || null;
+
+          if (existing) {
+            if (certUrl && existing.targetUrl !== certUrl) {
+              const updated = await qrDb.updateQrCode(existing.id, {
+                title: qrTitle,
+                targetUrl: certUrl,
+                issuer,
+                description: qrDesc,
+              }).catch(() => null);
+              existing = updated || existing;
+            }
+            qrRecord = existing;
+          } else {
+            qrRecord = await qrDb.createQrCode(
+              {
+                title: qrTitle,
+                mode: 'both',
+                category: 'certificate',
+                targetUrl: certUrl,
+                refNumber: refId,
+                issuer,
+                description: qrDesc,
+                status: 'active',
+                style: {
+                  fgColor: '#0f172a',
+                  bgColor: '#ffffff',
+                  ecLevel: 'M',
+                  margin: 1,
+                },
+              },
+              actor || 'surveys-module'
+            );
+          }
+
+          if (qrRecord?.code) {
+            const qrSettings = await qrDb.getSettings().catch(() => snap?.settings || null);
+            const encCode = encodeURIComponent(qrRecord.code);
+            if (qrSettings && qrSettings.subdomainEnabled && qrSettings.publicBaseUrl) {
+              const subBase = String(qrSettings.publicBaseUrl).replace(/\/+$/, '');
+              qrScanUrl = `${subBase}/${encCode}`;
+              qrVerifyUrl = `${subBase}/v/${encCode}`;
+            } else {
+              qrScanUrl = `${baseUrl}/qr/go/${encCode}`;
+              qrVerifyUrl = `${baseUrl}/qr/v/${encCode}`;
+            }
+          }
+        }
+      } catch (err) {
+        console.warn('[Surveys] ensureCertificateQrRecord warning:', err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    let imageDataUrl = '';
+    const encodeTarget = qrScanUrl || certUrl;
+    if (encodeTarget) {
+      try {
+        imageDataUrl = await QRCode.toDataURL(encodeTarget, {
+          width: 240,
+          margin: 1,
+          errorCorrectionLevel: 'M',
+          color: { dark: '#0f172a', light: '#ffffff' },
+        });
+      } catch {}
+    }
+
+    return {
+      id: qrRecord?.id || '',
+      code: qrRecord?.code || '',
+      url: qrScanUrl,
+      verifyUrl: qrVerifyUrl,
+      certUrl,
+      imageDataUrl,
+      registeredInQrGenerator: Boolean(qrRecord?.id),
+    };
+  }
+
   const router = Router();
   router.get('/health', async (_req, res) => {
     try {
@@ -578,8 +786,9 @@ export function createModule(ctx, { Router }) {
         ok: true,
         moduleId: 'surveys',
         subsystem: 'surveys',
-        version: '1.5.0',
+        version: '1.6.7',
         features: [
+          'subdomain_routing',
           'surveyking_logic_engine',
           'surveyking_theme_engine',
           'surveyking_exam_engine',
@@ -611,6 +820,26 @@ export function createModule(ctx, { Router }) {
   const requireApiAuth = (req, res, next) => {
     if (!req.session?.logged_in || !res.locals.currentUser) {
       res.status(401).json({ ok: false, success: false, error: 'กรุณาเข้าสู่ระบบก่อนดำเนินการ' });
+      return;
+    }
+    next();
+  };
+
+  const canUserManageSettings = (user) => {
+    if (!user) return false;
+    const role = String(user.role || '').toLowerCase();
+    if (role === 'admin') return true;
+    try {
+      if (typeof auth?.hasPermission === 'function') {
+        return Boolean(auth.hasPermission(role, 'surveys_manage_settings'));
+      }
+    } catch {}
+    return false;
+  };
+
+  const requireSettingsPerm = (req, res, next) => {
+    if (!canUserManageSettings(res.locals.currentUser)) {
+      res.status(403).json({ ok: false, success: false, error: 'คุณไม่มีสิทธิ์แก้ไขการตั้งค่า Subdomain ของระบบแบบฟอร์มออนไลน์' });
       return;
     }
     next();
@@ -718,7 +947,7 @@ export function createModule(ctx, { Router }) {
       const filename = `theme_${Date.now()}_${crypto.randomBytes(5).toString('hex')}.${ext}`;
       const absPath = path.resolve(themeAssetsDir, filename);
       fs.writeFileSync(absPath, buf);
-      logSurveyAudit(res, 'SURVEY_UPLOAD_THEME_IMAGE', filename, `อัปโหลดรูปภาพธีมแบบสำรวจ: ${filename} (${Math.round(buf.length / 1024)} KB)`);
+      logSurveyAudit(res, 'SURVEY_UPLOAD_THEME_IMAGE', filename, `อัปโหลดรูปภาพธีมแบบฟอร์ม: ${filename} (${Math.round(buf.length / 1024)} KB)`);
       res.status(201).json({
         ok: true,
         url: `/saraban/api/surveys/theme/assets/${filename}`,
@@ -775,7 +1004,7 @@ export function createModule(ctx, { Router }) {
         survey = await db.getSurveyById(String(req.body.surveyId));
       }
       if (!survey) {
-        res.status(400).json({ ok: false, error: 'กรุณาระบุข้อมูลแบบสำรวจหรือ surveyId' });
+        res.status(400).json({ ok: false, error: 'กรุณาระบุข้อมูลแบบฟอร์มหรือ surveyId' });
         return;
       }
       const answers = req.body?.answers && typeof req.body.answers === 'object' ? req.body.answers : {};
@@ -793,7 +1022,7 @@ export function createModule(ctx, { Router }) {
         survey = await db.getSurveyById(String(req.body.surveyId));
       }
       if (!survey) {
-        res.status(400).json({ ok: false, error: 'กรุณาระบุข้อมูลแบบสำรวจ' });
+        res.status(400).json({ ok: false, error: 'กรุณาระบุข้อมูลแบบฟอร์ม' });
         return;
       }
       res.json({ ok: true, ...analyzeSurveyLogic(survey) });
@@ -805,7 +1034,7 @@ export function createModule(ctx, { Router }) {
   rootRouter.post('/saraban/api/surveys/restore-samples', requireApiAuth, async (_req, res) => {
     try {
       const result = await db.restoreSampleSurveys();
-      logSurveyAudit(res, 'SURVEY_RESTORE_SAMPLES', null, `กู้คืนแบบสำรวจตัวอย่างมาตรฐาน (${result?.restored ?? result?.count ?? 0} รายการ)`);
+      logSurveyAudit(res, 'SURVEY_RESTORE_SAMPLES', null, `กู้คืนแบบฟอร์มตัวอย่างมาตรฐาน (${result?.restored ?? result?.count ?? 0} รายการ)`);
       res.json({ ok: true, success: true, ...result });
     } catch (err) {
       res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
@@ -913,7 +1142,7 @@ export function createModule(ctx, { Router }) {
       const responseId = String(req.query?.responseId || '').trim();
       const survey = await db.getSurveyById(id);
       if (!survey) {
-        res.status(404).json({ ok: false, error: 'ไม่พบแบบสำรวจที่ระบุ' });
+        res.status(404).json({ ok: false, error: 'ไม่พบแบบฟอร์มที่ระบุ' });
         return;
       }
       const allResponses = await db.listSurveyResponses(survey.id);
@@ -970,20 +1199,38 @@ export function createModule(ctx, { Router }) {
       const safeName = `survey-individual-report-${safeSurveyPart}${safeRespPart}.csv`;
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
       res.setHeader('Content-Disposition', `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`);
-      logSurveyAudit(res, 'SURVEY_EXPORT_CSV', survey.id, `ส่งออกรายงาน CSV แบบสำรวจ: ${survey.title || survey.id}${responseId ? ` (คำตอบ #${responseId})` : ` (${responses.length} รายการ)`}`);
+      logSurveyAudit(res, 'SURVEY_EXPORT_CSV', survey.id, `ส่งออกรายงาน CSV แบบฟอร์ม: ${survey.title || survey.id}${responseId ? ` (คำตอบ #${responseId})` : ` (${responses.length} รายการ)`}`);
       res.send(csv);
     } catch (err) {
       res.status(500).json({ ok: false, error: err instanceof Error ? err.message : String(err) });
     }
   });
 
+  const getFooterMeta = (res, startNs) => {
+    const elapsed = startNs
+      ? Math.max(0.001, Number(process.hrtime.bigint() - startNs) / 1_000_000_000).toFixed(3)
+      : '0.001';
+    let ver = '';
+    try {
+      ver = typeof ctx.getAppVersion === 'function' ? String(ctx.getAppVersion() || '').trim() : '';
+    } catch {}
+    if (!ver) ver = String(res.locals?.currentVersion || '1.0').trim();
+    const yearBE = Number(res.locals?.currentYearBE) || (new Date().getFullYear() + 543);
+    return {
+      currentVersion: ver,
+      currentYearBE: yearBE,
+      generationTime: elapsed,
+    };
+  };
+
   const renderSurveyReportPage = async (req, res) => {
+    const startNs = process.hrtime.bigint();
     try {
       const id = String(req.params.id || '').trim();
       const requestedRespId = String(req.query?.responseId || '').trim();
       const survey = await db.getSurveyById(id);
       if (!survey) {
-        res.status(404).type('text/html; charset=utf-8').send('<h3>ไม่พบแบบสำรวจที่ระบุ</h3><p><a href="/surveys">กลับหน้าระบบแบบสำรวจ</a></p>');
+        res.status(404).type('text/html; charset=utf-8').send('<h3>ไม่พบแบบฟอร์มที่ระบุ</h3><p><a href="/surveys">กลับหน้าระบบแบบฟอร์มออนไลน์</a></p>');
         return;
       }
       const rawResponses = await db.listSurveyResponses(survey.id);
@@ -1015,6 +1262,7 @@ export function createModule(ctx, { Router }) {
       const locals = {
         ...(req.app?.locals || {}),
         ...(res.locals || {}),
+        ...getFooterMeta(res, startNs),
         survey,
         responses: responsesList,
         selectedResponse,
@@ -1038,7 +1286,7 @@ export function createModule(ctx, { Router }) {
         const safeName = `survey-individual-report-${safeSurveyPart}${safeRespPart}.doc`;
         res.setHeader('Content-Type', 'application/msword; charset=utf-8');
         res.setHeader('Content-Disposition', `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`);
-        logSurveyAudit(res, 'SURVEY_EXPORT_REPORT', survey.id, `ดาวน์โหลดรายงาน Word แบบสำรวจ: ${survey.title || survey.id}${selectedResponse ? ` (คำตอบ #${selectedResponse.id})` : ''}`);
+        logSurveyAudit(res, 'SURVEY_EXPORT_REPORT', survey.id, `ดาวน์โหลดรายงาน Word แบบฟอร์ม: ${survey.title || survey.id}${selectedResponse ? ` (คำตอบ #${selectedResponse.id})` : ''}`);
         res.send(wordDoc);
         return;
       }
@@ -1051,6 +1299,134 @@ export function createModule(ctx, { Router }) {
 
   rootRouter.get('/saraban/api/surveys/:id/report', requireApiAuth, renderSurveyReportPage);
   rootRouter.get('/surveys/report/:id', auth.requireAuth, renderSurveyReportPage);
+
+  // Standalone Printable E-Certificate page (for admins & passing examinees)
+  const renderSurveyCertificatePage = async (req, res, opts = {}) => {
+    const startNs = process.hrtime.bigint();
+    try {
+      const id = String(req.params.id || '').trim();
+      const responseId = String(req.params.responseId || '').trim();
+      const isAdminRoute = Boolean(opts.isAdminRoute);
+      const isSubdomain = Boolean(opts.isSubdomain);
+      const backUrl = isAdminRoute ? '/surveys' : (isSubdomain ? `/${encodeURIComponent(id)}` : `/public/survey/${encodeURIComponent(id)}`);
+      const backLabel = isAdminRoute ? 'กลับหน้าระบบแบบฟอร์มออนไลน์' : 'กลับหน้าแบบทดสอบ';
+      const survey = await db.getSurveyById(id);
+      if (!survey) {
+        await ctx.renderModuleView(req, res, 'survey_certificate', {
+          survey: null,
+          response: null,
+          errorMessage: 'ไม่พบแบบทดสอบที่ระบุ',
+          backUrl,
+          backLabel,
+          googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          ...getFooterMeta(res, startNs),
+        }, 404);
+        return;
+      }
+      const allResponses = await db.listSurveyResponses(survey.id);
+      const response = allResponses.find((r) => String(r.id) === responseId) || null;
+      if (!response) {
+        await ctx.renderModuleView(req, res, 'survey_certificate', {
+          survey,
+          response: null,
+          errorMessage: 'ไม่พบข้อมูลผลการสอบที่ระบุ',
+          backUrl,
+          backLabel,
+          googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          ...getFooterMeta(res, startNs),
+        }, 404);
+        return;
+      }
+      const exCfg = (survey.settings && survey.settings.examConfig) || {};
+      const certEnabled = Boolean(survey.settings?.certificateOnPass || exCfg.certificateOnPass);
+      const eligible = Boolean(
+        !response.isDisqualified &&
+        response.reviewStatus !== 'pending' &&
+        response.isPassed === true &&
+        (isAdminRoute || certEnabled)
+      );
+      if (!eligible) {
+        const reason = response.isDisqualified
+          ? 'ผลการสอบนี้ถูกตัดสิทธิ์ จึงไม่สามารถออกเกียรติบัตรได้'
+          : (response.reviewStatus === 'pending'
+            ? 'ยังมีข้อสอบอัตนัยที่รอผู้ดูแลตรวจให้คะแนน'
+            : (!certEnabled && !isAdminRoute
+              ? 'แบบทดสอบนี้ไม่ได้เปิดใช้งานการออกเกียรติบัตรเมื่อสอบผ่าน'
+              : 'ผลการสอบนี้ยังไม่ผ่านเกณฑ์ที่กำหนด'));
+        await ctx.renderModuleView(req, res, 'survey_certificate', {
+          survey,
+          response,
+          errorMessage: reason,
+          backUrl,
+          backLabel,
+          googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          ...getFooterMeta(res, startNs),
+        }, 403);
+        return;
+      }
+      const themeBundle = buildThemeCssVars(survey.settings?.themeConfig, survey.settings?.themeColor);
+      const resolvedLogo = resolveHeaderLogoUrl(themeBundle.theme, survey.settings) || resolveReportLogoUrl(survey, res.locals?.siteBrand || null);
+      const issuedDate = response.reviewedAt || response.submittedAt || new Date().toISOString();
+      const surveysSettings = await db.getSettings().catch(() => null);
+      const actorName = String(res.locals?.currentUser?.username || 'surveys-module');
+      const certQr = await ensureCertificateQrRecord({
+        req,
+        res,
+        survey,
+        response,
+        settings: surveysSettings,
+        actor: actorName,
+      });
+      const rawCertCfg = sanitizeCertificateConfig(surveysSettings?.certificateConfig || DEFAULT_CERTIFICATE_CONFIG);
+      const resolvedCertCfg = { ...rawCertCfg };
+      if (ctx.signatures) {
+        try {
+          const s1 = rawCertCfg.signatureId
+            ? await ctx.signatures.resolveDataUriById(rawCertCfg.signatureId)
+            : (!rawCertCfg.signatureImageUrl && (rawCertCfg.signName || exCfg.certificateSignName)
+              ? await ctx.signatures.resolveDefaultForPersonnel(rawCertCfg.signName || exCfg.certificateSignName)
+              : null);
+          if (s1 && s1.dataUri) {
+            resolvedCertCfg.signatureImageUrl = s1.dataUri;
+            if (!resolvedCertCfg.signName && s1.personnelName) resolvedCertCfg.signName = s1.personnelName;
+            if (!resolvedCertCfg.signRole && s1.position) resolvedCertCfg.signRole = s1.position;
+          }
+          if (rawCertCfg.showSecondSigner) {
+            const s2 = rawCertCfg.secondSignatureId
+              ? await ctx.signatures.resolveDataUriById(rawCertCfg.secondSignatureId)
+              : (!rawCertCfg.secondSignatureImageUrl && rawCertCfg.secondSignName
+                ? await ctx.signatures.resolveDefaultForPersonnel(rawCertCfg.secondSignName)
+                : null);
+            if (s2 && s2.dataUri) {
+              resolvedCertCfg.secondSignatureImageUrl = s2.dataUri;
+              if (!resolvedCertCfg.secondSignName && s2.personnelName) resolvedCertCfg.secondSignName = s2.personnelName;
+              if (!resolvedCertCfg.secondSignRole && s2.position) resolvedCertCfg.secondSignRole = s2.position;
+            }
+          }
+        } catch {}
+      }
+      await ctx.renderModuleView(req, res, 'survey_certificate', {
+        survey,
+        response,
+        certTitle: String(survey.title || exCfg.certificateTitle || 'แบบทดสอบวัดผลสัมฤทธิ์').trim(),
+        certQr,
+        certConfig: resolvedCertCfg,
+        certLogoUrl: resolvedLogo,
+        certDateThai: `${String(resolvedCertCfg.datePrefix || 'ให้ไว้ ณ').trim()} ${formatThaiDateFull(issuedDate)}`.trim(),
+        backUrl,
+        backLabel,
+        errorMessage: '',
+        googleFontsHref: CERTIFICATE_FONTS_HREF,
+        ...getFooterMeta(res, startNs),
+      });
+    } catch (err) {
+      res.status(500).type('text/html; charset=utf-8').send(`<h3>เกิดข้อผิดพลาดในการสร้างเกียรติบัตร</h3><p>${err instanceof Error ? err.message : String(err)}</p>`);
+    }
+  };
+
+  rootRouter.get('/surveys/certificate/:id/:responseId', auth.requireAuth, (req, res) => renderSurveyCertificatePage(req, res, { isAdminRoute: true }));
+  rootRouter.get('/saraban/api/surveys/:id/certificate/:responseId', requireApiAuth, (req, res) => renderSurveyCertificatePage(req, res, { isAdminRoute: true }));
+  rootRouter.get('/public/survey/:id/certificate/:responseId', (req, res) => renderSurveyCertificatePage(req, res, { isAdminRoute: false, isSubdomain: false }));
 
   // ─── Question Bank REST APIs (must come BEFORE /saraban/api/surveys/:id) ──
   rootRouter.get('/saraban/api/surveys/question-bank', requireApiAuth, async (req, res) => {
@@ -1144,14 +1520,61 @@ export function createModule(ctx, { Router }) {
     }
   });
 
-  // Surveys REST APIs
-  rootRouter.get('/saraban/api/surveys', requireApiAuth, async (_req, res) => {
+  // ─── Surveys Subdomain Settings REST APIs (must come BEFORE /saraban/api/surveys/:id) ──
+  rootRouter.get('/saraban/api/surveys/settings', requireApiAuth, requireSettingsPerm, async (_req, res) => {
     try {
-      const [result, workgroups] = await Promise.all([
+      const settings = await db.getSettings(true);
+      res.json({ ok: true, success: true, data: settings });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  rootRouter.put('/saraban/api/surveys/settings', requireApiAuth, requireSettingsPerm, async (req, res) => {
+    try {
+      const saved = await db.saveSettings(req.body || {});
+      const changedParts = [];
+      if (req.body && req.body.subdomainEnabled !== undefined || req.body?.publicBaseUrl !== undefined) {
+        changedParts.push(`Subdomain: ${saved?.subdomainEnabled ? (saved?.subdomainHost || 'เปิด') : 'ปิด'}`);
+      }
+      if (req.body && req.body.certificateConfig !== undefined) {
+        changedParts.push(`E-Certificate Preset: ${saved?.certificateConfig?.presetId || 'custom'}`);
+      }
+      logSurveyAudit(
+        res,
+        'SURVEY_UPDATE_SETTINGS',
+        null,
+        `อัปเดตการตั้งค่าระบบแบบฟอร์มออนไลน์ (${changedParts.join(', ') || 'ทั่วไป'})`
+      );
+      res.json({ ok: true, success: true, data: saved });
+    } catch (err) {
+      res.status(400).json({ ok: false, success: false, error: err instanceof Error ? err.message : 'ไม่สามารถบันทึกการตั้งค่าได้' });
+    }
+  });
+
+  // Surveys REST APIs
+  rootRouter.get('/saraban/api/surveys', requireApiAuth, async (req, res) => {
+    try {
+      const [result, workgroups, settings] = await Promise.all([
         db.listSurveysWithStats(),
         getCoreWorkgroups(),
+        db.getSettings(true),
       ]);
-      res.json({ ok: true, success: true, ...result, workgroups });
+      const baseUrl = getBaseUrl(req);
+      const canManageSettings = canUserManageSettings(res.locals.currentUser);
+      res.json({
+        ok: true,
+        success: true,
+        ...result,
+        workgroups,
+        baseUrl,
+        canManageSettings,
+        settings: canManageSettings ? settings : {
+          subdomainEnabled: Boolean(settings.subdomainEnabled),
+          publicBaseUrl: String(settings.publicBaseUrl || ''),
+          subdomainHost: String(settings.subdomainHost || ''),
+        },
+      });
     } catch (err) {
       res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
     }
@@ -1162,7 +1585,7 @@ export function createModule(ctx, { Router }) {
       const id = String(req.params.id || '').trim();
       const survey = await db.getSurveyById(id);
       if (!survey) {
-        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบสำรวจที่ระบุ' });
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบฟอร์มที่ระบุ' });
         return;
       }
       const isAuthed = Boolean(req.session?.logged_in && res.locals.currentUser);
@@ -1177,13 +1600,13 @@ export function createModule(ctx, { Router }) {
     try {
       const title = String(req.body?.title || '').trim();
       if (!title) {
-        res.status(400).json({ ok: false, success: false, error: 'กรุณาระบุชื่อแบบสำรวจ' });
+        res.status(400).json({ ok: false, success: false, error: 'กรุณาระบุชื่อแบบฟอร์ม' });
         return;
       }
       const u = res.locals.currentUser;
       const displayName = `${u?.first_name || ''} ${u?.last_name || ''}`.trim() || u?.username || 'ผู้ดูแลระบบ';
       const created = await db.createSurvey({ ...req.body, title }, { id: u?.id, name: displayName });
-      logSurveyAudit(res, 'SURVEY_CREATE', created?.id ?? null, `สร้างแบบสำรวจ: ${created?.title || title}`);
+      logSurveyAudit(res, 'SURVEY_CREATE', created?.id ?? null, `สร้างแบบฟอร์ม: ${created?.title || title}`);
       res.status(201).json({ ok: true, success: true, data: created });
     } catch (err) {
       res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
@@ -1195,10 +1618,10 @@ export function createModule(ctx, { Router }) {
       const surveyId = String(req.params.id || '');
       const updated = await db.updateSurvey(surveyId, req.body || {});
       if (!updated) {
-        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบสำรวจที่ต้องการแก้ไข' });
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบฟอร์มที่ต้องการแก้ไข' });
         return;
       }
-      logSurveyAudit(res, 'SURVEY_UPDATE', updated?.id ?? surveyId, `แก้ไขแบบสำรวจ: ${updated?.title || surveyId}`);
+      logSurveyAudit(res, 'SURVEY_UPDATE', updated?.id ?? surveyId, `แก้ไขแบบฟอร์ม: ${updated?.title || surveyId}`);
       res.json({ ok: true, success: true, data: updated });
     } catch (err) {
       res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
@@ -1209,7 +1632,7 @@ export function createModule(ctx, { Router }) {
     try {
       const surveyId = String(req.params.id || '');
       await db.deleteSurvey(surveyId);
-      logSurveyAudit(res, 'SURVEY_DELETE', surveyId, `ลบแบบสำรวจ #${surveyId}`);
+      logSurveyAudit(res, 'SURVEY_DELETE', surveyId, `ลบแบบฟอร์ม #${surveyId}`);
       res.json({ ok: true, success: true });
     } catch (err) {
       res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
@@ -1325,6 +1748,23 @@ export function createModule(ctx, { Router }) {
         res.status(404).json({ ok: false, error: 'ไม่พบข้อมูลคำตอบที่ต้องการตรวจ' });
         return;
       }
+      if (!updated.isDisqualified && updated.reviewStatus !== 'pending' && updated.isPassed === true) {
+        const surveyObj = await db.getSurveyById(surveyId).catch(() => null);
+        const exCfg = (surveyObj?.settings && surveyObj.settings.examConfig) || {};
+        if (surveyObj && (surveyObj.settings?.certificateOnPass || exCfg.certificateOnPass)) {
+          const surveysSettings = await db.getSettings().catch(() => null);
+          const certQr = await ensureCertificateQrRecord({
+            req,
+            res,
+            survey: surveyObj,
+            response: updated,
+            settings: surveysSettings,
+            actor: reviewer.username || 'surveys-module',
+          });
+          updated.certificateQr = certQr;
+          updated.certificateTitle = String(surveyObj.title || '').trim() || updated.certificateTitle;
+        }
+      }
       logSurveyAudit(res, 'SURVEY_EXAM_REVIEW', respId, `ตรวจข้อสอบ #${respId} แบบทดสอบ ${surveyId}: ${updated.totalScore}/${updated.maxScore}`);
       res.json({ ok: true, success: true, data: updated });
     } catch (err) {
@@ -1350,15 +1790,15 @@ export function createModule(ctx, { Router }) {
     try {
       const survey = await db.getSurveyById(String(req.params.id || ''));
       if (!survey) {
-        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบสำรวจ' });
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบฟอร์ม' });
         return;
       }
       if (survey.status !== 'published') {
-        res.status(403).json({ ok: false, success: false, error: 'แบบสำรวจนี้ยังไม่เปิดรับคำตอบ' });
+        res.status(403).json({ ok: false, success: false, error: 'แบบฟอร์มนี้ยังไม่เปิดรับคำตอบ' });
         return;
       }
       if (survey.settings?.requireLogin && !res.locals.currentUser) {
-        res.status(401).json({ ok: false, success: false, error: 'กรุณาเข้าสู่ระบบก่อนส่งแบบสำรวจ' });
+        res.status(401).json({ ok: false, success: false, error: 'กรุณาเข้าสู่ระบบก่อนส่งแบบฟอร์ม' });
         return;
       }
       let verifiedDeliveredQuestions = null;
@@ -1372,13 +1812,26 @@ export function createModule(ctx, { Router }) {
         username: u?.username || '',
         verifiedDeliveredQuestions,
       });
+      if (created && created.certificateEligible === true) {
+        const surveysSettings = await db.getSettings().catch(() => null);
+        const certQr = await ensureCertificateQrRecord({
+          req,
+          res,
+          survey,
+          response: created,
+          settings: surveysSettings,
+          actor: u?.username || 'surveys-module',
+        });
+        created.certificateQr = certQr;
+        created.certificateTitle = String(survey.title || '').trim() || created.certificateTitle;
+      }
       logSurveyAudit(
         res,
         'SURVEY_RESPONSE_SUBMIT',
         survey.id,
-        `ส่งคำตอบแบบสำรวจ: ${survey.title || survey.id} (โดย ${created?.respondentName || 'ผู้ตอบไม่ระบุชื่อ'})`,
+        `ส่งคำตอบแบบฟอร์ม: ${survey.title || survey.id} (โดย ${created?.respondentName || 'ผู้ตอบไม่ระบุชื่อ'})`,
         'guest',
-        created?.respondentName || 'ผู้ตอบแบบสำรวจ'
+        created?.respondentName || 'ผู้ตอบแบบฟอร์ม'
       );
       res.status(201).json({ ok: true, success: true, data: created });
     } catch (err) {
@@ -1402,51 +1855,85 @@ export function createModule(ctx, { Router }) {
 
   // Protected Surveys Manager Page Routes
   const renderSurveysModule = (expectedDevice) => async (req, res) => {
-    const startMs = Date.now();
+    const startNs = process.hrtime.bigint();
     const pairedPath = expectedDevice === 'desktop' ? '/m_surveys' : '/surveys';
     if (auth.redirectIfWrongDevice(req, res, expectedDevice, pairedPath)) return;
 
-    const [surveysData, workgroups, questionBank] = await Promise.all([
+    const [surveysData, workgroups, questionBank, surveysSettings] = await Promise.all([
       (async () => {
         await store.ensureSynced().catch(() => undefined);
         return db.listSurveysWithStats();
       })(),
       getCoreWorkgroups(),
       db.listQuestionBank({}).catch(() => []),
+      db.getSettings(true).catch(() => ({
+        subdomainEnabled: false,
+        publicBaseUrl: 'https://forms.dpmpry.online',
+        subdomainHost: 'forms.dpmpry.online',
+        subdomainRootBehavior: 'portal',
+        mainFallbackUrl: '',
+      })),
     ]);
     const workgroupNames = workgroups.map((g) => g.name);
     const initialCat = String(req.query?.cat || 'all').toLowerCase();
     const initialAction = String(req.query?.action || '').toLowerCase();
     const initialView = String(req.query?.view || 'surveys').toLowerCase();
+    const initialSettingsTab = String(req.query?.stab || 'subdomain').toLowerCase() === 'certificate' ? 'certificate' : 'subdomain';
     const bootstrapPayload = buildSsoBootstrap(req, res);
+    const canManageSettings = canUserManageSettings(res.locals.currentUser);
+    const baseUrl = getBaseUrl(req);
+    const safeSettings = canManageSettings ? surveysSettings : {
+      subdomainEnabled: Boolean(surveysSettings.subdomainEnabled),
+      publicBaseUrl: String(surveysSettings.publicBaseUrl || ''),
+      subdomainHost: String(surveysSettings.subdomainHost || ''),
+    };
 
+    const coreSignatures = ctx.signatures
+      ? await ctx.signatures.list({ activeOnly: true }).catch(() => [])
+      : [];
     const coreFooterText = getCoreFooterText(res);
     await ctx.renderModuleView(req, res, 'surveys', {
       isMobile: expectedDevice === 'mobile',
       initialCat,
       initialAction,
       initialView,
+      initialSettingsTab,
       coreFooterText,
-      googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+      googleFontsHref: CERTIFICATE_FONTS_HREF,
       surveysSummary: surveysData.summary,
       dbMode: surveysData.mode,
+      baseUrl,
+      canManageSettings,
+      surveysSettingsJson: serializeInlineJson(safeSettings),
+      certificatePresetsJson: serializeInlineJson(CERTIFICATE_PRESETS),
+      certificateDefaultsJson: serializeInlineJson(DEFAULT_CERTIFICATE_CONFIG),
+      presetLogosJson: serializeInlineJson(PRESET_LOGOS),
+      coreSignaturesJson: serializeInlineJson(coreSignatures),
       surveysDataJson: serializeInlineJson(surveysData),
       questionBankJson: serializeInlineJson(questionBank),
       workgroupsJson: serializeInlineJson(workgroups),
       departmentsJson: serializeInlineJson(workgroupNames),
       sarabanBootstrapJson: serializeInlineJson(bootstrapPayload),
-      generationTime: ((Date.now() - startMs) / 1000).toFixed(3),
+      ...getFooterMeta(res, startNs),
     });
   };
 
   rootRouter.get('/surveys', auth.requireAuth, renderSurveysModule('desktop'));
   rootRouter.get('/m_surveys', auth.requireAuth, renderSurveysModule('mobile'));
 
-  // Public survey viewer (for QR codes & shared links)
-  const renderPublicSurveyPage = async (req, res) => {
+  // Public survey viewer (for QR codes, shared links, and subdomain short URLs)
+  const renderPublicSurveyPage = async (req, res, opts = {}) => {
+    const startNs = process.hrtime.bigint();
     try {
       const id = String(req.params.id || '').trim();
       const survey = await db.getSurveyById(id);
+      const settings = await db.getSettings().catch(() => null);
+      const isSubdomain = opts.isSubdomain !== undefined ? Boolean(opts.isSubdomain) : isSurveysSubdomainRequest(req, settings);
+      const baseUrl = getBaseUrl(req);
+      const publicUrlInfo = buildPublicSurveyUrl(id, baseUrl, settings);
+      const retryUrl = isSubdomain ? `/${encodeURIComponent(id)}` : `/public/survey/${encodeURIComponent(id)}`;
+      const backUrl = isSubdomain ? '/' : '/core';
+      const backLabel = isSubdomain ? 'หน้ารวมแบบฟอร์ม' : 'หน้าหลัก EDMS';
       const coreFooterText = getCoreFooterText(res);
       if (!survey) {
         await ctx.renderModuleView(req, res, 'public_survey', {
@@ -1457,7 +1944,13 @@ export function createModule(ctx, { Router }) {
           resolvedLogoUrl: '',
           coreFooterText,
           googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+          isSubdomain,
+          retryUrl,
+          backUrl,
+          backLabel,
+          publicUrl: publicUrlInfo.url,
           notFound: true,
+          ...getFooterMeta(res, startNs),
         }, 404);
         return;
       }
@@ -1472,25 +1965,165 @@ export function createModule(ctx, { Router }) {
       if (isExam && safeSurveyForClient.examMeta) {
         safeSurveyForClient.examMeta.bankAvailableCount = bankCount;
       }
+      const rawPubCertCfg = sanitizeCertificateConfig(settings?.certificateConfig || DEFAULT_CERTIFICATE_CONFIG);
+      const resolvedPubCertCfg = { ...rawPubCertCfg };
+      if (ctx.signatures) {
+        try {
+          const exCfgPub = (survey.settings && survey.settings.examConfig) || {};
+          const ps1 = rawPubCertCfg.signatureId
+            ? await ctx.signatures.resolveDataUriById(rawPubCertCfg.signatureId)
+            : (!rawPubCertCfg.signatureImageUrl && (rawPubCertCfg.signName || exCfgPub.certificateSignName)
+              ? await ctx.signatures.resolveDefaultForPersonnel(rawPubCertCfg.signName || exCfgPub.certificateSignName)
+              : null);
+          if (ps1 && ps1.dataUri) {
+            resolvedPubCertCfg.signatureImageUrl = ps1.dataUri;
+            if (!resolvedPubCertCfg.signName && ps1.personnelName) resolvedPubCertCfg.signName = ps1.personnelName;
+            if (!resolvedPubCertCfg.signRole && ps1.position) resolvedPubCertCfg.signRole = ps1.position;
+          }
+          if (rawPubCertCfg.showSecondSigner) {
+            const ps2 = rawPubCertCfg.secondSignatureId
+              ? await ctx.signatures.resolveDataUriById(rawPubCertCfg.secondSignatureId)
+              : (!rawPubCertCfg.secondSignatureImageUrl && rawPubCertCfg.secondSignName
+                ? await ctx.signatures.resolveDefaultForPersonnel(rawPubCertCfg.secondSignName)
+                : null);
+            if (ps2 && ps2.dataUri) {
+              resolvedPubCertCfg.secondSignatureImageUrl = ps2.dataUri;
+              if (!resolvedPubCertCfg.secondSignName && ps2.personnelName) resolvedPubCertCfg.secondSignName = ps2.personnelName;
+              if (!resolvedPubCertCfg.secondSignRole && ps2.position) resolvedPubCertCfg.secondSignRole = ps2.position;
+            }
+          }
+        } catch {}
+      }
       await ctx.renderModuleView(req, res, 'public_survey', {
         isMobile: auth.isEffectiveMobile(req),
         survey: safeSurveyForClient,
         surveyJson: serializeInlineJson(safeSurveyForClient),
         themeBundle,
         resolvedLogoUrl,
+        certConfig: resolvedPubCertCfg,
         coreFooterText,
-        googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+        googleFontsHref: CERTIFICATE_FONTS_HREF,
+        isSubdomain,
+        retryUrl,
+        backUrl,
+        backLabel,
+        publicUrl: publicUrlInfo.url,
         notFound: false,
+        ...getFooterMeta(res, startNs),
       });
     } catch (err) {
-      res.status(500).type('text/html; charset=utf-8').send(`<h3>เกิดข้อผิดพลาดในการโหลดแบบสำรวจ</h3><p>${err instanceof Error ? err.message : String(err)}</p>`);
+      res.status(500).type('text/html; charset=utf-8').send(`<h3>เกิดข้อผิดพลาดในการโหลดแบบฟอร์ม</h3><p>${err instanceof Error ? err.message : String(err)}</p>`);
     }
   };
 
-  rootRouter.get('/public/survey/:id', renderPublicSurveyPage);
-  rootRouter.get('/saraban/public/survey/:id', renderPublicSurveyPage);
-  rootRouter.get('/saraban/survey/:id', renderPublicSurveyPage);
-  rootRouter.get('/saraban/view/survey/:id', renderPublicSurveyPage);
+  const isSampleSurvey = (s) => {
+    if (!s || typeof s !== 'object') return false;
+    const id = String(s.id || '').trim().toLowerCase();
+    return id.startsWith('survey_official_') || Boolean(s.settings?.isSample);
+  };
+
+  // Public Survey Portal (shown at https://<subdomainHost>/)
+  const renderPublicPortalPage = async (req, res, isSubdomain) => {
+    const startNs = process.hrtime.bigint();
+    const listRes = await db.listSurveysWithStats().catch(() => ({ surveys: [] }));
+    const publishedSurveys = (listRes.surveys || [])
+      .filter((s) => s && s.status === 'published' && !isSampleSurvey(s))
+      .map((s) => ({
+        id: s.id,
+        title: s.title,
+        description: s.description || '',
+        category: s.category || 'general',
+        categoryLabel: s.categoryLabel || s.category || 'แบบฟอร์ม',
+        department: s.department || '',
+        isExamMode: Boolean(s.settings?.isExamMode),
+        questionCount: Array.isArray(s.questions) ? s.questions.filter((q) => q && q.type !== 'section' && q.type !== 'section_header').length : 0,
+        responseCount: Number(s.responseCount || 0),
+        primaryColor: s.settings?.themeConfig?.primaryColor || s.settings?.themeColor || '#2563eb',
+        href: isSubdomain ? `/${encodeURIComponent(s.id)}` : `/public/survey/${encodeURIComponent(s.id)}`,
+      }));
+    await ctx.renderModuleView(req, res, 'public_portal', {
+      isSubdomain: Boolean(isSubdomain),
+      surveys: publishedSurveys,
+      lookupPrefix: isSubdomain ? '/' : '/public/survey/',
+      baseUrl: getBaseUrl(req),
+      coreFooterText: getCoreFooterText(res),
+      googleFontsHref: GOOGLE_THAI_FONTS_HREF,
+      ...getFooterMeta(res, startNs),
+    });
+  };
+
+  // ── Subdomain Short-URL Dispatchers (only active when Host matches configured subdomainHost) ──
+  rootRouter.get('/', async (req, res, next) => {
+    try {
+      const settings = await db.getSettings();
+      if (!isSurveysSubdomainRequest(req, settings)) {
+        next();
+        return;
+      }
+      if (settings.subdomainRootBehavior === 'redirect_main' && settings.mainFallbackUrl) {
+        res.redirect(302, settings.mainFallbackUrl);
+        return;
+      }
+      await renderPublicPortalPage(req, res, true);
+    } catch {
+      next();
+    }
+  });
+
+  rootRouter.get('/s/:id', async (req, res, next) => {
+    try {
+      const settings = await db.getSettings();
+      if (!isSurveysSubdomainRequest(req, settings)) {
+        next();
+        return;
+      }
+      await renderPublicSurveyPage(req, res, { isSubdomain: true });
+    } catch {
+      next();
+    }
+  });
+
+  rootRouter.get('/:id/certificate/:responseId', async (req, res, next) => {
+    try {
+      const rawSeg = String(req.params.id || '').trim();
+      if (!rawSeg || SUBDOMAIN_RESERVED_ROOTS.has(rawSeg.toLowerCase()) || rawSeg.includes('.')) {
+        next();
+        return;
+      }
+      const settings = await db.getSettings();
+      if (!isSurveysSubdomainRequest(req, settings)) {
+        next();
+        return;
+      }
+      await renderSurveyCertificatePage(req, res, { isAdminRoute: false, isSubdomain: true });
+    } catch {
+      next();
+    }
+  });
+
+  rootRouter.get('/:id', async (req, res, next) => {
+    try {
+      const rawSeg = String(req.params.id || '').trim();
+      if (!rawSeg || SUBDOMAIN_RESERVED_ROOTS.has(rawSeg.toLowerCase()) || rawSeg.includes('.')) {
+        next();
+        return;
+      }
+      const settings = await db.getSettings();
+      if (!isSurveysSubdomainRequest(req, settings)) {
+        next();
+        return;
+      }
+      await renderPublicSurveyPage(req, res, { isSubdomain: true });
+    } catch {
+      next();
+    }
+  });
+
+  // ── Standard Public Survey Routes (always work on main domain & subdomain) ──
+  rootRouter.get('/public/survey/:id', (req, res) => renderPublicSurveyPage(req, res));
+  rootRouter.get('/saraban/public/survey/:id', (req, res) => renderPublicSurveyPage(req, res));
+  rootRouter.get('/saraban/survey/:id', (req, res) => renderPublicSurveyPage(req, res));
+  rootRouter.get('/saraban/view/survey/:id', (req, res) => renderPublicSurveyPage(req, res));
 
   return {
     router,
@@ -1502,6 +2135,6 @@ export function createModule(ctx, { Router }) {
       restoreDatabase: db.restoreSurveysDatabase,
       purgeDatabase: db.purgeSurveysDatabase,
     },
-    healthCheck: () => ({ ok: true, detail: 'ระบบแบบสำรวจและประเมินผล v1.5.0 (SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
+    healthCheck: () => ({ ok: true, detail: 'ระบบแบบฟอร์มออนไลน์ v1.6.7 (Core E-Signature Integration, Settings Hub, Subdomain forms.dpmpry.online, Full E-Certificate Designer + Auto QR Generator, SurveyKing Exam, Question Bank, Logic & Theme Engine + Gov Report) active (/surveys)' }),
   };
 }
