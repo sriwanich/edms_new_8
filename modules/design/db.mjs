@@ -14,8 +14,6 @@ export const DESIGN_MYSQL_TABLES = [
   'design_versions',
   'design_templates',
   'design_assets',
-  'design_brand_kits',
-  'design_fonts',
 ];
 
 const DESIGN_COLUMN_MIGRATIONS = [
@@ -39,10 +37,6 @@ const DESIGN_COLUMN_MIGRATIONS = [
   { table: 'design_projects', column: 'owner_name', sql: "ALTER TABLE `design_projects` ADD COLUMN `owner_name` VARCHAR(255) NOT NULL DEFAULT 'System'" },
   { table: 'design_projects', column: 'updated_by', sql: "ALTER TABLE `design_projects` ADD COLUMN `updated_by` VARCHAR(255) NOT NULL DEFAULT 'System'" },
   { table: 'design_projects', column: 'version_num', sql: 'ALTER TABLE `design_projects` ADD COLUMN `version_num` INT NOT NULL DEFAULT 1' },
-  { table: 'design_projects', column: 'review_status', sql: "ALTER TABLE `design_projects` ADD COLUMN `review_status` VARCHAR(32) NOT NULL DEFAULT 'draft'" },
-  { table: 'design_projects', column: 'review_note', sql: 'ALTER TABLE `design_projects` ADD COLUMN `review_note` VARCHAR(500) NULL' },
-  { table: 'design_projects', column: 'reviewed_by', sql: 'ALTER TABLE `design_projects` ADD COLUMN `reviewed_by` VARCHAR(120) NULL' },
-  { table: 'design_projects', column: 'reviewed_at', sql: 'ALTER TABLE `design_projects` ADD COLUMN `reviewed_at` DATETIME NULL' },
   { table: 'design_document_permissions', column: 'user_email', sql: 'ALTER TABLE `design_document_permissions` ADD COLUMN `user_email` VARCHAR(255) NULL' },
   { table: 'design_document_permissions', column: 'user_name', sql: "ALTER TABLE `design_document_permissions` ADD COLUMN `user_name` VARCHAR(255) NOT NULL DEFAULT ''" },
   { table: 'design_document_invitations', column: 'recipient_user_id', sql: 'ALTER TABLE `design_document_invitations` ADD COLUMN `recipient_user_id` VARCHAR(120) NULL' },
@@ -60,12 +54,9 @@ const DESIGN_COLUMN_MIGRATIONS = [
   { table: 'design_versions', column: 'created_by_id', sql: "ALTER TABLE `design_versions` ADD COLUMN `created_by_id` VARCHAR(120) NOT NULL DEFAULT 'system'" },
   { table: 'design_versions', column: 'created_by', sql: "ALTER TABLE `design_versions` ADD COLUMN `created_by` VARCHAR(255) NOT NULL DEFAULT 'System'" },
   { table: 'design_templates', column: 'description', sql: "ALTER TABLE `design_templates` ADD COLUMN `description` VARCHAR(500) NOT NULL DEFAULT ''" },
-  { table: 'design_templates', column: 'scope', sql: "ALTER TABLE `design_templates` ADD COLUMN `scope` VARCHAR(32) NOT NULL DEFAULT 'organization'" },
-  { table: 'design_templates', column: 'owner_id', sql: "ALTER TABLE `design_templates` ADD COLUMN `owner_id` VARCHAR(120) NOT NULL DEFAULT 'system'" },
   { table: 'design_templates', column: 'unit', sql: "ALTER TABLE `design_templates` ADD COLUMN `unit` VARCHAR(16) NOT NULL DEFAULT 'px'" },
   { table: 'design_templates', column: 'is_builtin', sql: 'ALTER TABLE `design_templates` ADD COLUMN `is_builtin` TINYINT(1) NOT NULL DEFAULT 0' },
   { table: 'design_templates', column: 'created_by', sql: "ALTER TABLE `design_templates` ADD COLUMN `created_by` VARCHAR(120) NOT NULL DEFAULT 'system'" },
-  { table: 'design_templates', column: 'updated_at', sql: 'ALTER TABLE `design_templates` ADD COLUMN `updated_at` DATETIME NULL' },
   { table: 'design_assets', column: 'owner_id', sql: "ALTER TABLE `design_assets` ADD COLUMN `owner_id` VARCHAR(120) NOT NULL DEFAULT 'system'" },
 ];
 
@@ -77,7 +68,6 @@ const DESIGN_INDEX_MIGRATIONS = [
   { table: 'design_projects', index: 'idx_design_projects_owner', sql: 'CREATE INDEX `idx_design_projects_owner` ON `design_projects` (`owner_id`)' },
   { table: 'design_projects', index: 'idx_design_projects_ws', sql: 'CREATE INDEX `idx_design_projects_ws` ON `design_projects` (`workspace_id`)' },
   { table: 'design_projects', index: 'idx_design_projects_access', sql: 'CREATE INDEX `idx_design_projects_access` ON `design_projects` (`access_mode`)' },
-  { table: 'design_projects', index: 'idx_design_projects_review', sql: 'CREATE INDEX `idx_design_projects_review` ON `design_projects` (`review_status`)' },
   { table: 'design_projects', index: 'idx_design_projects_archived', sql: 'CREATE INDEX `idx_design_projects_archived` ON `design_projects` (`is_archived`)' },
   { table: 'design_projects', index: 'idx_design_projects_deleted', sql: 'CREATE INDEX `idx_design_projects_deleted` ON `design_projects` (`is_deleted`)' },
   { table: 'design_projects', index: 'idx_design_projects_updated', sql: 'CREATE INDEX `idx_design_projects_updated` ON `design_projects` (`updated_at`)' },
@@ -97,14 +87,7 @@ const DESIGN_INDEX_MIGRATIONS = [
   { table: 'design_versions', index: 'idx_design_versions_project', sql: 'CREATE INDEX `idx_design_versions_project` ON `design_versions` (`project_id`)' },
   { table: 'design_versions', index: 'idx_design_versions_num', sql: 'CREATE INDEX `idx_design_versions_num` ON `design_versions` (`version_num`)' },
   { table: 'design_templates', index: 'idx_design_templates_cat', sql: 'CREATE INDEX `idx_design_templates_cat` ON `design_templates` (`category`)' },
-  { table: 'design_templates', index: 'idx_design_templates_scope', sql: 'CREATE INDEX `idx_design_templates_scope` ON `design_templates` (`scope`)' },
-  { table: 'design_templates', index: 'idx_design_templates_owner', sql: 'CREATE INDEX `idx_design_templates_owner` ON `design_templates` (`owner_id`)' },
   { table: 'design_assets', index: 'idx_design_assets_owner', sql: 'CREATE INDEX `idx_design_assets_owner` ON `design_assets` (`owner_id`)' },
-  { table: 'design_brand_kits', index: 'idx_design_bk_scope', sql: 'CREATE INDEX `idx_design_bk_scope` ON `design_brand_kits` (`scope`)' },
-  { table: 'design_brand_kits', index: 'idx_design_bk_owner', sql: 'CREATE INDEX `idx_design_bk_owner` ON `design_brand_kits` (`owner_id`)' },
-  { table: 'design_fonts', index: 'idx_design_fonts_family', sql: 'CREATE INDEX `idx_design_fonts_family` ON `design_fonts` (`family`)' },
-  { table: 'design_fonts', index: 'idx_design_fonts_scope', sql: 'CREATE INDEX `idx_design_fonts_scope` ON `design_fonts` (`scope`)' },
-  { table: 'design_fonts', index: 'idx_design_fonts_owner', sql: 'CREATE INDEX `idx_design_fonts_owner` ON `design_fonts` (`owner_id`)' },
 ];
 
 function toMysqlDateTime(val, fallbackNull = true) {
@@ -123,7 +106,6 @@ function toMysqlDateTime(val, fallbackNull = true) {
 export const VALID_ROLES = ['viewer', 'commenter', 'editor', 'owner'];
 export const SHAREABLE_ROLES = ['viewer', 'commenter', 'editor'];
 export const VALID_ACCESS_MODES = ['private', 'link_view', 'link_comment', 'link_edit'];
-export const VALID_REVIEW_STATUSES = ['draft', 'in_review', 'approved', 'changes_requested'];
 
 const ROLE_RANK = {
   viewer: 1,
@@ -388,45 +370,16 @@ function createInitialStore() {
         createdAt: ts,
       },
     ],
-    brandKits: [
-      {
-        id: 'bk_org_default',
-        scope: 'organization',
-        ownerId: 'system',
-        name: 'EDMS Standard Identity',
-        colors: ['#0f172a', '#1d4ed8', '#059669', '#d97706', '#dc2626', '#f8fafc'],
-        palettes: [
-          { name: 'ราชการร่วมสมัย (Modern Official)', colors: ['#0f172a', '#1e293b', '#f8fafc', '#475569', '#d97706'] },
-          { name: 'ดิจิทัลคลีน (Tech Blue)', colors: ['#ffffff', '#eff6ff', '#0f172a', '#1d4ed8', '#0284c7'] },
-        ],
-        fonts: [
-          { role: 'heading', fontFamily: 'Anuphan', weight: 'bold' },
-          { role: 'subheading', fontFamily: 'Prompt', weight: '600' },
-          { role: 'body', fontFamily: 'Sarabun', weight: 'normal' },
-        ],
-        logos: [],
-        assets: [],
-        styles: [
-          { id: 'st_header_dark', name: 'หัวข้อเข้มคมชัด', type: 'text', fill: '#0f172a', fontFamily: 'Anuphan', fontWeight: 'bold', fontSize: 42 },
-          { id: 'st_card_clean', name: 'การ์ดขอบบางสะอาดตา', type: 'shape', fill: '#ffffff', stroke: '#e4e4e7', strokeWidth: 1.5, rx: 14 },
-        ],
-        components: [],
-        createdAt: ts,
-        updatedAt: ts,
-      },
-    ],
-    fonts: [],
   };
 }
 
 export function createDesignDb(ctx) {
   const dataFile = path.join(ctx.moduleDir, 'database', 'data.json');
   const uploadsDir = path.join(ctx.moduleDir, 'uploads');
-  const fontsUploadsDir = path.join(uploadsDir, 'fonts');
   const schemaPath = path.join(ctx.moduleDir, 'database', 'schema.sql');
   const migrationsPath = path.join(ctx.moduleDir, 'database', 'migrations.sql');
 
-  for (const dir of [path.dirname(dataFile), uploadsDir, fontsUploadsDir]) {
+  for (const dir of [path.dirname(dataFile), uploadsDir]) {
     try {
       if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
     } catch {}
@@ -448,18 +401,12 @@ export function createDesignDb(ctx) {
       versions: Array.isArray(parsed.versions) ? parsed.versions : [],
       templates: Array.isArray(parsed.templates) && parsed.templates.length > 0 ? parsed.templates : init.templates,
       assets: Array.isArray(parsed.assets) ? parsed.assets : init.assets,
-      brandKits: Array.isArray(parsed.brandKits) && parsed.brandKits.length > 0 ? parsed.brandKits : init.brandKits,
-      fonts: Array.isArray(parsed.fonts) ? parsed.fonts : [],
     };
 
-    // Normalize existing projects to private-by-default ownership & review fields
+    // Normalize existing projects to private-by-default ownership fields
     for (const p of store.projects) {
       if (!VALID_ACCESS_MODES.includes(p.accessMode)) p.accessMode = 'private';
       if (p.linkTokenHash === undefined) p.linkTokenHash = null;
-      if (!VALID_REVIEW_STATUSES.includes(p.reviewStatus)) p.reviewStatus = 'draft';
-      if (p.reviewNote === undefined) p.reviewNote = '';
-      if (p.reviewedBy === undefined) p.reviewedBy = null;
-      if (p.reviewedAt === undefined) p.reviewedAt = null;
       if (p.isArchived === undefined) p.isArchived = false;
       if (p.archivedAt === undefined) p.archivedAt = null;
       if (p.workspaceId === undefined) p.workspaceId = null;
@@ -469,16 +416,12 @@ export function createDesignDb(ctx) {
       }
     }
 
-    // Ensure built-in templates and stock assets are present, with scope & ownerId normalized
+    // Ensure built-in templates and stock assets are present
     const existingTplIds = new Set(store.templates.map((t) => t.id));
     for (const tpl of BUILTIN_DESIGN_TEMPLATES) {
       if (!existingTplIds.has(tpl.id)) {
-        store.templates.push({ scope: 'organization', ownerId: 'system', ...tpl, createdAt: nowIso() });
+        store.templates.push({ ...tpl, createdAt: nowIso() });
       }
-    }
-    for (const t of store.templates) {
-      if (!t.scope) t.scope = t.isBuiltin ? 'organization' : 'organization';
-      if (!t.ownerId) t.ownerId = t.isBuiltin ? 'system' : 'admin';
     }
     const existingAssetIds = new Set(store.assets.map((a) => a.id));
     for (const stock of init.assets) {
@@ -826,10 +769,6 @@ export function createDesignDb(ctx) {
       thumbnail: String(p.thumbnail || ''),
       pageCount: Array.isArray(p.pages) ? p.pages.length : Number(p.pageCount || 1),
       version: Number(p.version || 1),
-      reviewStatus: VALID_REVIEW_STATUSES.includes(p.reviewStatus) ? p.reviewStatus : 'draft',
-      reviewNote: String(p.reviewNote || ''),
-      reviewedBy: p.reviewedBy || null,
-      reviewedAt: p.reviewedAt || null,
       isFavorite: Boolean(p.isFavorite),
       isArchived: Boolean(p.isArchived),
       archivedAt: p.archivedAt || null,
@@ -941,19 +880,13 @@ export function createDesignDb(ctx) {
       .map((inv) => sanitizeInvitationForViewer(inv, projectMap, dirMap));
 
     const folders = s.folders.filter((f) => normId(f.ownerId) === uid);
-    const templates = s.templates
-      .filter((t) => t.scope !== 'personal' || normId(t.ownerId) === uid)
-      .map((t) => ({
-        ...t,
-        scope: t.scope || 'organization',
-        ownerId: t.ownerId || (t.isBuiltin ? 'system' : 'admin'),
-        pageCount: Array.isArray(t.pages) ? t.pages.length : 1,
-      }));
+    const templates = s.templates.map((t) => ({
+      ...t,
+      pageCount: Array.isArray(t.pages) ? t.pages.length : 1,
+    }));
     const assets = s.assets
       .filter((a) => a.isStock || normId(a.ownerId) === uid)
       .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-    const brandKits = listBrandKits(user);
-    const fonts = listFonts(user);
 
     return {
       user: user ? {
@@ -976,8 +909,6 @@ export function createDesignDb(ctx) {
       folders,
       templates,
       assets,
-      brandKits,
-      fonts,
       storageMode: canUseMysql() ? 'mysql' : 'json',
     };
   }
@@ -1031,10 +962,6 @@ export function createDesignDb(ctx) {
       thumbnail: String(payload.thumbnail || ''),
       pageCount: pages.length,
       version: 1,
-      reviewStatus: 'draft',
-      reviewNote: '',
-      reviewedBy: null,
-      reviewedAt: null,
       isFavorite: Boolean(payload.isFavorite),
       isArchived: false,
       archivedAt: null,
@@ -1101,24 +1028,6 @@ export function createDesignDb(ctx) {
     const idx = s.projects.findIndex((p) => p.id === id);
     if (idx === -1) return null;
     const cur = s.projects[idx];
-
-    if (
-      payload.expectedVersion !== undefined &&
-      payload.expectedVersion !== null &&
-      !opts.forceOverwrite
-    ) {
-      const expected = Number(payload.expectedVersion);
-      if (Number.isFinite(expected) && expected !== Number(cur.version || 1)) {
-        const err = new Error(`ข้อมูลบนเซิร์ฟเวอร์ถูกอัปเดตเป็น v${cur.version} แล้ว กรุณาตรวจสอบหรือยืนยันบันทึกทับ`);
-        err.statusCode = 409;
-        err.code = 'VERSION_CONFLICT';
-        err.currentVersion = Number(cur.version || 1);
-        err.serverUpdatedAt = cur.updatedAt;
-        err.serverUpdatedBy = cur.updatedBy || cur.ownerName;
-        throw err;
-      }
-    }
-
     const ts = nowIso();
     const prevSnap = {
       name: cur.name,
@@ -1252,31 +1161,6 @@ export function createDesignDb(ctx) {
     saveJsonStore();
     appendActivityLog(cur.id, actor, cur.isArchived ? 'document_archived' : 'document_unarchived', {
       name: cur.name,
-    });
-    return sanitizeProjectResponse(cur, false, actor);
-  }
-
-  async function updateProjectReview(id, payload, actor) {
-    const s = loadJsonStore();
-    const cur = s.projects.find((p) => p.id === id);
-    if (!cur) return null;
-    const status = String(payload?.status || '').trim().toLowerCase();
-    if (!VALID_REVIEW_STATUSES.includes(status)) {
-      throw new Error('สถานะการตรวจงานไม่ถูกต้อง (draft, in_review, approved, changes_requested)');
-    }
-    const ts = nowIso();
-    const prevStatus = cur.reviewStatus || 'draft';
-    cur.reviewStatus = status;
-    cur.reviewNote = String(payload?.note || '').trim().slice(0, 500);
-    cur.reviewedBy = String(actor?.name || actor?.username || 'System');
-    cur.reviewedAt = ts;
-    cur.updatedAt = ts;
-    saveJsonStore();
-
-    appendActivityLog(cur.id, actor, 'review_status_changed', {
-      previousStatus: prevStatus,
-      newStatus: status,
-      note: cur.reviewNote,
     });
     return sanitizeProjectResponse(cur, false, actor);
   }
@@ -2010,21 +1894,17 @@ export function createDesignDb(ctx) {
     return true;
   }
 
-  // ── Templates, Brand Kits & Assets ──
+  // ── Templates & Assets ──
   async function createTemplate(payload, actor) {
     const s = loadJsonStore();
     const name = String(payload.name || '').trim().slice(0, 200);
     if (!name) throw new Error('กรุณาระบุชื่อเทมเพลต');
     const ts = nowIso();
-    const scope = payload.scope === 'personal' ? 'personal' : 'organization';
-    const ownerId = String(actor?.username || actor?.id || 'admin');
     const tpl = {
       id: makeId('tpl'),
       name,
       description: String(payload.description || '').trim().slice(0, 400),
-      category: String(payload.category || 'Facebook Post').slice(0, 80),
-      scope,
-      ownerId,
+      category: String(payload.category || 'Social Media').slice(0, 80),
       width: Math.max(50, Math.min(8000, Number(payload.width) || 1080)),
       height: Math.max(50, Math.min(8000, Number(payload.height) || 1080)),
       unit: ['px', 'mm', 'cm', 'in'].includes(payload.unit) ? payload.unit : 'px',
@@ -2032,144 +1912,22 @@ export function createDesignDb(ctx) {
       pages: Array.isArray(payload.pages) && payload.pages.length > 0 ? payload.pages : [],
       thumbnail: String(payload.thumbnail || ''),
       isBuiltin: false,
-      createdBy: actor?.name || actor?.username || 'User',
+      createdBy: actor?.name || actor?.username || 'Admin',
       createdAt: ts,
-      updatedAt: ts,
     };
     s.templates.unshift(tpl);
     saveJsonStore();
     return { ...tpl, pageCount: tpl.pages.length };
   }
 
-  function getTemplateById(id) {
-    const s = loadJsonStore();
-    return s.templates.find((t) => t.id === id) || null;
-  }
-
-  async function updateTemplate(id, payload, actor) {
-    const s = loadJsonStore();
-    const tpl = s.templates.find((t) => t.id === id);
-    if (!tpl) return null;
-    if (tpl.isBuiltin) {
-      throw new Error('ไม่สามารถแก้ไขเทมเพลตมาตรฐานของระบบได้');
-    }
-    if (tpl.scope === 'personal' && actor && normId(tpl.ownerId) !== normId(actor.username)) {
-      throw new Error('ไม่มีสิทธิ์แก้ไขเทมเพลตส่วนตัวของผู้อื่น');
-    }
-    if (payload.name !== undefined && String(payload.name).trim()) {
-      tpl.name = String(payload.name).trim().slice(0, 200);
-    }
-    if (payload.description !== undefined) {
-      tpl.description = String(payload.description || '').trim().slice(0, 400);
-    }
-    if (payload.category !== undefined) {
-      tpl.category = String(payload.category || 'Facebook Post').slice(0, 80);
-    }
-    if (payload.scope === 'personal' || payload.scope === 'organization') {
-      tpl.scope = payload.scope;
-    }
-    if (Array.isArray(payload.pages) && payload.pages.length > 0) {
-      tpl.pages = payload.pages;
-    }
-    if (typeof payload.thumbnail === 'string') tpl.thumbnail = payload.thumbnail;
-    tpl.updatedAt = nowIso();
-    saveJsonStore();
-    return { ...tpl, pageCount: Array.isArray(tpl.pages) ? tpl.pages.length : 1 };
-  }
-
-  async function deleteTemplate(id, actor) {
+  async function deleteTemplate(id) {
     const s = loadJsonStore();
     const idx = s.templates.findIndex((t) => t.id === id);
     if (idx === -1) return false;
-    const tpl = s.templates[idx];
-    if (tpl.isBuiltin) {
+    if (s.templates[idx].isBuiltin) {
       throw new Error('ไม่สามารถลบเทมเพลตมาตรฐานของระบบได้');
     }
-    if (tpl.scope === 'personal' && actor && normId(tpl.ownerId) !== normId(actor.username)) {
-      throw new Error('ไม่มีสิทธิ์ลบเทมเพลตส่วนตัวของผู้อื่น');
-    }
     s.templates.splice(idx, 1);
-    saveJsonStore();
-    return true;
-  }
-
-  function listBrandKits(user) {
-    const s = loadJsonStore();
-    const uid = normId(user?.username || user?.id || '');
-    return (s.brandKits || []).filter(
-      (bk) => bk.scope === 'organization' || (uid && normId(bk.ownerId) === uid)
-    );
-  }
-
-  function getBrandKitById(id) {
-    const s = loadJsonStore();
-    return (s.brandKits || []).find((bk) => bk.id === id) || null;
-  }
-
-  async function createBrandKit(payload, actor) {
-    const s = loadJsonStore();
-    if (!Array.isArray(s.brandKits)) s.brandKits = [];
-    const name = String(payload.name || '').trim().slice(0, 200);
-    if (!name) throw new Error('กรุณาระบุชื่อชุดอัตลักษณ์ (Brand Kit)');
-    const ts = nowIso();
-    const scope = payload.scope === 'personal' ? 'personal' : 'organization';
-    const ownerId = String(actor?.username || actor?.id || 'admin');
-    const kit = {
-      id: makeId('bk'),
-      scope,
-      ownerId,
-      name,
-      colors: Array.isArray(payload.colors) ? payload.colors.slice(0, 32) : ['#0f172a', '#1d4ed8', '#f8fafc'],
-      palettes: Array.isArray(payload.palettes) ? payload.palettes.slice(0, 12) : [],
-      fonts: Array.isArray(payload.fonts) ? payload.fonts.slice(0, 12) : [
-        { role: 'heading', fontFamily: 'Anuphan', weight: 'bold' },
-        { role: 'body', fontFamily: 'Sarabun', weight: 'normal' },
-      ],
-      logos: Array.isArray(payload.logos) ? payload.logos.slice(0, 24) : [],
-      assets: Array.isArray(payload.assets) ? payload.assets.slice(0, 48) : [],
-      styles: Array.isArray(payload.styles) ? payload.styles.slice(0, 48) : [],
-      components: Array.isArray(payload.components) ? payload.components.slice(0, 48) : [],
-      createdAt: ts,
-      updatedAt: ts,
-    };
-    s.brandKits.unshift(kit);
-    saveJsonStore();
-    return kit;
-  }
-
-  async function updateBrandKit(id, payload, actor) {
-    const s = loadJsonStore();
-    if (!Array.isArray(s.brandKits)) s.brandKits = [];
-    const kit = s.brandKits.find((bk) => bk.id === id);
-    if (!kit) return null;
-    if (kit.scope === 'personal' && actor && normId(kit.ownerId) !== normId(actor.username)) {
-      throw new Error('ไม่มีสิทธิ์แก้ไข Brand Kit ส่วนตัวของผู้อื่น');
-    }
-    if (payload.name !== undefined && String(payload.name).trim()) {
-      kit.name = String(payload.name).trim().slice(0, 200);
-    }
-    if (Array.isArray(payload.colors)) kit.colors = payload.colors.slice(0, 32);
-    if (Array.isArray(payload.palettes)) kit.palettes = payload.palettes.slice(0, 12);
-    if (Array.isArray(payload.fonts)) kit.fonts = payload.fonts.slice(0, 12);
-    if (Array.isArray(payload.logos)) kit.logos = payload.logos.slice(0, 24);
-    if (Array.isArray(payload.assets)) kit.assets = payload.assets.slice(0, 48);
-    if (Array.isArray(payload.styles)) kit.styles = payload.styles.slice(0, 48);
-    if (Array.isArray(payload.components)) kit.components = payload.components.slice(0, 48);
-    kit.updatedAt = nowIso();
-    saveJsonStore();
-    return kit;
-  }
-
-  async function deleteBrandKit(id, actor) {
-    const s = loadJsonStore();
-    if (!Array.isArray(s.brandKits)) return false;
-    const idx = s.brandKits.findIndex((bk) => bk.id === id);
-    if (idx === -1) return false;
-    const kit = s.brandKits[idx];
-    if (kit.scope === 'personal' && actor && normId(kit.ownerId) !== normId(actor.username)) {
-      throw new Error('ไม่มีสิทธิ์ลบ Brand Kit ส่วนตัวของผู้อื่น');
-    }
-    s.brandKits.splice(idx, 1);
     saveJsonStore();
     return true;
   }
@@ -2237,113 +1995,6 @@ export function createDesignDb(ctx) {
     return false;
   }
 
-  // ── Fonts (Custom Uploads, External URLs & Saved Google Fonts) ──
-  function listFonts(user) {
-    const s = loadJsonStore();
-    const uid = normId(user?.username || user?.id || '');
-    return (s.fonts || [])
-      .filter((f) => f.scope === 'organization' || (uid && normId(f.ownerId) === uid))
-      .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
-  }
-
-  function getFontById(id) {
-    const s = loadJsonStore();
-    return (s.fonts || []).find((f) => f.id === id) || null;
-  }
-
-  async function addFont(fontData, actor) {
-    const s = loadJsonStore();
-    if (!Array.isArray(s.fonts)) s.fonts = [];
-    const family = String(fontData.family || '').replace(/[\r\n"'`{}<>]/g, '').trim().slice(0, 150);
-    if (!family) throw new Error('กรุณาระบุชื่อฟอนต์ (Font Family)');
-    const source = ['upload', 'url', 'stylesheet', 'google'].includes(fontData.source)
-      ? fontData.source
-      : 'upload';
-    const scope = fontData.scope === 'organization' ? 'organization' : 'personal';
-    const ownerId = String(actor?.username || actor?.id || fontData.ownerId || 'admin');
-    const ownerName = String(actor?.name || ownerId);
-    const weight = String(fontData.weight || '400').trim().slice(0, 32) || '400';
-    const style = fontData.style === 'italic' ? 'italic' : 'normal';
-
-    if (source === 'google') {
-      const existing = s.fonts.find(
-        (f) =>
-          f.source === 'google' &&
-          f.family.toLowerCase() === family.toLowerCase() &&
-          f.scope === scope &&
-          (scope === 'organization' || normId(f.ownerId) === normId(ownerId))
-      );
-      if (existing) return existing;
-    }
-
-    const font = {
-      id: makeId('fnt'),
-      family,
-      source,
-      category: String(fontData.category || 'Sans Serif').slice(0, 64),
-      weight,
-      style,
-      variants: Array.isArray(fontData.variants) ? fontData.variants.slice(0, 30).map(String) : [weight],
-      subsets: Array.isArray(fontData.subsets) ? fontData.subsets.slice(0, 30).map(String) : ['thai', 'latin'],
-      fileUrl: fontData.fileUrl ? String(fontData.fileUrl).slice(0, 500) : null,
-      stylesheetUrl: fontData.stylesheetUrl ? String(fontData.stylesheetUrl).slice(0, 500) : null,
-      filename: fontData.filename ? String(fontData.filename).slice(0, 250) : null,
-      format: fontData.format ? String(fontData.format).slice(0, 32) : null,
-      mimeType: fontData.mimeType ? String(fontData.mimeType).slice(0, 120) : null,
-      sizeBytes: Number(fontData.sizeBytes || 0),
-      scope,
-      ownerId,
-      ownerName,
-      createdAt: nowIso(),
-    };
-    s.fonts.unshift(font);
-    saveJsonStore();
-    return font;
-  }
-
-  async function deleteFont(id, actor, canManageOrg = false) {
-    const s = loadJsonStore();
-    if (!Array.isArray(s.fonts)) return false;
-    const idx = s.fonts.findIndex((f) => f.id === id);
-    if (idx === -1) return false;
-    const font = s.fonts[idx];
-    const isOwner = actor && normId(font.ownerId) === normId(actor.username);
-    if (font.scope === 'organization') {
-      if (!isOwner && !canManageOrg && actor?.role !== 'admin') {
-        throw new Error('ไม่มีสิทธิ์ลบฟอนต์กลางขององค์กร');
-      }
-    } else if (!isOwner && actor?.role !== 'admin') {
-      throw new Error('ไม่มีสิทธิ์ลบฟอนต์ของผู้อื่น');
-    }
-
-    if (font.source === 'upload' && font.filename) {
-      const filePath = path.join(fontsUploadsDir, path.basename(font.filename));
-      try {
-        if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-      } catch {}
-    }
-    s.fonts.splice(idx, 1);
-    saveJsonStore();
-    return true;
-  }
-
-  function canUserAccessFontFilename(filename, user, linkToken = '') {
-    if (!filename || !user) return false;
-    const safeName = path.basename(String(filename));
-    const s = loadJsonStore();
-    const matches = (s.fonts || []).filter((f) => path.basename(String(f.filename || '')) === safeName);
-    if (matches.some((f) => f.scope === 'organization' || normId(f.ownerId) === normId(user.username))) {
-      return true;
-    }
-    for (const p of s.projects) {
-      if (!resolveDocumentAccess(p, user, linkToken)) continue;
-      for (const f of matches) {
-        if (JSON.stringify(p.pages || []).includes(f.family)) return true;
-      }
-    }
-    return false;
-  }
-
   function getCoreSummary() {
     const s = loadJsonStore();
     const active = s.projects.filter((p) => !p.isDeleted);
@@ -2351,9 +2002,7 @@ export function createDesignDb(ctx) {
       totalProjects: active.length,
       totalTemplates: s.templates.length,
       totalAssets: s.assets.length,
-      totalFonts: Array.isArray(s.fonts) ? s.fonts.length : 0,
       totalFolders: s.folders.length,
-      totalBrandKits: Array.isArray(s.brandKits) ? s.brandKits.length : 0,
       totalSharedDocuments: active.filter(
         (p) => (p.accessMode && p.accessMode !== 'private') || s.permissions.some((pm) => pm.documentId === p.id)
       ).length,
@@ -2376,8 +2025,6 @@ export function createDesignDb(ctx) {
         design_templates: s.templates.length,
         design_assets: s.assets.length,
         design_folders: s.folders.length,
-        design_brand_kits: Array.isArray(s.brandKits) ? s.brandKits.length : 0,
-        design_fonts: Array.isArray(s.fonts) ? s.fonts.length : 0,
       },
     };
   }
@@ -2411,13 +2058,13 @@ export function createDesignDb(ctx) {
 
         for (const p of cache.projects) {
           await conn.query(
-            `INSERT IGNORE INTO \`design_projects\` (id, workspace_id, name, category, width, height, unit, background, pages_json, thumbnail, folder_id, access_mode, link_token_hash, review_status, review_note, reviewed_by, reviewed_at, is_favorite, is_archived, archived_at, is_deleted, deleted_at, owner_id, owner_name, updated_by, version_num, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            `INSERT IGNORE INTO \`design_projects\` (id, workspace_id, name, category, width, height, unit, background, pages_json, thumbnail, folder_id, access_mode, link_token_hash, is_favorite, is_archived, archived_at, is_deleted, deleted_at, owner_id, owner_name, updated_by, version_num, created_at, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [
               p.id,
               p.workspaceId || null,
               p.name || 'Untitled',
-              p.category || 'Facebook Post',
+              p.category || 'Social Media',
               Number(p.width) || 1080,
               Number(p.height) || 1080,
               p.unit || 'px',
@@ -2427,10 +2074,6 @@ export function createDesignDb(ctx) {
               p.folderId || null,
               p.accessMode || 'private',
               p.linkTokenHash || null,
-              p.reviewStatus || 'draft',
-              p.reviewNote || '',
-              p.reviewedBy || null,
-              toMysqlDateTime(p.reviewedAt, true),
               p.isFavorite ? 1 : 0,
               p.isArchived ? 1 : 0,
               toMysqlDateTime(p.archivedAt, true),
@@ -2489,26 +2132,9 @@ export function createDesignDb(ctx) {
 
         for (const tpl of cache.templates) {
           await conn.query(
-            `INSERT IGNORE INTO \`design_templates\` (id, name, category, description, scope, owner_id, width, height, unit, background, pages_json, thumbnail, is_builtin, created_by, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-              tpl.id,
-              tpl.name || 'Template',
-              tpl.category || 'Facebook Post',
-              tpl.description || '',
-              tpl.scope || 'organization',
-              tpl.ownerId || (tpl.isBuiltin ? 'system' : 'admin'),
-              Number(tpl.width) || 1080,
-              Number(tpl.height) || 1080,
-              tpl.unit || 'px',
-              tpl.background || '#ffffff',
-              JSON.stringify(Array.isArray(tpl.pages) ? tpl.pages : []),
-              tpl.thumbnail || null,
-              tpl.isBuiltin ? 1 : 0,
-              tpl.createdBy || 'system',
-              toMysqlDateTime(tpl.createdAt, false),
-              toMysqlDateTime(tpl.updatedAt, true),
-            ]
+            `INSERT IGNORE INTO \`design_templates\` (id, name, category, description, width, height, unit, background, pages_json, thumbnail, is_builtin, created_by, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            [tpl.id, tpl.name || 'Template', tpl.category || 'Social Media', tpl.description || '', Number(tpl.width) || 1080, Number(tpl.height) || 1080, tpl.unit || 'px', tpl.background || '#ffffff', JSON.stringify(Array.isArray(tpl.pages) ? tpl.pages : []), tpl.thumbnail || null, tpl.isBuiltin ? 1 : 0, tpl.createdBy || 'system', toMysqlDateTime(tpl.createdAt, false)]
           );
         }
 
@@ -2517,55 +2143,6 @@ export function createDesignDb(ctx) {
             `INSERT IGNORE INTO \`design_assets\` (id, name, filename, mime_type, size_bytes, width, height, url, owner_id, created_at)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [a.id, a.name || a.filename || 'asset', a.filename || a.id, a.mimeType || 'image/png', Number(a.sizeBytes) || 0, a.width != null ? Number(a.width) : null, a.height != null ? Number(a.height) : null, a.url || '', a.ownerId || 'system', toMysqlDateTime(a.createdAt, false)]
-          );
-        }
-
-        for (const bk of cache.brandKits || []) {
-          await conn.query(
-            `INSERT IGNORE INTO \`design_brand_kits\` (id, scope, owner_id, name, colors_json, palettes_json, fonts_json, logos_json, assets_json, styles_json, components_json, created_at, updated_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-              bk.id,
-              bk.scope || 'organization',
-              bk.ownerId || 'system',
-              bk.name || 'Brand Kit',
-              JSON.stringify(bk.colors || []),
-              JSON.stringify(bk.palettes || []),
-              JSON.stringify(bk.fonts || []),
-              JSON.stringify(bk.logos || []),
-              JSON.stringify(bk.assets || []),
-              JSON.stringify(bk.styles || []),
-              JSON.stringify(bk.components || []),
-              toMysqlDateTime(bk.createdAt, false),
-              toMysqlDateTime(bk.updatedAt, false),
-            ]
-          );
-        }
-
-        for (const f of cache.fonts || []) {
-          await conn.query(
-            `INSERT IGNORE INTO \`design_fonts\` (id, family, source, category, weight, style, variants_json, subsets_json, file_url, stylesheet_url, filename, format, mime_type, size_bytes, scope, owner_id, owner_name, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-            [
-              f.id,
-              f.family || 'Sans',
-              f.source || 'upload',
-              f.category || 'Sans Serif',
-              f.weight || '400',
-              f.style || 'normal',
-              JSON.stringify(f.variants || []),
-              JSON.stringify(f.subsets || []),
-              f.fileUrl || null,
-              f.stylesheetUrl || null,
-              f.filename || null,
-              f.format || null,
-              f.mimeType || null,
-              Number(f.sizeBytes) || 0,
-              f.scope || 'personal',
-              f.ownerId || 'system',
-              f.ownerName || 'System',
-              toMysqlDateTime(f.createdAt, false),
-            ]
           );
         }
 
@@ -2588,8 +2165,6 @@ export function createDesignDb(ctx) {
       design_templates: cache.templates.length,
       design_assets: cache.assets.length,
       design_folders: cache.folders.length,
-      design_brand_kits: Array.isArray(cache.brandKits) ? cache.brandKits.length : 0,
-      design_fonts: Array.isArray(cache.fonts) ? cache.fonts.length : 0,
     };
   }
 
@@ -2610,8 +2185,6 @@ export function createDesignDb(ctx) {
           'design_projects',
           'design_folders',
           'design_workspaces',
-          'design_brand_kits',
-          'design_fonts',
           'design_assets',
           'design_templates',
         ];
@@ -2631,7 +2204,6 @@ export function createDesignDb(ctx) {
 
   return {
     uploadsDir,
-    fontsUploadsDir,
     ensureSchema,
     ensureUserWorkspace,
     getWorkspaceSnapshot,
@@ -2647,7 +2219,6 @@ export function createDesignDb(ctx) {
     updateProject,
     duplicateProject,
     setProjectArchived,
-    updateProjectReview,
     deleteProject,
     transferOwnership,
     getSharingDetails,
@@ -2675,22 +2246,10 @@ export function createDesignDb(ctx) {
     updateFolder,
     deleteFolder,
     createTemplate,
-    getTemplateById,
-    updateTemplate,
     deleteTemplate,
-    listBrandKits,
-    getBrandKitById,
-    createBrandKit,
-    updateBrandKit,
-    deleteBrandKit,
     addAsset,
     deleteAsset,
     canUserAccessAssetFilename,
-    listFonts,
-    getFontById,
-    addFont,
-    deleteFont,
-    canUserAccessFontFilename,
     getCoreSummary,
     exportSnapshot,
     restoreDatabase,

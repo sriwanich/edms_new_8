@@ -1,6 +1,6 @@
 -- ============================================================================
--- EDMS Module Migrations SQL (design v2.0.0)
--- Idempotent upgrade statements from v1.x schema to Graphic Studio Pro v2.0.0
+-- EDMS Module Migrations SQL (design)
+-- Idempotent upgrade statements from v1.0.0 single-owner schema to Workspace & Collaboration schema
 -- ============================================================================
 
 SET NAMES utf8mb4;
@@ -19,10 +19,6 @@ ALTER TABLE `design_projects` ADD COLUMN `thumbnail` LONGTEXT NULL;
 ALTER TABLE `design_projects` ADD COLUMN `folder_id` VARCHAR(80) NULL;
 ALTER TABLE `design_projects` ADD COLUMN `access_mode` VARCHAR(32) NOT NULL DEFAULT 'private';
 ALTER TABLE `design_projects` ADD COLUMN `link_token_hash` CHAR(64) NULL;
-ALTER TABLE `design_projects` ADD COLUMN `review_status` VARCHAR(32) NOT NULL DEFAULT 'draft';
-ALTER TABLE `design_projects` ADD COLUMN `review_note` VARCHAR(500) NULL;
-ALTER TABLE `design_projects` ADD COLUMN `reviewed_by` VARCHAR(120) NULL;
-ALTER TABLE `design_projects` ADD COLUMN `reviewed_at` DATETIME NULL;
 ALTER TABLE `design_projects` ADD COLUMN `is_favorite` TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE `design_projects` ADD COLUMN `is_archived` TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE `design_projects` ADD COLUMN `archived_at` DATETIME NULL;
@@ -54,12 +50,9 @@ ALTER TABLE `design_versions` ADD COLUMN `created_by_id` VARCHAR(120) NOT NULL D
 ALTER TABLE `design_versions` ADD COLUMN `created_by` VARCHAR(255) NOT NULL DEFAULT 'System';
 
 ALTER TABLE `design_templates` ADD COLUMN `description` VARCHAR(500) NOT NULL DEFAULT '';
-ALTER TABLE `design_templates` ADD COLUMN `scope` VARCHAR(32) NOT NULL DEFAULT 'organization';
-ALTER TABLE `design_templates` ADD COLUMN `owner_id` VARCHAR(120) NOT NULL DEFAULT 'system';
 ALTER TABLE `design_templates` ADD COLUMN `unit` VARCHAR(16) NOT NULL DEFAULT 'px';
 ALTER TABLE `design_templates` ADD COLUMN `is_builtin` TINYINT(1) NOT NULL DEFAULT 0;
 ALTER TABLE `design_templates` ADD COLUMN `created_by` VARCHAR(120) NOT NULL DEFAULT 'system';
-ALTER TABLE `design_templates` ADD COLUMN `updated_at` DATETIME NULL;
 
 ALTER TABLE `design_assets` ADD COLUMN `owner_id` VARCHAR(120) NOT NULL DEFAULT 'system';
 
@@ -70,7 +63,6 @@ CREATE INDEX `idx_design_projects_folder` ON `design_projects` (`folder_id`);
 CREATE INDEX `idx_design_projects_owner` ON `design_projects` (`owner_id`);
 CREATE INDEX `idx_design_projects_ws` ON `design_projects` (`workspace_id`);
 CREATE INDEX `idx_design_projects_access` ON `design_projects` (`access_mode`);
-CREATE INDEX `idx_design_projects_review` ON `design_projects` (`review_status`);
 CREATE INDEX `idx_design_projects_archived` ON `design_projects` (`is_archived`);
 CREATE INDEX `idx_design_projects_deleted` ON `design_projects` (`is_deleted`);
 CREATE INDEX `idx_design_projects_updated` ON `design_projects` (`updated_at`);
@@ -90,14 +82,6 @@ CREATE INDEX `idx_design_activity_created` ON `design_document_activity_logs` (`
 CREATE INDEX `idx_design_versions_project` ON `design_versions` (`project_id`);
 CREATE INDEX `idx_design_versions_num` ON `design_versions` (`version_num`);
 CREATE INDEX `idx_design_templates_cat` ON `design_templates` (`category`);
-CREATE INDEX `idx_design_templates_scope` ON `design_templates` (`scope`);
-CREATE INDEX `idx_design_templates_owner` ON `design_templates` (`owner_id`);
 CREATE INDEX `idx_design_assets_owner` ON `design_assets` (`owner_id`);
-CREATE INDEX `idx_design_bk_scope` ON `design_brand_kits` (`scope`);
-CREATE INDEX `idx_design_bk_owner` ON `design_brand_kits` (`owner_id`);
-CREATE INDEX `idx_design_fonts_family` ON `design_fonts` (`family`);
-CREATE INDEX `idx_design_fonts_scope` ON `design_fonts` (`scope`);
-CREATE INDEX `idx_design_fonts_owner` ON `design_fonts` (`owner_id`);
 
 SET FOREIGN_KEY_CHECKS = 1;
-

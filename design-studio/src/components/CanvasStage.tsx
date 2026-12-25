@@ -1,47 +1,23 @@
-import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   ActiveSelection,
   Canvas as FabricCanvas,
   FabricImage,
   FabricObject,
-  Shadow,
   util,
 } from 'fabric';
-import {
-  Crop,
-  Check,
-  X,
-  Copy,
-  ClipboardPaste,
-  CopyPlus,
-  Trash2,
-  Lock,
-  Unlock,
-  Layers,
-  Group as GroupIcon,
-  Ungroup,
-  ArrowUpToLine,
-  ArrowDownToLine,
-  CornerUpRight,
-} from 'lucide-react';
+import { Crop, Check, X } from 'lucide-react';
 import { useStudioStore } from '../store/useStudioStore';
 import {
   SERIALIZE_PROPS,
   addElementToCanvas,
   addImageUrlToCanvas,
-  addLiveChartToCanvas,
-  addLiveTableToCanvas,
-  addPhotoGridToCanvas,
-  addQrCodeToCanvas,
-  addSvgStringToCanvas,
   addTextToCanvas,
   alignActiveObjects,
-  applyCurvedText,
   applyGradientBackground,
   applyGradientFill,
   applyImageFilters,
   applyImageMask,
-  colorToHex,
   distributeActiveObjects,
   ensureGroupFromSelection,
   ensureObjMeta,
@@ -52,22 +28,11 @@ import {
   setObjectShadow,
   ungroupSelection,
 } from '../lib/canvasHelpers';
-import { replaceSvgColor } from '../lib/elementGenerators';
-import { readFileAsText } from '../lib/importEngine';
-import { UNIT_PX_PER, type ElementDef } from '../lib/constants';
 import { designApi } from '../lib/api';
 import { collabClient } from '../lib/collabClient';
 import { executeExport } from '../lib/exportEngine';
-import type {
-  AiLayoutElement,
-  AiPalette,
-  BlendMode,
-  ChartConfig,
-  ExportOptions,
-  PhotoGridConfig,
-  QrConfig,
-  TableConfig,
-} from '../types';
+import type { ElementDef } from '../lib/constants';
+import type { AiLayoutElement, AiPalette, ExportOptions } from '../types';
 
 export interface CanvasController {
   getCanvas: () => FabricCanvas | null;
@@ -76,17 +41,6 @@ export interface CanvasController {
   addText: (kind: 'heading' | 'subheading' | 'body' | 'official', pos?: { x: number; y: number }) => Promise<void>;
   addElement: (def: ElementDef, pos?: { x: number; y: number }) => Promise<void>;
   addImageUrl: (url: string, name: string, pos?: { x: number; y: number }) => Promise<void>;
-  addCustomSvg: (svgString: string, name?: string, pos?: { x: number; y: number }) => Promise<void>;
-  addQrCode: (cfg: QrConfig, pos?: { x: number; y: number }) => Promise<void>;
-  updateSelectedQrCode: (cfg: QrConfig) => Promise<void>;
-  addChart: (cfg: ChartConfig, pos?: { x: number; y: number }) => Promise<void>;
-  updateSelectedChart: (cfg: ChartConfig) => Promise<void>;
-  addTable: (cfg: TableConfig, pos?: { x: number; y: number }) => Promise<void>;
-  updateSelectedTable: (cfg: TableConfig) => Promise<void>;
-  addPhotoGrid: (cfg: PhotoGridConfig, pos?: { x: number; y: number }) => Promise<void>;
-  updateSelectedPhotoGrid: (cfg: PhotoGridConfig) => Promise<void>;
-  assignPhotoToGridSlot: (slotIdx: number, url: string, name?: string) => Promise<void>;
-  recolorSelectedSvg: (oldHex: string, newHex: string) => void;
   setSolidBackground: (color: string) => void;
   setGradientBackground: (start: string, end: string, angle: number) => void;
   setImageBackground: (url: string) => Promise<void>;
@@ -95,9 +49,6 @@ export interface CanvasController {
   applyPalette: (palette: AiPalette) => void;
   autoArrange: (mode: 'grid' | 'row' | 'column') => void;
   updateSelectedProp: (patch: Record<string, any>) => void;
-  setSelectedBlendMode: (mode: BlendMode) => void;
-  setSelectedCurve: (amount: number) => void;
-  setSelectedTextEffect: (effect: string) => void;
   setSelectedGradientFill: (start: string, end: string, angle: number, kind: 'linear' | 'radial') => void;
   setSelectedShadow: (enabled: boolean, color: string, blur: number, offsetX: number, offsetY: number) => void;
   updateSelectedImageFilters: (opts: {
@@ -105,16 +56,11 @@ export interface CanvasController {
     contrast: number;
     saturation: number;
     blur: number;
-    sharpen?: number;
     grayscale: boolean;
     sepia: boolean;
     invert: boolean;
-    duotoneEnabled?: boolean;
-    duotoneDark?: string;
-    duotoneLight?: string;
   }) => void;
-  setSelectedImageMask: (shape: string, focalX?: number, focalY?: number, scale?: number) => void;
-  replaceSelectedImageFromUrl: (url: string, name?: string) => Promise<void>;
+  setSelectedImageMask: (shape: string) => void;
   removeSelectedImageBg: () => Promise<void>;
   openCropModal: () => void;
   align: (dir: 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom') => void;
@@ -122,14 +68,10 @@ export interface CanvasController {
   stackOrder: (action: 'front' | 'forward' | 'backward' | 'back') => void;
   groupSelection: () => void;
   ungroupSelection: () => void;
-  copySelectedToClipboard: () => Promise<void>;
-  pasteClipboard: () => Promise<void>;
-  copySelectedToPage: (targetPageIdx: number) => Promise<void>;
   duplicateSelected: () => Promise<void>;
   deleteSelected: () => void;
   toggleLockSelected: () => void;
   toggleVisibilitySelected: () => void;
-  insertReusableComponent: (objJson: Record<string, any>) => Promise<void>;
   selectLayerById: (id: string) => void;
   renameLayer: (id: string, name: string) => void;
   toggleLayerVisibility: (id: string) => void;
@@ -217,34 +159,16 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
   const [dragOver, setDragOver] = useState(false);
   const [isPinching, setIsPinching] = useState(false);
   const [pinchPercent, setPinchPercent] = useState<number | null>(null);
-  const [rulerMetrics, setRulerMetrics] = useState<{ offsetX: number; offsetY: number; vpW: number; vpH: number }>({
-    offsetX: 40,
-    offsetY: 40,
-    vpW: 900,
-    vpH: 600,
-  });
-  const [draggingGuideId, setDraggingGuideId] = useState<string | null>(null);
-  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; showPages: boolean } | null>(null);
-  const [quickCopyPagesOpen, setQuickCopyPagesOpen] = useState(false);
 
   const activeProject = useStudioStore((s) => s.activeProject);
-  const pages = useStudioStore((s) => s.pages);
   const activePageIndex = useStudioStore((s) => s.activePageIndex);
   const canvasVersion = useStudioStore((s) => s.canvasVersion);
   const lastRemotePatch = useStudioStore((s) => s.lastRemotePatch);
   const remoteCursors = useStudioStore((s) => s.remoteCursors);
   const zoom = useStudioStore((s) => s.zoom);
   const showGrid = useStudioStore((s) => s.showGrid);
-  const showRulers = useStudioStore((s) => s.showRulers);
-  const rulerUnit = useStudioStore((s) => s.rulerUnit);
-  const setRulerUnit = useStudioStore((s) => s.setRulerUnit);
-  const manualGuides = useStudioStore((s) => s.manualGuides);
-  const addManualGuide = useStudioStore((s) => s.addManualGuide);
-  const updateManualGuide = useStudioStore((s) => s.updateManualGuide);
-  const removeManualGuide = useStudioStore((s) => s.removeManualGuide);
   const gridSize = useStudioStore((s) => s.gridSize);
   const toolMode = useStudioStore((s) => s.toolMode);
-  const selectedProps = useStudioStore((s) => s.selectedProps);
 
   const docW = activeProject?.width || 1080;
   const docH = activeProject?.height || 1080;
@@ -283,6 +207,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
     store.syncActivePageSnapshot(ser.objects, bgStr, thumb);
     store.markDirty();
 
+    // Debounced real-time collaboration patch broadcast
     if (collabPatchTimerRef.current) clearTimeout(collabPatchTimerRef.current);
     collabPatchTimerRef.current = setTimeout(() => {
       const curSt = useStudioStore.getState();
@@ -338,75 +263,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
   const findById = (c: FabricCanvas, id: string) =>
     c.getObjects().find((o) => String((o as any).id) === id);
 
-  const measureRulers = useCallback(() => {
-    const wrap = containerRef.current;
-    const box = canvasBoxRef.current;
-    if (!wrap || !box) return;
-    const wRect = wrap.getBoundingClientRect();
-    const bRect = box.getBoundingClientRect();
-    setRulerMetrics({
-      offsetX: bRect.left - wRect.left,
-      offsetY: bRect.top - wRect.top,
-      vpW: wrap.clientWidth,
-      vpH: wrap.clientHeight,
-    });
-  }, []);
-
-  useEffect(() => {
-    measureRulers();
-    const wrap = containerRef.current;
-    if (!wrap) return;
-    const onScroll = () => measureRulers();
-    wrap.addEventListener('scroll', onScroll, { passive: true });
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measureRulers()) : null;
-    ro?.observe(wrap);
-    return () => {
-      wrap.removeEventListener('scroll', onScroll);
-      ro?.disconnect();
-    };
-  }, [measureRulers, zoom, docW, docH, showRulers]);
-
-  // Close context menu on outside pointerdown
-  useEffect(() => {
-    if (!contextMenu) return;
-    const onDown = (e: PointerEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest('[data-studio-ctx-menu="true"]')) return;
-      setContextMenu(null);
-    };
-    window.addEventListener('pointerdown', onDown);
-    return () => window.removeEventListener('pointerdown', onDown);
-  }, [contextMenu]);
-
-  useEffect(() => {
-    setQuickCopyPagesOpen(false);
-  }, [selectedProps?.id]);
-
-  // Handle manual guide dragging
-  useEffect(() => {
-    if (!draggingGuideId) return;
-    const guide = useStudioStore.getState().manualGuides.find((g) => g.id === draggingGuideId);
-    if (!guide) {
-      setDraggingGuideId(null);
-      return;
-    }
-    const onMove = (e: PointerEvent) => {
-      const box = canvasBoxRef.current;
-      if (!box) return;
-      const rect = box.getBoundingClientRect();
-      const pos = guide.axis === 'x' ? (e.clientX - rect.left) / zoom : (e.clientY - rect.top) / zoom;
-      const max = guide.axis === 'x' ? docSizeRef.current.w : docSizeRef.current.h;
-      useStudioStore.getState().updateManualGuide(draggingGuideId, Math.max(0, Math.min(max, pos)));
-    };
-    const onUp = () => setDraggingGuideId(null);
-    window.addEventListener('pointermove', onMove);
-    window.addEventListener('pointerup', onUp);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-    };
-  }, [draggingGuideId, zoom]);
-
   // Initialize Fabric canvas
   useEffect(() => {
     if (!canvasElRef.current) return;
@@ -416,7 +272,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
       backgroundColor: '#ffffff',
       preserveObjectStacking: true,
       selection: true,
-      stopContextMenu: true,
+      stopContextMenu: false,
     });
     fabricRef.current = c;
 
@@ -455,72 +311,41 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
       }
 
       if (st.snapGuides) {
-        const tol = 7;
+        const tol = 8;
         const br = target.getBoundingRect();
-        const xTargets = [br.left, br.left + br.width / 2, br.left + br.width];
-        const yTargets = [br.top, br.top + br.height / 2, br.top + br.height];
+        const cx = br.left + br.width / 2;
+        const cy = br.top + br.height / 2;
 
-        const xCandidates: number[] = [0, cw / 2, cw];
-        const yCandidates: number[] = [0, ch / 2, ch];
-
-        for (const mg of st.manualGuides) {
-          if (mg.axis === 'x') xCandidates.push(mg.pos);
-          else yCandidates.push(mg.pos);
+        if (Math.abs(cx - cw / 2) < tol) {
+          target.set('left', (target.left ?? 0) + (cw / 2 - cx));
+          activeGuides.push({ axis: 'x', pos: cw / 2 });
         }
-
-        const activeSet = new Set(c.getActiveObjects());
-        for (const sib of c.getObjects()) {
-          if (sib === target || activeSet.has(sib) || sib.visible === false) continue;
-          const sbr = sib.getBoundingRect();
-          xCandidates.push(sbr.left, sbr.left + sbr.width / 2, sbr.left + sbr.width);
-          yCandidates.push(sbr.top, sbr.top + sbr.height / 2, sbr.top + sbr.height);
+        if (Math.abs(cy - ch / 2) < tol) {
+          target.set('top', (target.top ?? 0) + (ch / 2 - cy));
+          activeGuides.push({ axis: 'y', pos: ch / 2 });
         }
-
-        let bestDx: number | null = null;
-        let bestXPos: number | null = null;
-        let minAbsDx = tol + 1;
-        for (const xt of xTargets) {
-          for (const xc of xCandidates) {
-            const d = xc - xt;
-            if (Math.abs(d) < minAbsDx) {
-              minAbsDx = Math.abs(d);
-              bestDx = d;
-              bestXPos = xc;
-            }
-          }
+        if (Math.abs(br.left) < tol) {
+          target.set('left', (target.left ?? 0) - br.left);
+          activeGuides.push({ axis: 'x', pos: 0 });
         }
-        if (bestDx !== null && bestXPos !== null) {
-          target.set('left', (target.left ?? 0) + bestDx);
-          activeGuides.push({ axis: 'x', pos: bestXPos });
+        if (Math.abs(br.top) < tol) {
+          target.set('top', (target.top ?? 0) - br.top);
+          activeGuides.push({ axis: 'y', pos: 0 });
         }
-
-        let bestDy: number | null = null;
-        let bestYPos: number | null = null;
-        let minAbsDy = tol + 1;
-        for (const yt of yTargets) {
-          for (const yc of yCandidates) {
-            const d = yc - yt;
-            if (Math.abs(d) < minAbsDy) {
-              minAbsDy = Math.abs(d);
-              bestDy = d;
-              bestYPos = yc;
-            }
-          }
+        if (Math.abs(br.left + br.width - cw) < tol) {
+          target.set('left', (target.left ?? 0) + (cw - (br.left + br.width)));
+          activeGuides.push({ axis: 'x', pos: cw });
         }
-        if (bestDy !== null && bestYPos !== null) {
-          target.set('top', (target.top ?? 0) + bestDy);
-          activeGuides.push({ axis: 'y', pos: bestYPos });
+        if (Math.abs(br.top + br.height - ch) < tol) {
+          target.set('top', (target.top ?? 0) + (ch - (br.top + br.height)));
+          activeGuides.push({ axis: 'y', pos: ch });
         }
       }
-
       setGuides(activeGuides);
       target.setCoords();
     };
 
-    const onMouseUp = () => {
-      isInteractingRef.current = false;
-      setGuides([]);
-    };
+    const onMouseUp = () => setGuides([]);
 
     c.on('selection:created', onSelect);
     c.on('selection:updated', onSelect);
@@ -591,7 +416,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
         const initialSnap = serializeCurrent(c).fullJson;
         useStudioStore.getState().pushHistory(initialSnap);
         fitToScreen();
-        setTimeout(() => measureRulers(), 30);
       } catch (err) {
         console.error('[DesignCanvas] load error:', err);
       } finally {
@@ -604,6 +428,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
     };
   }, [canvasVersion]);
 
+  // Apply read-only lock whenever role changes dynamically
   useEffect(() => {
     const c = fabricRef.current;
     if (!c) return;
@@ -624,6 +449,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
     c.requestRenderAll();
   }, [readOnly]);
 
+  // Apply incoming real-time collaboration patches (echo-suppressed)
   useEffect(() => {
     const c = fabricRef.current;
     if (!c || !lastRemotePatch) return;
@@ -671,6 +497,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
     };
   }, [lastRemotePatch?.seq]);
 
+  // Update visual zoom CSS sizing (caps backing buffer for mobile GPUs) and preserve viewport center or pinch anchor
   useEffect(() => {
     const c = fabricRef.current;
     if (!c) return;
@@ -700,7 +527,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
         const topNew = Math.max(PAD, (el.clientHeight - docH * zoom) / 2);
         el.scrollLeft = Math.max(0, leftNew + pinchAnchor.docX * zoom - pinchAnchor.vpX);
         el.scrollTop = Math.max(0, topNew + pinchAnchor.docY * zoom - pinchAnchor.vpY);
-        measureRulers();
       });
     } else if (centerAnchor) {
       const capturedAnchor = centerAnchor;
@@ -711,14 +537,11 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
         const topNew = Math.max(PAD, (el.clientHeight - docH * zoom) / 2);
         el.scrollLeft = Math.max(0, leftNew + capturedAnchor.docX * zoom - el.clientWidth / 2);
         el.scrollTop = Math.max(0, topNew + capturedAnchor.docY * zoom - el.clientHeight / 2);
-        measureRulers();
       });
-    } else {
-      requestAnimationFrame(() => measureRulers());
     }
-  }, [zoom, docW, docH, measureRulers]);
+  }, [zoom, docW, docH]);
 
-  // Mobile two-finger pinch-to-zoom & pan gestures
+  // Mobile two-finger pinch-to-zoom & pan gestures (capture phase so Fabric & browser zoom don't hijack pinch)
   useEffect(() => {
     const wrap = containerRef.current;
     if (!wrap) return;
@@ -944,76 +767,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
     };
   }, []);
 
-  const performCopy = async () => {
-    const c = fabricRef.current;
-    const active = c?.getActiveObject();
-    if (!c || !active) return;
-    const cloned = await active.clone(SERIALIZE_PROPS);
-    clipboardRef.current = cloned;
-
-    let serialized: Record<string, any>[] = [];
-    if (active instanceof ActiveSelection) {
-      const items = active.getObjects();
-      c.discardActiveObject();
-      serialized = items.map((o) => o.toObject(SERIALIZE_PROPS));
-      const nextSel = new ActiveSelection(items, { canvas: c });
-      c.setActiveObject(nextSel);
-      c.requestRenderAll();
-    } else {
-      serialized = [active.toObject(SERIALIZE_PROPS)];
-    }
-    useStudioStore.getState().setClipboardObjectsJson(serialized);
-    useStudioStore.getState().notify('คัดลอกวัตถุแล้ว (สามารถวางข้ามหน้าได้)', 'info');
-  };
-
-  const performPaste = async () => {
-    const c = fabricRef.current;
-    if (!c) return;
-    const clipObjs = useStudioStore.getState().clipboardObjectsJson;
-    if (clipboardRef.current) {
-      const cloned: FabricObject = await clipboardRef.current.clone(SERIALIZE_PROPS);
-      cloned.set({
-        left: (cloned.left ?? 0) + 24,
-        top: (cloned.top ?? 0) + 24,
-      });
-      (cloned as any).id = undefined;
-      ensureObjMeta(cloned);
-      c.add(cloned);
-      c.setActiveObject(cloned);
-      c.requestRenderAll();
-      recordMutation(c, true);
-      return;
-    }
-    if (clipObjs.length > 0) {
-      const enlivened = (await util.enlivenObjects(clipObjs)) as FabricObject[];
-      const added: FabricObject[] = [];
-      for (const obj of enlivened) {
-        obj.set({ left: (obj.left ?? 0) + 24, top: (obj.top ?? 0) + 24 });
-        (obj as any).id = undefined;
-        ensureObjMeta(obj);
-        c.add(obj);
-        added.push(obj);
-      }
-      if (added.length === 1) c.setActiveObject(added[0]);
-      else if (added.length > 1) c.setActiveObject(new ActiveSelection(added, { canvas: c }));
-      c.requestRenderAll();
-      recordMutation(c, true);
-    }
-  };
-
-  const performCopyToPage = async (targetPageIdx: number) => {
-    const c = fabricRef.current;
-    if (!c) return;
-    const objs = c.getActiveObjects();
-    if (objs.length === 0) return;
-    const wasMulti = objs.length > 1;
-    if (wasMulti) c.discardActiveObject();
-    const jsonList = objs.map((o) => o.toObject(SERIALIZE_PROPS));
-    if (wasMulti) c.setActiveObject(new ActiveSelection(objs, { canvas: c }));
-    c.requestRenderAll();
-    useStudioStore.getState().copyObjectsToPage(targetPageIdx, jsonList);
-  };
-
   // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -1053,23 +806,27 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
         void controllerRef.current?.redo();
         return;
       }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'g') {
-        e.preventDefault();
-        if (e.shiftKey) controllerRef.current?.ungroupSelection();
-        else controllerRef.current?.groupSelection();
-        return;
-      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'c' && active) {
         e.preventDefault();
-        void performCopy();
+        void active.clone(SERIALIZE_PROPS).then((cloned) => {
+          clipboardRef.current = cloned;
+          useStudioStore.getState().notify('คัดลอกวัตถุแล้ว', 'info');
+        });
         return;
       }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') {
-        const hasClip = Boolean(clipboardRef.current || useStudioStore.getState().clipboardObjectsJson.length > 0);
-        if (hasClip) {
-          e.preventDefault();
-          void performPaste();
-        }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v' && clipboardRef.current) {
+        e.preventDefault();
+        void clipboardRef.current.clone(SERIALIZE_PROPS).then((cloned: FabricObject) => {
+          cloned.set({
+            left: (cloned.left ?? 0) + 24,
+            top: (cloned.top ?? 0) + 24,
+          });
+          (cloned as any).id = undefined;
+          ensureObjMeta(cloned);
+          c.add(cloned);
+          c.setActiveObject(cloned);
+          c.requestRenderAll();
+        });
         return;
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd' && active) {
@@ -1085,17 +842,16 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
         return;
       }
       if (e.key === 'Escape') {
-        setContextMenu(null);
         c.discardActiveObject();
         c.requestRenderAll();
         syncUiFromCanvas(c);
         return;
       }
-      if (e.key.toLowerCase() === 'v' && !e.metaKey && !e.ctrlKey) {
+      if (e.key.toLowerCase() === 'v') {
         useStudioStore.getState().setToolMode('select');
         return;
       }
-      if (e.key.toLowerCase() === 'h' && !e.metaKey && !e.ctrlKey) {
+      if (e.key.toLowerCase() === 'h') {
         useStudioStore.getState().setToolMode('pan');
         return;
       }
@@ -1170,170 +926,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
       } catch {
         useStudioStore.getState().notify('ไม่สามารถโหลดรูปภาพนี้ได้', 'error');
       }
-    },
-    addCustomSvg: async (svgString, name = 'Custom SVG', pos) => {
-      const c = fabricRef.current;
-      if (!c) return;
-      try {
-        await withUnzoomed(c, docW, docH, async () => {
-          await addSvgStringToCanvas(c, svgString, name, pos, 240);
-        });
-        recordMutation(c, true);
-      } catch {
-        useStudioStore.getState().notify('โค้ด SVG ไม่ถูกต้องหรือไม่รองรับ', 'error');
-      }
-    },
-    addQrCode: async (cfg, pos) => {
-      const c = fabricRef.current;
-      if (!c) return;
-      await withUnzoomed(c, docW, docH, async () => {
-        await addQrCodeToCanvas(c, cfg, pos);
-      });
-      recordMutation(c, true);
-    },
-    updateSelectedQrCode: async (cfg) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject() as any;
-      if (!c || !active || active.customKind !== 'qrcode') return;
-      const pos = { x: active.left ?? 80, y: active.top ?? 80 };
-      const prevAngle = active.angle ?? 0;
-      const prevW = active.getScaledWidth();
-      c.remove(active);
-      await withUnzoomed(c, docW, docH, async () => {
-        await addQrCodeToCanvas(c, cfg, pos);
-        const created = c.getActiveObject();
-        if (created) {
-          const factor = prevW / Math.max(1, created.getScaledWidth());
-          created.set({
-            scaleX: (created.scaleX || 1) * factor,
-            scaleY: (created.scaleY || 1) * factor,
-            angle: prevAngle,
-          });
-          created.setCoords();
-        }
-      });
-      recordMutation(c, true);
-    },
-    addChart: async (cfg, pos) => {
-      const c = fabricRef.current;
-      if (!c) return;
-      await withUnzoomed(c, docW, docH, async () => {
-        await addLiveChartToCanvas(c, cfg, pos);
-      });
-      recordMutation(c, true);
-    },
-    updateSelectedChart: async (cfg) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject() as any;
-      if (!c || !active || active.customKind !== 'chart') return;
-      const pos = { x: active.left ?? 80, y: active.top ?? 80 };
-      const prevAngle = active.angle ?? 0;
-      const prevW = active.getScaledWidth();
-      c.remove(active);
-      await withUnzoomed(c, docW, docH, async () => {
-        await addLiveChartToCanvas(c, cfg, pos);
-        const created = c.getActiveObject();
-        if (created) {
-          const factor = prevW / Math.max(1, created.getScaledWidth());
-          created.set({
-            scaleX: (created.scaleX || 1) * factor,
-            scaleY: (created.scaleY || 1) * factor,
-            angle: prevAngle,
-          });
-          created.setCoords();
-        }
-      });
-      recordMutation(c, true);
-    },
-    addTable: async (cfg, pos) => {
-      const c = fabricRef.current;
-      if (!c) return;
-      await withUnzoomed(c, docW, docH, async () => {
-        await addLiveTableToCanvas(c, cfg, pos);
-      });
-      recordMutation(c, true);
-    },
-    updateSelectedTable: async (cfg) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject() as any;
-      if (!c || !active || active.customKind !== 'table') return;
-      const pos = { x: active.left ?? 80, y: active.top ?? 80 };
-      const prevAngle = active.angle ?? 0;
-      const prevW = active.getScaledWidth();
-      c.remove(active);
-      await withUnzoomed(c, docW, docH, async () => {
-        await addLiveTableToCanvas(c, cfg, pos);
-        const created = c.getActiveObject();
-        if (created) {
-          const factor = prevW / Math.max(1, created.getScaledWidth());
-          created.set({
-            scaleX: (created.scaleX || 1) * factor,
-            scaleY: (created.scaleY || 1) * factor,
-            angle: prevAngle,
-          });
-          created.setCoords();
-        }
-      });
-      recordMutation(c, true);
-    },
-    addPhotoGrid: async (cfg, pos) => {
-      const c = fabricRef.current;
-      if (!c) return;
-      await withUnzoomed(c, docW, docH, async () => {
-        await addPhotoGridToCanvas(c, cfg, pos);
-      });
-      recordMutation(c, true);
-    },
-    updateSelectedPhotoGrid: async (cfg) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject() as any;
-      if (!c || !active || active.customKind !== 'photogrid') return;
-      const pos = { x: active.left ?? 60, y: active.top ?? 60 };
-      const sx = active.scaleX ?? 1;
-      const sy = active.scaleY ?? 1;
-      const ang = active.angle ?? 0;
-      c.remove(active);
-      await withUnzoomed(c, docW, docH, async () => {
-        await addPhotoGridToCanvas(c, cfg, pos);
-        const created = c.getActiveObject();
-        if (created) {
-          created.set({ scaleX: sx, scaleY: sy, angle: ang });
-          created.setCoords();
-        }
-      });
-      recordMutation(c, true);
-    },
-    assignPhotoToGridSlot: async (slotIdx, url, name) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject() as any;
-      if (!c || !active || active.customKind !== 'photogrid') return;
-      const curCfg: PhotoGridConfig = active.gridConfig;
-      if (!curCfg) return;
-      const nextSlots = [...(curCfg.slotImages || [])];
-      nextSlots[slotIdx] = { url, name };
-      const nextCfg: PhotoGridConfig = { ...curCfg, slotImages: nextSlots };
-      const pos = { x: active.left ?? 60, y: active.top ?? 60 };
-      const sx = active.scaleX ?? 1;
-      const sy = active.scaleY ?? 1;
-      const ang = active.angle ?? 0;
-      c.remove(active);
-      await withUnzoomed(c, docW, docH, async () => {
-        await addPhotoGridToCanvas(c, nextCfg, pos);
-        const created = c.getActiveObject();
-        if (created) {
-          created.set({ scaleX: sx, scaleY: sy, angle: ang });
-          created.setCoords();
-        }
-      });
-      recordMutation(c, true);
-    },
-    recolorSelectedSvg: (oldHex, newHex) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject();
-      if (!c || !active) return;
-      replaceSvgColor(active, oldHex, newHex);
-      c.requestRenderAll();
-      recordMutation(c, true);
     },
     setSolidBackground: (color) => {
       const c = fabricRef.current;
@@ -1475,64 +1067,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
       c.requestRenderAll();
       recordMutation(c, true);
     },
-    setSelectedBlendMode: (mode) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject();
-      if (!c || !active) return;
-      (active as any).globalCompositeOperation = mode;
-      c.requestRenderAll();
-      recordMutation(c, true);
-    },
-    setSelectedCurve: (amount) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject();
-      if (!c || !active) return;
-      applyCurvedText(active, amount);
-      active.setCoords();
-      c.requestRenderAll();
-      recordMutation(c, true);
-    },
-    setSelectedTextEffect: (effect) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject() as any;
-      if (!c || !active) return;
-      const curFill = colorToHex(active.fill, '#09090b');
-      const fSize = Number(active.fontSize || 32);
-      const sw = Math.max(2, Math.round(fSize / 15));
-      if (effect === 'none') {
-        active.set({ shadow: null, stroke: undefined, strokeWidth: 0 });
-        if (active.fill === 'transparent') active.set('fill', '#09090b');
-      } else if (effect === 'shadow') {
-        active.set({
-          strokeWidth: 0,
-          shadow: new Shadow({ color: 'rgba(0,0,0,0.35)', blur: 10, offsetX: 3, offsetY: 5 }),
-        });
-      } else if (effect === 'lift') {
-        active.set({
-          strokeWidth: 0,
-          shadow: new Shadow({ color: 'rgba(0,0,0,0.48)', blur: 22, offsetX: 0, offsetY: 10 }),
-        });
-      } else if (effect === 'outline') {
-        active.set({ stroke: '#ffffff', strokeWidth: sw, shadow: null });
-      } else if (effect === 'hollow') {
-        const strokeCol = curFill === '#ffffff' ? '#09090b' : curFill;
-        active.set({ fill: 'transparent', stroke: strokeCol, strokeWidth: sw, shadow: null });
-      } else if (effect === 'neon') {
-        const glowCol = curFill === '#09090b' ? '#38bdf8' : curFill;
-        active.set({
-          strokeWidth: 0,
-          shadow: new Shadow({ color: glowCol, blur: 20, offsetX: 0, offsetY: 0 }),
-        });
-      } else if (effect === 'echo') {
-        active.set({
-          strokeWidth: 0,
-          shadow: new Shadow({ color: `${curFill}66`, blur: 0, offsetX: 6, offsetY: 6 }),
-        });
-      }
-      active.textEffect = effect;
-      c.requestRenderAll();
-      recordMutation(c, true);
-    },
     setSelectedGradientFill: (start, end, angle, kind) => {
       const c = fabricRef.current;
       const active = c?.getActiveObject();
@@ -1557,40 +1091,13 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
       c.requestRenderAll();
       recordMutation(c, true);
     },
-    setSelectedImageMask: (shape, focalX = 0, focalY = 0, scale = 1) => {
+    setSelectedImageMask: (shape) => {
       const c = fabricRef.current;
       const active = c?.getActiveObject();
       if (!c || !(active instanceof FabricImage)) return;
-      applyImageMask(active, shape, focalX, focalY, scale);
+      applyImageMask(active, shape);
       c.requestRenderAll();
       recordMutation(c, true);
-    },
-    replaceSelectedImageFromUrl: async (url, name) => {
-      const c = fabricRef.current;
-      const active = c?.getActiveObject();
-      if (!c || !(active instanceof FabricImage)) return;
-      try {
-        const targetW = active.getScaledWidth();
-        const newImg = await FabricImage.fromURL(url, { crossOrigin: 'anonymous' });
-        const scale = targetW / Math.max(1, newImg.width || 1);
-        newImg.set({
-          left: active.left,
-          top: active.top,
-          scaleX: scale,
-          scaleY: scale,
-          angle: active.angle,
-          originX: active.originX,
-          originY: active.originY,
-        });
-        ensureObjMeta(newImg, name || (active as any).customName || 'รูปภาพ');
-        c.remove(active);
-        c.add(newImg);
-        c.setActiveObject(newImg);
-        c.requestRenderAll();
-        recordMutation(c, true);
-      } catch {
-        useStudioStore.getState().notify('เปลี่ยนรูปภาพไม่สำเร็จ', 'error');
-      }
     },
     removeSelectedImageBg: async () => {
       const c = fabricRef.current;
@@ -1666,9 +1173,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
       if (!c) return;
       if (ungroupSelection(c)) recordMutation(c, true);
     },
-    copySelectedToClipboard: performCopy,
-    pasteClipboard: performPaste,
-    copySelectedToPage: performCopyToPage,
     duplicateSelected: async () => {
       const c = fabricRef.current;
       const active = c?.getActiveObject();
@@ -1705,20 +1209,6 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
       const active = c?.getActiveObject();
       if (!c || !active) return;
       active.set('visible', active.visible === false);
-      c.requestRenderAll();
-      recordMutation(c, true);
-    },
-    insertReusableComponent: async (objJson) => {
-      const c = fabricRef.current;
-      if (!c) return;
-      const enlivened = (await util.enlivenObjects([objJson])) as FabricObject[];
-      for (const obj of enlivened) {
-        (obj as any).id = undefined;
-        obj.set({ left: docW / 2 - (obj.getScaledWidth() / 2), top: docH / 2 - (obj.getScaledHeight() / 2) });
-        ensureObjMeta(obj);
-        c.add(obj);
-        c.setActiveObject(obj);
-      }
       c.requestRenderAll();
       recordMutation(c, true);
     },
@@ -1823,7 +1313,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
         c.setDimensions({ width: docW, height: docH }, { cssOnly: false });
         const name = await executeExport({
           canvas: c,
-          project: st.activeProject,
+          projectName: st.activeProject.name,
           pages: st.pages,
           activePageIndex: st.activePageIndex,
           width: docW,
@@ -1863,39 +1353,21 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
   const handleDrop = async (e: React.DragEvent) => {
     e.preventDefault();
     setDragOver(false);
-    if (!fabricRef.current || readOnlyRef.current) return;
-    const rect = canvasElRef.current?.getBoundingClientRect();
-    const pos = rect
-      ? {
-          x: Math.max(0, (e.clientX - rect.left) / zoom),
-          y: Math.max(0, (e.clientY - rect.top) / zoom),
-        }
-      : undefined;
-
     const raw = e.dataTransfer.getData('application/x-edms-design');
-    if (raw) {
-      try {
-        const payload = JSON.parse(raw);
-        if (payload.type === 'text') await controllerRef.current?.addText(payload.kind, pos);
-        if (payload.type === 'element') await controllerRef.current?.addElement(payload.def, pos);
-        if (payload.type === 'image') await controllerRef.current?.addImageUrl(payload.url, payload.name, pos);
-        if (payload.type === 'svg') await controllerRef.current?.addCustomSvg(payload.svg, payload.name, pos);
-      } catch {}
-      return;
-    }
-
-    const files = Array.from(e.dataTransfer.files || []);
-    for (const file of files.slice(0, 5)) {
-      if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) {
-        try {
-          const svgTxt = await readFileAsText(file);
-          await controllerRef.current?.addCustomSvg(svgTxt, file.name.replace(/\.svg$/i, ''), pos);
-        } catch {}
-      } else if (file.type.startsWith('image/')) {
-        const uploaded = await useStudioStore.getState().uploadAsset(file);
-        if (uploaded) await controllerRef.current?.addImageUrl(uploaded.url, uploaded.name, pos);
-      }
-    }
+    if (!raw || !fabricRef.current) return;
+    try {
+      const payload = JSON.parse(raw);
+      const rect = canvasElRef.current?.getBoundingClientRect();
+      const pos = rect
+        ? {
+            x: Math.max(0, (e.clientX - rect.left) / zoom),
+            y: Math.max(0, (e.clientY - rect.top) / zoom),
+          }
+        : undefined;
+      if (payload.type === 'text') await controllerRef.current?.addText(payload.kind, pos);
+      if (payload.type === 'element') await controllerRef.current?.addElement(payload.def, pos);
+      if (payload.type === 'image') await controllerRef.current?.addImageUrl(payload.url, payload.name, pos);
+    } catch {}
   };
 
   const handleWheel = (e: React.WheelEvent) => {
@@ -1942,488 +1414,93 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
     isInteractingRef.current = false;
   };
 
-  const handleContextMenu = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (readOnly) return;
-    const c = fabricRef.current;
-    if (c) {
-      try {
-        const hit = (c as any).findTarget?.(e.nativeEvent);
-        if (hit && hit !== c.getActiveObject()) {
-          c.setActiveObject(hit);
-          c.requestRenderAll();
-          syncUiFromCanvas(c);
-        }
-      } catch {}
-    }
-    setContextMenu({
-      x: Math.min(window.innerWidth - 220, Math.max(8, e.clientX)),
-      y: Math.min(window.innerHeight - 300, Math.max(8, e.clientY)),
-      showPages: false,
-    });
-  };
-
-  // Ruler tick generator helper
-  const unitFactor = UNIT_PX_PER[rulerUnit] || 1;
-  const rawStepDoc = rulerUnit === 'px' ? (zoom < 0.4 ? 200 : zoom < 0.8 ? 100 : 50) : unitFactor * (rulerUnit === 'in' ? 1 : rulerUnit === 'cm' ? 2 : 20);
-  const tickStepDoc = Math.max(10, rawStepDoc);
-  const xTicks: Array<{ docX: number; label: string }> = [];
-  for (let d = 0; d <= docW + 0.01; d += tickStepDoc) {
-    const val = d / unitFactor;
-    xTicks.push({ docX: d, label: rulerUnit === 'px' ? String(Math.round(val)) : val.toFixed(1).replace(/\.0$/, '') });
-  }
-  const yTicks: Array<{ docY: number; label: string }> = [];
-  for (let d = 0; d <= docH + 0.01; d += tickStepDoc) {
-    const val = d / unitFactor;
-    yTicks.push({ docY: d, label: rulerUnit === 'px' ? String(Math.round(val)) : val.toFixed(1).replace(/\.0$/, '') });
-  }
-
-  const cycleRulerUnit = () => {
-    const order = ['px', 'cm', 'mm', 'in'] as const;
-    const idx = order.indexOf(rulerUnit);
-    setRulerUnit(order[(idx + 1) % order.length]);
-  };
-
-  const hasClipboard = Boolean(clipboardRef.current || useStudioStore.getState().clipboardObjectsJson.length > 0);
-
   return (
-    <div className="flex-1 min-w-0 min-h-0 flex flex-col relative overflow-hidden bg-zinc-100 dark:bg-zinc-900/90">
-      {/* Horizontal Ruler */}
-      {showRulers && (
-        <div className="h-[22px] shrink-0 flex border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 select-none z-10">
-          <button
-            type="button"
-            onClick={cycleRulerUnit}
-            className="w-[22px] h-[22px] shrink-0 border-r border-zinc-200 dark:border-zinc-800 text-[9px] font-semibold uppercase text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 flex items-center justify-center"
-            title="คลิกเพื่อเปลี่ยนหน่วยไม้บรรทัด (px / cm / mm / in)"
-          >
-            {rulerUnit}
-          </button>
-          <div
-            onClick={(e) => {
-              if (readOnly) return;
-              const box = canvasBoxRef.current;
-              if (!box) return;
-              const docX = (e.clientX - box.getBoundingClientRect().left) / zoom;
-              if (docX >= 0 && docX <= docW) addManualGuide('x', docX);
-            }}
-            className="flex-1 relative overflow-hidden cursor-crosshair"
-            title="คลิกบนไม้บรรทัดเพื่อเพิ่มเส้นไกด์แนวตั้ง"
-          >
-            {xTicks.map((t) => {
-              const px = rulerMetrics.offsetX + t.docX * zoom;
-              if (px < -30 || px > rulerMetrics.vpW + 30) return null;
-              return (
-                <div key={t.docX} className="absolute top-0 bottom-0 border-l border-zinc-300 dark:border-zinc-700" style={{ left: px }}>
-                  <span className="ml-0.5 text-[9px] text-zinc-500 tabular-nums leading-none">{t.label}</span>
-                </div>
-              );
-            })}
-          </div>
+    <div
+      ref={containerRef}
+      onWheel={handleWheel}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDragOver(true);
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={handleDrop}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      className={`flex-1 min-w-0 min-h-0 overflow-auto studio-scroll studio-touch-canvas relative bg-zinc-100 dark:bg-zinc-900/90 ${
+        isPinching ? 'studio-pinching' : ''
+      } ${toolMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : ''} ${
+        dragOver ? 'ring-2 ring-inset ring-zinc-900 dark:ring-zinc-100' : ''
+      }`}
+    >
+      {pinchPercent !== null && (
+        <div className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full bg-zinc-900/85 dark:bg-zinc-100/90 text-white dark:text-zinc-900 text-xs font-semibold tabular-nums shadow-lg backdrop-blur-sm">
+          {pinchPercent}%
         </div>
       )}
+      <div className="min-w-full min-h-full w-max h-max flex items-center justify-center p-10">
+        <div
+          ref={canvasBoxRef}
+          className={`relative shrink-0 ${toolMode === 'pan' ? 'pointer-events-none' : ''}`}
+          style={{ width: docW * zoom, height: docH * zoom }}
+        >
+          <canvas ref={canvasElRef} />
 
-      <div className="flex-1 min-w-0 min-h-0 flex relative overflow-hidden">
-        {/* Vertical Ruler */}
-        {showRulers && (
+        {/* Optional Grid overlay */}
+        {showGrid && (
           <div
-            onClick={(e) => {
-              if (readOnly) return;
-              const box = canvasBoxRef.current;
-              if (!box) return;
-              const docY = (e.clientY - box.getBoundingClientRect().top) / zoom;
-              if (docY >= 0 && docY <= docH) addManualGuide('y', docY);
+            className="pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(24,24,27,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,24,27,0.09) 1px, transparent 1px)',
+              backgroundSize: `${Math.max(8, gridSize * zoom)}px ${Math.max(8, gridSize * zoom)}px`,
             }}
-            className="w-[22px] shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 relative overflow-hidden select-none cursor-crosshair z-10"
-            title="คลิกบนไม้บรรทัดเพื่อเพิ่มเส้นไกด์แนวนอน"
-          >
-            {yTicks.map((t) => {
-              const py = rulerMetrics.offsetY + t.docY * zoom;
-              if (py < -30 || py > rulerMetrics.vpH + 30) return null;
-              return (
-                <div key={t.docY} className="absolute left-0 right-0 border-t border-zinc-300 dark:border-zinc-700" style={{ top: py }}>
-                  <span
-                    className="block text-[9px] text-zinc-500 tabular-nums leading-none pl-0.5 pt-0.5 origin-top-left"
-                    style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-                  >
-                    {t.label}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          />
         )}
 
-        {/* Scrollable Canvas Stage */}
-        <div
-          ref={containerRef}
-          onWheel={handleWheel}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragOver(true);
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={handleDrop}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          className={`flex-1 min-w-0 min-h-0 overflow-auto studio-scroll studio-touch-canvas relative ${
-            isPinching ? 'studio-pinching' : ''
-          } ${toolMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : ''} ${
-            dragOver ? 'ring-2 ring-inset ring-zinc-900 dark:ring-zinc-100' : ''
-          }`}
-        >
-          {pinchPercent !== null && (
-            <div className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full bg-zinc-900/85 dark:bg-zinc-100/90 text-white dark:text-zinc-900 text-xs font-semibold tabular-nums shadow-lg backdrop-blur-sm">
-              {pinchPercent}%
-            </div>
-          )}
-          <div className="min-w-full min-h-full w-max h-max flex items-center justify-center p-10">
+        {/* Smart Alignment Guides */}
+        {guides.map((g, i) =>
+          g.axis === 'x' ? (
             <div
-              ref={canvasBoxRef}
-              onContextMenu={handleContextMenu}
-              className={`relative shrink-0 shadow-lg ${toolMode === 'pan' ? 'pointer-events-none' : ''}`}
-              style={{ width: docW * zoom, height: docH * zoom }}
+              key={i}
+              className="pointer-events-none absolute top-0 bottom-0 w-px bg-rose-500"
+              style={{ left: g.pos * zoom }}
+            />
+          ) : (
+            <div
+              key={i}
+              className="pointer-events-none absolute left-0 right-0 h-px bg-rose-500"
+              style={{ top: g.pos * zoom }}
+            />
+          )
+        )}
+
+        {/* Real-time Collaborator Cursors */}
+        {Object.values(remoteCursors)
+          .filter((rc) => rc.pageIndex === activePageIndex && Date.now() - rc.updatedAt < 10_000)
+          .map((rc) => (
+            <div
+              key={rc.clientId}
+              className="pointer-events-none absolute z-30 transition-transform duration-75"
+              style={{
+                transform: `translate(${rc.x * zoom}px, ${rc.y * zoom}px)`,
+                left: 0,
+                top: 0,
+              }}
             >
-              <canvas ref={canvasElRef} />
-
-              {/* Grid overlay */}
-              {showGrid && (
-                <div
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(to right, rgba(24,24,27,0.09) 1px, transparent 1px), linear-gradient(to bottom, rgba(24,24,27,0.09) 1px, transparent 1px)',
-                    backgroundSize: `${Math.max(8, gridSize * zoom)}px ${Math.max(8, gridSize * zoom)}px`,
-                  }}
-                />
-              )}
-
-              {/* Persistent Manual Guides */}
-              {manualGuides.map((g) =>
-                g.axis === 'x' ? (
-                  <div
-                    key={g.id}
-                    onPointerDown={(e) => {
-                      if (readOnly) return;
-                      e.stopPropagation();
-                      setDraggingGuideId(g.id);
-                    }}
-                    onDoubleClick={(e) => {
-                      if (readOnly) return;
-                      e.stopPropagation();
-                      removeManualGuide(g.id);
-                    }}
-                    title="ลากเพื่อปรับตำแหน่ง · ดับเบิลคลิกเพื่อลบเส้นไกด์"
-                    className="group absolute top-0 bottom-0 w-2 -ml-1 cursor-ew-resize z-20 flex justify-center"
-                    style={{ left: g.pos * zoom }}
-                  >
-                    <div className="w-px h-full bg-sky-500/80 group-hover:bg-sky-600" />
-                  </div>
-                ) : (
-                  <div
-                    key={g.id}
-                    onPointerDown={(e) => {
-                      if (readOnly) return;
-                      e.stopPropagation();
-                      setDraggingGuideId(g.id);
-                    }}
-                    onDoubleClick={(e) => {
-                      if (readOnly) return;
-                      e.stopPropagation();
-                      removeManualGuide(g.id);
-                    }}
-                    title="ลากเพื่อปรับตำแหน่ง · ดับเบิลคลิกเพื่อลบเส้นไกด์"
-                    className="group absolute left-0 right-0 h-2 -mt-1 cursor-ns-resize z-20 flex items-center"
-                    style={{ top: g.pos * zoom }}
-                  >
-                    <div className="h-px w-full bg-sky-500/80 group-hover:bg-sky-600" />
-                  </div>
-                )
-              )}
-
-              {/* Smart Alignment Guides */}
-              {guides.map((g, i) =>
-                g.axis === 'x' ? (
-                  <div
-                    key={i}
-                    className="pointer-events-none absolute top-0 bottom-0 w-px bg-rose-500 z-20"
-                    style={{ left: g.pos * zoom }}
-                  />
-                ) : (
-                  <div
-                    key={i}
-                    className="pointer-events-none absolute left-0 right-0 h-px bg-rose-500 z-20"
-                    style={{ top: g.pos * zoom }}
-                  />
-                )
-              )}
-
-              {/* Floating Quick-Action Bar near selected object */}
-              {selectedProps && !readOnly && !isInteractingRef.current && toolMode !== 'pan' && (
-                <div
-                  className="absolute z-30 flex items-center gap-0.5 px-1.5 py-1 rounded-lg bg-white/95 dark:bg-zinc-900/95 border border-zinc-200 dark:border-zinc-700 shadow-lg backdrop-blur-sm"
-                  style={{
-                    left: Math.max(4, Math.min(docW * zoom - 240, (selectedProps.left + selectedProps.width / 2) * zoom - 110)),
-                    top: selectedProps.top * zoom > 46 ? selectedProps.top * zoom - 40 : Math.min(docH * zoom - 36, (selectedProps.top + selectedProps.height) * zoom + 8),
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => void performCopy()}
-                    className="p-1.5 rounded text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                    title="คัดลอก (Ctrl+C)"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void controllerRef.current?.duplicateSelected()}
-                    className="p-1.5 rounded text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                    title="ทำสำเนา (Ctrl+D)"
-                  >
-                    <CopyPlus className="w-3.5 h-3.5" />
-                  </button>
-                  {pages.length > 1 && (
-                    <div className="relative">
-                      <button
-                        type="button"
-                        onClick={() => setQuickCopyPagesOpen((v) => !v)}
-                        className="p-1.5 rounded text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                        title="คัดลอกไปหน้าอื่น"
-                      >
-                        <CornerUpRight className="w-3.5 h-3.5" />
-                      </button>
-                      {quickCopyPagesOpen && (
-                        <div className="absolute left-0 top-full mt-1 w-36 rounded-lg bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-xl py-1 z-40">
-                          <div className="px-2 py-1 text-[10px] font-medium text-zinc-500">คัดลอกไปหน้า</div>
-                          {pages.map((p, idx) =>
-                            idx === activePageIndex ? null : (
-                              <button
-                                key={p.id}
-                                type="button"
-                                onClick={() => {
-                                  setQuickCopyPagesOpen(false);
-                                  void performCopyToPage(idx);
-                                }}
-                                className="w-full text-left px-2.5 py-1 text-[11px] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 truncate"
-                              >
-                                หน้า {idx + 1}: {p.name}
-                              </button>
-                            )
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => controllerRef.current?.toggleLockSelected()}
-                    className={`p-1.5 rounded hover:bg-zinc-100 dark:hover:bg-zinc-800 ${selectedProps.locked ? 'text-amber-600' : 'text-zinc-600 dark:text-zinc-300'}`}
-                    title={selectedProps.locked ? 'ปลดล็อก' : 'ล็อก'}
-                  >
-                    {selectedProps.locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => controllerRef.current?.stackOrder('forward')}
-                    className="p-1.5 rounded text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                    title="เลื่อนขึ้น 1 ชั้น"
-                  >
-                    <Layers className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => controllerRef.current?.deleteSelected()}
-                    className="p-1.5 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40"
-                    title="ลบ (Delete)"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
-
-              {/* Real-time Collaborator Cursors */}
-              {Object.values(remoteCursors)
-                .filter((rc) => rc.pageIndex === activePageIndex && Date.now() - rc.updatedAt < 10_000)
-                .map((rc) => (
-                  <div
-                    key={rc.clientId}
-                    className="pointer-events-none absolute z-30 transition-transform duration-75"
-                    style={{
-                      transform: `translate(${rc.x * zoom}px, ${rc.y * zoom}px)`,
-                      left: 0,
-                      top: 0,
-                    }}
-                  >
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="drop-shadow">
-                      <path d="M1 1L6 14L8.2 8.2L14 6L1 1Z" fill={rc.color} stroke="#ffffff" strokeWidth="1.2" />
-                    </svg>
-                    <span
-                      className="ml-3 -mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium text-white shadow whitespace-nowrap"
-                      style={{ backgroundColor: rc.color }}
-                    >
-                      {rc.name}
-                    </span>
-                  </div>
-                ))}
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="drop-shadow">
+                <path d="M1 1L6 14L8.2 8.2L14 6L1 1Z" fill={rc.color} stroke="#ffffff" strokeWidth="1.2" />
+              </svg>
+              <span
+                className="ml-3 -mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-medium text-white shadow whitespace-nowrap"
+                style={{ backgroundColor: rc.color }}
+              >
+                {rc.name}
+              </span>
             </div>
-          </div>
+          ))}
         </div>
       </div>
-
-      {/* Right-Click Context Menu */}
-      {contextMenu && (
-        <div
-          data-studio-ctx-menu="true"
-          className="fixed z-[120] w-52 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-2xl py-1.5 text-xs"
-          style={{ left: contextMenu.x, top: contextMenu.y }}
-        >
-          {selectedProps && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setContextMenu(null);
-                  void performCopy();
-                }}
-                className="w-full flex items-center justify-between px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-              >
-                <span className="flex items-center gap-2"><Copy className="w-3.5 h-3.5" /> คัดลอก</span>
-                <span className="text-[10px] text-zinc-400">Ctrl+C</span>
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            disabled={!hasClipboard}
-            onClick={() => {
-              setContextMenu(null);
-              void performPaste();
-            }}
-            className="w-full flex items-center justify-between px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 disabled:opacity-40"
-          >
-            <span className="flex items-center gap-2"><ClipboardPaste className="w-3.5 h-3.5" /> วาง</span>
-            <span className="text-[10px] text-zinc-400">Ctrl+V</span>
-          </button>
-          {selectedProps && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setContextMenu(null);
-                  void controllerRef.current?.duplicateSelected();
-                }}
-                className="w-full flex items-center justify-between px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-              >
-                <span className="flex items-center gap-2"><CopyPlus className="w-3.5 h-3.5" /> ทำสำเนา</span>
-                <span className="text-[10px] text-zinc-400">Ctrl+D</span>
-              </button>
-
-              {pages.length > 1 && (
-                <div className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setContextMenu((m) => (m ? { ...m, showPages: !m.showPages } : null))}
-                    className="w-full flex items-center justify-between px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                  >
-                    <span className="flex items-center gap-2"><CornerUpRight className="w-3.5 h-3.5" /> คัดลอกไปหน้าอื่น</span>
-                    <span className="text-[10px] text-zinc-400">▸</span>
-                  </button>
-                  {contextMenu.showPages && (
-                    <div className="border-t border-b border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 py-1 max-h-36 overflow-y-auto">
-                      {pages.map((p, idx) =>
-                        idx === activePageIndex ? null : (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => {
-                              setContextMenu(null);
-                              void performCopyToPage(idx);
-                            }}
-                            className="w-full text-left px-5 py-1 text-[11px] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 truncate"
-                          >
-                            หน้า {idx + 1}: {p.name}
-                          </button>
-                        )
-                      )}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
-              {selectedProps.isActiveSelection && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setContextMenu(null);
-                    controllerRef.current?.groupSelection();
-                  }}
-                  className="w-full flex items-center gap-2 px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                >
-                  <GroupIcon className="w-3.5 h-3.5" /> รวมกลุ่ม (Group)
-                </button>
-              )}
-              {selectedProps.isGroup && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setContextMenu(null);
-                    controllerRef.current?.ungroupSelection();
-                  }}
-                  className="w-full flex items-center gap-2 px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                >
-                  <Ungroup className="w-3.5 h-3.5" /> แยกกลุ่ม (Ungroup)
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => {
-                  setContextMenu(null);
-                  controllerRef.current?.stackOrder('front');
-                }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-              >
-                <ArrowUpToLine className="w-3.5 h-3.5" /> นำมาหน้าสุด
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setContextMenu(null);
-                  controllerRef.current?.stackOrder('back');
-                }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-              >
-                <ArrowDownToLine className="w-3.5 h-3.5" /> ส่งไปหลังสุด
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setContextMenu(null);
-                  controllerRef.current?.toggleLockSelected();
-                }}
-                className="w-full flex items-center gap-2 px-3 py-1.5 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-              >
-                {selectedProps.locked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                {selectedProps.locked ? 'ปลดล็อกวัตถุ' : 'ล็อกวัตถุ'}
-              </button>
-              <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
-              <button
-                type="button"
-                onClick={() => {
-                  setContextMenu(null);
-                  controllerRef.current?.deleteSelected();
-                }}
-                className="w-full flex items-center justify-between px-3 py-1.5 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
-              >
-                <span className="flex items-center gap-2"><Trash2 className="w-3.5 h-3.5" /> ลบวัตถุ</span>
-                <span className="text-[10px] opacity-60">Del</span>
-              </button>
-            </>
-          )}
-        </div>
-      )}
 
       {/* Interactive Crop Modal */}
       {cropState && (
@@ -2548,6 +1625,7 @@ export const CanvasStage: React.FC<CanvasStageProps> = ({ controllerRef, readOnl
 
 function applyCanvasZoom(c: FabricCanvas, docW: number, docH: number, zoom: number) {
   const dpr = typeof window !== 'undefined' ? Math.min(3, Math.max(1, window.devicePixelRatio || 1)) : 1;
+  // Cap backing canvas pixel area to stay safely under mobile WebKit's ~16.7MP canvas limit
   const maxBackingPixels = 10_000_000;
   const desiredPixels = docW * zoom * docH * zoom * dpr * dpr;
   const backingRatio = desiredPixels > maxBackingPixels ? Math.sqrt(maxBackingPixels / desiredPixels) : 1;

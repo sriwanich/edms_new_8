@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import {
   AlignCenter,
   AlignLeft,
@@ -32,20 +32,11 @@ import {
   ChevronUp,
   ChevronDown,
   X,
-  ImagePlus,
-  Plus,
-  QrCode,
-  BarChart3,
-  Table2,
-  LayoutGrid,
-  Bookmark,
 } from 'lucide-react';
 import { useStudioStore } from '../store/useStudioStore';
-import { BLEND_MODES, BUILTIN_FONTS, COLOR_SWATCHES } from '../lib/constants';
-import { SERIALIZE_PROPS } from '../lib/canvasHelpers';
+import { BUILTIN_FONTS, COLOR_SWATCHES } from '../lib/constants';
 import { fixMojibake } from '../lib/stringUtils';
 import type { CanvasController } from './CanvasStage';
-import type { BlendMode, ChartConfig, PhotoGridConfig, QrConfig, TableConfig } from '../types';
 
 interface RightSidebarProps {
   controllerRef: React.RefObject<CanvasController | null>;
@@ -71,13 +62,6 @@ function rgbToHex(r: number, g: number, b: number): string {
 export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open, onClose }) => {
   const p = useStudioStore((s) => s.selectedProps);
   const customFonts = useStudioStore((s) => s.customFonts);
-  const brandKits = useStudioStore((s) => s.brandKits);
-  const assets = useStudioStore((s) => s.assets);
-  const uploadAsset = useStudioStore((s) => s.uploadAsset);
-  const updateBrandKit = useStudioStore((s) => s.updateBrandKit);
-  const createBrandKit = useStudioStore((s) => s.createBrandKit);
-  const notify = useStudioStore((s) => s.notify);
-
   const [fillMode, setFillMode] = useState<'solid' | 'gradient'>('solid');
   const [gradStart, setGradStart] = useState('#09090b');
   const [gradEnd, setGradEnd] = useState('#3b82f6');
@@ -85,117 +69,45 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
   const [gradKind, setGradKind] = useState<'linear' | 'radial'>('linear');
   const [lockRatio, setLockRatio] = useState(true);
 
-  const brandColors = useMemo(() => {
-    const out: string[] = [];
-    for (const bk of brandKits) {
-      for (const c of bk.colors || []) {
-        if (!out.includes(c)) out.push(c);
-      }
-    }
-    return out.slice(0, 16);
-  }, [brandKits]);
-
-  const brandFonts = useMemo(() => {
-    const out: Array<{ label: string; family: string; lang: 'TH/EN'; category: string }> = [];
-    for (const bk of brandKits) {
-      for (const f of bk.fonts || []) {
-        if (!out.some((x) => x.family === f.family)) {
-          out.push({ label: `${f.family} (${bk.name})`, family: f.family, lang: 'TH/EN', category: 'Brand' });
-        }
-      }
-    }
-    return out;
-  }, [brandKits]);
-
   if (!open) return null;
 
   const isText = p ? p.type.toLowerCase().includes('text') : false;
   const isImage = p ? p.type.toLowerCase() === 'image' : false;
 
   const allFonts = [
-    ...brandFonts,
     ...BUILTIN_FONTS,
     ...customFonts.map((f) => ({ label: `${f.family} (กำหนดเอง)`, family: f.family, lang: 'TH/EN' as const, category: 'Custom' })),
   ];
 
   const rgb = p ? hexToRgb(p.fill) : { r: 0, g: 0, b: 0 };
 
-  const emitImageFilters = (patch: Record<string, any>) => {
-    if (!controllerRef.current || !p) return;
-    controllerRef.current.updateSelectedImageFilters({
-      brightness: p.brightness ?? 0,
-      contrast: p.contrast ?? 0,
-      saturation: p.saturation ?? 0,
-      blur: p.blur ?? 0,
-      sharpen: p.sharpen ?? 0,
-      grayscale: Boolean(p.grayscale),
-      sepia: Boolean(p.sepia),
-      invert: Boolean(p.invert),
-      duotoneEnabled: Boolean(p.duotoneEnabled),
-      duotoneDark: p.duotoneDark || '#0f172a',
-      duotoneLight: p.duotoneLight || '#f59e0b',
-      ...patch,
-    });
-  };
-
   const applyFilterPreset = (preset: string) => {
     if (!controllerRef.current) return;
     const map: Record<string, any> = {
-      original: { brightness: 0, contrast: 0, saturation: 0, blur: 0, sharpen: 0, grayscale: false, sepia: false, invert: false, duotoneEnabled: false },
-      vivid: { brightness: 0.08, contrast: 0.2, saturation: 0.35, blur: 0, sharpen: 0.18, grayscale: false, sepia: false, invert: false, duotoneEnabled: false },
-      warm: { brightness: 0.06, contrast: 0.05, saturation: 0.15, blur: 0, sharpen: 0, grayscale: false, sepia: true, invert: false, duotoneEnabled: false },
-      cool: { brightness: 0.04, contrast: 0.12, saturation: -0.2, blur: 0, sharpen: 0, grayscale: false, sepia: false, invert: false, duotoneEnabled: false },
-      noir: { brightness: 0.02, contrast: 0.3, saturation: 0, blur: 0, sharpen: 0.2, grayscale: true, sepia: false, invert: false, duotoneEnabled: false },
-      soft: { brightness: 0.12, contrast: -0.1, saturation: -0.15, blur: 0.08, sharpen: 0, grayscale: false, sepia: false, invert: false, duotoneEnabled: false },
+      original: { brightness: 0, contrast: 0, saturation: 0, blur: 0, grayscale: false, sepia: false, invert: false },
+      vivid: { brightness: 0.08, contrast: 0.2, saturation: 0.35, blur: 0, grayscale: false, sepia: false, invert: false },
+      warm: { brightness: 0.06, contrast: 0.05, saturation: 0.15, blur: 0, grayscale: false, sepia: true, invert: false },
+      cool: { brightness: 0.04, contrast: 0.12, saturation: -0.2, blur: 0, grayscale: false, sepia: false, invert: false },
+      noir: { brightness: 0.02, contrast: 0.3, saturation: 0, blur: 0, grayscale: true, sepia: false, invert: false },
+      soft: { brightness: 0.12, contrast: -0.1, saturation: -0.15, blur: 0.08, grayscale: false, sepia: false, invert: false },
     };
     if (map[preset]) controllerRef.current.updateSelectedImageFilters(map[preset]);
   };
 
-  const handleSaveAsBrandComponent = async () => {
-    const c = controllerRef.current?.getCanvas();
-    const active = c?.getActiveObject();
-    if (!active) return;
-    const json = active.toObject(SERIALIZE_PROPS);
-    let targetKit = brandKits[0];
-    if (!targetKit) {
-      const created = await createBrandKit({ name: 'Brand Kit ของฉัน', scope: 'personal', colors: [p?.fill || '#09090b'] });
-      if (!created) return;
-      targetKit = created;
+  const applyTextEffect = (effect: string) => {
+    if (!controllerRef.current || !p) return;
+    if (effect === 'none') {
+      controllerRef.current.setSelectedShadow(false, '#000000', 0, 0, 0);
+      controllerRef.current.updateSelectedProp({ strokeWidth: 0, stroke: undefined });
+    } else if (effect === 'shadow') {
+      controllerRef.current.setSelectedShadow(true, '#000000', 10, 3, 4);
+    } else if (effect === 'lift') {
+      controllerRef.current.setSelectedShadow(true, '#18181b', 22, 0, 8);
+    } else if (effect === 'outline') {
+      controllerRef.current.updateSelectedProp({ stroke: '#09090b', strokeWidth: 2 });
+    } else if (effect === 'glow') {
+      controllerRef.current.setSelectedShadow(true, '#3b82f6', 24, 0, 0);
     }
-    const nextComponents = [
-      ...(targetKit.components || []),
-      { id: `cmp_${Date.now().toString(36)}`, name: p?.name || 'Component', objectJson: json },
-    ];
-    const updated = await updateBrandKit(targetKit.id, { components: nextComponents });
-    if (updated) notify(`บันทึก "${p?.name || 'Component'}" ลงใน ${targetKit.name} แล้ว`, 'success');
-  };
-
-  const updateQr = (patch: Partial<QrConfig>) => {
-    if (!p?.qrConfig || !controllerRef.current) return;
-    void controllerRef.current.updateSelectedQrCode({ ...p.qrConfig, ...patch });
-  };
-
-  const updateChart = (patch: Partial<ChartConfig>) => {
-    if (!p?.chartConfig || !controllerRef.current) return;
-    void controllerRef.current.updateSelectedChart({ ...p.chartConfig, ...patch });
-  };
-
-  const updateTable = (patch: Partial<TableConfig>) => {
-    if (!p?.tableConfig || !controllerRef.current) return;
-    void controllerRef.current.updateSelectedTable({ ...p.tableConfig, ...patch });
-  };
-
-  const updatePhotoGrid = (patch: Partial<PhotoGridConfig>) => {
-    if (!p?.gridConfig || !controllerRef.current) return;
-    const nextLayout = patch.layout || p.gridConfig.layout;
-    const reqSlots = nextLayout === '2-cols' || nextLayout === '2-rows' ? 2 : nextLayout === '3-split' ? 3 : nextLayout === '6-grid' ? 6 : 4;
-    const curSlots = [...(patch.slotImages || p.gridConfig.slotImages || [])];
-    while (curSlots.length < reqSlots) curSlots.push(null);
-    void controllerRef.current.updateSelectedPhotoGrid({
-      ...p.gridConfig,
-      ...patch,
-      slotImages: curSlots.slice(0, reqSlots),
-    });
   };
 
   return (
@@ -204,7 +116,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
         onClick={onClose}
         className="fixed inset-0 top-12 sm:top-14 z-30 bg-black/35 lg:hidden"
       />
-      <aside className="fixed top-12 sm:top-14 bottom-0 right-0 z-40 w-[min(296px,90vw)] lg:static lg:h-full lg:w-[292px] shrink-0 border-l border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col shadow-xl lg:shadow-none">
+      <aside className="fixed top-12 sm:top-14 bottom-0 right-0 z-40 w-[min(280px,88vw)] lg:static lg:h-full lg:w-[280px] shrink-0 border-l border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col shadow-xl lg:shadow-none">
         <div className="h-10 px-3 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 shrink-0">
           <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
             {p ? (p.count > 1 ? `เลือกอยู่ ${p.count} วัตถุ` : fixMojibake(p.name)) : 'คุณสมบัติ'}
@@ -216,7 +128,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
 
       {!p ? (
         <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-xs text-zinc-400">
-          คลิกเลือกวัตถุบนแคนวาสเพื่อแก้ไขตำแหน่ง สี ฟอนต์ ฟิลเตอร์ กราฟ QR Code และเอฟเฟกต์
+          คลิกเลือกวัตถุบนแคนวาสเพื่อแก้ไขตำแหน่ง สี ฟอนต์ ฟิลเตอร์ และเอฟเฟกต์
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto studio-scroll p-3 space-y-4 text-xs">
@@ -267,7 +179,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                 type="button"
                 onClick={() => controllerRef.current?.groupSelection()}
                 className="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                title="รวมกลุ่ม (Ctrl+G)"
+                title="รวมกลุ่ม"
               >
                 <Group className="w-3.5 h-3.5" />
               </button>
@@ -277,19 +189,11 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                 type="button"
                 onClick={() => controllerRef.current?.ungroupSelection()}
                 className="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-                title="แยกกลุ่ม (Ctrl+Shift+G)"
+                title="แยกกลุ่ม"
               >
                 <Ungroup className="w-3.5 h-3.5" />
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => void handleSaveAsBrandComponent()}
-              className="p-1.5 rounded-md border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900"
-              title="บันทึกเป็น Reusable Brand Component"
-            >
-              <Bookmark className="w-3.5 h-3.5" />
-            </button>
             <button
               type="button"
               onClick={() => controllerRef.current?.deleteSelected()}
@@ -300,317 +204,9 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
             </button>
           </div>
 
-          {/* Live QR Code Editor */}
-          {p.customKind === 'qrcode' && p.qrConfig && (
-            <section className="space-y-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200">
-                <QrCode className="w-3.5 h-3.5" /> แก้ไข QR Code สด
-              </div>
-              <input
-                type="text"
-                value={p.qrConfig.text}
-                onChange={(e) => updateQr({ text: e.target.value })}
-                placeholder="URL หรือข้อความใน QR Code"
-                className="w-full px-2 py-1.5 text-xs rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-              />
-              <div className="grid grid-cols-3 gap-1.5 text-[10px] text-zinc-500">
-                <label className="flex items-center gap-1">
-                  <input type="color" value={p.qrConfig.darkColor} onChange={(e) => updateQr({ darkColor: e.target.value })} className="w-5 h-5" />
-                  สีจุด
-                </label>
-                <label className="flex items-center gap-1">
-                  <input type="color" value={p.qrConfig.lightColor} onChange={(e) => updateQr({ lightColor: e.target.value })} className="w-5 h-5" />
-                  พื้นหลัง
-                </label>
-                <select
-                  value={p.qrConfig.errorCorrectionLevel}
-                  onChange={(e) => updateQr({ errorCorrectionLevel: e.target.value as QrConfig['errorCorrectionLevel'] })}
-                  className="px-1.5 py-1 rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-[11px]"
-                  title="Error Correction"
-                >
-                  <option value="L">EC: L</option>
-                  <option value="M">EC: M</option>
-                  <option value="Q">EC: Q</option>
-                  <option value="H">EC: H</option>
-                </select>
-              </div>
-            </section>
-          )}
-
-          {/* Live Chart / KPI Editor */}
-          {p.customKind === 'chart' && p.chartConfig && (
-            <section className="space-y-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200">
-                <BarChart3 className="w-3.5 h-3.5" /> แก้ไขกราฟและ KPI
-              </div>
-              <div className="grid grid-cols-5 gap-1">
-                {(['bar', 'line', 'pie', 'donut', 'kpi'] as const).map((ct) => (
-                  <button
-                    key={ct}
-                    type="button"
-                    onClick={() => updateChart({ chartType: ct })}
-                    className={`py-1 text-[10px] font-medium uppercase rounded border ${
-                      p.chartConfig?.chartType === ct
-                        ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
-                        : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950'
-                    }`}
-                  >
-                    {ct}
-                  </button>
-                ))}
-              </div>
-              <input
-                type="text"
-                value={p.chartConfig.title}
-                onChange={(e) => updateChart({ title: e.target.value })}
-                placeholder="ชื่อหัวข้อกราฟ"
-                className="w-full px-2 py-1 text-xs rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-              />
-              {p.chartConfig.chartType === 'kpi' ? (
-                <div className="grid grid-cols-2 gap-1.5">
-                  <input
-                    type="text"
-                    value={p.chartConfig.kpiValue || ''}
-                    onChange={(e) => updateChart({ kpiValue: e.target.value })}
-                    placeholder="ค่าตัวเลข (เช่น 94.8%)"
-                    className="px-2 py-1 text-xs rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-                  />
-                  <input
-                    type="text"
-                    value={p.chartConfig.kpiDelta || ''}
-                    onChange={(e) => updateChart({ kpiDelta: e.target.value })}
-                    placeholder="ผลเทียบ (+6.2%)"
-                    className="px-2 py-1 text-xs rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-                  />
-                </div>
-              ) : (
-                <div className="space-y-1.5 max-h-40 overflow-y-auto studio-scroll pr-0.5">
-                  {p.chartConfig.items.map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-1">
-                      <input
-                        type="color"
-                        value={item.color}
-                        onChange={(e) => {
-                          const items = [...p.chartConfig!.items];
-                          items[idx] = { ...item, color: e.target.value };
-                          updateChart({ items });
-                        }}
-                        className="w-5 h-5 shrink-0 rounded"
-                      />
-                      <input
-                        type="text"
-                        value={item.label}
-                        onChange={(e) => {
-                          const items = [...p.chartConfig!.items];
-                          items[idx] = { ...item, label: e.target.value };
-                          updateChart({ items });
-                        }}
-                        className="flex-1 min-w-0 px-1.5 py-1 text-[11px] rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-                      />
-                      <input
-                        type="number"
-                        value={item.value}
-                        onChange={(e) => {
-                          const items = [...p.chartConfig!.items];
-                          items[idx] = { ...item, value: Number(e.target.value) || 0 };
-                          updateChart({ items });
-                        }}
-                        className="w-14 px-1.5 py-1 text-[11px] tabular-nums rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-                      />
-                      {p.chartConfig!.items.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => updateChart({ items: p.chartConfig!.items.filter((_, i) => i !== idx) })}
-                          className="p-1 text-zinc-400 hover:text-red-500"
-                        >
-                          <X className="w-3 h-3" />
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateChart({
-                        items: [...p.chartConfig!.items, { label: `Q${p.chartConfig!.items.length + 1}`, value: 50, color: '#0ea5e9' }],
-                      })
-                    }
-                    className="w-full py-1 text-[11px] font-medium rounded border border-dashed border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                  >
-                    + เพิ่มข้อมูล
-                  </button>
-                </div>
-              )}
-            </section>
-          )}
-
-          {/* Live Data Table Editor */}
-          {p.customKind === 'table' && p.tableConfig && (
-            <section className="space-y-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-zinc-800 dark:text-zinc-200">
-                <span className="flex items-center gap-1.5"><Table2 className="w-3.5 h-3.5" /> แก้ไขตาราง</span>
-                <div className="flex items-center gap-1">
-                  <input type="color" value={p.tableConfig.headerBg} onChange={(e) => updateTable({ headerBg: e.target.value })} className="w-4 h-4 rounded" title="สีหัวตาราง" />
-                  <input type="color" value={p.tableConfig.stripeBg} onChange={(e) => updateTable({ stripeBg: e.target.value })} className="w-4 h-4 rounded" title="สีแถวสลับ" />
-                </div>
-              </div>
-              <div className="space-y-1 overflow-x-auto">
-                <div className="flex gap-1">
-                  {p.tableConfig.headers.map((h, ci) => (
-                    <input
-                      key={ci}
-                      type="text"
-                      value={h}
-                      onChange={(e) => {
-                        const headers = [...p.tableConfig!.headers];
-                        headers[ci] = e.target.value;
-                        updateTable({ headers });
-                      }}
-                      className="flex-1 min-w-[54px] px-1.5 py-1 text-[10px] font-semibold rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950"
-                    />
-                  ))}
-                </div>
-                {p.tableConfig.rows.map((row, ri) => (
-                  <div key={ri} className="flex gap-1">
-                    {p.tableConfig!.headers.map((_, ci) => (
-                      <input
-                        key={ci}
-                        type="text"
-                        value={row[ci] ?? ''}
-                        onChange={(e) => {
-                          const rows = p.tableConfig!.rows.map((r) => [...r]);
-                          rows[ri][ci] = e.target.value;
-                          updateTable({ rows });
-                        }}
-                        className="flex-1 min-w-[54px] px-1.5 py-1 text-[10px] rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-              <div className="flex gap-1 text-[10px]">
-                <button
-                  type="button"
-                  onClick={() => updateTable({ rows: [...p.tableConfig!.rows, p.tableConfig!.headers.map(() => '-')] })}
-                  className="flex-1 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950"
-                >
-                  + แถว
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const headers = [...p.tableConfig!.headers, `คอลัมน์ ${p.tableConfig!.headers.length + 1}`];
-                    const rows = p.tableConfig!.rows.map((r) => [...r, '-']);
-                    updateTable({ headers, rows });
-                  }}
-                  className="flex-1 py-1 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950"
-                >
-                  + คอลัมน์
-                </button>
-                {p.tableConfig.rows.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => updateTable({ rows: p.tableConfig!.rows.slice(0, -1) })}
-                    className="px-2 py-1 rounded border border-zinc-200 dark:border-zinc-700 text-red-500 bg-white dark:bg-zinc-950"
-                  >
-                    - แถว
-                  </button>
-                )}
-              </div>
-            </section>
-          )}
-
-          {/* Live Photo Grid Editor */}
-          {p.customKind === 'photogrid' && p.gridConfig && (
-            <section className="space-y-2 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-zinc-800 dark:text-zinc-200">
-                <LayoutGrid className="w-3.5 h-3.5" /> แก้ไขตารางภาพถ่าย
-              </div>
-              <select
-                value={p.gridConfig.layout}
-                onChange={(e) => updatePhotoGrid({ layout: e.target.value as PhotoGridConfig['layout'] })}
-                className="w-full px-2 py-1 text-xs rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950"
-              >
-                <option value="2-cols">2 ช่อง แนวตั้ง</option>
-                <option value="2-rows">2 ช่อง แนวนอน</option>
-                <option value="3-split">3 ช่อง ผสม</option>
-                <option value="4-grid">4 ช่อง กริด 2×2</option>
-                <option value="6-grid">6 ช่อง กริด 3×2</option>
-              </select>
-              <div className="grid grid-cols-2 gap-2 text-[10px] text-zinc-500">
-                <label>
-                  ช่องว่าง ({p.gridConfig.gap}px)
-                  <input type="range" min={0} max={36} value={p.gridConfig.gap} onChange={(e) => updatePhotoGrid({ gap: Number(e.target.value) })} className="studio-range mt-1" />
-                </label>
-                <label>
-                  มุมโค้ง ({p.gridConfig.borderRadius}px)
-                  <input type="range" min={0} max={40} value={p.gridConfig.borderRadius} onChange={(e) => updatePhotoGrid({ borderRadius: Number(e.target.value) })} className="studio-range mt-1" />
-                </label>
-              </div>
-              <div className="space-y-1.5">
-                {p.gridConfig.slotImages.map((slot, idx) => (
-                  <div key={idx} className="flex items-center gap-1.5 p-1.5 rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
-                    <span className="text-[10px] font-medium text-zinc-500 w-10 shrink-0">ช่อง {idx + 1}</span>
-                    {slot?.url && <img src={slot.url} alt="" className="w-6 h-6 object-cover rounded shrink-0" />}
-                    <select
-                      value=""
-                      onChange={(e) => {
-                        if (e.target.value) {
-                          const found = assets.find((a) => a.url === e.target.value);
-                          void controllerRef.current?.assignPhotoToGridSlot(idx, e.target.value, found?.name);
-                        }
-                      }}
-                      className="flex-1 min-w-0 text-[10px] bg-transparent border border-zinc-200 dark:border-zinc-800 rounded px-1 py-0.5"
-                    >
-                      <option value="">{slot ? 'เปลี่ยนจากคลัง...' : 'เลือกจากคลัง...'}</option>
-                      {assets.map((a) => (
-                        <option key={a.id} value={a.url}>{a.name}</option>
-                      ))}
-                    </select>
-                    <label className="p-1 rounded bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 cursor-pointer shrink-0" title="อัปโหลดภาพลงช่องนี้">
-                      <Plus className="w-3 h-3" />
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={async (e) => {
-                          const f = e.target.files?.[0];
-                          if (!f) return;
-                          const up = await uploadAsset(f);
-                          if (up) await controllerRef.current?.assignPhotoToGridSlot(idx, up.url, up.name);
-                          e.target.value = '';
-                        }}
-                      />
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* SVG Palette Recolor */}
-          {p.svgPalette && p.svgPalette.length > 0 && (
-            <section className="space-y-1.5 p-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50">
-              <div className="text-[11px] font-semibold text-zinc-800 dark:text-zinc-200">สีภายในเวกเตอร์ SVG</div>
-              <div className="flex flex-wrap gap-1.5">
-                {p.svgPalette.map((hex) => (
-                  <label key={hex} className="flex items-center gap-1 px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 cursor-pointer" title={`แทนที่สี ${hex}`}>
-                    <input
-                      type="color"
-                      value={hex.length === 7 ? hex : '#18181b'}
-                      onChange={(e) => controllerRef.current?.recolorSelectedSvg(hex, e.target.value)}
-                      className="w-4 h-4 rounded border-0 cursor-pointer"
-                    />
-                    <span className="text-[10px] font-mono text-zinc-500">{hex}</span>
-                  </label>
-                ))}
-              </div>
-            </section>
-          )}
-
           {/* Align & Stacking */}
           <section className="space-y-2">
-            <div className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">จัดแนว ลำดับชั้น และ Blend Mode</div>
+            <div className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">จัดแนวและลำดับชั้น</div>
             <div className="grid grid-cols-6 gap-1">
               {[
                 { id: 'left' as const, ic: <AlignStartVertical className="w-3.5 h-3.5" />, t: 'ชิดซ้าย' },
@@ -651,20 +247,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                 <AlignVerticalDistributeCenter className="w-3.5 h-3.5" />
               </button>
             </div>
-            <label className="flex items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
-              <span>Blend Mode</span>
-              <select
-                value={p.globalCompositeOperation || 'source-over'}
-                onChange={(e) => controllerRef.current?.setSelectedBlendMode(e.target.value as BlendMode)}
-                className="px-2 py-1 text-xs rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
-              >
-                {BLEND_MODES.map((bm) => (
-                  <option key={bm.id} value={bm.id}>
-                    {bm.label}
-                  </option>
-                ))}
-              </select>
-            </label>
           </section>
 
           {/* Transform */}
@@ -774,7 +356,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                 className="w-full px-2 py-1.5 text-xs rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
               >
                 {allFonts.map((f) => (
-                  <option key={`${f.category}_${f.family}`} value={f.family}>
+                  <option key={f.family} value={f.family}>
                     {f.label}
                   </option>
                 ))}
@@ -902,18 +484,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                   />
                 </label>
               </div>
-              <label className="block text-[10px] text-zinc-500">
-                ข้อความโค้ง (Text on Path: {p.curveAmount || 0})
-                <input
-                  type="range"
-                  min={-100}
-                  max={100}
-                  step={5}
-                  value={p.curveAmount || 0}
-                  onChange={(e) => controllerRef.current?.setSelectedCurve(Number(e.target.value))}
-                  className="studio-range mt-1"
-                />
-              </label>
               <label className="flex items-center justify-between text-[11px] text-zinc-600 dark:text-zinc-400">
                 <span>สีพื้นหลังข้อความ</span>
                 <div className="flex items-center gap-1">
@@ -936,25 +506,19 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
               </label>
               <div>
                 <div className="text-[10px] text-zinc-500 mb-1">เอฟเฟกต์ข้อความ</div>
-                <div className="grid grid-cols-4 gap-1">
+                <div className="grid grid-cols-5 gap-1">
                   {[
                     { id: 'none', label: 'ปกติ' },
                     { id: 'shadow', label: 'เงา' },
                     { id: 'lift', label: 'ลอย' },
-                    { id: 'outline', label: 'ขอบขาว' },
-                    { id: 'hollow', label: 'ตัวโปร่ง' },
-                    { id: 'neon', label: 'นีออน' },
-                    { id: 'echo', label: 'สะท้อน' },
+                    { id: 'outline', label: 'ขอบ' },
+                    { id: 'glow', label: 'เรือง' },
                   ].map((ef) => (
                     <button
                       key={ef.id}
                       type="button"
-                      onClick={() => controllerRef.current?.setSelectedTextEffect(ef.id)}
-                      className={`py-1 text-[10px] rounded border ${
-                        p.textEffect === ef.id
-                          ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
-                          : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900'
-                      }`}
+                      onClick={() => applyTextEffect(ef.id)}
+                      className="py-1 text-[10px] rounded border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900"
                     >
                       {ef.label}
                     </button>
@@ -967,7 +531,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
           {/* Image Editor Section */}
           {isImage && (
             <section className="space-y-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800">
-              <div className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">Photo Studio</div>
+              <div className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">แก้ไขรูปภาพ</div>
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
@@ -986,41 +550,23 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                   ลบพื้นหลัง
                 </button>
               </div>
-              <label className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-900 text-xs cursor-pointer">
-                <ImagePlus className="w-3.5 h-3.5" />
-                เปลี่ยนรูปภาพนี้ (Replace)
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const up = await uploadAsset(f);
-                    if (up) await controllerRef.current?.replaceSelectedImageFromUrl(up.url, up.name);
-                    e.target.value = '';
-                  }}
-                />
-              </label>
-
               <div>
-                <div className="text-[10px] text-zinc-500 mb-1">มาสก์รูปทรง (Mask & Focal Point)</div>
-                <div className="grid grid-cols-3 gap-1">
+                <div className="text-[10px] text-zinc-500 mb-1">มาสก์รูปทรง (Mask)</div>
+                <div className="grid grid-cols-5 gap-1">
                   {[
                     { id: 'none', label: 'ปกติ' },
                     { id: 'circle', label: 'วงกลม' },
-                    { id: 'rounded', label: 'ขอบมน' },
+                    { id: 'rounded', label: 'มน' },
                     { id: 'diamond', label: 'เพชร' },
                     { id: 'hexagon', label: '6 เหลี่ยม' },
-                    { id: 'star', label: 'ดาว' },
                   ].map((m) => (
                     <button
                       key={m.id}
                       type="button"
-                      onClick={() => controllerRef.current?.setSelectedImageMask(m.id, 0, 0, 1)}
+                      onClick={() => controllerRef.current?.setSelectedImageMask(m.id)}
                       className={`py-1 text-[10px] rounded border ${
                         p.maskShape === m.id
-                          ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-100 dark:bg-zinc-900 font-medium'
+                          ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-100 dark:bg-zinc-900'
                           : 'border-zinc-200 dark:border-zinc-800'
                       }`}
                     >
@@ -1028,54 +574,7 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                     </button>
                   ))}
                 </div>
-                {p.maskShape && p.maskShape !== 'none' && (
-                  <div className="mt-2 space-y-1.5 p-2 rounded bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-[10px] text-zinc-500">
-                    <label className="block">
-                      จุดโฟกัส X ({Math.round((p.maskFocalX ?? 0) * 100)}%)
-                      <input
-                        type="range"
-                        min={-0.8}
-                        max={0.8}
-                        step={0.05}
-                        value={p.maskFocalX ?? 0}
-                        onChange={(e) =>
-                          controllerRef.current?.setSelectedImageMask(p.maskShape!, Number(e.target.value), p.maskFocalY ?? 0, p.maskScale ?? 1)
-                        }
-                        className="studio-range mt-0.5"
-                      />
-                    </label>
-                    <label className="block">
-                      จุดโฟกัส Y ({Math.round((p.maskFocalY ?? 0) * 100)}%)
-                      <input
-                        type="range"
-                        min={-0.8}
-                        max={0.8}
-                        step={0.05}
-                        value={p.maskFocalY ?? 0}
-                        onChange={(e) =>
-                          controllerRef.current?.setSelectedImageMask(p.maskShape!, p.maskFocalX ?? 0, Number(e.target.value), p.maskScale ?? 1)
-                        }
-                        className="studio-range mt-0.5"
-                      />
-                    </label>
-                    <label className="block">
-                      ขนาดกรอบมาสก์ ({Math.round((p.maskScale ?? 1) * 100)}%)
-                      <input
-                        type="range"
-                        min={0.4}
-                        max={1.6}
-                        step={0.05}
-                        value={p.maskScale ?? 1}
-                        onChange={(e) =>
-                          controllerRef.current?.setSelectedImageMask(p.maskShape!, p.maskFocalX ?? 0, p.maskFocalY ?? 0, Number(e.target.value))
-                        }
-                        className="studio-range mt-0.5"
-                      />
-                    </label>
-                  </div>
-                )}
               </div>
-
               <div>
                 <div className="text-[10px] text-zinc-500 mb-1">ฟิลเตอร์สำเร็จรูป</div>
                 <div className="grid grid-cols-3 gap-1">
@@ -1103,7 +602,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                 { key: 'contrast', label: 'คอนทราสต์', min: -0.6, max: 0.6, step: 0.02, val: p.contrast ?? 0 },
                 { key: 'saturation', label: 'ความอิ่มสี', min: -1, max: 1, step: 0.04, val: p.saturation ?? 0 },
                 { key: 'blur', label: 'ความเบลอ', min: 0, max: 0.8, step: 0.02, val: p.blur ?? 0 },
-                { key: 'sharpen', label: 'คมชัด (Sharpen)', min: 0, max: 1.5, step: 0.05, val: p.sharpen ?? 0 },
               ].map((fl) => (
                 <label key={fl.key} className="block text-[10px] text-zinc-500">
                   <div className="flex justify-between mb-0.5">
@@ -1116,7 +614,18 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                     max={fl.max}
                     step={fl.step}
                     value={fl.val}
-                    onChange={(e) => emitImageFilters({ [fl.key]: Number(e.target.value) })}
+                    onChange={(e) => {
+                      controllerRef.current?.updateSelectedImageFilters({
+                        brightness: p.brightness ?? 0,
+                        contrast: p.contrast ?? 0,
+                        saturation: p.saturation ?? 0,
+                        blur: p.blur ?? 0,
+                        grayscale: Boolean(p.grayscale),
+                        sepia: Boolean(p.sepia),
+                        invert: Boolean(p.invert),
+                        [fl.key]: Number(e.target.value),
+                      });
+                    }}
                     className="studio-range"
                   />
                 </label>
@@ -1126,12 +635,22 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                   { key: 'grayscale', label: 'ขาวดำ', active: Boolean(p.grayscale) },
                   { key: 'sepia', label: 'ซีเปีย', active: Boolean(p.sepia) },
                   { key: 'invert', label: 'กลับสี', active: Boolean(p.invert) },
-                  { key: 'duotoneEnabled', label: 'Duotone', active: Boolean(p.duotoneEnabled) },
                 ].map((tg) => (
                   <button
                     key={tg.key}
                     type="button"
-                    onClick={() => emitImageFilters({ [tg.key]: !tg.active })}
+                    onClick={() =>
+                      controllerRef.current?.updateSelectedImageFilters({
+                        brightness: p.brightness ?? 0,
+                        contrast: p.contrast ?? 0,
+                        saturation: p.saturation ?? 0,
+                        blur: p.blur ?? 0,
+                        grayscale: Boolean(p.grayscale),
+                        sepia: Boolean(p.sepia),
+                        invert: Boolean(p.invert),
+                        [tg.key]: !tg.active,
+                      })
+                    }
                     className={`flex-1 py-1 rounded border ${
                       tg.active
                         ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
@@ -1142,28 +661,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                   </button>
                 ))}
               </div>
-              {p.duotoneEnabled && (
-                <div className="grid grid-cols-2 gap-2 p-2 rounded border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 text-[10px] text-zinc-500">
-                  <label className="flex items-center gap-1.5">
-                    <input
-                      type="color"
-                      value={p.duotoneDark || '#0f172a'}
-                      onChange={(e) => emitImageFilters({ duotoneDark: e.target.value })}
-                      className="w-5 h-5"
-                    />
-                    โทนเข้ม (Shadow)
-                  </label>
-                  <label className="flex items-center gap-1.5">
-                    <input
-                      type="color"
-                      value={p.duotoneLight || '#f59e0b'}
-                      onChange={(e) => emitImageFilters({ duotoneLight: e.target.value })}
-                      className="w-5 h-5"
-                    />
-                    โทนสว่าง (Highlight)
-                  </label>
-                </div>
-              )}
             </section>
           )}
 
@@ -1189,24 +686,6 @@ export const RightSidebar: React.FC<RightSidebarProps> = ({ controllerRef, open,
                   </button>
                 </div>
               </div>
-
-              {brandColors.length > 0 && fillMode === 'solid' && (
-                <div>
-                  <div className="text-[10px] text-zinc-500 mb-1">สีประจำแบรนด์ (Brand Colors)</div>
-                  <div className="flex flex-wrap gap-1">
-                    {brandColors.map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => controllerRef.current?.updateSelectedProp({ fill: c })}
-                        className="w-5 h-5 rounded border border-zinc-300 dark:border-zinc-700 hover:scale-110 transition-transform"
-                        style={{ backgroundColor: c }}
-                        title={c}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
 
               {fillMode === 'solid' ? (
                 <>

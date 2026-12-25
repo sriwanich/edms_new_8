@@ -7,7 +7,6 @@ import {
   Gradient,
   Group,
   Line,
-  Path,
   Polygon,
   Rect,
   Shadow,
@@ -17,53 +16,11 @@ import {
   loadSVGFromString,
   util,
 } from 'fabric';
-import type {
-  AiLayoutElement,
-  BlendMode,
-  ChartConfig,
-  LayerItem,
-  PhotoGridConfig,
-  QrConfig,
-  SelectedObjectProps,
-  TableConfig,
-} from '../types';
-import { buildPatternSvg, type ElementDef } from './constants';
-import {
-  DEFAULT_CHART_CONFIG,
-  DEFAULT_QR_CONFIG,
-  DEFAULT_TABLE_CONFIG,
-  buildPhotoGridGroup,
-  extractSvgColors,
-  generateChartSvg,
-  generateQrSvg,
-  generateTableSvg,
-  sanitizeSvgString,
-} from './elementGenerators';
+import type { AiLayoutElement, LayerItem, SelectedObjectProps } from '../types';
+import { buildChartSvg, buildPatternSvg, buildTableSvg, type ElementDef } from './constants';
 import { fixMojibake } from './stringUtils';
 
-export const SERIALIZE_PROPS = [
-  'id',
-  'customName',
-  'locked',
-  'maskShape',
-  'maskFocalX',
-  'maskFocalY',
-  'maskScale',
-  'assetId',
-  'globalCompositeOperation',
-  'customKind',
-  'qrConfig',
-  'chartConfig',
-  'tableConfig',
-  'gridConfig',
-  'slotIndex',
-  'textEffect',
-  'curveAmount',
-  'filterSharpen',
-  'filterDuotone',
-  'duotoneDark',
-  'duotoneLight',
-];
+export const SERIALIZE_PROPS = ['id', 'customName', 'locked', 'maskShape', 'assetId'];
 
 export function genObjId(): string {
   return `obj_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -81,10 +38,6 @@ export function ensureObjMeta(obj: FabricObject, fallbackName?: string): FabricO
 export function friendlyTypeName(obj: FabricObject): string {
   const anyObj = obj as any;
   if (anyObj.customName) return String(anyObj.customName);
-  if (anyObj.customKind === 'qrcode') return 'QR Code';
-  if (anyObj.customKind === 'chart') return 'กราฟข้อมูล';
-  if (anyObj.customKind === 'table') return 'ตารางข้อมูล';
-  if (anyObj.customKind === 'photogrid') return 'ตารางภาพถ่าย';
   const t = String(obj.type || '').toLowerCase();
   if (t.includes('text')) {
     const txt = String(anyObj.text || '').trim().replace(/\s+/g, ' ');
@@ -121,6 +74,7 @@ export function colorToHex(color: unknown, fallback = '#09090b'): string {
 export function extractLayers(canvas: FabricCanvas): LayerItem[] {
   const objs = canvas.getObjects();
   const activeSet = new Set(canvas.getActiveObjects());
+  // Reverse order so top layer appears first in UI list
   return objs
     .map((obj, idx) => {
       ensureObjMeta(obj);
@@ -164,7 +118,6 @@ export function extractSelectedProps(canvas: FabricCanvas): SelectedObjectProps 
     scaleY: Number((obj.scaleY ?? 1).toFixed(2)),
     angle: Math.round(((obj.angle ?? 0) % 360 + 360) % 360),
     opacity: Number((obj.opacity ?? 1).toFixed(2)),
-    globalCompositeOperation: (anyObj.globalCompositeOperation || 'source-over') as BlendMode,
     visible: obj.visible !== false,
     locked: Boolean(anyObj.locked),
     fill: typeof obj.fill === 'string' ? colorToHex(obj.fill, '#09090b') : '#09090b',
@@ -180,16 +133,7 @@ export function extractSelectedProps(canvas: FabricCanvas): SelectedObjectProps 
     shadowOffsetY: Number(sh?.offsetY ?? 6),
     isGroup: t === 'group',
     isActiveSelection: obj instanceof ActiveSelection,
-    customKind: anyObj.customKind,
-    qrConfig: anyObj.qrConfig,
-    chartConfig: anyObj.chartConfig,
-    tableConfig: anyObj.tableConfig,
-    gridConfig: anyObj.gridConfig,
   };
-
-  if (anyObj.customKind === 'svg' || (t === 'group' && !anyObj.customKind) || t === 'path') {
-    base.svgPalette = extractSvgColors(obj);
-  }
 
   if (isText) {
     base.text = String(anyObj.text ?? '');
@@ -203,8 +147,6 @@ export function extractSelectedProps(canvas: FabricCanvas): SelectedObjectProps 
     base.lineHeight = Number(anyObj.lineHeight ?? 1.25);
     base.charSpacing = Number(anyObj.charSpacing ?? 0);
     base.textBackgroundColor = String(anyObj.textBackgroundColor || '');
-    base.textEffect = String(anyObj.textEffect || 'none');
-    base.curveAmount = Number(anyObj.curveAmount ?? 0);
   }
 
   if (isImage) {
@@ -214,17 +156,10 @@ export function extractSelectedProps(canvas: FabricCanvas): SelectedObjectProps 
     base.contrast = Number(find('Contrast')?.contrast ?? 0);
     base.saturation = Number(find('Saturation')?.saturation ?? 0);
     base.blur = Number(find('Blur')?.blur ?? 0);
-    base.sharpen = Number(anyObj.filterSharpen ?? 0);
     base.grayscale = Boolean(find('Grayscale'));
     base.sepia = Boolean(find('Sepia'));
     base.invert = Boolean(find('Invert'));
-    base.duotoneEnabled = Boolean(anyObj.filterDuotone);
-    base.duotoneDark = String(anyObj.duotoneDark || '#0f172a');
-    base.duotoneLight = String(anyObj.duotoneLight || '#f59e0b');
     base.maskShape = String(anyObj.maskShape || 'none');
-    base.maskFocalX = Number(anyObj.maskFocalX ?? 0);
-    base.maskFocalY = Number(anyObj.maskFocalY ?? 0);
-    base.maskScale = Number(anyObj.maskScale ?? 1);
   }
 
   return base;
@@ -326,66 +261,17 @@ export async function addElementToCanvas(
       : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 48"><line x1="28" y1="24" x2="212" y2="24" stroke="#09090b" stroke-width="6"/><polygon points="36,8 4,24 36,40" fill="#09090b"/><polygon points="204,8 236,24 204,40" fill="#09090b"/></svg>`;
     await addSvgStringToCanvas(canvas, svg, def.label, { x: cx, y: cy }, 240);
     return;
-  } else if (def.kind === 'connectorElbow') {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120"><polyline points="12,16 110,16 110,104 200,104" fill="none" stroke="#09090b" stroke-width="4" stroke-linejoin="round"/><circle cx="12" cy="16" r="6" fill="#09090b"/><polygon points="196,94 214,104 196,114" fill="#09090b"/></svg>`;
-    await addSvgStringToCanvas(canvas, svg, def.label, { x: cx, y: cy }, 220);
-    return;
-  } else if (def.kind === 'connectorCurved') {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120"><path d="M12,100 C80,100 140,20 200,20" fill="none" stroke="#1d4ed8" stroke-width="4"/><circle cx="12" cy="100" r="6" fill="#1d4ed8"/><polygon points="196,10 214,20 196,30" fill="#1d4ed8"/></svg>`;
-    await addSvgStringToCanvas(canvas, svg, def.label, { x: cx, y: cy }, 220);
-    return;
   } else if (def.kind === 'frameRect') {
     obj = new Rect({ ...baseOpts, width: 320, height: 220, rx: 12, ry: 12, fill: 'transparent', stroke: '#09090b', strokeWidth: 3 });
   } else if (def.kind === 'frameCircle') {
     obj = new Circle({ ...baseOpts, radius: 110, fill: 'transparent', stroke: '#09090b', strokeWidth: 3 });
-  } else if (def.kind === 'qrcode') {
-    await addQrCodeToCanvas(canvas, DEFAULT_QR_CONFIG, { x: cx, y: cy });
-    return;
   } else if (def.kind === 'table') {
-    await addLiveTableToCanvas(canvas, DEFAULT_TABLE_CONFIG, { x: cx - 100, y: cy });
+    await addSvgStringToCanvas(canvas, buildTableSvg(), def.label, { x: cx - 100, y: cy }, 420);
     return;
-  } else if (
-    def.kind === 'chartBar' ||
-    def.kind === 'chartLine' ||
-    def.kind === 'chartPie' ||
-    def.kind === 'chartDonut' ||
-    def.kind === 'chartKpi'
-  ) {
-    const chartType =
-      def.kind === 'chartLine'
-        ? 'line'
-        : def.kind === 'chartPie'
-          ? 'pie'
-          : def.kind === 'chartDonut'
-            ? 'donut'
-            : def.kind === 'chartKpi'
-              ? 'kpi'
-              : 'bar';
-    await addLiveChartToCanvas(canvas, { ...DEFAULT_CHART_CONFIG, chartType }, { x: cx - 80, y: cy });
+  } else if (def.kind === 'chartBar' || def.kind === 'chartLine' || def.kind === 'chartPie') {
+    await addSvgStringToCanvas(canvas, buildChartSvg(def.kind), def.label, { x: cx - 80, y: cy }, 360);
     return;
-  } else if (def.kind === 'photoGrid2' || def.kind === 'photoGrid3' || def.kind === 'photoGrid4' || def.kind === 'photoGrid6') {
-    const layout =
-      def.kind === 'photoGrid2'
-        ? '2-cols'
-        : def.kind === 'photoGrid3'
-          ? '3-split'
-          : def.kind === 'photoGrid6'
-            ? '6-grid'
-            : '4-grid';
-    const slotCount = layout === '2-cols' ? 2 : layout === '3-split' ? 3 : layout === '6-grid' ? 6 : 4;
-    await addPhotoGridToCanvas(
-      canvas,
-      {
-        layout,
-        gap: 12,
-        borderRadius: 10,
-        bgColor: '#e4e4e7',
-        slotImages: Array.from({ length: slotCount }, () => null),
-      },
-      { x: Math.max(40, cw / 2 - 270), y: Math.max(40, ch / 2 - 200) }
-    );
-    return;
-  } else if (def.kind === 'patternDots' || def.kind === 'patternGrid' || def.kind === 'patternStripes') {
+  } else if (def.kind === 'patternDots' || def.kind === 'patternGrid') {
     await addSvgStringToCanvas(canvas, buildPatternSvg(def.kind), def.label, { x: cx - 40, y: cy - 40 }, 280);
     return;
   } else if (def.kind === 'svg' && def.svg) {
@@ -401,108 +287,6 @@ export async function addElementToCanvas(
   }
 }
 
-export async function addQrCodeToCanvas(
-  canvas: FabricCanvas,
-  cfg: QrConfig,
-  pos?: { x: number; y: number }
-) {
-  const svg = await generateQrSvg(cfg);
-  const { objects, options } = await loadSVGFromString(svg);
-  const filtered = objects.filter(Boolean) as FabricObject[];
-  if (filtered.length === 0) return;
-  const grp = util.groupSVGElements(filtered, options);
-  const targetWidth = 220;
-  const scale = targetWidth / Math.max(1, grp.width || targetWidth);
-  grp.set({
-    left: pos ? pos.x : canvas.getWidth() / 2 - targetWidth / 2,
-    top: pos ? pos.y : canvas.getHeight() / 2 - targetWidth / 2,
-    originX: 'left',
-    originY: 'top',
-    scaleX: scale,
-    scaleY: scale,
-  });
-  (grp as any).customKind = 'qrcode';
-  (grp as any).qrConfig = structuredClone(cfg);
-  ensureObjMeta(grp, 'QR Code');
-  canvas.add(grp);
-  canvas.setActiveObject(grp);
-  canvas.requestRenderAll();
-}
-
-export async function addLiveChartToCanvas(
-  canvas: FabricCanvas,
-  cfg: ChartConfig,
-  pos?: { x: number; y: number }
-) {
-  const svg = generateChartSvg(cfg);
-  const { objects, options } = await loadSVGFromString(svg);
-  const filtered = objects.filter(Boolean) as FabricObject[];
-  if (filtered.length === 0) return;
-  const grp = util.groupSVGElements(filtered, options);
-  const targetWidth = 368;
-  const scale = targetWidth / Math.max(1, grp.width || targetWidth);
-  grp.set({
-    left: pos ? pos.x : canvas.getWidth() / 2 - targetWidth / 2,
-    top: pos ? pos.y : canvas.getHeight() / 2 - 110,
-    originX: 'left',
-    originY: 'top',
-    scaleX: scale,
-    scaleY: scale,
-  });
-  (grp as any).customKind = 'chart';
-  (grp as any).chartConfig = structuredClone(cfg);
-  ensureObjMeta(grp, cfg.title || 'กราฟข้อมูล');
-  canvas.add(grp);
-  canvas.setActiveObject(grp);
-  canvas.requestRenderAll();
-}
-
-export async function addLiveTableToCanvas(
-  canvas: FabricCanvas,
-  cfg: TableConfig,
-  pos?: { x: number; y: number }
-) {
-  const svg = generateTableSvg(cfg);
-  const { objects, options } = await loadSVGFromString(svg);
-  const filtered = objects.filter(Boolean) as FabricObject[];
-  if (filtered.length === 0) return;
-  const grp = util.groupSVGElements(filtered, options);
-  const targetWidth = Math.max(280, cfg.headers.length * 140);
-  const scale = targetWidth / Math.max(1, grp.width || targetWidth);
-  grp.set({
-    left: pos ? pos.x : canvas.getWidth() / 2 - targetWidth / 2,
-    top: pos ? pos.y : canvas.getHeight() / 2 - 90,
-    originX: 'left',
-    originY: 'top',
-    scaleX: scale,
-    scaleY: scale,
-  });
-  (grp as any).customKind = 'table';
-  (grp as any).tableConfig = structuredClone(cfg);
-  ensureObjMeta(grp, 'ตารางข้อมูล');
-  canvas.add(grp);
-  canvas.setActiveObject(grp);
-  canvas.requestRenderAll();
-}
-
-export async function addPhotoGridToCanvas(
-  canvas: FabricCanvas,
-  cfg: PhotoGridConfig,
-  pos?: { x: number; y: number }
-) {
-  const grp = await buildPhotoGridGroup(cfg);
-  grp.set({
-    left: pos ? pos.x : Math.max(40, canvas.getWidth() / 2 - 270),
-    top: pos ? pos.y : Math.max(40, canvas.getHeight() / 2 - 200),
-    originX: 'left',
-    originY: 'top',
-  });
-  ensureObjMeta(grp, `Photo Grid (${cfg.layout})`);
-  canvas.add(grp);
-  canvas.setActiveObject(grp);
-  canvas.requestRenderAll();
-}
-
 export async function addSvgStringToCanvas(
   canvas: FabricCanvas,
   svgString: string,
@@ -510,7 +294,7 @@ export async function addSvgStringToCanvas(
   pos?: { x: number; y: number },
   targetWidth = 220
 ) {
-  const { objects, options } = await loadSVGFromString(sanitizeSvgString(svgString));
+  const { objects, options } = await loadSVGFromString(svgString);
   const filtered = objects.filter(Boolean) as FabricObject[];
   if (filtered.length === 0) return;
   const grp = util.groupSVGElements(filtered, options);
@@ -523,7 +307,6 @@ export async function addSvgStringToCanvas(
     scaleX: scale,
     scaleY: scale,
   });
-  (grp as any).customKind = 'svg';
   ensureObjMeta(grp, name);
   canvas.add(grp);
   canvas.setActiveObject(grp);
@@ -554,15 +337,6 @@ export async function addImageUrlToCanvas(
   canvas.requestRenderAll();
 }
 
-function hexToNormRgb(hex: string): [number, number, number] {
-  const c = colorToHex(hex, '#000000').replace('#', '');
-  return [
-    (parseInt(c.slice(0, 2), 16) || 0) / 255,
-    (parseInt(c.slice(2, 4), 16) || 0) / 255,
-    (parseInt(c.slice(4, 6), 16) || 0) / 255,
-  ];
-}
-
 export function applyImageFilters(
   img: FabricImage,
   opts: {
@@ -570,13 +344,9 @@ export function applyImageFilters(
     contrast: number;
     saturation: number;
     blur: number;
-    sharpen?: number;
     grayscale: boolean;
     sepia: boolean;
     invert: boolean;
-    duotoneEnabled?: boolean;
-    duotoneDark?: string;
-    duotoneLight?: string;
   }
 ) {
   const next: any[] = [];
@@ -584,115 +354,34 @@ export function applyImageFilters(
   if (Math.abs(opts.contrast) > 0.005) next.push(new filters.Contrast({ contrast: opts.contrast }));
   if (Math.abs(opts.saturation) > 0.005) next.push(new filters.Saturation({ saturation: opts.saturation }));
   if (opts.blur > 0.005) next.push(new filters.Blur({ blur: opts.blur }));
-  const sharpAmt = Number(opts.sharpen ?? 0);
-  if (sharpAmt > 0.02) {
-    const s = Math.min(2, sharpAmt);
-    next.push(
-      new filters.Convolute({
-        matrix: [0, -s, 0, -s, 1 + 4 * s, -s, 0, -s, 0],
-      })
-    );
-  }
   if (opts.grayscale) next.push(new filters.Grayscale());
   if (opts.sepia) next.push(new filters.Sepia());
   if (opts.invert) next.push(new filters.Invert());
-  if (opts.duotoneEnabled) {
-    const [dr, dg, db] = hexToNormRgb(opts.duotoneDark || '#0f172a');
-    const [lr, lg, lb] = hexToNormRgb(opts.duotoneLight || '#f59e0b');
-    const rr = lr - dr;
-    const gg = lg - dg;
-    const bb = lb - db;
-    // Map luminance (0.2126 R + 0.7152 G + 0.0722 B) linearly between dark and light colors
-    next.push(
-      new filters.ColorMatrix({
-        matrix: [
-          0.2126 * rr, 0.7152 * rr, 0.0722 * rr, 0, dr,
-          0.2126 * gg, 0.7152 * gg, 0.0722 * gg, 0, dg,
-          0.2126 * bb, 0.7152 * bb, 0.0722 * bb, 0, db,
-          0, 0, 0, 1, 0,
-        ],
-      })
-    );
-  }
-  (img as any).filterSharpen = sharpAmt;
-  (img as any).filterDuotone = Boolean(opts.duotoneEnabled);
-  (img as any).duotoneDark = opts.duotoneDark || '#0f172a';
-  (img as any).duotoneLight = opts.duotoneLight || '#f59e0b';
   img.filters = next;
   img.applyFilters();
 }
 
-export function applyImageMask(
-  obj: FabricImage,
-  shape: string,
-  focalX = 0,
-  focalY = 0,
-  maskScale = 1
-) {
+export function applyImageMask(obj: FabricImage, shape: string) {
   const w = obj.width || 200;
   const h = obj.height || 200;
   const minDim = Math.min(w, h);
-  const safeScale = Math.max(0.4, Math.min(2, maskScale || 1));
-  const left = (focalX || 0) * (w * 0.45);
-  const top = (focalY || 0) * (h * 0.45);
   let clip: FabricObject | undefined;
 
   if (shape === 'circle') {
-    clip = new Circle({ radius: (minDim / 2) * safeScale, left, top, originX: 'center', originY: 'center' });
+    clip = new Circle({ radius: minDim / 2, originX: 'center', originY: 'center' });
   } else if (shape === 'rounded') {
-    clip = new Rect({
-      width: w * safeScale,
-      height: h * safeScale,
-      rx: minDim * 0.14 * safeScale,
-      ry: minDim * 0.14 * safeScale,
-      left,
-      top,
-      originX: 'center',
-      originY: 'center',
-    });
+    clip = new Rect({ width: w, height: h, rx: minDim * 0.14, ry: minDim * 0.14, originX: 'center', originY: 'center' });
   } else if (shape === 'diamond') {
-    const r = (minDim / 2) * safeScale;
     clip = new Polygon(
-      [{ x: 0, y: -r }, { x: r, y: 0 }, { x: 0, y: r }, { x: -r, y: 0 }],
-      { left, top, originX: 'center', originY: 'center' }
+      [{ x: 0, y: -minDim / 2 }, { x: minDim / 2, y: 0 }, { x: 0, y: minDim / 2 }, { x: -minDim / 2, y: 0 }],
+      { originX: 'center', originY: 'center' }
     );
   } else if (shape === 'hexagon') {
-    clip = new Polygon(polygonPoints(6, (minDim / 2) * safeScale), {
-      left,
-      top,
-      originX: 'center',
-      originY: 'center',
-    });
-  } else if (shape === 'star') {
-    const outer = (minDim / 2) * safeScale;
-    clip = new Polygon(starPoints(5, outer, outer * 0.45), {
-      left,
-      top,
-      originX: 'center',
-      originY: 'center',
-    });
+    clip = new Polygon(polygonPoints(6, minDim / 2), { originX: 'center', originY: 'center' });
   }
 
   obj.set({ clipPath: clip });
   (obj as any).maskShape = shape;
-  (obj as any).maskFocalX = focalX;
-  (obj as any).maskFocalY = focalY;
-  (obj as any).maskScale = safeScale;
-}
-
-export function applyCurvedText(obj: FabricObject, curveAmount: number) {
-  const amt = Math.max(-100, Math.min(100, Number(curveAmount) || 0));
-  const anyObj = obj as any;
-  anyObj.curveAmount = amt;
-  if (Math.abs(amt) < 2) {
-    obj.set({ path: undefined } as any);
-    return;
-  }
-  const w = Math.max(120, obj.width || 300);
-  const sag = -(amt / 100) * (w * 0.42);
-  const pathData = `M 0 0 Q ${w / 2} ${sag} ${w} 0`;
-  const path = new Path(pathData, { visible: false });
-  obj.set({ path, pathSide: 'left', pathAlign: 'center' } as any);
 }
 
 export function applyGradientFill(
@@ -802,7 +491,7 @@ export function insertAiElements(canvas: FabricCanvas, elements: AiLayoutElement
         originX: 'left',
         originY: 'top',
         stroke: el.stroke || el.fill || '#09090b',
-        strokeWidth: Math.max(1, Number(el.strokeWidth || 2)),
+        strokeWidth: Math.max(1, Number(el.strokeWidth) || 2),
       });
       ensureObjMeta(l, el.name || 'เส้นคั่น');
       canvas.add(l);

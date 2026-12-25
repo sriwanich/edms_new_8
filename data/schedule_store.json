@@ -22866,8 +22866,8 @@
     "google_oauth_app_mode": "production",
     "google_auto_renew_enabled": true,
     "google_token_issued_at": "2026-12-10T12:38:04.220Z",
-    "google_token_last_refreshed_at": "2026-12-25T07:37:54.853Z",
-    "google_token_renew_count": 345,
+    "google_token_last_refreshed_at": "2026-12-25T05:18:34.572Z",
+    "google_token_renew_count": 344,
     "mysql_host": "",
     "mysql_port": "3306",
     "mysql_database": "",
@@ -22906,7 +22906,7 @@
     "social_login_google_client_id": "94441885067-9rjjfgc4hc1hvfur6rkge2d7ef9bp13c.apps.googleusercontent.com",
     "social_login_google_client_secret_enc": "enc:oauth:v1:4eaaf2c8c8664a7423954087:406ca9c210bc78c2ff3b9e8632ff52b4:1a128abc546bc31f8c813755eea42f73e76388eb1d8c040f7bfd65f18984e979e3caf0",
     "social_login_auto_register": false,
-    "updated_at": "2026-12-25 14:37:54",
+    "updated_at": "2026-12-25 12:18:34",
     "social_login_callback_url": "",
     "ai_hub_config": {
       "enabled": true,
@@ -22992,15 +22992,15 @@
     "subPath": "",
     "includeCore": true,
     "autoDeployOnCheck": false,
-    "lastCheckedAt": "2026-12-25 14:37:19",
-    "lastRemoteCommitSha": "e61666d3e6211e27a8aa6f662a558e46c9e5ca83",
-    "lastRemoteCommitMessage": "chore: update gitignore and module packages",
-    "lastRemoteCommitDate": "2026-12-25T07:13:30Z",
+    "lastCheckedAt": "2026-12-25 12:14:08",
+    "lastRemoteCommitSha": "bc599560303a3c823c14ab29f41f7c53e4210b9e",
+    "lastRemoteCommitMessage": "refactor(surveys): rename system terminology from surveys to online forms",
+    "lastRemoteCommitDate": "2026-12-25T05:04:04Z",
     "lastRemoteAuthor": "sriwanich",
     "lastRemoteReleaseTag": null,
-    "lastSyncedCommitSha": "e61666d3e6211e27a8aa6f662a558e46c9e5ca83",
+    "lastSyncedCommitSha": "bc599560303a3c823c14ab29f41f7c53e4210b9e",
     "lastSyncedReleaseTag": null,
-    "lastSyncedAt": "2026-12-25 14:14:31",
+    "lastSyncedAt": "2026-12-25 12:04:51",
     "lastRepoVisibility": "private",
     "lastError": null,
     "lastNotifiedCommitSha": null,
@@ -23013,7 +23013,7 @@
       "ciphertext": "c57afcfeccfb06f09bd0144ce9fc53e386b39261fa593e419ede0510789ea427eac89cca8304c6894ec591bf2ec9e6d553ffb54edbb69ace69bae5606ea325502531444a14bf02325853c6551335954e2ded6b10a898da36ac31e96908",
       "updatedAt": "2026-12-24T20:02:57.190Z"
     },
-    "updatedAt": "2026-12-25T07:37:19.970Z"
+    "updatedAt": "2026-12-25T05:14:08.345Z"
   },
   "backup_schedules": [],
   "backup_settings": {
@@ -23643,8 +23643,6 @@
       "manage_persons": false,
       "page_positions": false,
       "manage_positions": false,
-      "page_signatures": false,
-      "manage_signatures": false,
       "page_duty_status": false,
       "manage_duty_status": false,
       "page_ceremonial_teams": false,
@@ -27038,6 +27036,316 @@
       },
       "expiresAt": 1798189458829
     },
+    "bd8a62f15248b998e58aeced55de36316ad0dc27d117a2698ac9a96d4c80fba7": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798087048781,
+        "last_active_at": 1798095686360,
+        "visibility_state": "visible",
+        "ip": "134.236.41.127",
+        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+        "current_page": "/ws/design",
+        "current_page_label": "/ws/design",
+        "current_page_icon": "bi-compass-fill",
+        "current_action": "กำลังใช้งานระบบ",
+        "page_entered_at": 1798095481931,
+        "recent_pages": [
+          {
+            "path": "/ws/design",
+            "label": "/ws/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798095481931
+          },
+          {
+            "path": "/design-app/embed",
+            "label": "/design-app/embed",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798095465716
+          },
+          {
+            "path": "/m_design",
+            "label": "/m_design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798095465079
+          },
+          {
+            "path": "/modules/design/static/index.html",
+            "label": "/modules/design/static/index.html",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798095464998
+          },
+          {
+            "path": "/modules/design",
+            "label": "/modules/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798095464361
+          },
+          {
+            "path": "/m_modules",
+            "label": "/m_modules",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798095435697
+          }
+        ]
+      },
+      "expiresAt": 1798182086365
+    },
+    "5864e5fddb3b3ea488bc64c6042bcfccafc38f6196177c681ce789f8bb7d1a7f": {
+      "data": {
+        "user_id": 7,
+        "username": "sandy",
+        "role": "user",
+        "logged_in": true,
+        "login_at": 1798089563222,
+        "last_active_at": 1798089868942,
+        "visibility_state": "hidden",
+        "ip": "134.236.41.127",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "current_page": "/ws/design",
+        "current_page_label": "/ws/design",
+        "current_page_icon": "bi-compass-fill",
+        "current_action": "กำลังใช้งานระบบ",
+        "page_entered_at": 1798089628712,
+        "recent_pages": [
+          {
+            "path": "/ws/design",
+            "label": "/ws/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798089628712
+          },
+          {
+            "path": "/design-app/embed",
+            "label": "/design-app/embed",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798089566371
+          },
+          {
+            "path": "/design",
+            "label": "/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798089566254
+          },
+          {
+            "path": "/modules/design/static/index.html",
+            "label": "/modules/design/static/index.html",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798089566205
+          },
+          {
+            "path": "/modules/design",
+            "label": "/modules/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798089566125
+          },
+          {
+            "path": "/core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798089563272
+          }
+        ]
+      },
+      "expiresAt": 1798176572131
+    },
+    "e394aafa5e1f2130c405cf653f8c66a9fbfc2fc68945eac020d3f01541c3b20d": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798089709475,
+        "last_active_at": 1798092511890,
+        "visibility_state": "visible",
+        "ip": "134.236.41.127",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+        "current_page": "/design-app/embed",
+        "current_page_label": "/design-app/embed",
+        "current_page_icon": "bi-compass-fill",
+        "current_action": "กำลังใช้งานระบบ",
+        "page_entered_at": 1798091459920,
+        "recent_pages": [
+          {
+            "path": "/design-app/embed",
+            "label": "/design-app/embed",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798091459920
+          },
+          {
+            "path": "/design",
+            "label": "/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798091459770
+          },
+          {
+            "path": "/modules/design/static/index.html",
+            "label": "/modules/design/static/index.html",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798091459669
+          },
+          {
+            "path": "/modules/design",
+            "label": "/modules/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798091459534
+          },
+          {
+            "path": "/modules",
+            "label": "/modules",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798091439905
+          },
+          {
+            "path": "/ws/design",
+            "label": "/ws/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798090994645
+          }
+        ]
+      },
+      "expiresAt": 1798178911877
+    },
+    "1b9701d51ad44299ae652573508fc3dbfc4026447c123a4db5c0a7aa3167432c": {
+      "data": {
+        "redirect_after_login": "/core"
+      },
+      "expiresAt": 1798176699733
+    },
+    "933cf2d7fab2b34a5b419ec13c1a0a89fd6b9a77d82db72c39716f1dfc36643f": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798090642932,
+        "last_active_at": 1798090642979,
+        "visibility_state": "visible",
+        "ip": "134.236.41.127",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "current_page": "/core",
+        "current_page_label": "ศูนย์กลางระบบ EDMS (Core)",
+        "current_page_icon": "bi-grid-1x2-fill",
+        "current_action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+        "page_entered_at": 1798090642979,
+        "recent_pages": [
+          {
+            "path": "/core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798090642979
+          }
+        ]
+      },
+      "expiresAt": 1798177042992
+    },
+    "510c15be1e77f22bdf9a90567c0a0da54449f9fd7bff7b6adae22d4d1edba88d": {
+      "data": {
+        "user_id": 7,
+        "username": "sandy",
+        "role": "user",
+        "logged_in": true,
+        "login_at": 1798090968726,
+        "last_active_at": 1798093356215,
+        "visibility_state": "visible",
+        "ip": "134.236.41.127",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "current_page": "/ws/design",
+        "current_page_label": "/ws/design",
+        "current_page_icon": "bi-compass-fill",
+        "current_action": "กำลังใช้งานระบบ",
+        "page_entered_at": 1798090974190,
+        "recent_pages": [
+          {
+            "path": "/ws/design",
+            "label": "/ws/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798090974190
+          },
+          {
+            "path": "/design-app/embed",
+            "label": "/design-app/embed",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798090970437
+          },
+          {
+            "path": "/design",
+            "label": "/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798090970302
+          },
+          {
+            "path": "/modules/design/static/index.html",
+            "label": "/modules/design/static/index.html",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798090970259
+          },
+          {
+            "path": "/modules/design",
+            "label": "/modules/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798090970186
+          },
+          {
+            "path": "/core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798090968795
+          }
+        ]
+      },
+      "expiresAt": 1798179756219
+    },
+    "1962a530e41846a54343fb4e1644c990c67e41a694110f6bdbb616eaa3512a5f": {
+      "data": {
+        "redirect_after_login": "/core"
+      },
+      "expiresAt": 1798178046812
+    },
+    "81e0a00965c98087ee02ad105331a563989f412a15fa35ec41dad4c09962c3f5": {
+      "data": {
+        "redirect_after_login": "/core"
+      },
+      "expiresAt": 1798180473228
+    },
+    "6024e1d99b2121afe767dba1e50ea518b812fce3638bcb404fe3b855f1814a9e": {
+      "data": {
+        "redirect_after_login": "/m_core?vp=mobile"
+      },
+      "expiresAt": 1798181648748
+    },
+    "6fe0e49ba78d5bc081491fa1ee3a8d1418cacd93c5d4bba7ac49592e33210b78": {
+      "data": {
+        "redirect_after_login": "/m_core?vp=mobile"
+      },
+      "expiresAt": 1798182250492
+    },
     "d07b6f38accb2ecf3b533200eb5cbc87bf200c6c944a45302c238f37581343fe": {
       "data": {
         "user_id": 5,
@@ -27112,6 +27420,12 @@
         "redirect_after_login": "/m_design?project=proj_my19mso6_555efa50"
       },
       "expiresAt": 1798188654812
+    },
+    "19f6470299d96038059f490e713c84cf042304beb603c5b4835665d0a93773d3": {
+      "data": {
+        "redirect_after_login": "/core"
+      },
+      "expiresAt": 1798181636529
     },
     "2e26dcca2e82568a4ed1b59a54c1a9705dd6de80bddc236241cf4363361daf61": {
       "data": {
@@ -27337,6 +27651,12 @@
       },
       "expiresAt": 1798202697077
     },
+    "85bf0132abe65f63e016f65f984048838cf20889c532301a41b85893e5191f69": {
+      "data": {
+        "redirect_after_login": "/m_core"
+      },
+      "expiresAt": 1798178813634
+    },
     "9f764917224b55362f36720eec4b49447c89b24ddc23b62c474d16545abd9a9c": {
       "data": {
         "user_id": 5,
@@ -27462,6 +27782,12 @@
         ]
       },
       "expiresAt": 1798218259703
+    },
+    "f313e6818a706d53f9c688385f8e4731bf00642c54f8191da99aa3e4f77ae1da": {
+      "data": {
+        "redirect_after_login": "/core"
+      },
+      "expiresAt": 1798177039318
     },
     "d6e6b4ffa4bde1ea04484b4446ebb38602599f7c0a117a4028f424268fb45e30": {
       "data": {
@@ -28364,61 +28690,61 @@
         "role": "admin",
         "logged_in": true,
         "login_at": 1798167929492,
-        "last_active_at": 1798184260557,
-        "visibility_state": "hidden",
+        "last_active_at": 1798175940014,
+        "visibility_state": "visible",
         "ip": "110.77.177.126",
         "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
         "current_page": "/core",
         "current_page_label": "ศูนย์กลางระบบ EDMS (Core)",
         "current_page_icon": "bi-grid-1x2-fill",
         "current_action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-        "page_entered_at": 1798184255864,
+        "page_entered_at": 1798175875593,
         "recent_pages": [
           {
             "path": "/core",
             "label": "ศูนย์กลางระบบ EDMS (Core)",
             "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
             "icon": "bi-grid-1x2-fill",
-            "at": 1798184255864
-          },
-          {
-            "path": "/m_core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798184220316
+            "at": 1798175875593
           },
           {
             "path": "/",
             "label": "หน้าแรก / ตารางงาน",
             "action": "ดูตารางวาระงานประจำวัน",
             "icon": "bi-house-door-fill",
-            "at": 1798184179222
+            "at": 1798175874549
           },
           {
-            "path": "/edms",
-            "label": "ระบบย่อย: ระบบสารบรรณ",
-            "action": "ใช้งานระบบย่อยสารบรรณอิเล็กทรอนิกส์",
-            "icon": "bi-journal-text",
-            "at": 1798183822346
+            "path": "/qr",
+            "label": "/qr",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798175645373
           },
           {
-            "path": "/core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798183565066
-          },
-          {
-            "path": "/",
+            "path": "/schedule",
             "label": "หน้าแรก / ตารางงาน",
             "action": "ดูตารางวาระงานประจำวัน",
             "icon": "bi-house-door-fill",
-            "at": 1798183564039
+            "at": 1798175644129
+          },
+          {
+            "path": "/qr",
+            "label": "/qr",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798175494669
+          },
+          {
+            "path": "/surveys",
+            "label": "/surveys",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798174901094
           }
         ]
       },
-      "expiresAt": 1798270660553
+      "expiresAt": 1798262279723
     },
     "1a72bb5d4152dd6b2abf545ca60fb9b8b4c609007c5192e93ab0b6cf730a54a0": {
       "data": {
@@ -28602,61 +28928,61 @@
         "role": "admin",
         "logged_in": true,
         "login_at": 1798163287364,
-        "last_active_at": 1798184239803,
-        "visibility_state": "visible",
+        "last_active_at": 1798174259586,
+        "visibility_state": "hidden",
         "ip": "110.77.177.126",
         "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
-        "current_page": "/ws/design",
-        "current_page_label": "/ws/design",
+        "current_page": "/m_surveys",
+        "current_page_label": "/m_surveys",
         "current_page_icon": "bi-compass-fill",
         "current_action": "กำลังใช้งานระบบ",
-        "page_entered_at": 1798184207677,
+        "page_entered_at": 1798172883421,
         "recent_pages": [
           {
-            "path": "/ws/design",
-            "label": "/ws/design",
+            "path": "/m_surveys",
+            "label": "/m_surveys",
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
-            "at": 1798184207677
+            "at": 1798172883421
           },
           {
-            "path": "/design-app/embed",
-            "label": "/design-app/embed",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798184206907
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798172700666
           },
           {
-            "path": "/m_design",
-            "label": "/m_design",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798184206701
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798172698406
           },
           {
-            "path": "/ws/design",
-            "label": "/ws/design",
+            "path": "/public/survey/survey_official_5",
+            "label": "/public/survey/survey_official_5",
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
-            "at": 1798184189645
+            "at": 1798163368145
           },
           {
-            "path": "/design-app/embed",
-            "label": "/design-app/embed",
+            "path": "/public/survey/survey_official_6",
+            "label": "/public/survey/survey_official_6",
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
-            "at": 1798184189239
+            "at": 1798163363533
           },
           {
-            "path": "/m_design",
-            "label": "/m_design",
+            "path": "/m_surveys",
+            "label": "/m_surveys",
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
-            "at": 1798184188556
+            "at": 1798163326614
           }
         ]
       },
-      "expiresAt": 1798270639806
+      "expiresAt": 1798261898471
     },
     "d44c26fa6cfb4baaab964c152c3e8e5df348f6af6001feb36fb26045d1fdce9c": {
       "data": {
@@ -28721,61 +29047,61 @@
         "role": "admin",
         "logged_in": true,
         "login_at": 1798165832182,
-        "last_active_at": 1798183487771,
+        "last_active_at": 1798175655731,
         "visibility_state": "visible",
         "ip": "110.77.177.126",
         "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
-        "current_page": "/ws/design",
-        "current_page_label": "/ws/design",
+        "current_page": "/surveys",
+        "current_page_label": "/surveys",
         "current_page_icon": "bi-compass-fill",
         "current_action": "กำลังใช้งานระบบ",
-        "page_entered_at": 1798177844668,
+        "page_entered_at": 1798175655731,
         "recent_pages": [
           {
-            "path": "/ws/design",
-            "label": "/ws/design",
+            "path": "/surveys",
+            "label": "/surveys",
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
-            "at": 1798177844668
-          },
-          {
-            "path": "/design-app/embed",
-            "label": "/design-app/embed",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798177842903
-          },
-          {
-            "path": "/design",
-            "label": "/design",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798177842747
+            "at": 1798175655731
           },
           {
             "path": "/qr",
             "label": "/qr",
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
-            "at": 1798177795023
+            "at": 1798175654515
           },
           {
-            "path": "/manage",
-            "label": "จัดการวาระงาน",
-            "action": "ตรวจสอบและบริหารจัดการนัดหมาย",
-            "icon": "bi-calendar-plus-fill",
-            "at": 1798177790111
-          },
-          {
-            "path": "/trash",
-            "label": "/trash",
+            "path": "/surveys",
+            "label": "/surveys",
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
-            "at": 1798177784974
+            "at": 1798175650580
+          },
+          {
+            "path": "/surveys/certificate/survey_official_7/resp_1790054717389_muap5",
+            "label": "/surveys/certificate/survey_official_7/resp_1790054717389_muap5",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798175109533
+          },
+          {
+            "path": "/surveys",
+            "label": "/surveys",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798175104723
+          },
+          {
+            "path": "/schedule",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798175103934
           }
         ]
       },
-      "expiresAt": 1798269887770
+      "expiresAt": 1798262055799
     },
     "ebedfc038f88934674f0ee9790f1485db8deb0e8d9300190ad77886c4523ed93": {
       "data": {
@@ -28857,6 +29183,34 @@
         "redirect_after_login": "/m_core?vp=mobile"
       },
       "expiresAt": 1798255037793
+    },
+    "e7678715e7162145fff6e1aba287ebaa373fe0c590b76947d0cf63016590e6ab": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798170501445,
+        "last_active_at": 1798170928734,
+        "visibility_state": "visible",
+        "ip": "110.77.177.126",
+        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+        "current_page": "/m_core",
+        "current_page_label": "ศูนย์กลางระบบ EDMS (Core)",
+        "current_page_icon": "bi-grid-1x2-fill",
+        "current_action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+        "page_entered_at": 1798170501631,
+        "recent_pages": [
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798170501631
+          }
+        ]
+      },
+      "expiresAt": 1798257326770
     },
     "2ec9eb229ceebb110a52c51eb05db9e11abbaba988a5bf09559465d49176fdb6": {
       "data": {
@@ -29092,250 +29446,6 @@
         "redirect_after_login": "/core"
       },
       "expiresAt": 1798262347877
-    },
-    "e470b8a926d5f67ecf4fa4da02da344fb18d3eb31242edc29545f4c0d928836e": {
-      "data": {
-        "redirect_after_login": "/m_core?vp=mobile"
-      },
-      "expiresAt": 1798262405674
-    },
-    "5039df7e7370a85e5a2346931d9a583388c58eca538048ce96515756dfd5cc78": {
-      "data": {
-        "redirect_after_login": "/core"
-      },
-      "expiresAt": 1798263710093
-    },
-    "217c82677d8b9a9ce65ea7e0adcddfe13a9b615d49e289f16c4a3ed4771fe6ae": {
-      "data": {
-        "user_id": 5,
-        "username": "sriwanich",
-        "role": "admin",
-        "logged_in": true,
-        "login_at": 1798178189960,
-        "last_active_at": 1798184264149,
-        "visibility_state": "visible",
-        "ip": "110.77.177.126",
-        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
-        "current_page": "/ws/design",
-        "current_page_label": "/ws/design",
-        "current_page_icon": "bi-compass-fill",
-        "current_action": "กำลังใช้งานระบบ",
-        "page_entered_at": 1798183363221,
-        "recent_pages": [
-          {
-            "path": "/ws/design",
-            "label": "/ws/design",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798183363221
-          },
-          {
-            "path": "/design-app/embed",
-            "label": "/design-app/embed",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798183319331
-          },
-          {
-            "path": "/design",
-            "label": "/design",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798183319219
-          },
-          {
-            "path": "/core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798183312189
-          },
-          {
-            "path": "/design-app/embed",
-            "label": "/design-app/embed",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798183309368
-          },
-          {
-            "path": "/design",
-            "label": "/design",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798183309248
-          }
-        ]
-      },
-      "expiresAt": 1798270664155
-    },
-    "47a13ae2b71524940cd863d643fafc70309407dee9e21e2bc399855858f1e76c": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266571643
-    },
-    "5a259d4531c93bbc7d67cdfaf2051bf81f44090ab6dc57f6b0a8e266c182e864": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266587735
-    },
-    "ac7fce73942c34ca2046136d6815ac5124599e125b5887595caedda20b355af3": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266597158
-    },
-    "62b42f09661a4b522a6572d8f1f049b0771933eaf521ad91755a2ee169a46dd8": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266606773
-    },
-    "8ea99d01bb5bebb4f8506bd8a9c8cc59a9d4c91c713e37e1874e6099a04a557e": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266621637
-    },
-    "b169b69366e2d5e36c4a796f0a8c308866406f6c873113611ad30555578145c4": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266630722
-    },
-    "21ee078241639f8c295722d4828a93871ed888ab3d701c86146bddb796f870be": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266649236
-    },
-    "ad810704bae65e2fb04a289af0a8229d058ef9828602deb3ca08375fef7b35e1": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266664218
-    },
-    "94d3a1bca985ce420a76feef24d016cdc9f857c68da57f194463018160f6ffe1": {
-      "data": {
-        "redirect_after_login": "/design"
-      },
-      "expiresAt": 1798266682526
-    },
-    "e643bed0e03256b8d0f4e8050a5fd5f472b5b930ccb2ec37db60014489de0f6c": {
-      "data": {
-        "redirect_after_login": "/core"
-      },
-      "expiresAt": 1798266704037
-    },
-    "40fd85b59bd00e26e5c0b91605f9a79a3aa8668a601dfa6a30ac79cd075813a4": {
-      "data": {
-        "redirect_after_login": "/m_core?vp=mobile"
-      },
-      "expiresAt": 1798266750689
-    },
-    "f1511017f0803f676bc072f6d03547c6c42245c40aa036abe2db0b832fc0107f": {
-      "data": {
-        "user_id": 5,
-        "username": "sriwanich",
-        "role": "admin",
-        "logged_in": true,
-        "login_at": 1798181609554,
-        "last_active_at": 1798183417455,
-        "visibility_state": "hidden",
-        "ip": "110.77.177.126",
-        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
-        "current_page": "/m_core",
-        "current_page_label": "ศูนย์กลางระบบ EDMS (Core)",
-        "current_page_icon": "bi-grid-1x2-fill",
-        "current_action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-        "page_entered_at": 1798182727591,
-        "recent_pages": [
-          {
-            "path": "/m_core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798182727591
-          },
-          {
-            "path": "/",
-            "label": "หน้าแรก / ตารางงาน",
-            "action": "ดูตารางวาระงานประจำวัน",
-            "icon": "bi-house-door-fill",
-            "at": 1798182726371
-          },
-          {
-            "path": "/m_core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798182562475
-          },
-          {
-            "path": "/",
-            "label": "หน้าแรก / ตารางงาน",
-            "action": "ดูตารางวาระงานประจำวัน",
-            "icon": "bi-house-door-fill",
-            "at": 1798182561400
-          },
-          {
-            "path": "/design-app/embed",
-            "label": "/design-app/embed",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798181621075
-          },
-          {
-            "path": "/m_design",
-            "label": "/m_design",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798181620645
-          }
-        ]
-      },
-      "expiresAt": 1798269813396
-    },
-    "e7678715e7162145fff6e1aba287ebaa373fe0c590b76947d0cf63016590e6ab": {
-      "data": {
-        "user_id": 5,
-        "username": "sriwanich",
-        "role": "admin",
-        "logged_in": true,
-        "login_at": 1798170501445,
-        "last_active_at": 1798170928734,
-        "visibility_state": "visible",
-        "ip": "110.77.177.126",
-        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
-        "current_page": "/m_core",
-        "current_page_label": "ศูนย์กลางระบบ EDMS (Core)",
-        "current_page_icon": "bi-grid-1x2-fill",
-        "current_action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-        "page_entered_at": 1798170501631,
-        "recent_pages": [
-          {
-            "path": "/m_core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798170501631
-          }
-        ]
-      },
-      "expiresAt": 1798257326770
-    },
-    "d3f4eb820bbf0b2ffb10bb93c7058b1a5e666ae35caa45a13190c91eb6ab036d": {
-      "data": {
-        "redirect_after_login": "/m_core?vp=mobile"
-      },
-      "expiresAt": 1798269059450
-    },
-    "587b96d263fd89cb2fde88843e0280e054983e72a438ae37db8dbbe940210414": {
-      "data": {
-        "redirect_after_login": "/core"
-      },
-      "expiresAt": 1798270224749
     }
   },
   "cache_consent_records": [

@@ -19,7 +19,7 @@ export const NewDesignModal: React.FC = () => {
   const [unit, setUnit] = useState<DesignUnit>('px');
   const [widthVal, setWidthVal] = useState(1080);
   const [heightVal, setHeightVal] = useState(1080);
-  const [category, setCategory] = useState('Facebook Post');
+  const [category, setCategory] = useState('Social Media');
   const [background, setBackground] = useState('#ffffff');
   const [folderId, setFolderId] = useState<string>('');
   const [submitting, setSubmitting] = useState(false);

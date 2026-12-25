@@ -14,8 +14,6 @@ const FORMATS: Array<{ id: ExportOptions['format']; label: string; desc: string 
   { id: 'svg', label: 'SVG', desc: 'เวกเตอร์ขยายไม่แตก' },
   { id: 'pdf', label: 'PDF', desc: 'เอกสารมาตรฐานหลายหน้า' },
   { id: 'print-pdf', label: 'Print PDF', desc: 'พร้อมระยะตก (Bleed) และมาร์กตัด' },
-  { id: 'zip', label: 'ZIP รวมทุกหน้า', desc: 'แพ็กรูปภาพทุกหน้าเป็นไฟล์ .zip' },
-  { id: 'edmsjson', label: 'Project JSON', desc: 'สำรองไฟล์ .edmsdesign.json เต็มรูปแบบ' },
 ];
 
 export const ExportModal: React.FC<ExportModalProps> = ({ onExport }) => {
@@ -27,7 +25,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onExport }) => {
 
   const [format, setFormat] = useState<ExportOptions['format']>('png');
   const [scope, setScope] = useState<ExportOptions['scope']>('current');
-  const [zipImageFormat, setZipImageFormat] = useState<'png' | 'jpg' | 'webp'>('png');
   const [scale, setScale] = useState(2);
   const [dpi, setDpi] = useState(300);
   const [quality, setQuality] = useState(0.92);
@@ -39,22 +36,20 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onExport }) => {
 
   if (!open || !activeProject) return null;
 
-  const isRaster = format === 'png' || format === 'jpg' || format === 'webp' || format === 'zip';
+  const isRaster = format === 'png' || format === 'jpg' || format === 'webp';
   const isPdf = format === 'pdf' || format === 'print-pdf';
   const isPrint = format === 'print-pdf';
-  const isJson = format === 'edmsjson';
 
   const handleRun = async () => {
     setExporting(true);
     try {
       await onExport({
         format,
-        scope: format === 'zip' || format === 'edmsjson' ? 'all' : scope,
-        zipImageFormat,
+        scope,
         scale,
         dpi,
         quality,
-        transparentBg: format === 'jpg' || (format === 'zip' && zipImageFormat === 'jpg') ? false : transparentBg,
+        transparentBg: format === 'jpg' ? false : transparentBg,
         pdfSize,
         bleedMm,
         cropMarks,
@@ -90,7 +85,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onExport }) => {
         <div className="p-5 space-y-4 overflow-y-auto studio-scroll">
           <div>
             <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-2">รูปแบบไฟล์</label>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {FORMATS.map((f) => (
                 <button
                   key={f.id}
@@ -109,54 +104,30 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onExport }) => {
             </div>
           </div>
 
-          {format === 'zip' && (
-            <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">รูปแบบภาพภายใน ZIP</label>
-              <div className="grid grid-cols-3 gap-2">
-                {(['png', 'jpg', 'webp'] as const).map((ext) => (
-                  <button
-                    key={ext}
-                    type="button"
-                    onClick={() => setZipImageFormat(ext)}
-                    className={`py-1.5 text-xs font-medium uppercase rounded-lg border ${
-                      zipImageFormat === ext
-                        ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
-                        : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'
-                    }`}
-                  >
-                    {ext}
-                  </button>
-                ))}
-              </div>
+          <div>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">ขอบเขตการส่งออก</label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: 'current', label: 'หน้าปัจจุบัน' },
+                { id: 'all', label: `ทุกหน้า (${pages.length})` },
+                { id: 'selection', label: 'วัตถุที่เลือก', disabled: !selectedProps || isPdf },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={item.disabled}
+                  onClick={() => setScope(item.id as ExportOptions['scope'])}
+                  className={`px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
+                    scope === item.id
+                      ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                      : 'border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
-          )}
-
-          {!isJson && format !== 'zip' && (
-            <div>
-              <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5">ขอบเขตการส่งออก</label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'current', label: 'หน้าปัจจุบัน' },
-                  { id: 'all', label: `ทุกหน้า (${pages.length})` },
-                  { id: 'selection', label: 'วัตถุที่เลือก', disabled: !selectedProps || isPdf },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    disabled={item.disabled}
-                    onClick={() => setScope(item.id as ExportOptions['scope'])}
-                    className={`px-3 py-2 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed ${
-                      scope === item.id
-                        ? 'border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
-                        : 'border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-900'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          </div>
 
           {(isRaster || isPdf) && (
             <div className="grid grid-cols-2 gap-3">
@@ -200,7 +171,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onExport }) => {
             </div>
           )}
 
-          {(format === 'jpg' || format === 'webp' || (format === 'zip' && zipImageFormat !== 'png')) && (
+          {(format === 'jpg' || format === 'webp') && (
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">คุณภาพการบีบอัด</label>
@@ -218,7 +189,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onExport }) => {
             </div>
           )}
 
-          {(format === 'png' || format === 'webp' || format === 'svg' || (format === 'zip' && zipImageFormat !== 'jpg')) && (
+          {(format === 'png' || format === 'webp' || format === 'svg') && (
             <label className="flex items-center justify-between px-3 py-2.5 rounded-lg border border-zinc-200 dark:border-zinc-800 cursor-pointer">
               <div>
                 <div className="text-xs font-medium text-zinc-800 dark:text-zinc-200">พื้นหลังโปร่งใส (Transparent)</div>
@@ -293,7 +264,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onExport }) => {
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:opacity-90 disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
-            {exporting ? 'กำลังสร้างไฟล์...' : `ดาวน์โหลด ${format === 'edmsjson' ? 'JSON' : format.toUpperCase()}`}
+            {exporting ? 'กำลังสร้างไฟล์...' : `ดาวน์โหลด ${format.toUpperCase()}`}
           </button>
         </div>
       </div>

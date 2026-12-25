@@ -8,12 +8,8 @@ import { GoogleGenAI } from '@google/genai';
 const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get('v') || String(Date.now()));
 const dbMod = await import(`./db.mjs?v=${_reloadTag}`);
 const collabMod = await import(`./collabHub.mjs?v=${_reloadTag}`);
-const aiMod = await import(`./aiProvider.mjs?v=${_reloadTag}`);
-const googleFontsMod = await import(`./googleFontsCatalog.mjs?v=${_reloadTag}`);
 const { createDesignDb } = dbMod;
 const { createDesignCollabHub } = collabMod;
-const { getAiStatus, deterministicMagicResize, runAiSuggestion } = aiMod;
-const { createGoogleFontsCatalog } = googleFontsMod;
 
 const ALLOWED_IMAGE_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.svg']);
 const ALLOWED_IMAGE_MIMES = new Set([
@@ -23,38 +19,7 @@ const ALLOWED_IMAGE_MIMES = new Set([
   'image/webp',
   'image/svg+xml',
 ]);
-const ALLOWED_FONT_EXTS = new Set(['.ttf', '.otf', '.woff', '.woff2']);
-const FONT_EXT_META = {
-  '.ttf': { format: 'truetype', mimeType: 'font/ttf' },
-  '.otf': { format: 'opentype', mimeType: 'font/otf' },
-  '.woff': { format: 'woff', mimeType: 'font/woff' },
-  '.woff2': { format: 'woff2', mimeType: 'font/woff2' },
-};
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024; // 15 MB
-const MAX_FONT_BYTES = 10 * 1024 * 1024; // 10 MB
-
-function isValidFontBuffer(buf, ext) {
-  if (!Buffer.isBuffer(buf) || buf.length < 16) return false;
-  const sig4 = buf.subarray(0, 4);
-  const ascii4 = sig4.toString('ascii');
-  if (ext === '.woff2') return ascii4 === 'wOF2';
-  if (ext === '.woff') return ascii4 === 'wOFF';
-  if (ext === '.otf') return ascii4 === 'OTTO' || ascii4 === 'ttcf';
-  if (ext === '.ttf') {
-    const isSfnt = sig4[0] === 0x00 && sig4[1] === 0x01 && sig4[2] === 0x00 && sig4[3] === 0x00;
-    return isSfnt || ascii4 === 'true' || ascii4 === 'ttcf';
-  }
-  return false;
-}
-
-function isSafeExternalFontUrl(rawUrl) {
-  try {
-    const parsed = new URL(String(rawUrl || '').trim());
-    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
 
 function getActor(res) {
   const user = res.locals?.currentUser || null;
@@ -95,10 +60,8 @@ function sanitizeSvgBuffer(buf) {
   const raw = buf.toString('utf8');
   const cleaned = raw
     .replace(/<script[\s\S]*?<\/script>/gi, '')
-    .replace(/<foreignObject[\s\S]*?<\/foreignObject>/gi, '')
     .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(/javascript:/gi, '')
-    .replace(/data:text\/html/gi, '');
+    .replace(/javascript:/gi, '');
   return Buffer.from(cleaned, 'utf8');
 }
 
@@ -161,9 +124,6 @@ function decodeUploadedFilename(raw) {
 export function createModule(ctx, { Router }) {
   const db = createDesignDb(ctx);
   const collabHub = createDesignCollabHub(db);
-  const googleFontsCatalog = createGoogleFontsCatalog(
-    path.join(ctx.moduleDir, 'database', 'google_fonts_cache.json')
-  );
   const auth = ctx.auth;
   const router = Router();
   const rootRouter = Router();
@@ -247,20 +207,6 @@ export function createModule(ctx, { Router }) {
     },
   });
 
-  const fontUpload = ctx.multer({
-    storage: ctx.multer.memoryStorage(),
-    limits: { fileSize: MAX_FONT_BYTES, files: 1 },
-    fileFilter: (_req, file, cb) => {
-      if (file.originalname) file.originalname = decodeUploadedFilename(file.originalname);
-      const ext = path.extname(file.originalname || '').toLowerCase();
-      if (ALLOWED_FONT_EXTS.has(ext)) {
-        cb(null, true);
-      } else {
-        cb(new Error('รองรับเฉพาะไฟล์ฟอนต์ TTF, OTF, WOFF และ WOFF2 เท่านั้น'));
-      }
-    },
-  });
-
   // Rate limit AI requests per user
   const aiRateMap = new Map();
   function checkAiRateLimit(key) {
@@ -303,40 +249,6 @@ export function createModule(ctx, { Router }) {
       return;
     }
     res.setHeader('Cache-Control', 'private, max-age=86400');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.sendFile(absPath);
-  });
-
-  // Secure custom font file serving (scoped by organization/owner/collaborator access)
-  rootRouter.get('/design-font-uploads/:filename', requireApiAuth, (req, res) => {
-    const rawName = String(req.params.filename || '');
-    const safeName = path.basename(rawName);
-    if (!safeName || safeName !== rawName || safeName.includes('..') || safeName.includes('/') || safeName.includes('\\')) {
-      res.status(400).send('Invalid font filename');
-      return;
-    }
-    const fontsRoot = path.resolve(db.fontsUploadsDir);
-    const absPath = path.resolve(fontsRoot, safeName);
-    if (!absPath.startsWith(fontsRoot + path.sep)) {
-      res.status(400).send('Invalid font path');
-      return;
-    }
-    if (!fs.existsSync(absPath)) {
-      res.status(404).send('Font not found');
-      return;
-    }
-    const actor = getActor(res);
-    const linkToken = getLinkTokenFromReq(req);
-    if (!db.canUserAccessFontFilename(safeName, actor, linkToken)) {
-      res.status(403).send('Forbidden: you do not have access to this font');
-      return;
-    }
-    const ext = path.extname(safeName).toLowerCase();
-    const meta = FONT_EXT_META[ext];
-    if (meta?.mimeType) {
-      res.setHeader('Content-Type', meta.mimeType);
-    }
-    res.setHeader('Cache-Control', 'private, max-age=604800');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.sendFile(absPath);
   });
@@ -410,7 +322,6 @@ export function createModule(ctx, { Router }) {
         const proj = await db.updateProject(projId, body, actor, {
           createVersion,
           versionLabel,
-          forceOverwrite: Boolean(body.forceOverwrite),
         });
         if (!proj) {
           res.status(404).json({ ok: false, error: 'ไม่พบโปรเจกต์งานออกแบบ' });
@@ -425,38 +336,7 @@ export function createModule(ctx, { Router }) {
         );
         res.json({ ok: true, project: proj });
       } catch (err) {
-        if (err?.code === 'VERSION_CONFLICT' || err?.statusCode === 409) {
-          res.status(409).json({
-            ok: false,
-            code: 'VERSION_CONFLICT',
-            currentVersion: err.currentVersion,
-            serverUpdatedAt: err.serverUpdatedAt,
-            serverUpdatedBy: err.serverUpdatedBy,
-            error: err.message,
-          });
-          return;
-        }
         res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถบันทึกโปรเจกต์ได้' });
-      }
-    }
-  );
-
-  rootRouter.put(
-    '/api/design/projects/:id/review',
-    requireApiAuth,
-    requireDocAccess('editor', 'เฉพาะเจ้าของหรือผู้แก้ไขเอกสารเท่านั้นที่เปลี่ยนสถานะตรวจงานได้'),
-    async (req, res) => {
-      try {
-        const projId = String(req.params.id || '');
-        const proj = await db.updateProjectReview(projId, req.body || {}, getActor(res));
-        if (!proj) {
-          res.status(404).json({ ok: false, error: 'ไม่พบโปรเจกต์งานออกแบบ' });
-          return;
-        }
-        logDesignAudit(res, 'DESIGN_REVIEW_STATUS', proj.id, `อัปเดตสถานะตรวจงานเป็น ${proj.reviewStatus}: ${proj.name}`);
-        res.json({ ok: true, project: proj });
-      } catch (err) {
-        res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'อัปเดตสถานะตรวจงานไม่สำเร็จ' });
       }
     }
   );
@@ -964,144 +844,29 @@ export function createModule(ctx, { Router }) {
     }
   });
 
-  // ── Templates API (Personal & Organization Scopes) ──
-  rootRouter.post('/api/design/templates', requireApiAuth, async (req, res) => {
+  // ── Templates API ──
+  rootRouter.post('/api/design/templates', requireApiAuth, requirePerm('design_manage_templates', 'ไม่มีสิทธิ์บันทึกเทมเพลตกลาง'), async (req, res) => {
     try {
-      const scope = req.body?.scope === 'personal' ? 'personal' : 'organization';
-      const role = res.locals.currentUser?.role;
-      if (scope === 'personal') {
-        if (!auth.hasPermission(role, 'design_create')) {
-          res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์สร้างเทมเพลตส่วนตัว' });
-          return;
-        }
-      } else if (!auth.hasPermission(role, 'design_manage_templates')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์บันทึกเทมเพลตกลางขององค์กร' });
-        return;
-      }
       const template = await db.createTemplate(req.body || {}, getActor(res));
-      logDesignAudit(res, 'DESIGN_CREATE_TEMPLATE', template?.id ?? null, `บันทึกเทมเพลต (${scope}): ${template?.name || ''}`);
+      logDesignAudit(res, 'DESIGN_CREATE_TEMPLATE', template?.id ?? null, `บันทึกเทมเพลตงานออกแบบกลาง: ${template?.name || ''}`);
       res.status(201).json({ ok: true, template });
     } catch (err) {
       res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'บันทึกเทมเพลตไม่สำเร็จ' });
     }
   });
 
-  rootRouter.put('/api/design/templates/:id', requireApiAuth, async (req, res) => {
+  rootRouter.delete('/api/design/templates/:id', requireApiAuth, requirePerm('design_manage_templates'), async (req, res) => {
     try {
       const tplId = String(req.params.id || '');
-      const existing = db.getTemplateById(tplId);
-      if (!existing) {
-        res.status(404).json({ ok: false, error: 'ไม่พบเทมเพลต' });
-        return;
-      }
-      const actor = getActor(res);
-      const role = res.locals.currentUser?.role;
-      if (existing.scope === 'organization' && !auth.hasPermission(role, 'design_manage_templates')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์แก้ไขเทมเพลตกลางขององค์กร' });
-        return;
-      }
-      const template = await db.updateTemplate(tplId, req.body || {}, actor);
-      logDesignAudit(res, 'DESIGN_UPDATE_TEMPLATE', tplId, `แก้ไขเทมเพลต: ${template?.name || tplId}`);
-      res.json({ ok: true, template });
-    } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'แก้ไขเทมเพลตไม่สำเร็จ' });
-    }
-  });
-
-  rootRouter.delete('/api/design/templates/:id', requireApiAuth, async (req, res) => {
-    try {
-      const tplId = String(req.params.id || '');
-      const existing = db.getTemplateById(tplId);
-      if (!existing) {
-        res.status(404).json({ ok: false, error: 'ไม่พบเทมเพลต' });
-        return;
-      }
-      const actor = getActor(res);
-      const role = res.locals.currentUser?.role;
-      if (existing.scope !== 'personal' && !auth.hasPermission(role, 'design_manage_templates')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์ลบเทมเพลตกลางขององค์กร' });
-        return;
-      }
-      const ok = await db.deleteTemplate(tplId, actor);
+      const ok = await db.deleteTemplate(tplId);
       if (!ok) {
         res.status(404).json({ ok: false, error: 'ไม่พบเทมเพลต' });
         return;
       }
-      logDesignAudit(res, 'DESIGN_DELETE_TEMPLATE', tplId, `ลบเทมเพลต #${tplId}`);
+      logDesignAudit(res, 'DESIGN_DELETE_TEMPLATE', tplId, `ลบเทมเพลตงานออกแบบกลาง #${tplId}`);
       res.json({ ok: true });
     } catch (err) {
       res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'ลบเทมเพลตไม่สำเร็จ' });
-    }
-  });
-
-  // ── Brand Kits API (Personal & Organization Identity) ──
-  rootRouter.get('/api/design/brand-kits', requireApiAuth, requirePerm('page_design_studio'), (_req, res) => {
-    res.json({ ok: true, brandKits: db.listBrandKits(getActor(res)) });
-  });
-
-  rootRouter.post('/api/design/brand-kits', requireApiAuth, async (req, res) => {
-    try {
-      const scope = req.body?.scope === 'personal' ? 'personal' : 'organization';
-      const role = res.locals.currentUser?.role;
-      if (scope === 'personal' && !auth.hasPermission(role, 'design_create')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์สร้างชุดแบรนด์ส่วนตัว' });
-        return;
-      }
-      if (scope === 'organization' && !auth.hasPermission(role, 'design_manage_templates')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์จัดการชุดแบรนด์กลางขององค์กร' });
-        return;
-      }
-      const brandKit = await db.createBrandKit(req.body || {}, getActor(res));
-      logDesignAudit(res, 'DESIGN_CREATE_BRAND_KIT', brandKit.id, `สร้างชุดแบรนด์ (${scope}): ${brandKit.name}`);
-      res.status(201).json({ ok: true, brandKit });
-    } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'สร้าง Brand Kit ไม่สำเร็จ' });
-    }
-  });
-
-  rootRouter.put('/api/design/brand-kits/:id', requireApiAuth, async (req, res) => {
-    try {
-      const kitId = String(req.params.id || '');
-      const existing = db.getBrandKitById(kitId);
-      if (!existing) {
-        res.status(404).json({ ok: false, error: 'ไม่พบชุดแบรนด์' });
-        return;
-      }
-      const role = res.locals.currentUser?.role;
-      if (existing.scope === 'organization' && !auth.hasPermission(role, 'design_manage_templates')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์แก้ไขชุดแบรนด์กลางขององค์กร' });
-        return;
-      }
-      const brandKit = await db.updateBrandKit(kitId, req.body || {}, getActor(res));
-      logDesignAudit(res, 'DESIGN_UPDATE_BRAND_KIT', kitId, `อัปเดตชุดแบรนด์: ${brandKit.name}`);
-      res.json({ ok: true, brandKit });
-    } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'อัปเดต Brand Kit ไม่สำเร็จ' });
-    }
-  });
-
-  rootRouter.delete('/api/design/brand-kits/:id', requireApiAuth, async (req, res) => {
-    try {
-      const kitId = String(req.params.id || '');
-      const existing = db.getBrandKitById(kitId);
-      if (!existing) {
-        res.status(404).json({ ok: false, error: 'ไม่พบชุดแบรนด์' });
-        return;
-      }
-      const role = res.locals.currentUser?.role;
-      if (existing.scope === 'organization' && !auth.hasPermission(role, 'design_manage_templates')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์ลบชุดแบรนด์กลางขององค์กร' });
-        return;
-      }
-      const ok = await db.deleteBrandKit(kitId, getActor(res));
-      if (!ok) {
-        res.status(404).json({ ok: false, error: 'ไม่พบชุดแบรนด์' });
-        return;
-      }
-      logDesignAudit(res, 'DESIGN_DELETE_BRAND_KIT', kitId, `ลบชุดแบรนด์ #${kitId}`);
-      res.json({ ok: true });
-    } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'ลบ Brand Kit ไม่สำเร็จ' });
     }
   });
 
@@ -1189,209 +954,6 @@ export function createModule(ctx, { Router }) {
     }
   });
 
-  // ── Fonts Catalog (All Google Fonts) & External Font Import API ──
-  rootRouter.get('/api/design/fonts', requireApiAuth, requirePerm('page_design_studio'), (_req, res) => {
-    try {
-      const fonts = db.listFonts(getActor(res));
-      res.json({ ok: true, fonts });
-    } catch (err) {
-      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถโหลดคลังฟอนต์ได้' });
-    }
-  });
-
-  rootRouter.get('/api/design/fonts/google', requireApiAuth, requirePerm('page_design_studio'), async (req, res) => {
-    try {
-      const result = await googleFontsCatalog.queryGoogleFonts({
-        q: typeof req.query?.q === 'string' ? req.query.q : '',
-        category: typeof req.query?.category === 'string' ? req.query.category : '',
-        subset: typeof req.query?.subset === 'string' ? req.query.subset : '',
-        sort: typeof req.query?.sort === 'string' ? req.query.sort : 'popularity',
-        offset: req.query?.offset,
-        limit: req.query?.limit,
-        refresh: String(req.query?.refresh || '') === '1',
-      });
-      res.json({ ok: true, ...result });
-    } catch (err) {
-      res.status(500).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถโหลดรายการ Google Fonts ได้' });
-    }
-  });
-
-  rootRouter.post(
-    '/api/design/fonts/upload',
-    requireApiAuth,
-    (req, res, next) => {
-      fontUpload.single('file')(req, res, (err) => {
-        if (err) {
-          res.status(400).json({ ok: false, error: err?.message || 'อัปโหลดไฟล์ฟอนต์ไม่สำเร็จ' });
-          return;
-        }
-        next();
-      });
-    },
-    async (req, res) => {
-      try {
-        const scope = req.body?.scope === 'organization' ? 'organization' : 'personal';
-        const role = res.locals.currentUser?.role;
-        if (scope === 'personal' && !auth.hasPermission(role, 'design_create')) {
-          res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์นำเข้าฟอนต์ส่วนตัว' });
-          return;
-        }
-        if (scope === 'organization' && !auth.hasPermission(role, 'design_manage_templates')) {
-          res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์นำเข้าฟอนต์กลางขององค์กร' });
-          return;
-        }
-        if (!req.file?.buffer) {
-          res.status(400).json({ ok: false, error: 'กรุณาเลือกไฟล์ฟอนต์ (.ttf, .otf, .woff, .woff2)' });
-          return;
-        }
-        const origName = decodeUploadedFilename(req.file.originalname || 'font.ttf');
-        const ext = path.extname(origName).toLowerCase();
-        if (!ALLOWED_FONT_EXTS.has(ext) || !FONT_EXT_META[ext]) {
-          res.status(400).json({ ok: false, error: 'รองรับเฉพาะไฟล์ฟอนต์ TTF, OTF, WOFF และ WOFF2 เท่านั้น' });
-          return;
-        }
-        if (!isValidFontBuffer(req.file.buffer, ext)) {
-          res.status(400).json({ ok: false, error: 'ไฟล์ที่อัปโหลดไม่ใช่ไฟล์ฟอนต์ที่ถูกต้อง (Signature ไม่ตรงตามมาตรฐาน)' });
-          return;
-        }
-
-        const rawFamily = String(req.body?.family || path.basename(origName, ext) || '').trim();
-        const family = rawFamily.replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 150);
-        if (!family) {
-          res.status(400).json({ ok: false, error: 'กรุณาระบุชื่อฟอนต์ (Font Family)' });
-          return;
-        }
-
-        const storedName = `font_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}${ext}`;
-        const destPath = path.join(db.fontsUploadsDir, storedName);
-        fs.writeFileSync(destPath, req.file.buffer);
-
-        const extMeta = FONT_EXT_META[ext];
-        const weight = String(req.body?.weight || '400').trim() || '400';
-        const style = req.body?.style === 'italic' ? 'italic' : 'normal';
-        const category = String(req.body?.category || 'Sans Serif').trim() || 'Sans Serif';
-
-        const font = await db.addFont(
-          {
-            family,
-            source: 'upload',
-            category,
-            weight,
-            style,
-            variants: [style === 'italic' ? `${weight}i` : weight],
-            subsets: ['thai', 'latin'],
-            fileUrl: `/design-font-uploads/${encodeURIComponent(storedName)}`,
-            filename: storedName,
-            format: extMeta.format,
-            mimeType: extMeta.mimeType,
-            sizeBytes: req.file.buffer.length,
-            scope,
-          },
-          getActor(res)
-        );
-        logDesignAudit(res, 'DESIGN_UPLOAD_FONT', font.id, `นำเข้าฟอนต์ (${scope}): ${font.family}`);
-        res.status(201).json({ ok: true, font });
-      } catch (err) {
-        res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถนำเข้าไฟล์ฟอนต์ได้' });
-      }
-    }
-  );
-
-  rootRouter.post('/api/design/fonts/url', requireApiAuth, async (req, res) => {
-    try {
-      const body = req.body || {};
-      const scope = body.scope === 'organization' ? 'organization' : 'personal';
-      const role = res.locals.currentUser?.role;
-      if (scope === 'personal' && !auth.hasPermission(role, 'design_create')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์นำเข้าฟอนต์ส่วนตัว' });
-        return;
-      }
-      if (scope === 'organization' && !auth.hasPermission(role, 'design_manage_templates')) {
-        res.status(403).json({ ok: false, error: 'ไม่มีสิทธิ์นำเข้าฟอนต์กลางขององค์กร' });
-        return;
-      }
-
-      const source = ['url', 'stylesheet', 'google'].includes(body.source) ? body.source : 'url';
-      const family = String(body.family || '').replace(/[\r\n"'`{}<>]/g, '').trim().slice(0, 150);
-      if (!family) {
-        res.status(400).json({ ok: false, error: 'กรุณาระบุชื่อฟอนต์ (Font Family)' });
-        return;
-      }
-
-      let fileUrl = null;
-      let stylesheetUrl = null;
-      let format = null;
-      let variants = Array.isArray(body.variants) ? body.variants : [String(body.weight || '400')];
-      let subsets = Array.isArray(body.subsets) ? body.subsets : ['thai', 'latin'];
-      let category = String(body.category || 'Sans Serif');
-
-      if (source === 'url') {
-        const rawUrl = String(body.fileUrl || body.url || '').trim();
-        if (!isSafeExternalFontUrl(rawUrl)) {
-          res.status(400).json({ ok: false, error: 'URL ไฟล์ฟอนต์ต้องขึ้นต้นด้วย https:// หรือ http://' });
-          return;
-        }
-        fileUrl = rawUrl;
-        const lower = rawUrl.split('?')[0].toLowerCase();
-        if (lower.endsWith('.woff2')) format = 'woff2';
-        else if (lower.endsWith('.woff')) format = 'woff';
-        else if (lower.endsWith('.otf')) format = 'opentype';
-        else if (lower.endsWith('.ttf')) format = 'truetype';
-      } else if (source === 'stylesheet') {
-        const rawCss = String(body.stylesheetUrl || body.url || '').trim();
-        if (!isSafeExternalFontUrl(rawCss)) {
-          res.status(400).json({ ok: false, error: 'URL ของ CSS Stylesheet ต้องขึ้นต้นด้วย https:// หรือ http://' });
-          return;
-        }
-        stylesheetUrl = rawCss;
-      } else if (source === 'google') {
-        const meta = await googleFontsCatalog.findGoogleFont(family).catch(() => null);
-        if (meta) {
-          variants = meta.variants || variants;
-          subsets = meta.subsets || subsets;
-          category = meta.category || category;
-        }
-      }
-
-      const font = await db.addFont(
-        {
-          family,
-          source,
-          category,
-          weight: String(body.weight || '400'),
-          style: body.style === 'italic' ? 'italic' : 'normal',
-          variants,
-          subsets,
-          fileUrl,
-          stylesheetUrl,
-          format,
-          scope,
-        },
-        getActor(res)
-      );
-      logDesignAudit(res, 'DESIGN_IMPORT_FONT', font.id, `เพิ่มฟอนต์ (${source}/${scope}): ${font.family}`);
-      res.status(201).json({ ok: true, font });
-    } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถบันทึกฟอนต์จากภายนอกได้' });
-    }
-  });
-
-  rootRouter.delete('/api/design/fonts/:id', requireApiAuth, async (req, res) => {
-    try {
-      const fontId = String(req.params.id || '');
-      const canManageOrg = auth.hasPermission(res.locals.currentUser?.role, 'design_manage_templates');
-      const ok = await db.deleteFont(fontId, getActor(res), canManageOrg);
-      if (!ok) {
-        res.status(404).json({ ok: false, error: 'ไม่พบฟอนต์ที่ต้องการลบ' });
-        return;
-      }
-      logDesignAudit(res, 'DESIGN_DELETE_FONT', fontId, `ลบฟอนต์ #${fontId}`);
-      res.json({ ok: true });
-    } catch (err) {
-      res.status(403).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถลบฟอนต์ได้' });
-    }
-  });
-
   // Server-side smart background cutout using Sharp
   rootRouter.post('/api/design/images/remove-bg', requireApiAuth, requirePerm('design_edit'), async (req, res) => {
     try {
@@ -1452,26 +1014,7 @@ export function createModule(ctx, { Router }) {
     }
   });
 
-  // ── AI Design Assistant & Smart Magic Resize API ──
-  rootRouter.get('/api/design/ai/status', requireApiAuth, requirePerm('page_design_studio'), (_req, res) => {
-    res.json({ ok: true, ...getAiStatus(ctx) });
-  });
-
-  rootRouter.post('/api/design/ai/magic-resize', requireApiAuth, requirePerm('design_edit'), async (req, res) => {
-    try {
-      const pages = Array.isArray(req.body?.pages) ? req.body.pages : [];
-      const fromWidth = Number(req.body?.fromWidth || 1080);
-      const fromHeight = Number(req.body?.fromHeight || 1080);
-      const toWidth = Number(req.body?.toWidth || 1080);
-      const toHeight = Number(req.body?.toHeight || 1080);
-      const result = deterministicMagicResize({ pages, fromWidth, fromHeight, toWidth, toHeight });
-      logDesignAudit(res, 'DESIGN_MAGIC_RESIZE', req.body?.projectId || null, `ปรับขนาดอัจฉริยะ ${fromWidth}x${fromHeight} → ${toWidth}x${toHeight}`);
-      res.json({ ok: true, ...result });
-    } catch (err) {
-      res.status(400).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถปรับขนาดเอกสารได้' });
-    }
-  });
-
+  // ── AI Design Assistant (Server-side @google/genai Interactions API) ──
   rootRouter.post('/api/design/ai/suggest', requireApiAuth, requirePerm('design_ai_assist', 'ไม่มีสิทธิ์ใช้งาน AI Design Assistant'), async (req, res) => {
     const actor = getActor(res);
     if (!checkAiRateLimit(actor.username)) {
@@ -1479,26 +1022,151 @@ export function createModule(ctx, { Router }) {
       return;
     }
 
-    const mode = String(req.body?.mode || 'layout').toLowerCase();
-    const prompt = String(req.body?.prompt || '').trim();
-    const currentText = String(req.body?.currentText || '').trim();
+    const ai = getGeminiClient();
+    if (!ai) {
+      res.status(503).json({
+        ok: false,
+        code: 'GEMINI_KEY_MISSING',
+        error: 'ยังไม่ได้ตั้งค่า GEMINI_API_KEY บนเซิร์ฟเวอร์ กรุณาตรวจสอบใน Settings > Secrets',
+      });
+      return;
+    }
 
-    if (mode !== 'critique' && !prompt && !currentText) {
+    const mode = String(req.body?.mode || 'layout').toLowerCase();
+    const prompt = String(req.body?.prompt || '').trim().slice(0, 1500);
+    const canvasWidth = Math.max(200, Math.min(4000, Number(req.body?.width || 1080)));
+    const canvasHeight = Math.max(200, Math.min(4000, Number(req.body?.height || 1080)));
+    const currentText = String(req.body?.currentText || '').slice(0, 1000);
+
+    if (!prompt && !currentText) {
       res.status(400).json({ ok: false, error: 'กรุณาพิมพ์คำอธิบายสิ่งที่ต้องการให้ AI ช่วยออกแบบ' });
       return;
     }
 
     try {
-      const output = await runAiSuggestion(ctx, req.body || {});
-      logDesignAudit(res, 'DESIGN_AI_SUGGEST', null, `เรียกใช้ AI Design Assistant (${output.mode}): ${prompt.slice(0, 80)}`);
-      res.json({ ok: true, mode: output.mode, result: output.result });
-    } catch (err) {
-      const status = err?.statusCode || 502;
-      res.status(status).json({
-        ok: false,
-        code: err?.code || 'AI_ERROR',
-        error: err instanceof Error ? err.message : 'ไม่สามารถเรียกใช้บริการ AI ได้ในขณะนี้',
+      if (mode === 'palette') {
+        const interaction = await ai.interactions.create({
+          model: 'gemini-helium',
+          input: `Suggest 4 harmonious graphic design color palettes (each with 5 hex colors: bg, surface, text, muted, accent) for: "${prompt}". Reply in Thai for palette names and rationale.`,
+          system_instruction: 'You are a senior graphic designer specializing in Thai and English visual systems. Return strictly valid JSON matching the schema.',
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: {
+              type: 'object',
+              properties: {
+                palettes: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      name: { type: 'string' },
+                      description: { type: 'string' },
+                      colors: {
+                        type: 'object',
+                        properties: {
+                          bg: { type: 'string' },
+                          surface: { type: 'string' },
+                          text: { type: 'string' },
+                          muted: { type: 'string' },
+                          accent: { type: 'string' },
+                        },
+                        required: ['bg', 'surface', 'text', 'muted', 'accent'],
+                      },
+                    },
+                    required: ['name', 'description', 'colors'],
+                  },
+                },
+              },
+              required: ['palettes'],
+            },
+          },
+        });
+        const data = JSON.parse(interaction.output_text || '{"palettes":[]}');
+        logDesignAudit(res, 'DESIGN_AI_SUGGEST', null, `เรียกใช้ AI Design Assistant (palette): ${prompt.slice(0, 80)}`);
+        res.json({ ok: true, mode, result: data });
+        return;
+      }
+
+      if (mode === 'copy') {
+        const interaction = await ai.interactions.create({
+          model: 'gemini-helium',
+          input: `Write concise, high-impact Thai graphic design copywriting options for: "${prompt}". Current text context: "${currentText}". Provide 3 headline options, 2 subheadings, and 1 short body paragraph.`,
+          system_instruction: 'You are a Thai editorial copywriter for posters, infographics, and official communications. Keep text punchy and natural.',
+          store: false,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: {
+              type: 'object',
+              properties: {
+                headlines: { type: 'array', items: { type: 'string' } },
+                subheadings: { type: 'array', items: { type: 'string' } },
+                body: { type: 'string' },
+                cta: { type: 'string' },
+              },
+              required: ['headlines', 'subheadings', 'body', 'cta'],
+            },
+          },
+        });
+        const data = JSON.parse(interaction.output_text || '{}');
+        logDesignAudit(res, 'DESIGN_AI_SUGGEST', null, `เรียกใช้ AI Design Assistant (copy): ${prompt.slice(0, 80)}`);
+        res.json({ ok: true, mode, result: data });
+        return;
+      }
+
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        input: `Design a complete visual composition for a ${canvasWidth}x${canvasHeight}px canvas based on: "${prompt}".
+Include a cohesive background hex color and 5 to 9 editable elements (rect, circle, line, text) with accurate pixel positions (left, top, width, height) that fit cleanly inside ${canvasWidth}x${canvasHeight} without overlapping text.
+Use crisp Thai typography (fontFamily: "Anuphan" or "Sarabun" or "Noto Serif Thai") and strong visual hierarchy.`,
+        system_instruction: 'You are a professional graphic designer creating structured canvas layouts. Every element must fit within the canvas bounds with generous margins. Return valid JSON only.',
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              title: { type: 'string' },
+              background: { type: 'string' },
+              rationale: { type: 'string' },
+              elements: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    kind: { type: 'string', description: 'One of: rect, circle, line, text' },
+                    name: { type: 'string' },
+                    left: { type: 'number' },
+                    top: { type: 'number' },
+                    width: { type: 'number' },
+                    height: { type: 'number' },
+                    radius: { type: 'number' },
+                    fill: { type: 'string' },
+                    stroke: { type: 'string' },
+                    strokeWidth: { type: 'number' },
+                    rx: { type: 'number' },
+                    text: { type: 'string' },
+                    fontFamily: { type: 'string' },
+                    fontSize: { type: 'number' },
+                    fontWeight: { type: 'string' },
+                    textAlign: { type: 'string' },
+                  },
+                  required: ['kind', 'left', 'top', 'fill'],
+                },
+              },
+            },
+            required: ['title', 'background', 'rationale', 'elements'],
+          },
+        },
       });
+      const data = JSON.parse(interaction.output_text || '{}');
+      logDesignAudit(res, 'DESIGN_AI_SUGGEST', null, `เรียกใช้ AI Design Assistant (layout): ${prompt.slice(0, 80)}`);
+      res.json({ ok: true, mode: 'layout', result: data });
+    } catch (err) {
+      res.status(502).json({ ok: false, error: err instanceof Error ? err.message : 'ไม่สามารถเรียกใช้บริการ AI ได้ในขณะนี้' });
     }
   });
 
@@ -1614,6 +1282,6 @@ export function createModule(ctx, { Router }) {
       purgeDatabase: db.purgeDatabase,
     },
     dispose: () => collabHub.dispose(),
-    healthCheck: () => ({ ok: true, detail: 'Graphic Design Studio Pro v2.0.0 ready (/design)' }),
+    healthCheck: () => ({ ok: true, detail: 'Graphic Design Studio v1.1.0 (Personal Workspace & Collaboration) ready (/design)' }),
   };
 }
