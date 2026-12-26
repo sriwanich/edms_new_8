@@ -1,10 +1,12 @@
 // Service Worker สำหรับ Web Push Notifications และระบบปฏิทินงาน สนง.ปภ.จ.ระยอง
-const CACHE_NAME = 'dpmpry-schedule-v10';
+const CACHE_NAME = 'dpmpry-schedule-v11';
 const STATIC_ASSETS = [
+  '/favicon.ico',
   '/apple-touch-icon.png',
   '/images/icon-192x192.png',
   '/images/icon-512x512.png',
   '/images/icon-maskable-192x192.png',
+  '/images/icon-maskable-512x512.png',
   '/images/icon-72x72.png',
   '/images/logo.webp',
   '/offline.html',

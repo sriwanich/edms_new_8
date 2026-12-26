@@ -1,137 +1,210 @@
-import puppeteer from 'puppeteer';
+import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
 
-const sizes = [
-  { name: 'icons/icon-72x72.png', size: 72, maskable: false },
-  { name: 'icons/icon-96x96.png', size: 96, maskable: false },
-  { name: 'icons/icon-128x128.png', size: 128, maskable: false },
-  { name: 'icons/icon-144x144.png', size: 144, maskable: false },
-  { name: 'icons/icon-152x152.png', size: 152, maskable: false },
-  { name: 'icons/icon-180x180.png', size: 180, maskable: false },
-  { name: 'icons/icon-192x192.png', size: 192, maskable: false },
-  { name: 'icons/icon-512x512.png', size: 512, maskable: false },
-  { name: 'icons/icon-512x512-maskable.png', size: 512, maskable: true },
-  { name: 'apple-touch-icon.png', size: 180, maskable: false },
-  { name: 'pwa-192x192.png', size: 192, maskable: false },
-  { name: 'pwa-512x512.png', size: 512, maskable: false },
-  { name: 'pwa-maskable-512x512.png', size: 512, maskable: true }
+const SOURCE_IMAGE = path.join(
+  process.cwd(),
+  'public/assets/aistudio/AFA69206-E84A-4CA8-9CE7-88E1EDF83668_d9fa418d.png'
+);
+
+const ANY_ICONS = [
+  { out: 'icons/icon-72x72.png', size: 72 },
+  { out: 'icons/icon-96x96.png', size: 96 },
+  { out: 'icons/icon-128x128.png', size: 128 },
+  { out: 'icons/icon-144x144.png', size: 144 },
+  { out: 'icons/icon-152x152.png', size: 152 },
+  { out: 'icons/icon-180x180.png', size: 180 },
+  { out: 'icons/icon-192x192.png', size: 192 },
+  { out: 'icons/icon-512x512.png', size: 512 },
+  { out: 'images/icon-72x72.png', size: 72 },
+  { out: 'images/icon-96x96.png', size: 96 },
+  { out: 'images/icon-128x128.png', size: 128 },
+  { out: 'images/icon-144x144.png', size: 144 },
+  { out: 'images/icon-152x152.png', size: 152 },
+  { out: 'images/icon-192x192.png', size: 192 },
+  { out: 'images/icon-384x384.png', size: 384 },
+  { out: 'images/icon-512x512.png', size: 512 },
+  { out: 'pwa-192x192.png', size: 192 },
+  { out: 'pwa-512x512.png', size: 512 },
 ];
 
-function getSvg(size, isMaskable) {
-  const padding = isMaskable ? size * 0.18 : size * 0.08;
-  const innerSize = size - padding * 2;
-  const cx = size / 2;
-  const cy = size / 2;
-  const rx = isMaskable ? 0 : size * 0.22;
+const MASKABLE_ICONS = [
+  { out: 'icons/icon-512x512-maskable.png', size: 512, innerRatio: 0.78 },
+  { out: 'images/icon-maskable-192x192.png', size: 192, innerRatio: 0.78 },
+  { out: 'images/icon-maskable-512x512.png', size: 512, innerRatio: 0.78 },
+  { out: 'pwa-maskable-512x512.png', size: 512, innerRatio: 0.78 },
+];
 
-  return `
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}">
-    <defs>
-      <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#1e3a8a" />
-        <stop offset="50%" stop-color="#1e40af" />
-        <stop offset="100%" stop-color="#0f172a" />
-      </linearGradient>
-      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#fbbf24" />
-        <stop offset="100%" stop-color="#d97706" />
-      </linearGradient>
-      <linearGradient id="docGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#ffffff" />
-        <stop offset="100%" stop-color="#f1f5f9" />
-      </linearGradient>
-      <filter id="dropShadow" x="-10%" y="-10%" width="120%" height="130%">
-        <feDropShadow dx="0" dy="${size * 0.02}" stdDeviation="${size * 0.02}" flood-opacity="0.35"/>
-      </filter>
-    </defs>
+const APPLE_TOUCH_ICONS = [
+  { out: 'apple-touch-icon.png', size: 180 },
+  { out: 'apple-touch-icon-precomposed.png', size: 180 },
+  { out: 'images/apple-touch-icon-120x120.png', size: 120 },
+  { out: 'images/apple-touch-icon-152x152.png', size: 152 },
+  { out: 'images/apple-touch-icon-167x167.png', size: 167 },
+  { out: 'images/apple-touch-icon-180x180.png', size: 180 },
+];
 
-    <!-- Background -->
-    <rect width="${size}" height="${size}" rx="${rx}" fill="url(#bgGrad)" />
+async function createSeamlessBackdrop(trimmedMaster, size) {
+  return sharp(trimmedMaster)
+    .resize(size, size, { fit: 'cover' })
+    .flatten({ background: '#fccb0a' })
+    .blur(Math.max(8, Math.round(size * 0.06)))
+    .png()
+    .toBuffer();
+}
 
-    <!-- Outer Decorative Border for non-maskable -->
-    ${!isMaskable ? `<rect x="${size * 0.04}" y="${size * 0.04}" width="${size * 0.92}" height="${size * 0.92}" rx="${size * 0.18}" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="${Math.max(1, size * 0.015)}" />` : ''}
+/**
+ * Builds a valid multi-resolution ICO file containing embedded PNG frames.
+ */
+function buildMultiSizeIco(pngBuffers) {
+  const count = pngBuffers.length;
+  const headerSize = 6;
+  const dirEntrySize = 16;
+  const header = Buffer.alloc(headerSize);
+  header.writeUInt16LE(0, 0); // reserved
+  header.writeUInt16LE(1, 2); // type: 1 = icon
+  header.writeUInt16LE(count, 4);
 
-    <g transform="translate(${cx}, ${cy})">
-      <!-- Main Document Icon -->
-      <g filter="url(#dropShadow)" transform="translate(0, ${-innerSize * 0.02})">
-        <!-- Back document page -->
-        <rect x="${-innerSize * 0.32}" y="${-innerSize * 0.38}" width="${innerSize * 0.54}" height="${innerSize * 0.72}" rx="${innerSize * 0.06}" fill="#93c5fd" opacity="0.6" transform="rotate(-6)" />
-        
-        <!-- Front document page -->
-        <rect x="${-innerSize * 0.28}" y="${-innerSize * 0.36}" width="${innerSize * 0.56}" height="${innerSize * 0.74}" rx="${innerSize * 0.06}" fill="url(#docGrad)" stroke="#cbd5e1" stroke-width="${Math.max(1, innerSize * 0.02)}" />
-        
-        <!-- Header ribbon on document -->
-        <rect x="${-innerSize * 0.24}" y="${-innerSize * 0.32}" width="${innerSize * 0.48}" height="${innerSize * 0.1}" rx="${innerSize * 0.03}" fill="#1e40af" />
-        
-        <!-- Document content lines -->
-        <rect x="${-innerSize * 0.22}" y="${-innerSize * 0.16}" width="${innerSize * 0.44}" height="${innerSize * 0.04}" rx="${innerSize * 0.015}" fill="#94a3b8" />
-        <rect x="${-innerSize * 0.22}" y="${-innerSize * 0.08}" width="${innerSize * 0.35}" height="${innerSize * 0.04}" rx="${innerSize * 0.015}" fill="#cbd5e1" />
-        <rect x="${-innerSize * 0.22}" y="${0}" width="${innerSize * 0.42}" height="${innerSize * 0.04}" rx="${innerSize * 0.015}" fill="#cbd5e1" />
-        <rect x="${-innerSize * 0.22}" y="${innerSize * 0.08}" width="${innerSize * 0.28}" height="${innerSize * 0.04}" rx="${innerSize * 0.015}" fill="#cbd5e1" />
+  const dirEntries = [];
+  let offset = headerSize + dirEntrySize * count;
 
-        <!-- Gold Official Seal Badge -->
-        <circle cx="${innerSize * 0.14}" cy="${innerSize * 0.22}" r="${innerSize * 0.15}" fill="url(#goldGrad)" stroke="#ffffff" stroke-width="${Math.max(1, innerSize * 0.025)}" filter="url(#dropShadow)" />
-        <circle cx="${innerSize * 0.14}" cy="${innerSize * 0.22}" r="${innerSize * 0.11}" fill="none" stroke="#ffffff" stroke-width="${Math.max(1, innerSize * 0.012)}" stroke-dasharray="${innerSize * 0.03} ${innerSize * 0.02}" />
-        <!-- Star in badge -->
-        <polygon points="${innerSize * 0.14},${innerSize * 0.13} ${innerSize * 0.165},${innerSize * 0.20} ${innerSize * 0.23},${innerSize * 0.20} ${innerSize * 0.18},${innerSize * 0.24} ${innerSize * 0.20},${innerSize * 0.31} ${innerSize * 0.14},${innerSize * 0.27} ${innerSize * 0.08},${innerSize * 0.31} ${innerSize * 0.10},${innerSize * 0.24} ${innerSize * 0.05},${innerSize * 0.20} ${innerSize * 0.115},${innerSize * 0.20}" fill="#ffffff" />
-      </g>
+  for (const { size, buffer } of pngBuffers) {
+    const entry = Buffer.alloc(dirEntrySize);
+    entry.writeUInt8(size >= 256 ? 0 : size, 0); // width
+    entry.writeUInt8(size >= 256 ? 0 : size, 1); // height
+    entry.writeUInt8(0, 2); // color palette
+    entry.writeUInt8(0, 3); // reserved
+    entry.writeUInt16LE(1, 4); // color planes
+    entry.writeUInt16LE(32, 6); // bits per pixel
+    entry.writeUInt32LE(buffer.length, 8); // image size
+    entry.writeUInt32LE(offset, 12); // offset
+    dirEntries.push(entry);
+    offset += buffer.length;
+  }
 
-      <!-- Bottom Badge: EDMS Text -->
-      <g transform="translate(0, ${innerSize * 0.38})">
-        <rect x="${-innerSize * 0.35}" y="${-innerSize * 0.08}" width="${innerSize * 0.7}" height="${innerSize * 0.16}" rx="${innerSize * 0.08}" fill="#0284c7" stroke="#ffffff" stroke-width="${Math.max(1, innerSize * 0.015)}" />
-        <text x="0" y="${innerSize * 0.035}" font-family="system-ui, -apple-system, sans-serif" font-size="${innerSize * 0.09}" font-weight="800" fill="#ffffff" text-anchor="middle" letter-spacing="${innerSize * 0.01}">SARABAN</text>
-      </g>
-    </g>
-  </svg>
-  `;
+  return Buffer.concat([header, ...dirEntries, ...pngBuffers.map((p) => p.buffer)]);
+}
+
+function ensureDir(filePath) {
+  const dir = path.dirname(filePath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
 }
 
 async function run() {
+  if (!fs.existsSync(SOURCE_IMAGE)) {
+    throw new Error(`Source image not found: ${SOURCE_IMAGE}`);
+  }
+
   const publicDir = path.join(process.cwd(), 'public');
-  const iconsDir = path.join(publicDir, 'icons');
-  if (!fs.existsSync(iconsDir)) {
-    fs.mkdirSync(iconsDir, { recursive: true });
+
+  // Trim tiny transparent outer margin so the squircle emblem fills cleanly
+  const trimmedMaster = await sharp(SOURCE_IMAGE)
+    .trim({ threshold: 15 })
+    .ensureAlpha()
+    .png()
+    .toBuffer();
+
+  // 1. Standard transparent-corner icons (purpose: "any")
+  for (const { out, size } of ANY_ICONS) {
+    const dest = path.join(publicDir, out);
+    ensureDir(dest);
+    await sharp(trimmedMaster)
+      .resize(size, size, {
+        fit: 'contain',
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png({ compressionLevel: 9 })
+      .toFile(dest);
+    console.log(`Generated (any): ${out} (${size}x${size})`);
   }
 
-  // Save standalone SVG
-  const masterSvg = getSvg(512, false);
-  fs.writeFileSync(path.join(publicDir, 'icon.svg'), masterSvg.trim());
-  fs.writeFileSync(path.join(publicDir, 'vite.svg'), masterSvg.trim());
-  console.log('Saved public/icon.svg & public/vite.svg');
+  // 2. Maskable icons (full-bleed opaque seamless backdrop + 11% safe-zone padding)
+  for (const { out, size, innerRatio } of MASKABLE_ICONS) {
+    const dest = path.join(publicDir, out);
+    ensureDir(dest);
+    const innerSize = Math.round(size * innerRatio);
+    const emblem = await sharp(trimmedMaster)
+      .resize(innerSize, innerSize, {
+        fit: 'contain',
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png()
+      .toBuffer();
+    const backdrop = await createSeamlessBackdrop(trimmedMaster, size);
 
-  const browser = await puppeteer.launch({
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
-  });
-  const page = await browser.newPage();
-
-  for (const item of sizes) {
-    const svgContent = getSvg(item.size, item.maskable);
-    const html = `<!DOCTYPE html><html><body style="margin:0;padding:0;background:transparent;overflow:hidden;">${svgContent}</body></html>`;
-    await page.setViewport({ width: item.size, height: item.size, deviceScaleFactor: 1 });
-    await page.setContent(html, { waitUntil: 'domcontentloaded' });
-    const outPath = path.join(publicDir, item.name);
-    const dir = path.dirname(outPath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    await page.screenshot({ path: outPath, omitBackground: true });
-    console.log(`Generated: ${item.name} (${item.size}x${item.size})`);
+    await sharp(backdrop)
+      .composite([{ input: emblem, gravity: 'centre' }])
+      .flatten({ background: '#fccb0a' })
+      .removeAlpha()
+      .png({ compressionLevel: 9 })
+      .toFile(dest);
+    console.log(`Generated (maskable): ${out} (${size}x${size})`);
   }
 
-  // Also copy 180x180 to favicon.ico as PNG
-  const favSrc = path.join(iconsDir, 'icon-72x72.png');
-  const favDest = path.join(publicDir, 'favicon.ico');
-  if (fs.existsSync(favSrc)) {
-    fs.copyFileSync(favSrc, favDest);
-    console.log('Copied favicon.ico');
+  // 3. Apple Touch Icons (opaque seamless backdrop so iOS Safari never adds black corners)
+  for (const { out, size } of APPLE_TOUCH_ICONS) {
+    const dest = path.join(publicDir, out);
+    ensureDir(dest);
+    const innerSize = Math.round(size * 0.94);
+    const emblem = await sharp(trimmedMaster)
+      .resize(innerSize, innerSize, {
+        fit: 'contain',
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png()
+      .toBuffer();
+    const backdrop = await createSeamlessBackdrop(trimmedMaster, size);
+
+    await sharp(backdrop)
+      .composite([{ input: emblem, gravity: 'centre' }])
+      .flatten({ background: '#fccb0a' })
+      .removeAlpha()
+      .png({ compressionLevel: 9 })
+      .toFile(dest);
+    console.log(`Generated (apple-touch-icon): ${out} (${size}x${size})`);
   }
 
-  await browser.close();
-  console.log('All icons generated successfully!');
+  // 4. Multi-resolution favicon.ico (16x16, 32x32, 48x48)
+  const icoSizes = [16, 32, 48];
+  const icoFrames = [];
+  for (const size of icoSizes) {
+    const buffer = await sharp(trimmedMaster)
+      .resize(size, size, {
+        fit: 'contain',
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      })
+      .png({ compressionLevel: 9 })
+      .toBuffer();
+    icoFrames.push({ size, buffer });
+  }
+  const icoBuffer = buildMultiSizeIco(icoFrames);
+  fs.writeFileSync(path.join(publicDir, 'favicon.ico'), icoBuffer);
+  ensureDir(path.join(publicDir, 'images/favicon.ico'));
+  fs.writeFileSync(path.join(publicDir, 'images/favicon.ico'), icoBuffer);
+  console.log(`Generated: favicon.ico & images/favicon.ico (16/32/48 multi-size ICO)`);
+
+  // 5. Embedded SVG favicon/icon (public/icon.svg & public/vite.svg)
+  const svgPng = await sharp(trimmedMaster)
+    .resize(256, 256, {
+      fit: 'contain',
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+  const base64 = svgPng.toString('base64');
+  const svgMarkup = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <image href="data:image/png;base64,${base64}" x="0" y="0" width="256" height="256"/>
+</svg>\n`;
+  fs.writeFileSync(path.join(publicDir, 'icon.svg'), svgMarkup, 'utf8');
+  fs.writeFileSync(path.join(publicDir, 'vite.svg'), svgMarkup, 'utf8');
+  console.log('Generated: public/icon.svg & public/vite.svg');
+
+  console.log('All EDMS Core favicon & PWA icons generated successfully!');
 }
 
-run().catch(err => {
+run().catch((err) => {
   console.error('Error generating icons:', err);
   process.exit(1);
 });
