@@ -1544,31 +1544,112 @@
         manageSettings: true
       };
 %>
-<nav class="subsystem-subnav" aria-label="เมนูย่อยระบบสารบรรณอิเล็กทรอนิกส์">
-  <div class="subsystem-subnav-label">
-    <i class="bi bi-journal-text" aria-hidden="true"></i>
-    <span>สารบรรณอิเล็กทรอนิกส์</span>
+<%
+  const _srbMobLabels = {
+    overview: { label: 'ภาพรวม', icon: 'bi-speedometer2' },
+    inbox: { label: 'หนังสือรับ', icon: 'bi-inbox' },
+    outbox: { label: 'หนังสือส่ง', icon: 'bi-send' },
+    internal: { label: 'บันทึกข้อความ', icon: 'bi-file-text' },
+    orders: { label: 'คำสั่ง', icon: 'bi-file-earmark-ruled' },
+    announcements: { label: 'ประกาศ', icon: 'bi-megaphone' },
+    certificates: { label: 'หนังสือรับรอง', icon: 'bi-patch-check' },
+    folders: { label: 'แฟ้มเอกสาร', icon: 'bi-folder2-open' },
+    reservations: { label: 'จองเลขหนังสือ', icon: 'bi-bookmark-check' },
+    workflow_sla: { label: 'เส้นทาง/SLA', icon: 'bi-diagram-3' },
+    favorites: { label: 'ปักหมุด', icon: 'bi-pin-angle' },
+    recycle_bin: { label: 'คลังกู้คืน', icon: 'bi-trash3' },
+    settings: { label: 'ตั้งค่า', icon: 'bi-gear' }
+  };
+  const _srbCurMeta = _srbMobLabels[_initTab] || _srbMobLabels.overview;
+  const _srbIsMob = Boolean(typeof isMobile !== 'undefined' && isMobile);
+%>
+<div class="mod-mobile-subnav<%= _srbIsMob ? ' is-always-mobile' : '' %>" aria-label="เมนูย่อยระบบสารบรรณอิเล็กทรอนิกส์">
+  <div class="dropdown w-100">
+    <button type="button" class="mod-mobile-subnav-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="srbMobileNavBtn">
+      <span class="mod-mobile-subnav-btn-left">
+        <i class="bi <%= _srbCurMeta.icon %>" id="srbMobileNavIcon"></i>
+        <span class="mod-mobile-subnav-prefix">สารบรรณ:</span>
+        <span class="mod-mobile-subnav-btn-label" id="srbMobileNavLabel"><%= _srbCurMeta.label %></span>
+      </span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-themed main-menu-dropdown is-single-col" id="srbSubnavLinks">
+      <div class="main-menu-grid">
+        <div class="main-menu-cat">
+          <div class="main-menu-cat-head"><i class="bi bi-journal-text"></i> <span>ทะเบียนและเอกสารหลัก</span></div>
+          <a href="?tab=overview" class="main-menu-item <%= _initTab === 'overview' ? 'active' : '' %>" data-srb-tab="overview">
+            <span class="main-menu-ic"><i class="bi bi-speedometer2"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ภาพรวม</span><span class="main-menu-desc">สรุปสถานะและสถิติงานสารบรรณ</span></span>
+          </a>
+          <a href="?tab=inbox" class="main-menu-item <%= _initTab === 'inbox' ? 'active' : '' %>" data-srb-tab="inbox">
+            <span class="main-menu-ic"><i class="bi bi-inbox"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">หนังสือรับ</span><span class="main-menu-desc">ทะเบียนรับและลงรับเอกสารราชการ</span></span>
+            <span class="main-menu-badge" data-srb-badge="inbox"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.inboxCount) || 0 %></span>
+          </a>
+          <a href="?tab=outbox" class="main-menu-item <%= _initTab === 'outbox' ? 'active' : '' %>" data-srb-tab="outbox">
+            <span class="main-menu-ic"><i class="bi bi-send"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">หนังสือส่ง</span><span class="main-menu-desc">ทะเบียนส่งออกหนังสือภายนอก</span></span>
+            <span class="main-menu-badge" data-srb-badge="outbox"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.outboxCount) || 0 %></span>
+          </a>
+          <a href="?tab=internal" class="main-menu-item <%= _initTab === 'internal' ? 'active' : '' %>" data-srb-tab="internal">
+            <span class="main-menu-ic"><i class="bi bi-file-text"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">บันทึกข้อความ</span><span class="main-menu-desc">เอกสารบันทึกภายในหน่วยงาน</span></span>
+            <span class="main-menu-badge" data-srb-badge="internal"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.internalCount) || 0 %></span>
+          </a>
+          <a href="?tab=orders" class="main-menu-item <%= _initTab === 'orders' ? 'active' : '' %>" data-srb-tab="orders">
+            <span class="main-menu-ic"><i class="bi bi-file-earmark-ruled"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">คำสั่ง</span><span class="main-menu-desc">ทะเบียนคำสั่งราชการ</span></span>
+            <span class="main-menu-badge" data-srb-badge="orders"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.ordersCount) || 0 %></span>
+          </a>
+          <a href="?tab=announcements" class="main-menu-item <%= _initTab === 'announcements' ? 'active' : '' %>" data-srb-tab="announcements">
+            <span class="main-menu-ic"><i class="bi bi-megaphone"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ประกาศ</span><span class="main-menu-desc">ทะเบียนประกาศอย่างเป็นทางการ</span></span>
+            <span class="main-menu-badge" data-srb-badge="announcements"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.announcementsCount) || 0 %></span>
+          </a>
+          <a href="?tab=certificates" class="main-menu-item <%= _initTab === 'certificates' ? 'active' : '' %>" data-srb-tab="certificates">
+            <span class="main-menu-ic"><i class="bi bi-patch-check"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">หนังสือรับรอง</span><span class="main-menu-desc">ออกและสืบค้นหนังสือรับรอง</span></span>
+            <span class="main-menu-badge" data-srb-badge="certificates"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.certificatesCount) || 0 %></span>
+          </a>
+          <div class="main-menu-sep" role="separator"></div>
+          <div class="main-menu-cat-head"><i class="bi bi-sliders"></i> <span>การจัดการและเครื่องมือ</span></div>
+          <a href="?tab=folders" class="main-menu-item <%= _initTab === 'folders' ? 'active' : '' %>" data-srb-tab="folders">
+            <span class="main-menu-ic"><i class="bi bi-folder2-open"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">แฟ้มเอกสาร</span><span class="main-menu-desc">จัดหมวดหมู่แฟ้มเอกสารดิจิทัล</span></span>
+            <span class="main-menu-badge" data-srb-badge="folders"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.folderCount) || 0 %></span>
+          </a>
+          <a href="?tab=reservations" class="main-menu-item <%= _initTab === 'reservations' ? 'active' : '' %>" data-srb-tab="reservations">
+            <span class="main-menu-ic"><i class="bi bi-bookmark-check"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">จองเลขหนังสือ</span><span class="main-menu-desc">จองเลขล่วงหน้าและตั้งเวลาอัตโนมัติ</span></span>
+            <span class="main-menu-badge" data-srb-badge="reservations"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.activeReservedCount) || 0 %></span>
+          </a>
+          <a href="?tab=workflow_sla" class="main-menu-item <%= _initTab === 'workflow_sla' ? 'active' : '' %>" data-srb-tab="workflow_sla">
+            <span class="main-menu-ic"><i class="bi bi-diagram-3"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">เส้นทาง/SLA</span><span class="main-menu-desc">ติดตามผังเดินเอกสารและกรอบเวลา</span></span>
+            <span class="main-menu-badge" data-srb-badge="workflow_sla"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.activeWorkflowCount) || 0 %></span>
+          </a>
+          <a href="?tab=favorites" class="main-menu-item <%= _initTab === 'favorites' ? 'active' : '' %>" data-srb-tab="favorites">
+            <span class="main-menu-ic"><i class="bi bi-pin-angle"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ปักหมุด</span><span class="main-menu-desc">เอกสารที่บันทึกติดตามเป็นพิเศษ</span></span>
+            <span class="main-menu-badge" data-srb-badge="favorites"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.favoritesCount) || 0 %></span>
+          </a>
+          <% if (_srbPerms.manageRecycle) { %>
+          <a href="?tab=recycle_bin" class="main-menu-item <%= _initTab === 'recycle_bin' ? 'active' : '' %>" data-srb-tab="recycle_bin">
+            <span class="main-menu-ic rose"><i class="bi bi-trash3"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">คลังกู้คืน</span><span class="main-menu-desc">กู้คืนหรือลบเอกสารที่ย้ายลงถัง</span></span>
+            <span class="main-menu-badge" data-srb-badge="recycle_bin"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.recycleCount) || 0 %></span>
+          </a>
+          <% } %>
+          <% if (_srbPerms.manageSettings) { %>
+          <a href="?tab=settings" class="main-menu-item <%= _initTab === 'settings' ? 'active' : '' %>" data-srb-tab="settings">
+            <span class="main-menu-ic"><i class="bi bi-gear"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ตั้งค่า</span><span class="main-menu-desc">กำหนดกฎรันเลขและตั้งค่าสารบรรณ</span></span>
+          </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="subsystem-subnav-links" id="srbSubnavLinks">
-    <a href="?tab=overview" class="subsystem-subnav-link <%= _initTab === 'overview' ? 'active' : '' %>" data-srb-tab="overview"><i class="bi bi-speedometer2"></i> ภาพรวม</a>
-    <a href="?tab=inbox" class="subsystem-subnav-link <%= _initTab === 'inbox' ? 'active' : '' %>" data-srb-tab="inbox"><i class="bi bi-inbox-fill"></i> หนังสือรับ <span class="subsystem-subnav-badge" id="srbBadgeInbox"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.inboxCount) || 0 %></span></a>
-    <a href="?tab=outbox" class="subsystem-subnav-link <%= _initTab === 'outbox' ? 'active' : '' %>" data-srb-tab="outbox"><i class="bi bi-send-fill"></i> หนังสือส่ง <span class="subsystem-subnav-badge" id="srbBadgeOutbox"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.outboxCount) || 0 %></span></a>
-    <a href="?tab=internal" class="subsystem-subnav-link <%= _initTab === 'internal' ? 'active' : '' %>" data-srb-tab="internal"><i class="bi bi-file-text"></i> บันทึกข้อความ <span class="subsystem-subnav-badge" id="srbBadgeInternal"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.internalCount) || 0 %></span></a>
-    <a href="?tab=orders" class="subsystem-subnav-link <%= _initTab === 'orders' ? 'active' : '' %>" data-srb-tab="orders"><i class="bi bi-file-earmark-ruled"></i> คำสั่ง <span class="subsystem-subnav-badge" id="srbBadgeOrders"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.ordersCount) || 0 %></span></a>
-    <a href="?tab=announcements" class="subsystem-subnav-link <%= _initTab === 'announcements' ? 'active' : '' %>" data-srb-tab="announcements"><i class="bi bi-megaphone"></i> ประกาศ <span class="subsystem-subnav-badge" id="srbBadgeAnnouncements"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.announcementsCount) || 0 %></span></a>
-    <a href="?tab=certificates" class="subsystem-subnav-link <%= _initTab === 'certificates' ? 'active' : '' %>" data-srb-tab="certificates"><i class="bi bi-patch-check"></i> หนังสือรับรอง <span class="subsystem-subnav-badge" id="srbBadgeCertificates"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.certificatesCount) || 0 %></span></a>
-    <a href="?tab=folders" class="subsystem-subnav-link <%= _initTab === 'folders' ? 'active' : '' %>" data-srb-tab="folders"><i class="bi bi-folder2-open"></i> แฟ้มเอกสาร <span class="subsystem-subnav-badge" id="srbBadgeFolders"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.folderCount) || 0 %></span></a>
-    <a href="?tab=reservations" class="subsystem-subnav-link <%= _initTab === 'reservations' ? 'active' : '' %>" data-srb-tab="reservations"><i class="bi bi-bookmark-check"></i> จองเลขหนังสือ <span class="subsystem-subnav-badge" id="srbBadgeReservations"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.activeReservedCount) || 0 %></span></a>
-    <a href="?tab=workflow_sla" class="subsystem-subnav-link <%= _initTab === 'workflow_sla' ? 'active' : '' %>" data-srb-tab="workflow_sla"><i class="bi bi-diagram-3-fill"></i> เส้นทาง/SLA <span class="subsystem-subnav-badge" id="srbBadgeWorkflow"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.activeWorkflowCount) || 0 %></span></a>
-    <a href="?tab=favorites" class="subsystem-subnav-link <%= _initTab === 'favorites' ? 'active' : '' %>" data-srb-tab="favorites"><i class="bi bi-pin-angle-fill"></i> ปักหมุด <span class="subsystem-subnav-badge" id="srbBadgeFavorites"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.favoritesCount) || 0 %></span></a>
-    <% if (_srbPerms.manageRecycle) { %>
-    <a href="?tab=recycle_bin" class="subsystem-subnav-link <%= _initTab === 'recycle_bin' ? 'active' : '' %>" data-srb-tab="recycle_bin"><i class="bi bi-trash3"></i> คลังกู้คืน <span class="subsystem-subnav-badge" id="srbBadgeRecycle"><%= (typeof sarabanSummary !== 'undefined' && sarabanSummary.recycleCount) || 0 %></span></a>
-    <% } %>
-    <% if (_srbPerms.manageSettings) { %>
-    <a href="?tab=settings" class="subsystem-subnav-link <%= _initTab === 'settings' ? 'active' : '' %>" data-srb-tab="settings"><i class="bi bi-gear"></i> ตั้งค่า</a>
-    <% } %>
-  </div>
-</nav>
+</div>
 
 <main class="srb-main" id="sarabanWorkspace" aria-label="พื้นที่ทำงานระบบสารบรรณอิเล็กทรอนิกส์">
   <div id="srbApp"></div>
@@ -3286,8 +3367,29 @@
   }
 
   function syncNavUI() {
-    document.querySelectorAll('#srbSubnavLinks [data-srb-tab]').forEach(function(el) {
-      el.classList.toggle('active', el.getAttribute('data-srb-tab') === state.tab);
+    var srbMobMap = {
+      overview: ['ภาพรวม', 'bi-speedometer2'],
+      inbox: ['หนังสือรับ', 'bi-inbox'],
+      outbox: ['หนังสือส่ง', 'bi-send'],
+      internal: ['บันทึกข้อความ', 'bi-file-text'],
+      orders: ['คำสั่ง', 'bi-file-earmark-ruled'],
+      announcements: ['ประกาศ', 'bi-megaphone'],
+      certificates: ['หนังสือรับรอง', 'bi-patch-check'],
+      folders: ['แฟ้มเอกสาร', 'bi-folder2-open'],
+      reservations: ['จองเลขหนังสือ', 'bi-bookmark-check'],
+      workflow_sla: ['เส้นทาง/SLA', 'bi-diagram-3'],
+      favorites: ['ปักหมุด', 'bi-pin-angle'],
+      recycle_bin: ['คลังกู้คืน', 'bi-trash3'],
+      settings: ['ตั้งค่า', 'bi-gear']
+    };
+    var curMeta = srbMobMap[state.tab] || srbMobMap.overview;
+    var mobLbl = document.getElementById('srbMobileNavLabel');
+    var mobIco = document.getElementById('srbMobileNavIcon');
+    if (mobLbl) mobLbl.textContent = curMeta[0];
+    if (mobIco) mobIco.className = 'bi ' + curMeta[1];
+    document.querySelectorAll('#srbSubnavLinks [data-srb-tab], .main-menu-item[data-saraban-tab]').forEach(function(el) {
+      var tabVal = el.getAttribute('data-srb-tab') || el.getAttribute('data-saraban-tab');
+      el.classList.toggle('active', tabVal === state.tab);
     });
     var sum = (state.workspace && state.workspace.summary) || {};
     var docs = (state.workspace && state.workspace.docs) || {};
@@ -3296,22 +3398,23 @@
     var annCount = adminList.length ? adminList.filter(function(d) { return d.category === 'announcement'; }).length : Number(sum.announcementsCount || 0);
     var certCount = adminList.length ? adminList.filter(function(d) { return d.category === 'certificate'; }).length : Number(sum.certificatesCount || 0);
     var favCount = allDocsCombined().filter(function(d) { return isFav(d.id); }).length;
-    var badgeMap = {
-      srbBadgeInbox: Number(sum.inboxCount || 0),
-      srbBadgeOutbox: Number(sum.outboxCount || 0),
-      srbBadgeInternal: Number(sum.internalCount || 0),
-      srbBadgeOrders: orderCount,
-      srbBadgeAnnouncements: annCount,
-      srbBadgeCertificates: certCount,
-      srbBadgeFolders: Number(sum.folderCount || 0),
-      srbBadgeReservations: Number(sum.activeReservedCount || 0),
-      srbBadgeWorkflow: Number(sum.activeWorkflowCount || 0),
-      srbBadgeFavorites: favCount,
-      srbBadgeRecycle: Number(sum.recycleCount || 0)
+    var dataBadgeMap = {
+      inbox: Number(sum.inboxCount || 0),
+      outbox: Number(sum.outboxCount || 0),
+      internal: Number(sum.internalCount || 0),
+      orders: orderCount,
+      announcements: annCount,
+      certificates: certCount,
+      folders: Number(sum.folderCount || 0),
+      reservations: Number(sum.activeReservedCount || 0),
+      workflow_sla: Number(sum.activeWorkflowCount || 0),
+      favorites: favCount,
+      recycle_bin: Number(sum.recycleCount || 0)
     };
-    Object.keys(badgeMap).forEach(function(id) {
-      var el = document.getElementById(id);
-      if (el) el.textContent = String(badgeMap[id]);
+    Object.keys(dataBadgeMap).forEach(function(key) {
+      document.querySelectorAll('[data-srb-badge="' + key + '"]').forEach(function(el) {
+        el.textContent = String(dataBadgeMap[key]);
+      });
     });
     try {
       var u = new URL(window.location.href);
@@ -5047,6 +5150,11 @@
       if (nextTab === 'recycle_bin' && !perms.manageRecycle) { toast('คุณไม่มีสิทธิ์เข้าถึงคลังกู้คืน', 'danger'); return; }
       state.tab = nextTab;
       state.folderFilter = null;
+      var mobBtn = document.getElementById('srbMobileNavBtn');
+      if (mobBtn && window.bootstrap && window.bootstrap.Dropdown) {
+        var mobInst = window.bootstrap.Dropdown.getInstance(mobBtn);
+        if (mobInst) mobInst.hide();
+      }
       render();
       return;
     }

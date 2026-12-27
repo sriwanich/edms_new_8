@@ -112,15 +112,30 @@
   body.dgn-fullscreen .app-header {
     display: none !important;
   }
-  body.dgn-fullscreen .subsystem-subnav {
-    position: sticky;
-    top: 0;
-    z-index: 1030;
+  .dgn-exit-fs-btn {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 14px;
+    z-index: 1080;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--vc-border-strong);
+    background: var(--vc-surface-elevated);
+    color: var(--vc-text);
+    font-size: .78rem;
+    font-weight: 600;
+    box-shadow: var(--vc-shadow-md);
+    cursor: pointer;
   }
+  .dgn-exit-fs-btn:hover { background: var(--vc-surface-hover); }
+  body.dgn-fullscreen .dgn-exit-fs-btn { display: inline-flex; }
+  body.dgn-fullscreen .mod-mobile-subnav { display: none !important; }
   @media (max-width: 768px) {
-    .dgn-subnav-actions .dgn-btn-label { display: none; }
     .dgn-frame-wrap { min-height: 300px; }
-    body.dgn-editor-active .subsystem-subnav { display: none !important; }
+    body.dgn-editor-active .mod-mobile-subnav { display: none !important; }
   }
 </style>
 </head>
@@ -135,35 +150,86 @@
 <%
   const _initTab = typeof initialTab !== 'undefined' ? String(initialTab) : 'my_designs';
   const _perms = (typeof designPerms !== 'undefined' && designPerms) ? designPerms : { create: false };
+  const _dgnMobMetaMap = {
+    my_designs: ['งานของฉัน', 'bi-grid-1x2'],
+    recent: ['ล่าสุด', 'bi-clock-history'],
+    shared_with_me: ['แชร์กับฉัน', 'bi-people'],
+    shared_by_me: ['แชร์ให้ผู้อื่น', 'bi-share'],
+    favorites: ['รายการโปรด', 'bi-star'],
+    templates: ['เทมเพลต', 'bi-layout-text-window-reverse'],
+    archived: ['จัดเก็บ', 'bi-archive'],
+    trash: ['ถังขยะ', 'bi-trash3']
+  };
+  const _dgnCurMeta = _dgnMobMetaMap[_initTab] || _dgnMobMetaMap.my_designs;
+  const _dgnIsMob = Boolean(typeof isMobile !== 'undefined' && isMobile);
 %>
-<nav class="subsystem-subnav" id="dgnSubnav" aria-label="เมนูย่อยระบบออกแบบกราฟิก">
-  <div class="subsystem-subnav-label">
-    <i class="bi bi-palette2" aria-hidden="true"></i>
-    <span>Graphic Studio</span>
-  </div>
-  <div class="subsystem-subnav-links" id="dgnSubnavLinks">
-    <a href="?tab=my_designs" class="subsystem-subnav-link <%= _initTab === 'my_designs' ? 'active' : '' %>" data-dgn-tab="my_designs"><i class="bi bi-grid-1x2"></i> งานของฉัน</a>
-    <a href="?tab=recent" class="subsystem-subnav-link <%= _initTab === 'recent' ? 'active' : '' %>" data-dgn-tab="recent"><i class="bi bi-clock-history"></i> ล่าสุด</a>
-    <a href="?tab=shared_with_me" class="subsystem-subnav-link <%= _initTab === 'shared_with_me' ? 'active' : '' %>" data-dgn-tab="shared_with_me"><i class="bi bi-people"></i> แชร์กับฉัน</a>
-    <a href="?tab=shared_by_me" class="subsystem-subnav-link <%= _initTab === 'shared_by_me' ? 'active' : '' %>" data-dgn-tab="shared_by_me"><i class="bi bi-share"></i> แชร์ให้ผู้อื่น</a>
-    <a href="?tab=favorites" class="subsystem-subnav-link <%= _initTab === 'favorites' ? 'active' : '' %>" data-dgn-tab="favorites"><i class="bi bi-star"></i> รายการโปรด</a>
-    <a href="?tab=templates" class="subsystem-subnav-link <%= _initTab === 'templates' ? 'active' : '' %>" data-dgn-tab="templates"><i class="bi bi-layout-text-window-reverse"></i> เทมเพลต</a>
-    <a href="?tab=archived" class="subsystem-subnav-link <%= _initTab === 'archived' ? 'active' : '' %>" data-dgn-tab="archived"><i class="bi bi-archive"></i> จัดเก็บ</a>
-    <a href="?tab=trash" class="subsystem-subnav-link <%= _initTab === 'trash' ? 'active' : '' %>" data-dgn-tab="trash"><i class="bi bi-trash3"></i> ถังขยะ</a>
-  </div>
-  <div class="dgn-subnav-actions">
-    <% if (_perms.create) { %>
-    <button type="button" class="dgn-subnav-btn primary" id="dgnNewDesignBtn" title="สร้างงานออกแบบใหม่">
-      <i class="bi bi-plus-lg"></i>
-      <span class="dgn-btn-label">สร้างงานใหม่</span>
+<button type="button" class="dgn-exit-fs-btn" id="dgnExitFullscreenBtn" title="ออกจากโหมดเต็มจอ">
+  <i class="bi bi-fullscreen-exit" aria-hidden="true"></i>
+  <span>ออกจากเต็มจอ</span>
+</button>
+<div class="mod-mobile-subnav<%= _dgnIsMob ? ' is-always-mobile' : '' %>" id="dgnSubnav" aria-label="เมนูย่อยระบบออกแบบกราฟิก">
+  <div class="dropdown w-100">
+    <button type="button" class="mod-mobile-subnav-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="dgnMobileNavBtn">
+      <span class="mod-mobile-subnav-btn-left">
+        <i class="bi <%= _dgnCurMeta[1] %>" id="dgnMobileNavIcon"></i>
+        <span class="mod-mobile-subnav-prefix">Graphic Studio:</span>
+        <span class="mod-mobile-subnav-btn-label" id="dgnMobileNavLabel"><%= _dgnCurMeta[0] %></span>
+      </span>
     </button>
-    <% } %>
-    <button type="button" class="dgn-subnav-btn" id="dgnFullscreenBtn" title="ขยายพื้นที่ทำงานเต็มจอ">
-      <i class="bi bi-arrows-fullscreen" id="dgnFullscreenIcon"></i>
-      <span class="dgn-btn-label" id="dgnFullscreenLabel">เต็มจอ</span>
-    </button>
+    <div class="dropdown-menu dropdown-menu-themed main-menu-dropdown is-single-col" id="dgnSubnavLinks">
+      <div class="main-menu-grid">
+        <div class="main-menu-cat">
+          <div class="main-menu-cat-head"><i class="bi bi-palette2"></i> <span>พื้นที่ทำงานออกแบบ</span></div>
+          <a href="?tab=my_designs" class="main-menu-item <%= _initTab === 'my_designs' ? 'active' : '' %>" data-dgn-tab="my_designs">
+            <span class="main-menu-ic"><i class="bi bi-grid-1x2"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">งานของฉัน</span><span class="main-menu-desc">โปรเจกต์งานออกแบบทั้งหมดของคุณ</span></span>
+          </a>
+          <a href="?tab=recent" class="main-menu-item <%= _initTab === 'recent' ? 'active' : '' %>" data-dgn-tab="recent">
+            <span class="main-menu-ic"><i class="bi bi-clock-history"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ล่าสุด</span><span class="main-menu-desc">งานที่เปิดดูหรือแก้ไขล่าสุด</span></span>
+          </a>
+          <a href="?tab=shared_with_me" class="main-menu-item <%= _initTab === 'shared_with_me' ? 'active' : '' %>" data-dgn-tab="shared_with_me">
+            <span class="main-menu-ic"><i class="bi bi-people"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">แชร์กับฉัน</span><span class="main-menu-desc">งานออกแบบที่ผู้อื่นแบ่งปันให้</span></span>
+          </a>
+          <a href="?tab=shared_by_me" class="main-menu-item <%= _initTab === 'shared_by_me' ? 'active' : '' %>" data-dgn-tab="shared_by_me">
+            <span class="main-menu-ic"><i class="bi bi-share"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">แชร์ให้ผู้อื่น</span><span class="main-menu-desc">งานที่คุณแชร์ให้ทีมใช้งาน</span></span>
+          </a>
+          <div class="main-menu-sep" role="separator"></div>
+          <div class="main-menu-cat-head"><i class="bi bi-collection"></i> <span>คลังและการจัดเก็บ</span></div>
+          <a href="?tab=favorites" class="main-menu-item <%= _initTab === 'favorites' ? 'active' : '' %>" data-dgn-tab="favorites">
+            <span class="main-menu-ic"><i class="bi bi-star"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">รายการโปรด</span><span class="main-menu-desc">งานออกแบบที่ติดดาวไว้</span></span>
+          </a>
+          <a href="?tab=templates" class="main-menu-item <%= _initTab === 'templates' ? 'active' : '' %>" data-dgn-tab="templates">
+            <span class="main-menu-ic"><i class="bi bi-layout-text-window-reverse"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">เทมเพลต</span><span class="main-menu-desc">แม่แบบกราฟิกและสื่อพร้อมใช้</span></span>
+          </a>
+          <a href="?tab=archived" class="main-menu-item <%= _initTab === 'archived' ? 'active' : '' %>" data-dgn-tab="archived">
+            <span class="main-menu-ic"><i class="bi bi-archive"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">จัดเก็บ</span><span class="main-menu-desc">งานออกแบบที่เก็บถาวรไว้</span></span>
+          </a>
+          <a href="?tab=trash" class="main-menu-item <%= _initTab === 'trash' ? 'active' : '' %>" data-dgn-tab="trash">
+            <span class="main-menu-ic rose"><i class="bi bi-trash3"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ถังขยะ</span><span class="main-menu-desc">กู้คืนหรือลบงานที่ไม่ได้ใช้</span></span>
+          </a>
+          <% if (_perms.create) { %>
+          <div class="main-menu-sep" role="separator"></div>
+          <button type="button" class="main-menu-item is-action" id="dgnNewDesignBtn">
+            <span class="main-menu-ic"><i class="bi bi-plus-square"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">สร้างงานใหม่</span><span class="main-menu-desc">เริ่มต้นงานออกแบบชิ้นใหม่ทันที</span></span>
+          </button>
+          <% } %>
+          <button type="button" class="main-menu-item is-action" id="dgnFullscreenBtn">
+            <span class="main-menu-ic"><i class="bi bi-arrows-fullscreen" id="dgnFullscreenIcon"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label" id="dgnFullscreenLabel">เต็มจอ</span><span class="main-menu-desc">ขยายพื้นที่ออกแบบเต็มหน้าจอ</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
-</nav>
+</div>
 
 <main class="dgn-main" aria-label="พื้นที่ทำงานระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์">
   <div class="dgn-frame-wrap" id="dgnFrameWrap">
@@ -223,10 +289,44 @@
     frameWrap.style.height = avail + 'px';
   }
 
+  var exitFsBtn = document.getElementById('dgnExitFullscreenBtn');
+  var dgnMetaMap = {
+    my_designs: ['งานของฉัน', 'bi-grid-1x2'],
+    recent: ['ล่าสุด', 'bi-clock-history'],
+    shared_with_me: ['แชร์กับฉัน', 'bi-people'],
+    shared_by_me: ['แชร์ให้ผู้อื่น', 'bi-share'],
+    favorites: ['รายการโปรด', 'bi-star'],
+    templates: ['เทมเพลต', 'bi-layout-text-window-reverse'],
+    archived: ['จัดเก็บ', 'bi-archive'],
+    trash: ['ถังขยะ', 'bi-trash3']
+  };
+
+  function closeMobileMenu() {
+    var mobBtn = document.getElementById('dgnMobileNavBtn');
+    if (mobBtn && window.bootstrap && window.bootstrap.Dropdown) {
+      var inst = window.bootstrap.Dropdown.getInstance(mobBtn);
+      if (inst) inst.hide();
+    }
+  }
+
   function setActiveSubnavTab(tab) {
+    var meta = dgnMetaMap[tab] || dgnMetaMap.my_designs;
+    var mobLbl = document.getElementById('dgnMobileNavLabel');
+    var mobIco = document.getElementById('dgnMobileNavIcon');
+    if (mobLbl) mobLbl.textContent = meta[0];
+    if (mobIco) mobIco.className = 'bi ' + meta[1];
     subnavLinks.forEach(function (el) {
       el.classList.toggle('active', el.getAttribute('data-dgn-tab') === tab);
     });
+    window.dispatchEvent(new CustomEvent('design:stateChange', { detail: { tab: tab } }));
+  }
+
+  function toggleFullscreen() {
+    var isFull = document.body.classList.toggle('dgn-fullscreen');
+    if (fsIcon) fsIcon.className = isFull ? 'bi bi-fullscreen-exit' : 'bi bi-arrows-fullscreen';
+    if (fsLabel) fsLabel.textContent = isFull ? 'ออกจากเต็มจอ' : 'เต็มจอ';
+    if (fsBtn) fsBtn.title = isFull ? 'กลับแสดงแถบเมนู EDMS Core' : 'ขยายพื้นที่ทำงานเต็มจอ';
+    measureFrameHeight();
   }
 
   subnavLinks.forEach(function (link) {
@@ -236,24 +336,42 @@
       if (!tab) return;
       setActiveSubnavTab(tab);
       postToStudio({ type: 'EDMS_DESIGN_NAV', tab: tab });
+      closeMobileMenu();
     });
   });
 
   if (newBtn) {
     newBtn.addEventListener('click', function () {
       postToStudio({ type: 'EDMS_DESIGN_NAV', action: 'new' });
+      closeMobileMenu();
     });
   }
 
   if (fsBtn) {
     fsBtn.addEventListener('click', function () {
-      var isFull = document.body.classList.toggle('dgn-fullscreen');
-      if (fsIcon) fsIcon.className = isFull ? 'bi bi-fullscreen-exit' : 'bi bi-arrows-fullscreen';
-      if (fsLabel) fsLabel.textContent = isFull ? 'ออกจากเต็มจอ' : 'เต็มจอ';
-      fsBtn.title = isFull ? 'กลับแสดงแถบเมนู EDMS Core' : 'ขยายพื้นที่ทำงานเต็มจอ';
-      measureFrameHeight();
+      toggleFullscreen();
+      closeMobileMenu();
     });
   }
+
+  if (exitFsBtn) {
+    exitFsBtn.addEventListener('click', function () {
+      toggleFullscreen();
+    });
+  }
+
+  window.addEventListener('design:navigate', function (e) {
+    if (!e || !e.detail) return;
+    if (e.detail.tab) {
+      setActiveSubnavTab(e.detail.tab);
+      postToStudio({ type: 'EDMS_DESIGN_NAV', tab: e.detail.tab });
+    }
+    if (e.detail.action === 'new') {
+      postToStudio({ type: 'EDMS_DESIGN_NAV', action: 'new' });
+    } else if (e.detail.action === 'fullscreen') {
+      toggleFullscreen();
+    }
+  });
 
   window.addEventListener('message', function (event) {
     if (event.origin !== currentOrigin) return;

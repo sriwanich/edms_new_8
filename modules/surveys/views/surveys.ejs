@@ -1142,24 +1142,75 @@
   const _initSettingsTab = typeof initialSettingsTab !== 'undefined' ? String(initialSettingsTab) : 'subdomain';
   const _canManageSettings = typeof canManageSettings !== 'undefined' ? Boolean(canManageSettings) : false;
 %>
-<nav class="subsystem-subnav" aria-label="เมนูย่อยระบบแบบฟอร์มออนไลน์">
-  <div class="subsystem-subnav-label">
-    <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-    <span>แบบฟอร์มออนไลน์</span>
+<%
+  const _srvMobMetaMap = {
+    all: ['ทั้งหมด', 'bi-grid'],
+    rsvp_acknowledgment: ['แบบตอบรับ & ยืนยัน', 'bi-check2-square'],
+    satisfaction: ['ความพึงพอใจ (ก.พ.ร.)', 'bi-bar-chart-line'],
+    disaster_readiness: ['ความพร้อมรับมือภัย', 'bi-shield-exclamation'],
+    training_quiz: ['แบบทดสอบ/ข้อสอบ', 'bi-mortarboard'],
+    general: ['ทั่วไป', 'bi-ui-checks'],
+    bank: ['คลังข้อสอบ', 'bi-journal-bookmark'],
+    settings: ['ตั้งค่า', 'bi-gear']
+  };
+  const _srvCurKey = _initView === 'bank' ? 'bank' : (_initView === 'settings' ? 'settings' : (_initCat || 'all'));
+  const _srvCurMeta = _srvMobMetaMap[_srvCurKey] || _srvMobMetaMap.all;
+  const _srvIsMob = Boolean(typeof isMobile !== 'undefined' && isMobile);
+%>
+<div class="mod-mobile-subnav<%= _srvIsMob ? ' is-always-mobile' : '' %>" aria-label="เมนูย่อยระบบแบบฟอร์มออนไลน์">
+  <div class="dropdown w-100">
+    <button type="button" class="mod-mobile-subnav-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="srvMobileNavBtn">
+      <span class="mod-mobile-subnav-btn-left">
+        <i class="bi <%= _srvCurMeta[1] %>" id="srvMobileNavIcon"></i>
+        <span class="mod-mobile-subnav-prefix">แบบฟอร์ม:</span>
+        <span class="mod-mobile-subnav-btn-label" id="srvMobileNavLabel"><%= _srvCurMeta[0] %></span>
+      </span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-themed main-menu-dropdown is-single-col" id="srvSubnavLinks">
+      <div class="main-menu-grid">
+        <div class="main-menu-cat">
+          <div class="main-menu-cat-head"><i class="bi bi-clipboard2-check"></i> <span>หมวดหมู่แบบฟอร์ม</span></div>
+          <a href="?cat=all" class="main-menu-item <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'all') ? 'active' : '' %>" data-srv-cat="all" data-srv-view="surveys">
+            <span class="main-menu-ic"><i class="bi bi-grid"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ทั้งหมด</span><span class="main-menu-desc">แสดงแบบฟอร์มและแบบทดสอบทั้งหมด</span></span>
+          </a>
+          <a href="?cat=rsvp_acknowledgment" class="main-menu-item <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'rsvp_acknowledgment') ? 'active' : '' %>" data-srv-cat="rsvp_acknowledgment" data-srv-view="surveys">
+            <span class="main-menu-ic"><i class="bi bi-check2-square"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">แบบตอบรับ &amp; ยืนยัน</span><span class="main-menu-desc">ลงทะเบียนเข้าร่วมและยืนยันรับทราบ</span></span>
+          </a>
+          <a href="?cat=satisfaction" class="main-menu-item <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'satisfaction') ? 'active' : '' %>" data-srv-cat="satisfaction" data-srv-view="surveys">
+            <span class="main-menu-ic"><i class="bi bi-bar-chart-line"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ความพึงพอใจ (ก.พ.ร.)</span><span class="main-menu-desc">ประเมินผลการให้บริการตามเกณฑ์</span></span>
+          </a>
+          <a href="?cat=disaster_readiness" class="main-menu-item <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'disaster_readiness') ? 'active' : '' %>" data-srv-cat="disaster_readiness" data-srv-view="surveys">
+            <span class="main-menu-ic"><i class="bi bi-shield-exclamation"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ความพร้อมรับมือภัย</span><span class="main-menu-desc">สำรวจความพร้อมและข้อมูลพื้นที่</span></span>
+          </a>
+          <a href="?cat=training_quiz" class="main-menu-item <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'training_quiz') ? 'active' : '' %>" data-srv-cat="training_quiz" data-srv-view="surveys">
+            <span class="main-menu-ic"><i class="bi bi-mortarboard"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">แบบทดสอบ/ข้อสอบ</span><span class="main-menu-desc">แบบทดสอบและระบบสอบออนไลน์</span></span>
+          </a>
+          <a href="?cat=general" class="main-menu-item <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'general') ? 'active' : '' %>" data-srv-cat="general" data-srv-view="surveys">
+            <span class="main-menu-ic"><i class="bi bi-ui-checks"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ทั่วไป</span><span class="main-menu-desc">แบบฟอร์มสำรวจข้อมูลทั่วไป</span></span>
+          </a>
+          <div class="main-menu-sep" role="separator"></div>
+          <div class="main-menu-cat-head"><i class="bi bi-sliders"></i> <span>คลังข้อสอบ &amp; ตั้งค่า</span></div>
+          <a href="?view=bank" class="main-menu-item <%= _initView === 'bank' ? 'active' : '' %>" data-srv-view="bank">
+            <span class="main-menu-ic"><i class="bi bi-journal-bookmark"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">คลังข้อสอบ</span><span class="main-menu-desc">จัดการคลังคำถามและสุ่มข้อสอบ</span></span>
+          </a>
+          <% if (_canManageSettings) { %>
+          <a href="?view=settings" class="main-menu-item <%= _initView === 'settings' ? 'active' : '' %>" data-srv-view="settings">
+            <span class="main-menu-ic"><i class="bi bi-gear"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ตั้งค่า</span><span class="main-menu-desc">Subdomain และ E-Certificate</span></span>
+          </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="subsystem-subnav-links" id="srvSubnavLinks">
-    <a href="?cat=all" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'all') ? 'active' : '' %>" data-srv-cat="all" data-srv-view="surveys"><i class="bi bi-grid"></i> ทั้งหมด</a>
-    <a href="?cat=rsvp_acknowledgment" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'rsvp_acknowledgment') ? 'active' : '' %>" data-srv-cat="rsvp_acknowledgment" data-srv-view="surveys"><i class="bi bi-check2-square"></i> แบบตอบรับ &amp; ยืนยัน</a>
-    <a href="?cat=satisfaction" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'satisfaction') ? 'active' : '' %>" data-srv-cat="satisfaction" data-srv-view="surveys"><i class="bi bi-bar-chart-line"></i> ความพึงพอใจ (ก.พ.ร.)</a>
-    <a href="?cat=disaster_readiness" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'disaster_readiness') ? 'active' : '' %>" data-srv-cat="disaster_readiness" data-srv-view="surveys"><i class="bi bi-shield-exclamation"></i> ความพร้อมรับมือภัย</a>
-    <a href="?cat=training_quiz" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'training_quiz') ? 'active' : '' %>" data-srv-cat="training_quiz" data-srv-view="surveys"><i class="bi bi-mortarboard"></i> แบบทดสอบ/ข้อสอบ</a>
-    <a href="?cat=general" class="subsystem-subnav-link <%= (_initView !== 'bank' && _initView !== 'settings' && _initCat === 'general') ? 'active' : '' %>" data-srv-cat="general" data-srv-view="surveys"><i class="bi bi-ui-checks"></i> ทั่วไป</a>
-    <a href="?view=bank" class="subsystem-subnav-link <%= _initView === 'bank' ? 'active' : '' %>" data-srv-view="bank"><i class="bi bi-journal-bookmark"></i> คลังข้อสอบ</a>
-    <% if (_canManageSettings) { %>
-      <a href="?view=settings" class="subsystem-subnav-link <%= _initView === 'settings' ? 'active' : '' %>" data-srv-view="settings"><i class="bi bi-gear"></i> ตั้งค่า</a>
-    <% } %>
-  </div>
-</nav>
+</div>
 
 <main class="srv-main" id="surveysWorkspace" aria-label="พื้นที่ทำงานระบบแบบฟอร์มออนไลน์">
   <div id="srvApp"></div>
@@ -1726,6 +1777,22 @@
     if (state.view === 'settings' && !state.canManageSettings) {
       state.view = 'surveys';
     }
+    var srvMobMeta = {
+      all: ['ทั้งหมด', 'bi-grid'],
+      rsvp_acknowledgment: ['แบบตอบรับ & ยืนยัน', 'bi-check2-square'],
+      satisfaction: ['ความพึงพอใจ (ก.พ.ร.)', 'bi-bar-chart-line'],
+      disaster_readiness: ['ความพร้อมรับมือภัย', 'bi-shield-exclamation'],
+      training_quiz: ['แบบทดสอบ/ข้อสอบ', 'bi-mortarboard'],
+      general: ['ทั่วไป', 'bi-ui-checks'],
+      bank: ['คลังข้อสอบ', 'bi-journal-bookmark'],
+      settings: ['ตั้งค่า', 'bi-gear']
+    };
+    var srvKey = state.view === 'bank' ? 'bank' : (state.view === 'settings' ? 'settings' : (state.cat || 'all'));
+    var srvMeta = srvMobMeta[srvKey] || srvMobMeta.all;
+    var srvMobLbl = document.getElementById('srvMobileNavLabel');
+    var srvMobIco = document.getElementById('srvMobileNavIcon');
+    if (srvMobLbl) srvMobLbl.textContent = srvMeta[0];
+    if (srvMobIco) srvMobIco.className = 'bi ' + srvMeta[1];
     document.querySelectorAll('#srvSubnavLinks [data-srv-view]').forEach(function(el) {
       var v = el.getAttribute('data-srv-view');
       var c = el.getAttribute('data-srv-cat');
@@ -5216,6 +5283,11 @@
       state.view = v;
       if (v !== 'bank' && v !== 'settings') {
         state.cat = navLink.getAttribute('data-srv-cat') || 'all';
+      }
+      var mobBtn = document.getElementById('srvMobileNavBtn');
+      if (mobBtn && window.bootstrap && window.bootstrap.Dropdown) {
+        var mobInst = window.bootstrap.Dropdown.getInstance(mobBtn);
+        if (mobInst) mobInst.hide();
       }
       render();
       return;

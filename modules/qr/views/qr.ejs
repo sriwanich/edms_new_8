@@ -801,21 +801,58 @@
 
 <% const _initTab = typeof initialTab !== 'undefined' ? String(initialTab) : 'overview'; %>
 <% const _canQrSettings = Boolean(typeof qrPerms !== 'undefined' && qrPerms && qrPerms.settings); %>
-<nav class="subsystem-subnav" aria-label="เมนูย่อยระบบสร้างและตรวจสอบ QR Code">
-  <div class="subsystem-subnav-label">
-    <i class="bi bi-qr-code" aria-hidden="true"></i>
-    <span>QR Generator</span>
+<%
+  const _qrMobMetaMap = {
+    overview: ['ภาพรวม', 'bi-speedometer2'],
+    dynamic: ['Dynamic QR', 'bi-qr-code-scan'],
+    static: ['Static QR Code', 'bi-qr-code'],
+    logs: ['ประวัติการสแกน', 'bi-activity'],
+    settings: ['ตั้งค่า Subdomain', 'bi-globe2']
+  };
+  const _qrCurMeta = _qrMobMetaMap[_initTab] || _qrMobMetaMap.overview;
+  const _qrIsMob = Boolean(typeof isMobile !== 'undefined' && isMobile);
+%>
+<div class="mod-mobile-subnav<%= _qrIsMob ? ' is-always-mobile' : '' %>" aria-label="เมนูย่อยระบบสร้างและตรวจสอบ QR Code">
+  <div class="dropdown w-100">
+    <button type="button" class="mod-mobile-subnav-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" id="qrMobileNavBtn">
+      <span class="mod-mobile-subnav-btn-left">
+        <i class="bi <%= _qrCurMeta[1] %>" id="qrMobileNavIcon"></i>
+        <span class="mod-mobile-subnav-prefix">QR Generator:</span>
+        <span class="mod-mobile-subnav-btn-label" id="qrMobileNavLabel"><%= _qrCurMeta[0] %></span>
+      </span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-themed main-menu-dropdown is-single-col" id="qrSubnavLinks">
+      <div class="main-menu-grid">
+        <div class="main-menu-cat">
+          <div class="main-menu-cat-head"><i class="bi bi-qr-code"></i> <span>ระบบสร้างและตรวจสอบ QR Code</span></div>
+          <a href="?tab=overview" class="main-menu-item <%= _initTab === 'overview' ? 'active' : '' %>" data-qr-tab="overview">
+            <span class="main-menu-ic"><i class="bi bi-speedometer2"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ภาพรวม</span><span class="main-menu-desc">สรุปจำนวนรหัสและสถิติการสแกน</span></span>
+          </a>
+          <a href="?tab=dynamic" class="main-menu-item <%= _initTab === 'dynamic' ? 'active' : '' %>" data-qr-tab="dynamic">
+            <span class="main-menu-ic"><i class="bi bi-qr-code-scan"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">Dynamic QR</span><span class="main-menu-desc">จัดการ QR แบบเปลี่ยนปลายทางได้</span></span>
+          </a>
+          <a href="?tab=static" class="main-menu-item <%= _initTab === 'static' ? 'active' : '' %>" data-qr-tab="static">
+            <span class="main-menu-ic"><i class="bi bi-qr-code"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">Static QR Code</span><span class="main-menu-desc">สร้าง QR Code แบบถาวรทันที</span></span>
+          </a>
+          <a href="?tab=logs" class="main-menu-item <%= _initTab === 'logs' ? 'active' : '' %>" data-qr-tab="logs">
+            <span class="main-menu-ic"><i class="bi bi-activity"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ประวัติการสแกน</span><span class="main-menu-desc">ตรวจสอบบันทึกการเข้าถึงรหัส</span></span>
+          </a>
+          <% if (_canQrSettings) { %>
+          <div class="main-menu-sep" role="separator"></div>
+          <a href="?tab=settings" class="main-menu-item <%= _initTab === 'settings' ? 'active' : '' %>" data-qr-tab="settings">
+            <span class="main-menu-ic"><i class="bi bi-globe2"></i></span>
+            <span class="main-menu-text"><span class="main-menu-label">ตั้งค่า Subdomain</span><span class="main-menu-desc">กำหนดโดเมนและรูปแบบรหัส QR</span></span>
+          </a>
+          <% } %>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="subsystem-subnav-links" id="qrSubnavLinks">
-    <a href="?tab=overview" class="subsystem-subnav-link <%= _initTab === 'overview' ? 'active' : '' %>" data-qr-tab="overview"><i class="bi bi-speedometer2"></i> ภาพรวม</a>
-    <a href="?tab=dynamic" class="subsystem-subnav-link <%= _initTab === 'dynamic' ? 'active' : '' %>" data-qr-tab="dynamic"><i class="bi bi-qr-code-scan"></i> Dynamic QR</a>
-    <a href="?tab=static" class="subsystem-subnav-link <%= _initTab === 'static' ? 'active' : '' %>" data-qr-tab="static"><i class="bi bi-qr-code"></i> Static QR Code</a>
-    <a href="?tab=logs" class="subsystem-subnav-link <%= _initTab === 'logs' ? 'active' : '' %>" data-qr-tab="logs"><i class="bi bi-activity"></i> ประวัติการสแกน</a>
-    <% if (_canQrSettings) { %>
-    <a href="?tab=settings" class="subsystem-subnav-link <%= _initTab === 'settings' ? 'active' : '' %>" data-qr-tab="settings"><i class="bi bi-globe2"></i> ตั้งค่า Subdomain</a>
-    <% } %>
-  </div>
-</nav>
+</div>
 
 <main class="qr-main" id="qrWorkspace" aria-label="พื้นที่ทำงานระบบสร้างและตรวจสอบ QR Code">
   <div id="qrApp"></div>
@@ -1494,9 +1531,22 @@
   }
 
   function renderSubnavActive() {
+    var qrMetaMap = {
+      overview: ['ภาพรวม', 'bi-speedometer2'],
+      dynamic: ['Dynamic QR', 'bi-qr-code-scan'],
+      static: ['Static QR Code', 'bi-qr-code'],
+      logs: ['ประวัติการสแกน', 'bi-activity'],
+      settings: ['ตั้งค่า Subdomain', 'bi-globe2']
+    };
+    var meta = qrMetaMap[state.tab] || qrMetaMap.overview;
+    var mobLbl = document.getElementById('qrMobileNavLabel');
+    var mobIco = document.getElementById('qrMobileNavIcon');
+    if (mobLbl) mobLbl.textContent = meta[0];
+    if (mobIco) mobIco.className = 'bi ' + meta[1];
     document.querySelectorAll('#qrSubnavLinks [data-qr-tab]').forEach(function (a) {
       a.classList.toggle('active', a.getAttribute('data-qr-tab') === state.tab);
     });
+    window.dispatchEvent(new CustomEvent('qr:tabChange', { detail: { tab: state.tab } }));
   }
 
   function switchTab(nextTab) {
@@ -2374,11 +2424,24 @@
   }
 
   // Global delegated clicks inside workspace
-  document.getElementById('qrSubnavLinks').addEventListener('click', function (e) {
-    var a = e.target.closest('[data-qr-tab]');
-    if (!a) return;
-    e.preventDefault();
-    switchTab(a.getAttribute('data-qr-tab'));
+  var qrSubnavEl = document.getElementById('qrSubnavLinks');
+  if (qrSubnavEl) {
+    qrSubnavEl.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-qr-tab]');
+      if (!a) return;
+      e.preventDefault();
+      var mobBtn = document.getElementById('qrMobileNavBtn');
+      if (mobBtn && window.bootstrap && window.bootstrap.Dropdown) {
+        var mobInst = window.bootstrap.Dropdown.getInstance(mobBtn);
+        if (mobInst) mobInst.hide();
+      }
+      switchTab(a.getAttribute('data-qr-tab'));
+    });
+  }
+  window.addEventListener('qr:setTab', function (e) {
+    if (e && e.detail && e.detail.tab) {
+      switchTab(e.detail.tab);
+    }
   });
 
   document.getElementById('qrApp').addEventListener('click', async function (e) {
