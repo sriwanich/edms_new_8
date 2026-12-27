@@ -29,8 +29,8 @@
     <link rel="prefetch" href="/device-switch.js?v=20261218" as="script" crossorigin="anonymous">
     <link rel="prefetch" href="/smart-update-client.js?v=20261221" as="script">
     <link rel="prefetch" href="/webp-upload.js?v=20261218" as="script" crossorigin="anonymous">
-    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/design-system.css?v=20261221">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/design-system.css?v=20261226b">
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
           crossorigin="anonymous"
@@ -89,7 +89,7 @@
         }
 
         body {
-            font-family: var(--vc-font-sans, 'Anuphan', system-ui, -apple-system, sans-serif);
+            font-family: var(--vc-font-sans, 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif);
             background-color: var(--sp-bg);
             min-height: 100vh;
             min-height: 100dvh;
@@ -217,7 +217,7 @@
             width: min(420px, calc(100vw - 32px));
             background: var(--sp-surface);
             border: 1px solid var(--sp-border);
-            border-radius: 20px;
+            border-radius: var(--vc-radius-lg, 8px);
             box-shadow: var(--sp-card-shadow);
             padding: 40px 32px 28px;
             text-align: center;
@@ -235,7 +235,7 @@
             height: 96px;
             margin: 0 auto 24px;
             padding: 8px;
-            border-radius: 20px;
+            border-radius: var(--vc-radius-lg, 8px);
             background: var(--sp-surface-soft);
             border: 1px solid var(--sp-border);
             box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
@@ -253,7 +253,7 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            border-radius: 13px;
+            border-radius: var(--vc-radius-md, 6px);
             display: block;
         }
 
@@ -288,7 +288,7 @@
 
         .loader-letters__char {
             display: inline-block;
-            font-family: var(--vc-font-sans, 'Anuphan', sans-serif);
+            font-family: var(--vc-font-sans, 'Inter', 'Noto Sans Thai', sans-serif);
             font-size: 12.5px;
             font-weight: 600;
             color: var(--sp-text-muted);
@@ -474,16 +474,16 @@
             .splash {
                 width: calc(100vw - 28px);
                 padding: 34px 22px 24px;
-                border-radius: 18px;
+                border-radius: var(--vc-radius-lg, 8px);
             }
             .logo-frame {
                 width: 88px;
                 height: 88px;
                 margin-bottom: 20px;
-                border-radius: 18px;
+                border-radius: var(--vc-radius-lg, 8px);
             }
             .logo-frame__img {
-                border-radius: 12px;
+                border-radius: var(--vc-radius-md, 6px);
             }
             .bg-ribbon--tl {
                 width: 250px;

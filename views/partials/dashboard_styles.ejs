@@ -1,9 +1,9 @@
-<link rel="stylesheet" href="/design-system.css?v=20261221">
+<link rel="stylesheet" href="/design-system.css?v=20261226b">
 <style>
 *,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; width: 100%; max-width: 100vw; overflow-x: clip; }
 body {
-  font-family: var(--vc-font-sans, 'Anuphan', sans-serif); font-size: 15px; line-height: 1.6;
+  font-family: var(--vc-font-sans, 'Inter', 'Noto Sans Thai', sans-serif); font-size: 15px; line-height: 1.6;
   background: var(--vc-bg);
   color: var(--vc-text); min-height: 100vh; width: 100%; max-width: 100vw; overflow-x: clip; display: flex; flex-direction: column;
   transition: background-color var(--vc-dur-base) var(--vc-ease), color var(--vc-dur-base) var(--vc-ease);
@@ -1542,7 +1542,7 @@ a.ring-kpi-card,
 .kpi-icon-badge {
   width: 26px;
   height: 26px;
-  border-radius: 9px;
+  border-radius: var(--vc-radius-sm);
   background: var(--ring-color-soft);
   color: var(--ring-color);
   display: inline-flex;
@@ -1583,7 +1583,7 @@ a.ring-kpi-card,
 }
 .kpi-pct-pill.is-live {
   padding: 2px 7px;
-  border-radius: 999px;
+  border-radius: var(--vc-radius-xs);
   background: var(--ring-color-soft);
   font-size: .68rem;
 }
@@ -1748,18 +1748,18 @@ a.ring-kpi-card,
 }
 .kpi-stat-fill {
   width: 100%;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--ring-color-end), var(--ring-color));
-  transition: height .55s cubic-bezier(.22, 1, .36, 1);
+  border-radius: 3px;
+  background: var(--ring-color, var(--vc-chart-1));
+  transition: height .4s var(--vc-ease, ease);
 }
-.kpi-stat-fill.tone-blue    { background: linear-gradient(180deg, #60a5fa, #2563eb); }
-.kpi-stat-fill.tone-cyan    { background: linear-gradient(180deg, #38bdf8, #0284c7); }
-.kpi-stat-fill.tone-emerald { background: linear-gradient(180deg, #34d399, #10b981); }
-.kpi-stat-fill.tone-teal    { background: linear-gradient(180deg, #2dd4bf, #0d9488); }
-.kpi-stat-fill.tone-indigo  { background: linear-gradient(180deg, #818cf8, #4f46e5); }
-.kpi-stat-fill.tone-amber   { background: linear-gradient(180deg, #fbbf24, #d97706); }
-.kpi-stat-fill.tone-rose    { background: linear-gradient(180deg, #fb7185, #e11d48); }
-.kpi-stat-fill.tone-slate   { background: linear-gradient(180deg, #cbd5e1, #94a3b8); }
+.kpi-stat-fill.tone-blue    { background: var(--vc-info-solid, #0070f3); }
+.kpi-stat-fill.tone-cyan    { background: var(--vc-chart-2, #0070f3); }
+.kpi-stat-fill.tone-emerald { background: var(--vc-success-solid, #00a854); }
+.kpi-stat-fill.tone-teal    { background: var(--vc-success-solid, #00a854); }
+.kpi-stat-fill.tone-indigo  { background: var(--vc-chart-1, #0a0a0a); }
+.kpi-stat-fill.tone-amber   { background: var(--vc-warning-solid, #d97706); }
+.kpi-stat-fill.tone-rose    { background: var(--vc-danger-solid, #dc2626); }
+.kpi-stat-fill.tone-slate   { background: var(--vc-chart-6, #71717a); }
 .kpi-stat-content {
   flex: 1 1 auto;
   min-width: 0;
@@ -1889,9 +1889,9 @@ a.ring-kpi-card,
 .kpi-slider-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--ring-color), var(--ring-color-end));
+  background: var(--ring-color, var(--vc-chart-1));
   position: relative;
-  transition: width .65s cubic-bezier(.22, 1, .36, 1);
+  transition: width .45s var(--vc-ease, ease);
 }
 .kpi-slider-knob {
   position: absolute;
@@ -2092,8 +2092,8 @@ a.ring-kpi-card,
   transition: height .55s cubic-bezier(.22, 1, .36, 1), background-color .2s ease;
 }
 .kpi-pillbar-col.is-peak .kpi-pillbar-fill {
-  background: linear-gradient(180deg, var(--ring-color-end) 0%, var(--ring-color) 100%);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--ring-color) 30%, transparent);
+  background: var(--ring-color);
+  box-shadow: none;
 }
 .kpi-pillbar-lbl {
   font-size: .62rem;
@@ -2166,18 +2166,18 @@ a.ring-kpi-card,
 }
 .kpi-hbar-fill {
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--ring-color), var(--ring-color-end));
-  transition: width .6s cubic-bezier(.22, 1, .36, 1);
+  border-radius: 3px;
+  background: var(--ring-color, var(--vc-chart-1));
+  transition: width .45s var(--vc-ease, ease);
 }
-.kpi-hbar-fill.tone-blue    { background: linear-gradient(90deg, #2563eb, #60a5fa); }
-.kpi-hbar-fill.tone-emerald { background: linear-gradient(90deg, #10b981, #34d399); }
-.kpi-hbar-fill.tone-teal    { background: linear-gradient(90deg, #0d9488, #2dd4bf); }
-.kpi-hbar-fill.tone-amber   { background: linear-gradient(90deg, #d97706, #fbbf24); }
-.kpi-hbar-fill.tone-rose    { background: linear-gradient(90deg, #e11d48, #fb7185); }
-.kpi-hbar-fill.tone-cyan    { background: linear-gradient(90deg, #0284c7, #38bdf8); }
-.kpi-hbar-fill.tone-indigo  { background: linear-gradient(90deg, #4f46e5, #818cf8); }
-.kpi-hbar-fill.tone-slate   { background: linear-gradient(90deg, #64748b, #94a3b8); }
+.kpi-hbar-fill.tone-blue    { background: var(--vc-info-solid, #0070f3); }
+.kpi-hbar-fill.tone-emerald { background: var(--vc-success-solid, #00a854); }
+.kpi-hbar-fill.tone-teal    { background: var(--vc-success-solid, #00a854); }
+.kpi-hbar-fill.tone-amber   { background: var(--vc-warning-solid, #d97706); }
+.kpi-hbar-fill.tone-rose    { background: var(--vc-danger-solid, #dc2626); }
+.kpi-hbar-fill.tone-cyan    { background: var(--vc-chart-2, #0070f3); }
+.kpi-hbar-fill.tone-indigo  { background: var(--vc-chart-1, #0a0a0a); }
+.kpi-hbar-fill.tone-slate   { background: var(--vc-chart-6, #71717a); }
 
 /* Variant 7: Concentric Rings ("Sleep Statistics" multi-ring + dot legend style) */
 .kpi-concentric-body {
@@ -2256,7 +2256,7 @@ a.ring-kpi-card,
 /* Compact Mode (Sidebars, Mobile Heroes, Narrow Cards) */
 .ring-kpi-grid.compact .ring-kpi-card {
   padding: .78rem .78rem;
-  border-radius: 15px;
+  border-radius: var(--vc-radius-lg);
   gap: .45rem;
 }
 .ring-kpi-grid.compact .kpi-icon-badge {
@@ -2298,7 +2298,7 @@ a.ring-kpi-card,
 }
 
 @media (max-width: 640px) {
-  .ring-kpi-card { padding: .85rem .78rem; border-radius: 15px; gap: .48rem; }
+  .ring-kpi-card { padding: .85rem .78rem; border-radius: var(--vc-radius-lg); gap: .48rem; }
   .ring-kpi-dial { max-width: 114px; }
   .kpi-seg-stage { max-width: 142px; }
   .kpi-arc-stage { max-width: 148px; }

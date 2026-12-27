@@ -448,10 +448,10 @@
   border-bottom: none;
 }
 .adm-mobile-item.is-dup-primary {
-  background: rgba(232, 160, 32, .05);
+  background: var(--vc-warning-bg);
 }
 .adm-mobile-item.is-dup-extra {
-  background: rgba(224, 82, 82, .05);
+  background: var(--vc-danger-bg);
 }
 .adm-mobile-top {
   display: flex;
@@ -490,25 +490,22 @@
 
 /* ── Duplicate Group Modal Cards ── */
 .dup-group-card {
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  background: var(--bg-elevated);
+  border: 1px solid var(--vc-border-strong);
+  border-radius: var(--vc-radius-lg);
+  background: var(--vc-surface);
   margin-bottom: .85rem;
   overflow: hidden;
 }
 .dup-group-head {
   padding: .65rem .9rem;
-  background: rgba(15, 23, 42, .03);
-  border-bottom: 1px solid var(--border);
+  background: var(--vc-surface-subtle);
+  border-bottom: 1px solid var(--vc-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .5rem;
-  font-weight: 700;
+  font-weight: 600;
   font-size: .86rem;
-}
-[data-theme="dark"] .dup-group-head {
-  background: rgba(255, 255, 255, .04);
 }
 .dup-item-row {
   display: flex;
@@ -540,9 +537,9 @@
   gap: .5rem;
   padding: .45rem .85rem;
   min-height: 42px;
-  border-radius: 10px;
-  border: 1px solid var(--border-strong);
-  background: var(--bg-elevated);
+  border-radius: var(--vc-radius-sm);
+  border: 1px solid var(--vc-border-strong);
+  background: var(--vc-surface);
   cursor: pointer;
   font-size: .84rem;
   color: var(--text-primary);
@@ -580,7 +577,7 @@
     width: 100%;
     min-height: 44px;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: var(--vc-radius-sm);
   }
   .adm-subnav {
     display: grid;

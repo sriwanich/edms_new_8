@@ -6,9 +6,9 @@
   flex-direction: column;
   gap: 0.9rem;
   padding: clamp(12px, 1.6vw, 18px);
-  border-radius: var(--vc-radius-xl, 12px);
-  background: var(--vc-bg, #fafafa);
-  border: 1px solid var(--vc-border, #eaeaea);
+  border-radius: var(--vc-radius-lg);
+  background: var(--vc-bg);
+  border: 1px solid var(--vc-border);
 }
 
 /* Top Banner */
@@ -19,10 +19,10 @@
   gap: 0.85rem 1.25rem;
   flex-wrap: wrap;
   padding: 0.85rem 1.15rem;
-  border-radius: var(--vc-radius-lg, 10px);
-  background: var(--vc-surface, #ffffff);
-  color: var(--vc-text, #0a0a0a);
-  border: 1px solid var(--vc-border, #eaeaea);
+  border-radius: var(--vc-radius-lg);
+  background: var(--vc-surface);
+  color: var(--vc-text);
+  border: 1px solid var(--vc-border);
 }
 .csd-banner-left { display: flex; align-items: center; gap: 0.8rem; min-width: 0; flex: 1 1 260px; }
 .csd-banner-icon {
@@ -64,8 +64,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--vc-success-dot, #10b981);
-  box-shadow: 0 0 0 3px var(--vc-success-bg, #ecfdf5);
+  background: var(--vc-success-dot);
   flex-shrink: 0;
 }
 .csd-banner-time { color: var(--vc-text, #0a0a0a); font-weight: 600; font-family: var(--vc-font-mono, monospace); font-size: 0.73rem; }
@@ -115,29 +114,16 @@
 .csd-card:hover { border-color: var(--vc-border-hover, #a1a1aa); background: var(--vc-surface-elevated, #ffffff); }
 .csd-card:focus-visible { outline: 2px solid var(--vc-border-focus, #0a0a0a); outline-offset: 2px; }
 
-/* Vibrant Semantic Tone Tokens (ring indicator — solid fallback + gradient upgrade) */
-.csd-card.tone-blue    { --csd-accent: #0066ff; --csd-ring-color: #0066ff; }
-.csd-card.tone-emerald { --csd-accent: #059669; --csd-ring-color: #059669; }
-.csd-card.tone-teal    { --csd-accent: #00a896; --csd-ring-color: #00a896; }
-.csd-card.tone-cyan    { --csd-accent: #0284c7; --csd-ring-color: #0284c7; }
-.csd-card.tone-indigo  { --csd-accent: #4f46e5; --csd-ring-color: #4f46e5; }
-.csd-card.tone-violet  { --csd-accent: #7c3aed; --csd-ring-color: #7c3aed; }
-.csd-card.tone-amber   { --csd-accent: #d97706; --csd-ring-color: #d97706; }
-.csd-card.tone-rose    { --csd-accent: #dc2626; --csd-ring-color: #dc2626; }
-.csd-card.tone-slate   { --csd-accent: #64748b; --csd-ring-color: #94a3b8; }
-
-html.csd-grads-ready .csd-card:not([class*="tone-"]) { --csd-ring-color: url(#csdGradBlue) #0066ff; }
-html.csd-grads-ready .csd-card.tone-blue    { --csd-ring-color: url(#csdGradBlue) #0066ff; }
-html.csd-grads-ready .csd-card.tone-emerald { --csd-ring-color: url(#csdGradEmerald) #059669; }
-html.csd-grads-ready .csd-card.tone-teal    { --csd-ring-color: url(#csdGradTeal) #00a896; }
-html.csd-grads-ready .csd-card.tone-cyan    { --csd-ring-color: url(#csdGradCyan) #0284c7; }
-html.csd-grads-ready .csd-card.tone-indigo  { --csd-ring-color: url(#csdGradIndigo) #4f46e5; }
-html.csd-grads-ready .csd-card.tone-violet  { --csd-ring-color: url(#csdGradViolet) #7c3aed; }
-html.csd-grads-ready .csd-card.tone-amber   { --csd-ring-color: url(#csdGradAmber) #d97706; }
-html.csd-grads-ready .csd-card.tone-rose    { --csd-ring-color: url(#csdGradRose) #dc2626; }
-html.csd-grads-ready .csd-card.tone-slate   { --csd-ring-color: #94a3b8; }
-html[data-theme="dark"] .csd-card.tone-slate,
-html.csd-grads-ready[data-theme="dark"] .csd-card.tone-slate { --csd-ring-color: #71717a; }
+/* Restrained Semantic Tone Tokens (derived from global design system) */
+.csd-card.tone-blue    { --csd-accent: var(--vc-chart-2); --csd-ring-color: var(--vc-chart-2); }
+.csd-card.tone-emerald { --csd-accent: var(--vc-success-solid); --csd-ring-color: var(--vc-success-solid); }
+.csd-card.tone-teal    { --csd-accent: var(--vc-success-solid); --csd-ring-color: var(--vc-success-solid); }
+.csd-card.tone-cyan    { --csd-accent: var(--vc-info-solid); --csd-ring-color: var(--vc-info-solid); }
+.csd-card.tone-indigo  { --csd-accent: var(--vc-chart-1); --csd-ring-color: var(--vc-chart-1); }
+.csd-card.tone-violet  { --csd-accent: var(--vc-chart-1); --csd-ring-color: var(--vc-chart-1); }
+.csd-card.tone-amber   { --csd-accent: var(--vc-warning-solid); --csd-ring-color: var(--vc-warning-solid); }
+.csd-card.tone-rose    { --csd-accent: var(--vc-danger-solid); --csd-ring-color: var(--vc-danger-solid); }
+.csd-card.tone-slate   { --csd-accent: var(--vc-chart-6); --csd-ring-color: var(--vc-chart-6); }
 
 /* Card Head */
 .csd-card-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; }
@@ -163,8 +149,8 @@ html.csd-grads-ready[data-theme="dark"] .csd-card.tone-slate { --csd-ring-color:
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.18rem 0.6rem;
-  border-radius: var(--vc-radius-full, 9999px);
+  padding: 2px 8px;
+  border-radius: var(--vc-radius-xs);
   font-size: 0.71rem;
   font-weight: 600;
   white-space: nowrap;
@@ -221,20 +207,9 @@ html.csd-grads-ready[data-theme="dark"] .csd-card.tone-slate { --csd-ring-color:
 .csd-breakdown-val { font-weight: 700; color: var(--vc-text, #0a0a0a); }
 .csd-h-divider { height: 1px; background: var(--vc-border, #eaeaea); margin: 0.12rem 0; }
 
-/* Subtle Watermark */
+/* Watermark suppressed in clean monochrome design system */
 .csd-watermark {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  width: 60px;
-  height: 48px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  opacity: 0.05;
-  filter: grayscale(1);
-  pointer-events: none;
-  z-index: 0;
+  display: none;
 }
 
 /* Bottom Summary Bar */

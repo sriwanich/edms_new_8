@@ -13,7 +13,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Anuphan', 'Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+        sans: ['Geist', 'Inter', 'Noto Sans Thai', 'system-ui', 'sans-serif'],
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
       },
     },

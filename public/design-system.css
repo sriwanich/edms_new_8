@@ -18,10 +18,10 @@
 [data-bs-theme="light"] {
   color-scheme: light;
 
-  /* Typography */
-  --vc-font-sans: 'Anuphan', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  /* Typography (Geist/Inter for Latin + Noto Sans Thai for Thai + JetBrains Mono for metrics/code) */
+  --vc-font-sans: 'Geist', 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --vc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --vc-font-doc: 'Sarabun', 'Anuphan', -apple-system, BlinkMacSystemFont, sans-serif;
+  --vc-font-doc: 'Sarabun', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Neutral Surfaces (60% canvas / 30% structural) */
   --vc-bg: #fafafa;
@@ -98,16 +98,27 @@
   --vc-terminal-border: #27272a;
   --vc-terminal-text: #ededed;
 
-  /* Chart & Data Track */
+  /* Chart & Data Track (Light Mode — Pearl White) */
   --vc-track: #e4e4e7;
-  --vc-gridline: #eaeaea;
+  --vc-gridline: #ececee;
+  --vc-chart-grid: #ececee;
+  --vc-chart-axis: #52525b;
+  --vc-chart-tooltip-bg: #ffffff;
+  --vc-chart-tooltip-border: #d4d4d8;
+  --vc-chart-tooltip-text: #0a0a0a;
+  --vc-chart-1: #0a0a0a;
+  --vc-chart-2: #0284c7;
+  --vc-chart-3: #059669;
+  --vc-chart-4: #d97706;
+  --vc-chart-5: #dc2626;
+  --vc-chart-6: #71717a;
 
-  /* Radii (crisp restrained Vercel geometry) */
+  /* Radii (crisp Vercel 6–8px geometry) */
   --vc-radius-xs: 4px;
   --vc-radius-sm: 6px;
-  --vc-radius-md: 8px;
-  --vc-radius-lg: 10px;
-  --vc-radius-xl: 12px;
+  --vc-radius-md: 6px;
+  --vc-radius-lg: 8px;
+  --vc-radius-xl: 8px;
   --vc-radius-full: 9999px;
 
   /* Minimal Shadows (cards use 1px border; shadows only for elevated overlays) */
@@ -288,9 +299,20 @@
   --vc-terminal-border: #222226;
   --vc-terminal-text: #ededed;
 
-  /* Chart & Data Track */
+  /* Chart & Data Track (Dark Mode — Obsidian) */
   --vc-track: #222226;
-  --vc-gridline: #1f1f23;
+  --vc-gridline: #1c1c20;
+  --vc-chart-grid: #1c1c20;
+  --vc-chart-axis: #a1a1aa;
+  --vc-chart-tooltip-bg: #141417;
+  --vc-chart-tooltip-border: #323238;
+  --vc-chart-tooltip-text: #ededed;
+  --vc-chart-1: #ededed;
+  --vc-chart-2: #38bdf8;
+  --vc-chart-3: #34d399;
+  --vc-chart-4: #fbbf24;
+  --vc-chart-5: #f87171;
+  --vc-chart-6: #a1a1aa;
 
   /* Minimal Obsidian Shadows (overlays only) */
   --vc-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -730,6 +752,424 @@ pre code {
 .vc-status--danger { color: var(--vc-danger); }
 .vc-status--info { color: var(--vc-info); }
 .vc-status--muted { color: var(--vc-text-muted); }
+
+/* ---------------------------------------------------------------------------
+   4B. UNIFIED ENTERPRISE DASHBOARD STANDARDIZATION PRIMITIVES
+   --------------------------------------------------------------------------- */
+.vc-skip-link {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  z-index: 10099;
+  padding: 8px 14px;
+  background: var(--vc-primary-bg);
+  color: var(--vc-primary-text);
+  border-radius: var(--vc-radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top var(--vc-dur-fast) var(--vc-ease);
+}
+.vc-skip-link:focus {
+  top: 12px;
+  outline: 2px solid var(--vc-border-focus);
+  outline-offset: 2px;
+}
+
+.vc-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--vc-space-4);
+  flex-wrap: wrap;
+  padding-bottom: var(--vc-space-4);
+  margin-bottom: var(--vc-space-5);
+  border-bottom: 1px solid var(--vc-border);
+}
+
+.vc-page-header-main {
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.vc-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--vc-text-muted);
+}
+.vc-breadcrumb a {
+  color: var(--vc-text-muted);
+  text-decoration: none;
+  transition: color var(--vc-dur-fast) var(--vc-ease);
+}
+.vc-breadcrumb a:hover {
+  color: var(--vc-text);
+}
+.vc-breadcrumb-sep {
+  color: var(--vc-border-strong);
+  font-size: 0.72rem;
+  user-select: none;
+}
+.vc-breadcrumb-current {
+  color: var(--vc-text);
+  font-weight: 600;
+}
+
+.vc-page-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  color: var(--vc-text);
+}
+
+.vc-page-sub {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+  color: var(--vc-text-muted);
+  line-height: 1.45;
+}
+
+.vc-page-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--vc-space-2);
+  flex-wrap: wrap;
+}
+
+/* Global Time Range Selector */
+.vc-time-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--vc-radius-sm);
+  background: var(--vc-surface-subtle);
+  border: 1px solid var(--vc-border);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.vc-time-range::-webkit-scrollbar { display: none; }
+.vc-time-range-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--vc-radius-xs);
+  background: transparent;
+  color: var(--vc-text-muted);
+  font-family: var(--vc-font-sans);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--vc-dur-fast) var(--vc-ease),
+              border-color var(--vc-dur-fast) var(--vc-ease),
+              color var(--vc-dur-fast) var(--vc-ease);
+}
+.vc-time-range-btn:hover { color: var(--vc-text); }
+.vc-time-range-btn.active,
+.vc-time-range-btn[aria-pressed="true"] {
+  background: var(--vc-surface);
+  border-color: var(--vc-border-strong);
+  color: var(--vc-text);
+  font-weight: 600;
+}
+
+/* Standardized KPI Summary Strip & Cards */
+.vc-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--vc-border);
+  border-radius: var(--vc-radius-lg);
+  background: var(--vc-surface);
+  overflow: hidden;
+  margin-bottom: var(--vc-space-5);
+}
+@media (max-width: 1024px) {
+  .vc-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .vc-kpi-strip { grid-template-columns: 1fr; }
+}
+.vc-kpi-card {
+  padding: var(--vc-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  border-right: 1px solid var(--vc-border);
+  border-bottom: 1px solid var(--vc-border);
+  background: var(--vc-surface);
+  transition: background-color var(--vc-dur-fast) var(--vc-ease);
+}
+.vc-kpi-strip > .vc-kpi-card:nth-child(4n) { border-right: none; }
+.vc-kpi-card-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--vc-text-muted);
+}
+.vc-kpi-card-value {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--vc-text);
+  font-variant-numeric: tabular-nums;
+}
+.vc-kpi-card-meta {
+  font-size: 0.74rem;
+  color: var(--vc-text-muted);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Chart Panel Standard */
+.vc-chart-card {
+  background: var(--vc-surface);
+  border: 1px solid var(--vc-border);
+  border-radius: var(--vc-radius-lg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.vc-chart-head {
+  padding: var(--vc-space-3) var(--vc-space-4);
+  border-bottom: 1px solid var(--vc-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vc-space-3);
+  flex-wrap: wrap;
+}
+.vc-chart-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--vc-text);
+  letter-spacing: -0.01em;
+}
+.vc-chart-sub {
+  margin: 2px 0 0;
+  font-size: 0.76rem;
+  color: var(--vc-text-muted);
+}
+.vc-chart-body {
+  padding: var(--vc-space-4);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Filter Bar */
+.vc-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vc-space-2);
+  flex-wrap: wrap;
+  padding: var(--vc-space-3) var(--vc-space-4);
+  border-bottom: 1px solid var(--vc-border);
+  background: var(--vc-surface-subtle);
+}
+
+/* Real-time Monitoring Indicator */
+.vc-live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--vc-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.vc-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--vc-success-dot);
+  flex-shrink: 0;
+  animation: vcLivePulse 2s ease-in-out infinite;
+}
+.vc-live-indicator.is-warn .vc-live-dot { background: var(--vc-warning-dot); }
+.vc-live-indicator.is-error .vc-live-dot { background: var(--vc-danger-dot); animation: none; }
+.vc-live-indicator.is-paused .vc-live-dot { background: var(--vc-text-subtle); animation: none; }
+@keyframes vcLivePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Standardized Loading Skeleton */
+.vc-skeleton {
+  display: block;
+  border-radius: var(--vc-radius-xs);
+  background: linear-gradient(90deg, var(--vc-surface-subtle) 25%, var(--vc-surface-active) 50%, var(--vc-surface-subtle) 75%);
+  background-size: 200% 100%;
+  animation: vcShimmer 1.4s ease-in-out infinite;
+}
+@keyframes vcShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Standardized Empty / Error / Offline States */
+.vc-state-empty,
+.vc-state-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--vc-space-2);
+  padding: var(--vc-space-8) var(--vc-space-4);
+  color: var(--vc-text-muted);
+}
+.vc-state-empty i,
+.vc-state-error i {
+  font-size: 1.5rem;
+  color: var(--vc-text-subtle);
+}
+.vc-state-error i {
+  color: var(--vc-danger);
+}
+.vc-state-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--vc-text);
+}
+.vc-state-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--vc-text-muted);
+  max-width: 420px;
+}
+
+.vc-offline-banner {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--vc-warning-bg);
+  border-bottom: 1px solid var(--vc-warning-border);
+  color: var(--vc-warning);
+  font-size: 0.8rem;
+  font-weight: 500;
+  width: 100%;
+}
+.vc-offline-banner.is-visible {
+  display: flex;
+}
+
+/* Consistent icon box sizing (aligned with 4/8px grid) */
+.vc-icon-box {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--vc-radius-sm);
+  border: 1px solid var(--vc-border);
+  background: var(--vc-surface-subtle);
+  color: var(--vc-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+/* Horizontal overflow prevention for wide views/tables & skip-link scroll offset */
+html {
+  scroll-padding-top: 84px;
+}
+main,
+.vc-main-shell,
+.adm-main,
+.su-shell,
+.hub-shell,
+.sys-shell,
+.api-shell,
+.bk-shell {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+/* ---------------------------------------------------------------------------
+   4C. UNIFIED ICON SYSTEM & SEMANTIC UTILITIES (Lucide + Bootstrap Icons)
+   --------------------------------------------------------------------------- */
+.bi {
+  display: inline-block;
+  line-height: 1;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+}
+
+.vc-lucide,
+svg.lucide {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.125em;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+
+.btn .bi,
+.btn .vc-lucide {
+  font-size: 0.95em;
+}
+
+.vc-icon-sm { font-size: 0.875rem; width: 14px; height: 14px; }
+.vc-icon-md { font-size: 1rem; width: 16px; height: 16px; }
+.vc-icon-lg { font-size: 1.25rem; width: 20px; height: 20px; }
+
+/* Semantic utility classes replacing inline hardcoded hex colors */
+.vc-text-success { color: var(--vc-success) !important; }
+.vc-text-warning { color: var(--vc-warning) !important; }
+.vc-text-danger  { color: var(--vc-danger) !important; }
+.vc-text-info    { color: var(--vc-info) !important; }
+.vc-text-muted   { color: var(--vc-text-muted) !important; }
+.vc-text-primary { color: var(--vc-text) !important; }
+
+.vc-status-icon-success { background: var(--vc-success-bg); color: var(--vc-success); border: 1px solid var(--vc-success-border); }
+.vc-status-icon-warning { background: var(--vc-warning-bg); color: var(--vc-warning); border: 1px solid var(--vc-warning-border); }
+.vc-status-icon-danger  { background: var(--vc-danger-bg);  color: var(--vc-danger);  border: 1px solid var(--vc-danger-border); }
+.vc-status-icon-info    { background: var(--vc-info-bg);    color: var(--vc-info);    border: 1px solid var(--vc-info-border); }
+.vc-status-icon-neutral { background: var(--vc-surface-subtle); color: var(--vc-text-secondary); border: 1px solid var(--vc-border); }
+
+/* Ensure reduced motion pauses decorative/urgent pulse animations safely */
+@media (prefers-reduced-motion: reduce) {
+  .ev-item .status-pill.sp-upcoming,
+  .ev-item .status-pill.sp-upcoming .fire-icon,
+  .vc-live-dot,
+  .vc-skeleton,
+  .agd-live-dot {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 
 /* ---------------------------------------------------------------------------
    5. BOOTSTRAP 5.3 & SHARED COMPONENT UNIFICATION

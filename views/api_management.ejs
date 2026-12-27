@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script src="/theme.js"></script>
 <script type="module" src="/device-switch.js?v=20261218" data-page-mode="<%= _isMob ? 'mobile' : 'desktop' %>" crossorigin="anonymous"></script>
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <%- include('partials/dashboard_styles') %>
@@ -126,7 +126,7 @@ body,
 .api-hero {
   background: var(--api-surface);
   border: 1px solid var(--api-border);
-  border-radius: 16px;
+  border-radius: var(--vc-radius-lg, 8px);
   padding: 1.25rem 1.4rem;
   box-shadow: var(--api-shadow);
   display: flex;
@@ -145,7 +145,7 @@ body,
 .api-hero-icon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--api-accent-soft);
   border: 1px solid var(--api-accent-border);
   color: var(--api-accent);
@@ -203,7 +203,7 @@ body,
   min-height: 40px;
   padding: 0.5rem 1rem;
   border-radius: 10px;
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-size: 0.86rem;
   font-weight: 600;
   line-height: 1;
@@ -286,7 +286,7 @@ body,
 .api-kpi-strip {
   background: var(--api-surface);
   border: 1px solid var(--api-border-strong);
-  border-radius: 16px;
+  border-radius: var(--vc-radius-lg, 8px);
   box-shadow: var(--shadow-sm);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -361,7 +361,7 @@ body,
   align-items: center;
   gap: 0.25rem;
   padding: 0.3rem;
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--api-surface);
   border: 1px solid var(--api-border);
   box-shadow: var(--api-shadow);
@@ -380,7 +380,7 @@ body,
   border: 1px solid transparent;
   background: transparent;
   color: var(--api-text-secondary);
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-size: 0.86rem;
   font-weight: 600;
   white-space: nowrap;
@@ -424,7 +424,7 @@ body,
   gap: 0.55rem;
   min-height: 44px;
   padding: 0.35rem 0.5rem 0.35rem 0.85rem;
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--api-surface);
   border: 1px solid var(--api-border);
   box-shadow: var(--api-shadow);
@@ -450,7 +450,7 @@ body,
 .api-panel {
   background: var(--api-surface);
   border: 1px solid var(--api-border);
-  border-radius: 16px;
+  border-radius: var(--vc-radius-lg, 8px);
   box-shadow: var(--api-shadow);
   overflow: hidden;
 }
@@ -511,7 +511,7 @@ body,
   border: 1px solid var(--api-border-strong);
   background: var(--api-input-bg);
   color: var(--api-text);
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-size: 0.84rem;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
@@ -539,7 +539,7 @@ body,
   border: none;
   background: transparent;
   color: var(--api-text-muted);
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-size: 0.78rem;
   font-weight: 600;
   white-space: nowrap;
@@ -776,7 +776,7 @@ body,
 .api-docs-card {
   background: var(--api-surface);
   border: 1px solid var(--api-border);
-  border-radius: 16px;
+  border-radius: var(--vc-radius-lg, 8px);
   box-shadow: var(--api-shadow);
   display: flex;
   flex-direction: column;
@@ -792,7 +792,7 @@ body,
 .api-terminal {
   background: var(--api-terminal-bg);
   border: 1px solid var(--api-terminal-border);
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -820,7 +820,7 @@ body,
   border: none;
   background: transparent;
   color: #94a3b8;
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -838,7 +838,7 @@ body,
   border: 1px solid rgba(148, 163, 184, 0.28);
   background: rgba(255, 255, 255, 0.05);
   color: #e2e8f0;
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-size: 0.76rem;
   font-weight: 600;
   display: inline-flex;
@@ -912,7 +912,7 @@ body,
 .api-empty-icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--api-surface-subtle);
   border: 1px solid var(--api-border);
   color: var(--api-text-muted);
@@ -939,7 +939,7 @@ body,
   background: var(--api-surface);
   color: var(--api-text);
   border: 1px solid var(--api-border-strong);
-  border-radius: 16px;
+  border-radius: var(--vc-radius-lg, 8px);
   box-shadow: var(--shadow-xl);
 }
 .api-modal .modal-header {
@@ -983,7 +983,7 @@ body,
   border: 1px solid var(--api-border-strong);
   background: var(--api-input-bg);
   color: var(--api-text);
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-size: 0.88rem;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
@@ -1029,7 +1029,7 @@ body,
 }
 .api-secret-reveal {
   padding: 1rem 1.1rem;
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--api-ok-soft);
   border: 1px solid rgba(22, 163, 74, 0.30);
   display: flex;
@@ -1334,7 +1334,7 @@ body,
   grid-template-columns: minmax(190px, 1.05fr) minmax(240px, 1.35fr) 185px;
   gap: 0.65rem;
   padding: 0.75rem 0.9rem;
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   border: 1px solid var(--api-border);
   background: var(--api-surface-subtle);
 }
@@ -1409,7 +1409,7 @@ body,
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   border: 1px solid var(--api-border-strong);
   background: var(--api-surface-subtle);
   overflow: hidden;
@@ -1477,7 +1477,7 @@ body,
   line-height: 1.55;
 }
 .api-tester-res-card {
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   border: 1px solid var(--api-terminal-border);
   background: var(--api-terminal-bg);
   overflow: hidden;
@@ -1757,7 +1757,7 @@ body,
   --mon-warn-border: rgba(245, 158, 11, 0.26);
   background: var(--mon-shell-bg);
   border: 1px solid var(--mon-shell-border);
-  border-radius: 16px;
+  border-radius: var(--vc-radius-lg, 8px);
   padding: clamp(14px, 1.8vw, 20px);
   gap: 0.95rem;
   box-shadow: var(--api-shadow);
@@ -1838,7 +1838,7 @@ body,
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
 }
 #apiMonitoringSection .csd-banner-time {
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-variant-numeric: tabular-nums;
   font-size: 0.84rem;
   font-weight: 500;
@@ -1871,7 +1871,7 @@ body,
   cursor: default;
   gap: 0.85rem;
   padding: 1.05rem 1.15rem;
-  border-radius: 14px;
+  border-radius: var(--vc-radius-lg, 8px);
   background: var(--mon-card-bg);
   border: 1px solid var(--mon-card-border);
   box-shadow: var(--mon-card-highlight);
@@ -2042,7 +2042,7 @@ body,
   border: 1px solid var(--mon-emerald-border);
 }
 .api-mon-big-num {
-  font-family: 'Anuphan', sans-serif;
+  font-family: 'Inter', 'Noto Sans Thai', sans-serif;
   font-size: clamp(1.55rem, 2.3vw, 1.9rem);
   font-weight: 800;
   line-height: 1.05;

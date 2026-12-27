@@ -138,119 +138,63 @@
 %>
 
 <style>
-/* ── Mobile Hero 4-Card KPI Grid (Matched Obsidian Dark + Ice-Slate Light) ── */
+/* ── Mobile Hero 4-Card KPI Grid (Vercel Unified Pearl White / Obsidian) ── */
 .mhk-shell {
-  --mhk-sans: var(--vc-font-sans, 'Anuphan', 'Inter', system-ui, -apple-system, sans-serif);
-  --mhk-ink: #0b192c;
-  --mhk-ink-2: #334155;
-  --mhk-muted: #64748b;
-  --mhk-border: rgba(206, 222, 245, 0.92);
-  --mhk-border-hover: rgba(125, 175, 240, 0.95);
-  --mhk-divider: rgba(148, 163, 184, 0.30);
-  --mhk-card-bg: linear-gradient(150deg, #ffffff 0%, #f8fbff 60%, #edf4fe 100%);
-  --mhk-card-shadow: 0 5px 18px rgba(20, 60, 120, 0.055), inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  --mhk-card-shadow-hover: 0 9px 24px rgba(15, 58, 125, 0.095), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --mhk-sans: var(--vc-font-sans, 'Inter', 'Noto Sans Thai', system-ui, sans-serif);
+  --mhk-ink: var(--vc-text);
+  --mhk-ink-2: var(--vc-text-secondary);
+  --mhk-muted: var(--vc-text-muted);
+  --mhk-border: var(--vc-border);
+  --mhk-border-hover: var(--vc-border-strong);
+  --mhk-divider: var(--vc-border);
+  --mhk-card-bg: var(--vc-surface);
 
-  --mhk-blue-ico-bg: #dbeafe;
-  --mhk-blue-ico-ink: #0284c7;
-  --mhk-blue-pill-bg: #dbeafe;
-  --mhk-blue-pill-ink: #0369a1;
-  --mhk-blue-lbl: #0284c7;
-  --mhk-bar-track: #e2e8f0;
-  --mhk-bar-low: linear-gradient(180deg, #38bdf8 0%, #0ea5e9 100%);
-  --mhk-bar-mid: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
-  --mhk-bar-active: linear-gradient(180deg, #1ea3ff 0%, #0066ff 100%);
-  --mhk-bar-glow: 0 4px 12px rgba(0, 102, 255, 0.28);
+  --mhk-blue-ico-bg: var(--vc-info-bg);
+  --mhk-blue-ico-ink: var(--vc-info);
+  --mhk-blue-pill-bg: var(--vc-info-bg);
+  --mhk-blue-pill-ink: var(--vc-info);
+  --mhk-blue-lbl: var(--vc-text);
+  --mhk-bar-track: var(--vc-track);
+  --mhk-bar-low: var(--vc-border-strong);
+  --mhk-bar-mid: var(--vc-text-subtle);
+  --mhk-bar-active: var(--vc-chart-2);
 
-  --mhk-slate-ico-bg: #eef2f6;
-  --mhk-slate-ico-ink: #334155;
-  --mhk-arc-track: #dce6f3;
+  --mhk-slate-ico-bg: var(--vc-surface-subtle);
+  --mhk-slate-ico-ink: var(--vc-text-secondary);
+  --mhk-arc-track: var(--vc-track);
 
-  --mhk-em-ico-bg: #d1fae5;
-  --mhk-em-ico-ink: #059669;
-  --mhk-em-pill-bg: #dcfce7;
-  --mhk-em-pill-ink: #047857;
-  --mhk-em-stroke: #10b981;
-  --mhk-em-beam: linear-gradient(180deg, rgba(16, 185, 129, 0.36) 0%, rgba(16, 185, 129, 0.02) 100%);
-  --mhk-em-dot-glow: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 0 10px rgba(16, 185, 129, 0.55);
-  --mhk-bubble-bg: #ffffff;
-  --mhk-bubble-border: #cbd5e1;
-  --mhk-bubble-ink: #0f172a;
+  --mhk-em-ico-bg: var(--vc-success-bg);
+  --mhk-em-ico-ink: var(--vc-success);
+  --mhk-em-pill-bg: var(--vc-success-bg);
+  --mhk-em-pill-ink: var(--vc-success);
+  --mhk-em-stroke: var(--vc-success-solid);
+  --mhk-em-beam: var(--vc-success-bg);
+  --mhk-bubble-bg: var(--vc-chart-tooltip-bg);
+  --mhk-bubble-border: var(--vc-chart-tooltip-border);
+  --mhk-bubble-ink: var(--vc-chart-tooltip-text);
 
-  --mhk-amber-ico-bg: #fef3c7;
-  --mhk-amber-ico-ink: #d97706;
-  --mhk-amber-pill-bg: #fef3c7;
-  --mhk-amber-pill-ink: #b45309;
-  --mhk-amber-fill: #f59e0b;
+  --mhk-amber-ico-bg: var(--vc-warning-bg);
+  --mhk-amber-ico-ink: var(--vc-warning);
+  --mhk-amber-pill-bg: var(--vc-warning-bg);
+  --mhk-amber-pill-ink: var(--vc-warning);
+  --mhk-amber-fill: var(--vc-warning-solid);
 
-  --mhk-tick-bg: #f1f5f9;
-  --mhk-tick-border: #cbd5e1;
-  --mhk-tick-active-em: #10b981;
+  --mhk-tick-bg: var(--vc-track);
+  --mhk-tick-border: var(--vc-border);
+  --mhk-tick-active-em: var(--vc-success-solid);
 
-  padding: clamp(10px, 1.8vw, 14px);
-  border-top: 1px solid var(--border, #e2e8f0);
-  border-bottom: 1px solid var(--border, #e2e8f0);
-  background: linear-gradient(180deg, #f3f8fe 0%, #ebf2fc 100%);
+  padding: 12px;
+  border-top: 1px solid var(--vc-border);
+  border-bottom: 1px solid var(--vc-border);
+  background: var(--vc-bg);
   font-family: var(--mhk-sans);
-  color: var(--mhk-ink);
-}
-
-[data-theme="dark"] .mhk-shell {
-  --mhk-ink: #ffffff;
-  --mhk-ink-2: #e2e8f0;
-  --mhk-muted: #94a3b8;
-  --mhk-border: rgba(255, 255, 255, 0.11);
-  --mhk-border-hover: rgba(255, 255, 255, 0.24);
-  --mhk-divider: rgba(255, 255, 255, 0.16);
-  --mhk-card-bg:
-    radial-gradient(110% 85% at 10% 0%, rgba(255, 255, 255, 0.025), transparent 55%),
-    linear-gradient(155deg, #161c25 0%, #10141c 62%, #0e1219 100%);
-  --mhk-card-shadow: 0 8px 24px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.055);
-  --mhk-card-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-
-  --mhk-blue-ico-bg: rgba(37, 99, 235, 0.28);
-  --mhk-blue-ico-ink: #38a0ff;
-  --mhk-blue-pill-bg: rgba(29, 78, 216, 0.28);
-  --mhk-blue-pill-ink: #3b9eff;
-  --mhk-blue-lbl: #2da0ff;
-  --mhk-bar-track: #3e4654;
-  --mhk-bar-low: linear-gradient(180deg, #2196ff 0%, #0d74f5 100%);
-  --mhk-bar-mid: linear-gradient(180deg, #2c74cb 0%, #1e5fae 100%);
-  --mhk-bar-active: linear-gradient(180deg, #1ea3ff 0%, #0066ff 100%);
-  --mhk-bar-glow: 0 0 14px rgba(14, 140, 255, 0.36);
-
-  --mhk-slate-ico-bg: rgba(148, 163, 184, 0.16);
-  --mhk-slate-ico-ink: #f1f5f9;
-  --mhk-arc-track: rgba(148, 163, 184, 0.34);
-
-  --mhk-em-ico-bg: rgba(16, 185, 129, 0.20);
-  --mhk-em-ico-ink: #34d399;
-  --mhk-em-pill-bg: rgba(16, 185, 129, 0.18);
-  --mhk-em-pill-ink: #3ee09e;
-  --mhk-em-stroke: #2ee89a;
-  --mhk-em-beam: linear-gradient(180deg, rgba(46, 232, 154, 0.46) 0%, rgba(46, 232, 154, 0.04) 100%);
-  --mhk-em-dot-glow: 0 0 0 3px rgba(46, 232, 154, 0.28), 0 0 14px rgba(46, 232, 154, 0.90);
-  --mhk-bubble-bg: rgba(15, 21, 30, 0.95);
-  --mhk-bubble-border: rgba(255, 255, 255, 0.28);
-  --mhk-bubble-ink: #f8fafc;
-
-  --mhk-amber-ico-bg: rgba(245, 158, 11, 0.22);
-  --mhk-amber-ico-ink: #fbbf24;
-  --mhk-amber-pill-bg: rgba(245, 158, 11, 0.20);
-  --mhk-amber-pill-ink: #fbbf24;
-  --mhk-amber-fill: #fbbf24;
-
-  --mhk-tick-bg: rgba(148, 163, 184, 0.08);
-  --mhk-tick-border: rgba(148, 163, 184, 0.38);
-  --mhk-tick-active-em: #2ee89a;
-
-  background: linear-gradient(180deg, #070a10 0%, #0a0e16 100%);
+  color: var(--vc-text);
 }
 
 .mhk-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 1.5vw, 12px);
+  gap: 8px;
   align-items: stretch;
 }
 @media (max-width: 359.98px) {
@@ -262,24 +206,17 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(8px, 1.4vw, 12px);
-  padding: clamp(11px, 1.8vw, 16px) clamp(11px, 2vw, 18px);
-  border-radius: 18px;
-  background: var(--mhk-card-bg);
-  border: 1px solid var(--mhk-border);
-  box-shadow: var(--mhk-card-shadow);
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--vc-radius-lg);
+  background: var(--vc-surface);
+  border: 1px solid var(--vc-border);
   min-width: 0;
   overflow: hidden;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: border-color var(--vc-dur-fast) var(--vc-ease);
 }
 .mhk-card:hover {
-  border-color: var(--mhk-border-hover);
-  box-shadow: var(--mhk-card-shadow-hover);
-}
-[data-theme="dark"] .mhk-card.is-geo {
-  background:
-    radial-gradient(220px 120px at 85% 92%, rgba(16, 185, 129, 0.09), transparent 72%),
-    linear-gradient(155deg, #161c25 0%, #10141c 62%, #0e1219 100%);
+  border-color: var(--vc-border-strong);
 }
 
 /* ── Header Row ── */
@@ -293,81 +230,82 @@
 .mhk-brand {
   display: flex;
   align-items: center;
-  gap: clamp(7px, 1.3vw, 12px);
+  gap: 8px;
   min-width: 0;
 }
 .mhk-ico {
-  width: clamp(30px, 4.8vw, 40px);
-  height: clamp(30px, 4.8vw, 40px);
-  border-radius: 11px;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--vc-radius-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  border: 1px solid var(--vc-border);
 }
-.mhk-ico.is-blue    { background: var(--mhk-blue-ico-bg); color: var(--mhk-blue-ico-ink); }
-.mhk-ico.is-slate   { background: var(--mhk-slate-ico-bg); color: var(--mhk-slate-ico-ink); }
-.mhk-ico.is-emerald { background: var(--mhk-em-ico-bg); color: var(--mhk-em-ico-ink); }
-.mhk-ico.is-amber   { background: var(--mhk-amber-ico-bg); color: var(--mhk-amber-ico-ink); }
+.mhk-ico.is-blue    { background: var(--vc-info-bg); border-color: var(--vc-info-border); color: var(--vc-info); }
+.mhk-ico.is-slate   { background: var(--vc-surface-subtle); border-color: var(--vc-border); color: var(--vc-text-secondary); }
+.mhk-ico.is-emerald { background: var(--vc-success-bg); border-color: var(--vc-success-border); color: var(--vc-success); }
+.mhk-ico.is-amber   { background: var(--vc-warning-bg); border-color: var(--vc-warning-border); color: var(--vc-warning); }
 .mhk-ico svg {
-  width: clamp(17px, 2.7vw, 22px);
-  height: clamp(17px, 2.7vw, 22px);
+  width: 16px;
+  height: 16px;
   display: block;
 }
 
 .mhk-title {
-  font-size: clamp(0.8rem, 1.55vw, 1.12rem);
-  font-weight: 700;
-  color: var(--mhk-ink);
+  font-size: clamp(0.78rem, 1.4vw, 0.9rem);
+  font-weight: 600;
+  color: var(--vc-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
   line-height: 1.25;
 }
 .mhk-head-right {
   display: inline-flex;
   align-items: center;
-  gap: clamp(6px, 1.2vw, 12px);
+  gap: 6px;
   flex-shrink: 0;
 }
 .mhk-head-sep {
   width: 1px;
-  height: 24px;
-  background: var(--mhk-divider);
+  height: 18px;
+  background: var(--vc-border);
   flex-shrink: 0;
 }
 .mhk-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(3px, 0.55vw, 6px) clamp(8px, 1.35vw, 16px);
-  min-width: clamp(44px, 6.2vw, 64px);
-  border-radius: 999px;
-  font-size: clamp(0.74rem, 1.35vw, 1.02rem);
-  font-weight: 700;
+  padding: 2px 6px;
+  min-width: 38px;
+  border-radius: var(--vc-radius-xs);
+  border: 1px solid var(--vc-border);
+  font-size: 0.7rem;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1.3;
   white-space: nowrap;
 }
-.mhk-pill.is-blue    { background: var(--mhk-blue-pill-bg); color: var(--mhk-blue-pill-ink); }
-.mhk-pill.is-emerald { background: var(--mhk-em-pill-bg); color: var(--mhk-em-pill-ink); }
-.mhk-pill.is-amber   { background: var(--mhk-amber-pill-bg); color: var(--mhk-amber-pill-ink); }
+.mhk-pill.is-blue    { background: var(--vc-info-bg); border-color: var(--vc-info-border); color: var(--vc-info); }
+.mhk-pill.is-emerald { background: var(--vc-success-bg); border-color: var(--vc-success-border); color: var(--vc-success); }
+.mhk-pill.is-amber   { background: var(--vc-warning-bg); border-color: var(--vc-warning-border); color: var(--vc-warning); }
 
 /* ── Shared Typography ── */
 .mhk-big-num {
-  font-size: clamp(1.6rem, 3.1vw, 2.55rem);
-  font-weight: 800;
-  color: var(--mhk-ink);
+  font-size: clamp(1.45rem, 2.8vw, 2rem);
+  font-weight: 600;
+  color: var(--vc-text);
   font-variant-numeric: tabular-nums;
-  line-height: 1.0;
-  letter-spacing: -0.025em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
 }
 .mhk-sub {
-  font-size: clamp(0.7rem, 1.2vw, 0.92rem);
-  font-weight: 500;
-  color: var(--mhk-ink-2);
-  opacity: 0.9;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--vc-text-muted);
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -377,17 +315,16 @@
   text-align: center;
 }
 
-/* ── Card 1: Monthly Value + 6 Ascending Pill Bars ── */
+/* ── Card 1: Monthly Value + 6 Bars ── */
 .mhk-month-metric {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding-top: 2px;
+  gap: 4px;
 }
 .mhk-bars {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(5px, 1.1vw, 12px);
+  gap: 6px;
   align-items: end;
   margin-top: auto;
   padding-top: 4px;
@@ -396,12 +333,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   min-width: 0;
 }
 .mhk-bar-slot {
   width: 100%;
-  height: clamp(52px, 9.2vw, 76px);
+  height: clamp(48px, 8.5vw, 68px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -409,32 +346,32 @@
 .mhk-bar-track {
   position: relative;
   width: 100%;
-  max-width: 30px;
-  border-radius: 9px;
-  background: var(--mhk-bar-track);
+  max-width: 24px;
+  border-radius: 3px;
+  background: var(--vc-track);
   overflow: hidden;
   display: flex;
   align-items: flex-end;
 }
 .mhk-bar-fill {
   width: 100%;
-  min-height: 9px;
-  border-radius: 8px;
-  transition: height 0.35s ease;
+  min-height: 6px;
+  border-radius: 3px;
+  transition: height 0.3s var(--vc-ease);
 }
 .mhk-bar-fill.is-low    { background: var(--mhk-bar-low); }
 .mhk-bar-fill.is-mid    { background: var(--mhk-bar-mid); }
-.mhk-bar-fill.is-active { background: var(--mhk-bar-active); box-shadow: var(--mhk-bar-glow); }
+.mhk-bar-fill.is-active { background: var(--mhk-bar-active); }
 .mhk-bar-lbl {
-  font-size: clamp(0.64rem, 1.05vw, 0.8rem);
+  font-size: 0.62rem;
   font-weight: 500;
-  color: var(--mhk-ink-2);
+  color: var(--vc-text-muted);
   white-space: nowrap;
   line-height: 1.15;
 }
 .mhk-bar-lbl.is-active {
-  color: var(--mhk-blue-lbl);
-  font-weight: 700;
+  color: var(--vc-text);
+  font-weight: 600;
 }
 
 /* ── Card 2: Yearly Arc Gauge ── */
@@ -456,9 +393,9 @@
   gap: 6px;
 }
 .mhk-arc-scale {
-  font-size: clamp(0.66rem, 1.08vw, 0.82rem);
-  font-weight: 600;
-  color: var(--mhk-ink-2);
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: var(--vc-text-muted);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   padding-bottom: 10px;
@@ -466,8 +403,8 @@
 }
 .mhk-arc-box {
   position: relative;
-  width: clamp(118px, 22vw, 224px);
-  max-width: calc(100% - 54px);
+  width: clamp(114px, 21vw, 196px);
+  max-width: calc(100% - 48px);
   flex-shrink: 1;
 }
 .mhk-arc-svg {
@@ -478,20 +415,17 @@
 }
 .mhk-arc-track {
   fill: none;
-  stroke: var(--mhk-arc-track);
+  stroke: var(--vc-track);
 }
 .mhk-arc-fill {
   fill: none;
-  transition: stroke-dashoffset 0.45s ease;
-}
-[data-theme="dark"] .mhk-arc-fill {
-  filter: drop-shadow(0 0 8px rgba(26, 168, 255, 0.35));
+  transition: stroke-dashoffset 0.4s var(--vc-ease);
 }
 .mhk-arc-center {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: clamp(10px, 2vw, 22px);
+  bottom: clamp(10px, 1.8vw, 18px);
   text-align: center;
 }
 
@@ -506,7 +440,7 @@
 }
 .mhk-seg-box {
   position: relative;
-  width: clamp(128px, 21vw, 198px);
+  width: clamp(120px, 20vw, 184px);
   max-width: 100%;
 }
 .mhk-seg-svg {
@@ -515,17 +449,17 @@
   display: block;
 }
 .mhk-tick {
-  fill: var(--mhk-tick-bg);
-  stroke: var(--mhk-tick-border);
-  stroke-width: 1.25;
+  fill: var(--vc-track);
+  stroke: var(--vc-border);
+  stroke-width: 1;
 }
 .mhk-tick.is-active-em {
-  fill: var(--mhk-tick-active-em);
-  stroke: var(--mhk-tick-active-em);
+  fill: var(--vc-success-solid);
+  stroke: var(--vc-success-solid);
 }
 .mhk-tick.is-active-amber {
-  fill: var(--mhk-amber-fill);
-  stroke: var(--mhk-amber-fill);
+  fill: var(--vc-warning-solid);
+  stroke: var(--vc-warning-solid);
 }
 .mhk-seg-center {
   position: absolute;
@@ -535,23 +469,23 @@
   text-align: center;
 }
 .mhk-seg-center .mhk-big-num {
-  font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+  font-size: clamp(1.35rem, 2.5vw, 1.85rem);
 }
 
-/* ── Card 4: Rayong Coverage (Side-by-Side Metric + Real 6-Month Interactive Sparkline) ── */
+/* ── Card 4: Rayong Coverage ── */
 .mhk-title-short { display: none; }
 .mhk-geo-body {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: clamp(8px, 1.5vw, 16px);
+  gap: 12px;
   margin-top: auto;
   min-width: 0;
 }
 .mhk-geo-metric {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   flex-shrink: 0;
   min-width: 0;
 }
@@ -564,7 +498,7 @@
 .mhk-geo-spark-wrap {
   position: relative;
   width: 100%;
-  height: clamp(58px, 9.2vw, 76px);
+  height: clamp(54px, 8.5vw, 72px);
   margin-top: 10px;
   touch-action: manipulation;
 }
@@ -575,7 +509,7 @@
   overflow: visible;
 }
 .mhk-geo-baseline {
-  stroke: var(--mhk-divider);
+  stroke: var(--vc-chart-grid);
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
@@ -587,38 +521,36 @@
 }
 .mhk-geo-beam {
   position: absolute;
-  width: clamp(8px, 1.4vw, 12px);
+  width: 8px;
   bottom: 12px;
   transform: translateX(-50%);
-  border-radius: 999px 999px 2px 2px;
-  background: var(--mhk-em-beam);
+  border-radius: 3px 3px 0 0;
+  background: var(--vc-success-bg);
   pointer-events: none;
-  transition: left 0.16s ease, top 0.16s ease;
+  transition: left 0.14s ease, top 0.14s ease;
 }
 .mhk-geo-dot {
   position: absolute;
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--mhk-em-stroke);
+  background: var(--vc-success-solid);
   transform: translate(-50%, -50%);
   pointer-events: none;
   opacity: 0.78;
-  transition: width 0.15s ease, height 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
 }
 .mhk-geo-dot.is-current {
   width: 7px;
   height: 7px;
-  background: var(--mhk-bubble-bg);
-  border: 2px solid var(--mhk-em-stroke);
+  background: var(--vc-surface);
+  border: 2px solid var(--vc-success-solid);
   opacity: 1;
 }
 .mhk-geo-dot.is-active {
-  width: 10px;
-  height: 10px;
-  background: #ffffff;
-  border: 2.5px solid var(--mhk-em-stroke);
-  box-shadow: var(--mhk-em-dot-glow);
+  width: 9px;
+  height: 9px;
+  background: var(--vc-surface);
+  border: 2px solid var(--vc-success-solid);
   opacity: 1;
   z-index: 2;
 }
@@ -641,20 +573,20 @@
   position: absolute;
   top: -16px;
   transform: translateX(-50%);
-  padding: 2px 7px;
-  border-radius: 8px;
+  padding: 2px 6px;
+  border-radius: var(--vc-radius-xs);
   font-size: 0.64rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
-  background: var(--mhk-bubble-bg);
-  color: var(--mhk-bubble-ink);
-  border: 1px solid var(--mhk-bubble-border);
+  background: var(--vc-chart-tooltip-bg);
+  color: var(--vc-chart-tooltip-text);
+  border: 1px solid var(--vc-chart-tooltip-border);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   z-index: 4;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--vc-shadow-xs);
   pointer-events: none;
-  transition: left 0.16s ease, transform 0.16s ease;
+  transition: left 0.14s ease, transform 0.14s ease;
 }
 .mhk-geo-bubble.is-right { transform: translateX(-94%); }
 .mhk-geo-bubble.is-left  { transform: translateX(-6%); }
@@ -666,7 +598,7 @@
   margin: 0 2px;
   font-size: 0.6rem;
   font-weight: 500;
-  color: var(--mhk-muted);
+  color: var(--vc-chart-axis);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -677,7 +609,7 @@
   text-overflow: ellipsis;
 }
 
-/* ── Compact Phone Tweaks (keep 2×2 crisp down to 360px) ── */
+/* ── Compact Phone Tweaks ── */
 @media (max-width: 520px) {
   .mhk-head-sep { display: none; }
   .mhk-title-full { display: none; }
@@ -689,16 +621,16 @@
   }
   .mhk-geo-spark-wrap {
     width: 100%;
-    height: 52px;
+    height: 50px;
     margin-top: 12px;
   }
   .mhk-bar-track {
-    border-radius: 7px;
-    max-width: 24px;
+    border-radius: 3px;
+    max-width: 20px;
   }
   .mhk-bar-fill {
-    border-radius: 6px;
-    min-height: 7px;
+    border-radius: 3px;
+    min-height: 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -708,18 +640,15 @@
   .mhk-shell,
   [data-theme="dark"] .mhk-shell {
     background: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
+    border-color: #d4d4d8 !important;
+    color: #0a0a0a !important;
   }
-  .mhk-card,
-  [data-theme="dark"] .mhk-card {
+  .mhk-card {
     background: #ffffff !important;
-    border: 1px solid #cbd5e1 !important;
+    border: 1px solid #d4d4d8 !important;
     box-shadow: none !important;
     break-inside: avoid;
   }
-  .mhk-title, .mhk-big-num, .mhk-arc-scale, .mhk-bar-lbl { color: #0f172a !important; }
-  .mhk-sub { color: #334155 !important; }
 }
 </style>
 
@@ -734,7 +663,7 @@
               <rect x="3" y="4.5" width="18" height="16.5" rx="3.4" stroke="currentColor" stroke-width="2" fill="currentColor" fill-opacity="0.16"/>
               <path d="M3 9.2h18" stroke="currentColor" stroke-width="1.9"/>
               <path d="M8 2.8v3.1M16 2.8v3.1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-              <text x="12" y="16.8" text-anchor="middle" fill="currentColor" font-size="6.4" font-weight="700" font-family="Anuphan, Inter, sans-serif"><%= _mhkCurMonthShort %></text>
+              <text x="12" y="16.8" text-anchor="middle" fill="currentColor" font-size="6.4" font-weight="700" font-family="Inter, Noto Sans Thai, sans-serif"><%= _mhkCurMonthShort %></text>
             </svg>
           </span>
           <span class="mhk-title">วาระเดือนนี้</span>

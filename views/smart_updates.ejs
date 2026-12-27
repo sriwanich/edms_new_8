@@ -7,7 +7,7 @@
 <link rel="icon" href="/favicon.ico" type="image/x-icon">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <script src="/theme.js"></script>
@@ -15,34 +15,34 @@
 <%- include('partials/dashboard_styles') %>
 <style>
 :root {
-  --su-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --su-sans: var(--vc-font-sans, 'Anuphan', 'Inter', system-ui, -apple-system, sans-serif);
-  --su-bg: #f3f7fd;
-  --su-surface: #ffffff;
-  --su-elevated: #f8fbff;
-  --su-subtle: #eef3fa;
-  --su-border: rgba(203, 218, 240, 0.92);
-  --su-border-strong: rgba(180, 202, 232, 0.98);
-  --su-text: #0b192c;
-  --su-subtext: #334155;
-  --su-muted: #64748b;
-  --su-accent: #0d74f5;
-  --su-accent-soft: rgba(13, 116, 245, 0.10);
-  --su-shadow: 0 6px 20px rgba(20, 60, 120, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --su-mono: var(--vc-font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  --su-sans: var(--vc-font-sans, 'Inter', 'Noto Sans Thai', system-ui, -apple-system, sans-serif);
+  --su-bg: var(--vc-bg, #fafafa);
+  --su-surface: var(--vc-surface, #ffffff);
+  --su-elevated: var(--vc-surface-elevated, #ffffff);
+  --su-subtle: var(--vc-surface-subtle, #f4f4f5);
+  --su-border: var(--vc-border, #e5e5e5);
+  --su-border-strong: var(--vc-border-strong, #d4d4d4);
+  --su-text: var(--vc-text, #0a0a0a);
+  --su-subtext: var(--vc-text-secondary, #404040);
+  --su-muted: var(--vc-text-muted, #666666);
+  --su-accent: var(--vc-info-solid, #0070f3);
+  --su-accent-soft: var(--vc-info-bg, rgba(0, 112, 243, 0.08));
+  --su-shadow: none;
 }
 [data-theme="dark"] {
-  --su-bg: #070a0f;
-  --su-surface: #12161f;
-  --su-elevated: #171c26;
-  --su-subtle: #1b212d;
-  --su-border: rgba(255, 255, 255, 0.095);
-  --su-border-strong: rgba(255, 255, 255, 0.14);
-  --su-text: #f8fafc;
-  --su-subtext: #cbd5e1;
-  --su-muted: #94a3b8;
-  --su-accent: #38a0ff;
-  --su-accent-soft: rgba(56, 160, 255, 0.14);
-  --su-shadow: 0 8px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --su-bg: var(--vc-bg, #000000);
+  --su-surface: var(--vc-surface, #0a0a0b);
+  --su-elevated: var(--vc-surface-elevated, #141417);
+  --su-subtle: var(--vc-surface-subtle, #141417);
+  --su-border: var(--vc-border, rgba(255, 255, 255, 0.12));
+  --su-border-strong: var(--vc-border-strong, rgba(255, 255, 255, 0.2));
+  --su-text: var(--vc-text, #ededed);
+  --su-subtext: var(--vc-text-secondary, #a1a1aa);
+  --su-muted: var(--vc-text-muted, #888888);
+  --su-accent: var(--vc-info-solid, #3b82f6);
+  --su-accent-soft: var(--vc-info-bg, rgba(59, 130, 246, 0.14));
+  --su-shadow: none;
 }
 
 html, body {
@@ -64,7 +64,7 @@ html, body {
 .su-hero {
   background: var(--su-surface);
   border: 1px solid var(--su-border-strong);
-  border-radius: 16px;
+  border-radius: var(--vc-radius-lg, 8px);
   padding: 1.25rem 1.5rem;
   margin-bottom: 1.15rem;
   box-shadow: var(--shadow-sm);
@@ -89,7 +89,7 @@ html, body {
 .su-hero-icon {
   width: 48px;
   height: 48px;
-  border-radius: 14px;
+  border-radius: var(--vc-radius-lg, 8px);
   background: rgba(30, 111, 217, 0.12);
   color: var(--brand-500, #1e6fd9);
   display: flex;
@@ -185,7 +185,7 @@ html, body {
 .su-kpi-card {
   background: var(--su-surface);
   border: 1px solid var(--su-border-strong);
-  border-radius: 14px;
+  border-radius: var(--vc-radius-lg, 8px);
   padding: .95rem 1.1rem;
   box-shadow: var(--su-shadow);
   display: flex;
@@ -248,7 +248,7 @@ html, body {
 .su-live-bar {
   background: var(--su-surface);
   border: 1px solid var(--su-border-strong);
-  border-radius: 14px;
+  border-radius: var(--vc-radius-lg, 8px);
   padding: .75rem 1.1rem;
   margin-bottom: 1.15rem;
   box-shadow: var(--su-shadow);
@@ -331,7 +331,7 @@ html, body {
   padding: .4rem;
   background: var(--su-surface);
   border: 1px solid var(--su-border-strong);
-  border-radius: 14px;
+  border-radius: var(--vc-radius-lg, 8px);
   margin-bottom: 1.25rem;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -432,7 +432,7 @@ html, body {
 .su-card {
   background: var(--su-surface);
   border: 1px solid var(--su-border-strong);
-  border-radius: 16px;
+  border-radius: var(--vc-radius-lg, 8px);
   box-shadow: var(--su-shadow);
   overflow: hidden;
   display: flex;
@@ -791,7 +791,7 @@ html, body {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--su-border);
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--su-elevated);
   box-sizing: border-box;
 }
@@ -826,7 +826,7 @@ html, body {
 /* ── Dropzone & Upload List ── */
 .su-dropzone {
   border: 2px dashed var(--su-border-strong);
-  border-radius: 14px;
+  border-radius: var(--vc-radius-lg, 8px);
   background: var(--su-subtle);
   padding: 2rem 1.25rem;
   text-align: center;
@@ -900,7 +900,7 @@ html, body {
   height: 500px;
   overflow-y: auto;
   border: 1px solid var(--su-border-strong);
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--su-subtle);
 }
 .su-file-item {
@@ -956,7 +956,7 @@ html, body {
 }
 .su-ide-shell {
   border: 1px solid var(--su-border-strong);
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--su-elevated);
   overflow: hidden;
   display: flex;
@@ -1144,7 +1144,7 @@ html, body {
 .su-runtime-box {
   background: var(--su-subtle);
   border: 1px solid var(--su-border-strong);
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   padding: .95rem 1.05rem;
 }
 .su-runtime-box.is-active {
@@ -1176,7 +1176,7 @@ html, body {
   max-height: 420px;
   overflow-y: auto;
   border: 1px solid var(--su-border);
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   background: var(--su-subtle);
 }
 .su-log-row {
@@ -1626,7 +1626,7 @@ html, body {
   background: var(--su-surface);
   color: var(--su-text);
   border: 1px solid var(--su-border-strong);
-  border-radius: 18px;
+  border-radius: var(--vc-radius-lg, 8px);
   box-shadow: 0 24px 60px rgba(15, 23, 42, .22);
   display: flex;
   flex-direction: column;
@@ -1664,7 +1664,7 @@ html, body {
   background: #ffffff;
   color: #09090b;
   border: 1px solid #e4e4e7;
-  border-radius: 14px;
+  border-radius: var(--vc-radius-lg, 8px);
   box-shadow: 0 12px 32px rgba(9, 9, 11, .09), 0 1px 2px rgba(9, 9, 11, .04);
 }
 [data-theme="dark"] .su-overlay-card--confirm {
@@ -1942,7 +1942,7 @@ html, body {
 }
 .su-confirm-warn {
   padding: .75rem .95rem;
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   border: 1px solid rgba(217, 119, 6, .28);
   background: rgba(245, 158, 11, .08);
   color: #92400e;
@@ -2086,9 +2086,9 @@ html, body {
 }
 @media (max-width: 768px) {
   .su-shell { padding: .85rem .75rem 1cm; }
-  .su-hero { padding: 1rem; border-radius: 14px; }
+  .su-hero { padding: 1rem; border-radius: var(--vc-radius-lg, 8px); }
   .su-hero-left { align-items: flex-start; gap: .8rem; }
-  .su-hero-icon { width: 44px; height: 44px; border-radius: 12px; font-size: 1.25rem; }
+  .su-hero-icon { width: 44px; height: 44px; border-radius: var(--vc-radius-md, 6px); font-size: 1.25rem; }
   .su-kpi-grid { gap: .65rem; }
   .su-kpi-card { padding: .85rem .9rem; gap: .65rem; }
   .su-live-bar { padding: .75rem .9rem; }
@@ -3233,17 +3233,14 @@ html, body {
   flex-shrink: 0;
 }
 
-/* ── Unified Obsidian Dark & Ice-Slate Light Redesign (Smart Updates + GitHub v3) ── */
+/* ── Unified Pearl White Light & Obsidian Dark Design System (Smart Updates + GitHub v3) ── */
 body {
-  background: var(--su-bg) !important;
-  color: var(--su-text);
+  background: var(--vc-bg) !important;
+  color: var(--vc-text);
   font-family: var(--su-sans);
 }
 [data-theme="dark"] body {
-  background:
-    radial-gradient(920px 380px at 82% -6%, rgba(16, 185, 129, 0.05), transparent 62%),
-    radial-gradient(760px 360px at 10% 10%, rgba(37, 99, 235, 0.05), transparent 62%),
-    #070a0f !important;
+  background: var(--vc-bg) !important;
 }
 
 /* Full-Page Surface Harmony */
@@ -3252,126 +3249,122 @@ body {
 .su-workspace-nav,
 .su-card,
 .su-kpi-card {
-  background: var(--su-surface);
-  border: 1px solid var(--su-border);
-  border-radius: 18px;
-  box-shadow: var(--su-shadow);
+  background: var(--vc-surface);
+  border: 1px solid var(--vc-border);
+  border-radius: var(--vc-radius-lg, 8px);
+  box-shadow: none;
 }
 [data-theme="dark"] .su-hero,
 [data-theme="dark"] .su-live-bar,
 [data-theme="dark"] .su-workspace-nav,
 [data-theme="dark"] .su-card,
 [data-theme="dark"] .su-kpi-card {
-  background: linear-gradient(160deg, #161b24 0%, #11151d 100%);
-  border-color: rgba(255, 255, 255, 0.10);
+  background: var(--vc-surface);
+  border-color: var(--vc-border);
 }
 .su-hero-icon {
-  border-radius: 14px;
-  background: linear-gradient(155deg, #2ca3ff 0%, #0066ff 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 18px rgba(0, 118, 255, 0.28);
+  border-radius: var(--vc-radius-sm, 6px);
+  background: var(--vc-primary-bg);
+  color: var(--vc-primary-text);
+  box-shadow: none;
 }
 [data-theme="dark"] .su-hero-icon {
-  background: linear-gradient(155deg, #2ca3ff 0%, #0066ff 100%);
-  color: #ffffff;
-  box-shadow: 0 6px 20px rgba(0, 118, 255, 0.36);
+  background: var(--vc-primary-bg);
+  color: var(--vc-primary-text);
+  box-shadow: none;
 }
 .su-workspace-nav {
-  border-radius: 16px;
-  padding: 6px;
+  border-radius: var(--vc-radius-lg, 8px);
+  padding: 4px;
 }
 .su-ws-tab {
-  border-radius: 11px;
-  color: var(--su-subtext);
+  border-radius: var(--vc-radius-sm, 6px);
+  color: var(--vc-text-secondary);
 }
 .su-ws-tab.active {
-  background: #0b192c;
-  color: #ffffff;
-  box-shadow: 0 3px 12px rgba(11, 25, 44, 0.22);
+  background: var(--vc-primary-bg);
+  color: var(--vc-primary-text);
+  box-shadow: none;
 }
 [data-theme="dark"] .su-ws-tab.active {
-  background: #ffffff;
-  color: #0b192c;
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.38);
+  background: var(--vc-primary-bg);
+  color: var(--vc-primary-text);
+  box-shadow: none;
 }
 .su-ws-tab.active .su-ws-tab-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--vc-primary-text);
 }
 [data-theme="dark"] .su-ws-tab.active .su-ws-tab-count {
-  background: rgba(11, 25, 44, 0.14);
-  color: #0b192c;
+  background: rgba(0, 0, 0, 0.14);
+  color: var(--vc-primary-text);
 }
 .su-card-head {
   background: transparent;
-  border-bottom: 1px solid var(--su-border);
-  padding: 15px 18px;
+  border-bottom: 1px solid var(--vc-border);
+  padding: 14px 16px;
 }
 .su-card-body {
-  padding: 15px 18px;
+  padding: 14px 16px;
 }
 .su-badge {
-  padding: 4px 12px;
+  padding: 3px 8px;
+  border-radius: var(--vc-radius-xs, 4px);
   border: 1px solid transparent;
-  font-size: 0.76rem;
+  font-size: 0.72rem;
 }
-.su-badge.ok { background: #dcfce7; color: #047857; border-color: #bbf7d0; }
-.su-badge.warn { background: #fef3c7; color: #b45309; border-color: #fde68a; }
-.su-badge.err { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
-.su-badge.info { background: #e0f2fe; color: #0284c7; border-color: #bae6fd; }
-.su-badge.muted { background: #eef2f7; color: #475569; border-color: #dbe4f0; }
-[data-theme="dark"] .su-badge.ok { background: rgba(16, 185, 129, 0.17); color: #34d399; border-color: rgba(52, 211, 153, 0.24); }
-[data-theme="dark"] .su-badge.warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(251, 191, 36, 0.26); }
-[data-theme="dark"] .su-badge.err { background: rgba(239, 68, 68, 0.18); color: #f87171; border-color: rgba(248, 113, 113, 0.28); }
-[data-theme="dark"] .su-badge.info { background: rgba(37, 99, 235, 0.24); color: #38a0ff; border-color: rgba(59, 130, 246, 0.28); }
-[data-theme="dark"] .su-badge.muted { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border-color: rgba(255, 255, 255, 0.10); }
+.su-badge.ok { background: var(--vc-success-bg); color: var(--vc-success); border-color: var(--vc-success-border); }
+.su-badge.warn { background: var(--vc-warning-bg); color: var(--vc-warning); border-color: var(--vc-warning-border); }
+.su-badge.err { background: var(--vc-danger-bg); color: var(--vc-danger); border-color: var(--vc-danger-border); }
+.su-badge.info { background: var(--vc-info-bg); color: var(--vc-info); border-color: var(--vc-info-border); }
+.su-badge.muted { background: var(--vc-surface-subtle); color: var(--vc-text-secondary); border-color: var(--vc-border); }
 
 /* Hero & Page Buttons Harmony */
 .su-hero-actions .btn,
 .su-live-actions .btn,
 .su-card .btn {
-  border-radius: 11px;
-  font-weight: 600;
+  border-radius: var(--vc-radius-sm, 6px);
+  font-weight: 500;
 }
-[data-theme="dark"] .su-hero-actions .btn-primary,
-[data-theme="dark"] .su-card .btn-primary {
-  background: #ffffff;
-  border-color: #ffffff;
-  color: #0b192c;
+.su-hero-actions .btn-primary,
+.su-card .btn-primary {
+  background: var(--vc-primary-bg);
+  border-color: var(--vc-primary-bg);
+  color: var(--vc-primary-text);
 }
-[data-theme="dark"] .su-hero-actions .btn-primary:hover,
-[data-theme="dark"] .su-card .btn-primary:hover {
-  background: #e2e8f0;
-  border-color: #e2e8f0;
-  color: #0b192c;
+.su-hero-actions .btn-primary:hover,
+.su-card .btn-primary:hover {
+  background: var(--vc-primary-hover);
+  border-color: var(--vc-primary-hover);
+  color: var(--vc-primary-text);
 }
 [data-theme="dark"] .su-hero-actions .btn-outline-primary,
 [data-theme="dark"] .su-live-actions .btn-outline-primary,
 [data-theme="dark"] .su-hero-actions .btn-outline-secondary,
 [data-theme="dark"] .su-live-actions .btn-outline-secondary {
-  background: #1c222e;
-  border-color: rgba(255, 255, 255, 0.15);
-  color: #f1f5f9;
+  background: var(--vc-surface-elevated);
+  border-color: var(--vc-border-strong);
+  color: var(--vc-text);
 }
 [data-theme="dark"] .su-hero-actions .btn-outline-primary:hover,
 [data-theme="dark"] .su-live-actions .btn-outline-primary:hover,
 [data-theme="dark"] .su-hero-actions .btn-outline-secondary:hover,
 [data-theme="dark"] .su-live-actions .btn-outline-secondary:hover {
-  background: #262e3d;
-  border-color: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
+  background: var(--vc-surface-hover);
+  border-color: var(--vc-border-hover);
+  color: var(--vc-text);
 }
 [data-theme="dark"] .su-shell .form-control,
 [data-theme="dark"] .su-shell .form-select,
 [data-theme="dark"] .su-shell .input-group-text,
 [data-theme="dark"] .modal-content .form-control,
 [data-theme="dark"] .modal-content .form-select {
-  background-color: #181e29;
-  border-color: rgba(255, 255, 255, 0.13);
-  color: #f1f5f9;
+  background-color: var(--vc-input-bg);
+  border-color: var(--vc-border-strong);
+  color: var(--vc-text);
 }
 [data-theme="dark"] .su-shell .form-control::placeholder {
-  color: #64748b;
+  color: var(--vc-text-muted);
 }
 [data-theme="dark"] .su-shell .su-gh-drawer,
 [data-theme="dark"] .su-shell .su-diff-panel,
@@ -3380,28 +3373,28 @@ body {
 [data-theme="dark"] .su-shell .su-gh-commit-box,
 [data-theme="dark"] .su-shell .su-table-wrap,
 [data-theme="dark"] .su-shell .su-upload-zone {
-  background: #141923;
-  border-color: rgba(255, 255, 255, 0.10);
-  border-radius: 14px;
+  background: var(--vc-surface);
+  border-color: var(--vc-border);
+  border-radius: var(--vc-radius-lg, 8px);
 }
 [data-theme="dark"] .su-shell .su-table th {
-  background: #191f2b;
-  color: #cbd5e1;
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--vc-surface-subtle);
+  color: var(--vc-text-secondary);
+  border-color: var(--vc-border);
 }
 [data-theme="dark"] .su-shell .su-table td {
-  color: #e2e8f0;
-  border-color: rgba(255, 255, 255, 0.07);
+  color: var(--vc-text);
+  border-color: var(--vc-border);
 }
 [data-theme="dark"] .modal-content {
-  background: #12161f;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #f1f5f9;
-  border-radius: 18px;
+  background: var(--vc-surface-elevated);
+  border: 1px solid var(--vc-border-strong);
+  color: var(--vc-text);
+  border-radius: var(--vc-radius-lg, 8px);
 }
 [data-theme="dark"] .modal-header,
 [data-theme="dark"] .modal-footer {
-  border-color: rgba(255, 255, 255, 0.09);
+  border-color: var(--vc-border);
 }
 
 /* ── GitHub & Releases (#pane-github) — Unified Vercel Design System Scope ── */

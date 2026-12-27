@@ -8,7 +8,7 @@
 <%- include('partials/pwa_head') %>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <script src="/theme.js"></script>
@@ -134,7 +134,7 @@
   align-items: center;
   gap: 5px;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: var(--vc-radius-lg, 8px);
   font-size: .7rem;
   font-weight: 600;
   color: #fff;
@@ -257,7 +257,7 @@
   margin: 2px 3px 0 0;
   background: rgba(8,145,178,.07);
   border: .5px solid rgba(8,145,178,.24);
-  border-radius: 12px;
+  border-radius: var(--vc-radius-md, 6px);
   font-size: .73rem;
   color: var(--m-navy);
   cursor: pointer;
@@ -309,7 +309,7 @@
   background: var(--m-surface-0);
   width: 100%;
   max-width: 560px;
-  border-radius: 24px 24px 0 0;
+  border-radius: 12px 12px 0 0;
   max-height: 80dvh;
   overflow-y: auto;
   transform: translateY(100%);
