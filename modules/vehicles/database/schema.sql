@@ -5,6 +5,7 @@
 
 CREATE TABLE IF NOT EXISTS `vehicle_units` (
   `id` VARCHAR(64) PRIMARY KEY,
+  `vehicleNumber` VARCHAR(64) NULL,
   `plateNumber` VARCHAR(40) NOT NULL,
   `province` VARCHAR(80) NOT NULL DEFAULT 'ระยอง',
   `brand` VARCHAR(80) NOT NULL,
@@ -129,3 +130,27 @@ CREATE TABLE IF NOT EXISTS `vehicle_settings` (
   `v` TEXT NULL,
   `updatedAt` VARCHAR(40) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `vehicle_inspections` (
+  `id` VARCHAR(64) PRIMARY KEY,
+  `inspectionNo` VARCHAR(48) NOT NULL UNIQUE,
+  `vehicleId` VARCHAR(64) NOT NULL,
+  `driverId` VARCHAR(64) NULL,
+  `inspectionDate` VARCHAR(20) NOT NULL,
+  `inspectionType` VARCHAR(40) NOT NULL DEFAULT 'monthly',
+  `inspectorName` VARCHAR(160) NOT NULL,
+  `odometerKm` INT NOT NULL DEFAULT 0,
+  `overallResult` VARCHAR(24) NOT NULL DEFAULT 'ready',
+  `checklistJson` LONGTEXT NOT NULL,
+  `summaryNote` TEXT NULL,
+  `recommendation` TEXT NULL,
+  `nextInspectionDate` VARCHAR(20) NULL,
+  `acknowledgedBy` VARCHAR(160) NULL,
+  `createdBy` VARCHAR(120) NULL,
+  `createdAt` VARCHAR(40) NOT NULL,
+  `updatedAt` VARCHAR(40) NOT NULL,
+  INDEX `idx_vi_vehicle` (`vehicleId`),
+  INDEX `idx_vi_date` (`inspectionDate`),
+  INDEX `idx_vi_result` (`overallResult`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

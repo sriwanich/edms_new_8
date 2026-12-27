@@ -2,6 +2,7 @@
   "vehicle_units": [
     {
       "id": "veh_demo_01",
+      "vehicleNumber": "รย-01",
       "plateNumber": "กข 1234",
       "province": "ระยอง",
       "brand": "Toyota",
@@ -28,6 +29,7 @@
     },
     {
       "id": "veh_demo_02",
+      "vehicleNumber": "รย-02",
       "plateNumber": "กค 5678",
       "province": "ระยอง",
       "brand": "Isuzu",
@@ -54,6 +56,7 @@
     },
     {
       "id": "veh_demo_03",
+      "vehicleNumber": "รย-03",
       "plateNumber": "กง 9012",
       "province": "ระยอง",
       "brand": "Toyota",
@@ -80,6 +83,7 @@
     },
     {
       "id": "veh_demo_04",
+      "vehicleNumber": "รย-04",
       "plateNumber": "80-4321",
       "province": "ระยอง",
       "brand": "Hino",
@@ -106,6 +110,7 @@
     },
     {
       "id": "veh_demo_05",
+      "vehicleNumber": "รย-05",
       "plateNumber": "1กฌ 7788",
       "province": "ระยอง",
       "brand": "Honda",
@@ -498,6 +503,1116 @@
       "nextServiceDate": "2027-05-18",
       "nextServiceKm": 30000,
       "status": "completed",
+      "createdBy": "admin",
+      "createdAt": "2026-12-27T08:00:00.000Z",
+      "updatedAt": "2026-12-27T08:00:00.000Z"
+    }
+  ],
+  "vehicle_inspections": [
+    {
+      "id": "ins_demo_01",
+      "inspectionNo": "INS-2569-001",
+      "vehicleId": "veh_demo_01",
+      "driverId": "drv_demo_01",
+      "inspectionDate": "2026-12-22",
+      "inspectionType": "daily_pretrip",
+      "inspectorName": "หัวหน้าฝ่ายบริหารทั่วไป",
+      "driverName": "นายสมชาย รักบริการ",
+      "verifierName": "หัวหน้าฝ่ายบริหารทั่วไป",
+      "formNumber": "FM-DPM-PPO-001 | Rev.00",
+      "fuelLevel": "full",
+      "odometerKm": 48620,
+      "overallResult": "ready",
+      "results": {
+        "1_body": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "2_tires": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "3_radiator": {
+          "status": "normal",
+          "low": false,
+          "refilled": false,
+          "frequent": false,
+          "mixed": false,
+          "rust": false,
+          "note": "",
+          "photos": []
+        },
+        "4_hose": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "5_belt": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "6_brake_fluid": {
+          "status": "normal",
+          "refilled": false,
+          "frequent": false,
+          "note": "",
+          "photos": []
+        },
+        "7_battery_water": {
+          "status": "normal",
+          "refilled": false,
+          "frequent": false,
+          "note": "",
+          "photos": []
+        },
+        "8_engine_oil": {
+          "status": "normal",
+          "frequent": false,
+          "mixed": false,
+          "note": "",
+          "photos": []
+        },
+        "9_engine_start": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "10_brake": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "11_clutch": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "12_steering": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "13_horn": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "14_lights": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "15_wiper": {
+          "status": "normal",
+          "unclean": false,
+          "note": "",
+          "photos": []
+        },
+        "17_fuel": {
+          "level": "full"
+        },
+        "18_air": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "19_cleanliness": {
+          "status": "done",
+          "note": "",
+          "photos": []
+        },
+        "20_last_used": {
+          "datetime": "2026-12-20T16:40",
+          "note": "20 ธ.ค. 2569 เวลา 16:40 น."
+        },
+        "21_others": {
+          "note": "ตรวจเช็กความเรียบร้อยก่อนออกปฏิบัติราชการสัปดาห์นี้",
+          "photos": []
+        },
+        "driver_name": "นายสมชาย รักบริการ",
+        "verifier_name": "หัวหน้าฝ่ายบริหารทั่วไป",
+        "form_number": "FM-DPM-PPO-001 | Rev.00",
+        "evidence_photos": []
+      },
+      "checklist": [
+        {
+          "key": "1_body",
+          "num": 1,
+          "label": "1. สภาพตัวถัง/สี",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "2_tires",
+          "num": 2,
+          "label": "2. ลมยางและสภาพยาง",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "3_radiator",
+          "num": 3,
+          "label": "3. น้ำในหม้อน้ำ / น้ำยาหล่อเย็น",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "4_hose",
+          "num": 4,
+          "label": "4. ท่อยางหม้อน้ำ",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "5_belt",
+          "num": 5,
+          "label": "5. สายพานเครื่องยนต์",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "6_brake_fluid",
+          "num": 6,
+          "label": "6. น้ำมันคลัช / เบรก",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "7_battery_water",
+          "num": 7,
+          "label": "7. น้ำกลั่นแบตเตอรี่",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "8_engine_oil",
+          "num": 8,
+          "label": "8. น้ำมันเครื่อง",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "9_engine_start",
+          "num": 9,
+          "label": "9. ติดเครื่องยนต์",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "10_brake",
+          "num": 10,
+          "label": "10. ระบบเบรก (ลองเหยียบเบรกดู)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "11_clutch",
+          "num": 11,
+          "label": "11. ระบบคลัช (ลองเหยียบคลัตช์ดู)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "12_steering",
+          "num": 12,
+          "label": "12. พวงมาลัย (ระยะฟรี/เสียง)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "13_horn",
+          "num": 13,
+          "label": "13. แตรสัญญาณ",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "14_lights",
+          "num": 14,
+          "label": "14. ดวงไฟสัญญาณต่างๆ",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "15_wiper",
+          "num": 15,
+          "label": "15. ที่ปัดน้ำฝนและน้ำฉีดกระจก",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "18_air",
+          "num": 18,
+          "label": "18. ระบบแอร์รถยนต์",
+          "group": "ความสะอาด & อุปกรณ์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "19_cleanliness",
+          "num": 19,
+          "label": "19. ความสะอาดทั่วไป",
+          "group": "ความสะอาด & อุปกรณ์",
+          "status": "pass",
+          "note": ""
+        }
+      ],
+      "summaryNote": "[ข้อมูลตัวอย่าง] สภาพรถตู้โดยสารสมบูรณ์พร้อมออกปฏิบัติราชการ",
+      "recommendation": "ติดตามกำหนด พ.ร.บ. หมดอายุในเดือนถัดไป",
+      "nextInspectionDate": "2026-12-29",
+      "acknowledgedBy": "หัวหน้าฝ่ายบริหารทั่วไป",
+      "createdBy": "admin",
+      "createdAt": "2026-12-27T08:00:00.000Z",
+      "updatedAt": "2026-12-27T08:00:00.000Z"
+    },
+    {
+      "id": "ins_demo_02",
+      "inspectionNo": "INS-2569-002",
+      "vehicleId": "veh_demo_02",
+      "driverId": "drv_demo_02",
+      "inspectionDate": "2026-12-25",
+      "inspectionType": "daily_pretrip",
+      "inspectorName": "หัวหน้าฝ่ายป้องกันและปฏิบัติการ",
+      "driverName": "นายวิชัย ใจสู้",
+      "verifierName": "หัวหน้าฝ่ายป้องกันและปฏิบัติการ",
+      "formNumber": "FM-DPM-PPO-001 | Rev.00",
+      "fuelLevel": "half",
+      "odometerKm": 79410,
+      "overallResult": "minor_issue",
+      "results": {
+        "1_body": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "2_tires": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "3_radiator": {
+          "status": "normal",
+          "low": false,
+          "refilled": false,
+          "frequent": false,
+          "mixed": false,
+          "rust": false,
+          "note": "",
+          "photos": []
+        },
+        "4_hose": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "5_belt": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "6_brake_fluid": {
+          "status": "normal",
+          "refilled": false,
+          "frequent": false,
+          "note": "",
+          "photos": []
+        },
+        "7_battery_water": {
+          "status": "normal",
+          "refilled": false,
+          "frequent": false,
+          "note": "",
+          "photos": []
+        },
+        "8_engine_oil": {
+          "status": "normal",
+          "frequent": false,
+          "mixed": false,
+          "note": "",
+          "photos": []
+        },
+        "9_engine_start": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "10_brake": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "11_clutch": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "12_steering": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "13_horn": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "14_lights": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "15_wiper": {
+          "status": "not_normal",
+          "unclean": true,
+          "note": "ปัดไม่สะอาด ใบปัดด้านขวาเริ่มเสื่อม",
+          "photos": []
+        },
+        "17_fuel": {
+          "level": "half"
+        },
+        "18_air": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "19_cleanliness": {
+          "status": "done",
+          "note": "",
+          "photos": []
+        },
+        "20_last_used": {
+          "datetime": "2026-12-24T17:15",
+          "note": "24 ธ.ค. 2569 เวลา 17:15 น."
+        },
+        "21_others": {
+          "note": "แจ้งขอเบิกเปลี่ยนยางใบปัดน้ำฝนรอบเช็กระยะ 80,000 กม.",
+          "photos": []
+        },
+        "driver_name": "นายวิชัย ใจสู้",
+        "verifier_name": "หัวหน้าฝ่ายป้องกันและปฏิบัติการ",
+        "form_number": "FM-DPM-PPO-001 | Rev.00",
+        "evidence_photos": []
+      },
+      "checklist": [
+        {
+          "key": "1_body",
+          "num": 1,
+          "label": "1. สภาพตัวถัง/สี",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "2_tires",
+          "num": 2,
+          "label": "2. ลมยางและสภาพยาง",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "3_radiator",
+          "num": 3,
+          "label": "3. น้ำในหม้อน้ำ / น้ำยาหล่อเย็น",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "4_hose",
+          "num": 4,
+          "label": "4. ท่อยางหม้อน้ำ",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "5_belt",
+          "num": 5,
+          "label": "5. สายพานเครื่องยนต์",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "6_brake_fluid",
+          "num": 6,
+          "label": "6. น้ำมันคลัช / เบรก",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "7_battery_water",
+          "num": 7,
+          "label": "7. น้ำกลั่นแบตเตอรี่",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "8_engine_oil",
+          "num": 8,
+          "label": "8. น้ำมันเครื่อง",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "9_engine_start",
+          "num": 9,
+          "label": "9. ติดเครื่องยนต์",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "10_brake",
+          "num": 10,
+          "label": "10. ระบบเบรก (ลองเหยียบเบรกดู)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "11_clutch",
+          "num": 11,
+          "label": "11. ระบบคลัช (ลองเหยียบคลัตช์ดู)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "12_steering",
+          "num": 12,
+          "label": "12. พวงมาลัย (ระยะฟรี/เสียง)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "13_horn",
+          "num": 13,
+          "label": "13. แตรสัญญาณ",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "14_lights",
+          "num": 14,
+          "label": "14. ดวงไฟสัญญาณต่างๆ",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "15_wiper",
+          "num": 15,
+          "label": "15. ที่ปัดน้ำฝนและน้ำฉีดกระจก",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "fair",
+          "note": "ปัดไม่สะอาด ใบปัดด้านขวาเริ่มเสื่อม"
+        },
+        {
+          "key": "18_air",
+          "num": 18,
+          "label": "18. ระบบแอร์รถยนต์",
+          "group": "ความสะอาด & อุปกรณ์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "19_cleanliness",
+          "num": 19,
+          "label": "19. ความสะอาดทั่วไป",
+          "group": "ความสะอาด & อุปกรณ์",
+          "status": "pass",
+          "note": ""
+        }
+      ],
+      "summaryNote": "[ข้อมูลตัวอย่าง] รถใช้งานได้ปกติ พบข้อสังเกตใบปัดน้ำฝนด้านขวาปัดไม่สะอาด",
+      "recommendation": "เปลี่ยนใบปัดน้ำฝนพร้อมเข้าศูนย์เช็กระยะ 80,000 กม.",
+      "nextInspectionDate": "2027-01-01",
+      "acknowledgedBy": "หัวหน้าฝ่ายป้องกันและปฏิบัติการ",
+      "createdBy": "admin",
+      "createdAt": "2026-12-27T08:00:00.000Z",
+      "updatedAt": "2026-12-27T08:00:00.000Z"
+    },
+    {
+      "id": "ins_demo_03",
+      "inspectionNo": "INS-2569-003",
+      "vehicleId": "veh_demo_03",
+      "driverId": "drv_demo_03",
+      "inspectionDate": "2026-12-24",
+      "inspectionType": "daily_pretrip",
+      "inspectorName": "หัวหน้าฝ่ายบริหารทั่วไป",
+      "driverName": "นายประวิทย์ แคล่วคล่อง",
+      "verifierName": "หัวหน้าฝ่ายบริหารทั่วไป",
+      "formNumber": "FM-DPM-PPO-001 | Rev.00",
+      "fuelLevel": "almost_half",
+      "odometerKm": 21340,
+      "overallResult": "ready",
+      "results": {
+        "1_body": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "2_tires": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "3_radiator": {
+          "status": "normal",
+          "low": false,
+          "refilled": false,
+          "frequent": false,
+          "mixed": false,
+          "rust": false,
+          "note": "",
+          "photos": []
+        },
+        "4_hose": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "5_belt": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "6_brake_fluid": {
+          "status": "normal",
+          "refilled": false,
+          "frequent": false,
+          "note": "",
+          "photos": []
+        },
+        "7_battery_water": {
+          "status": "normal",
+          "refilled": false,
+          "frequent": false,
+          "note": "",
+          "photos": []
+        },
+        "8_engine_oil": {
+          "status": "normal",
+          "frequent": false,
+          "mixed": false,
+          "note": "",
+          "photos": []
+        },
+        "9_engine_start": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "10_brake": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "11_clutch": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "12_steering": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "13_horn": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "14_lights": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "15_wiper": {
+          "status": "normal",
+          "unclean": false,
+          "note": "",
+          "photos": []
+        },
+        "17_fuel": {
+          "level": "almost_half"
+        },
+        "18_air": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "19_cleanliness": {
+          "status": "done",
+          "note": "",
+          "photos": []
+        },
+        "20_last_used": {
+          "datetime": "2026-12-23T15:00",
+          "note": "23 ธ.ค. 2569 เวลา 15:00 น."
+        },
+        "21_others": {
+          "note": "",
+          "photos": []
+        },
+        "driver_name": "นายประวิทย์ แคล่วคล่อง",
+        "verifier_name": "หัวหน้าฝ่ายบริหารทั่วไป",
+        "form_number": "FM-DPM-PPO-001 | Rev.00",
+        "evidence_photos": []
+      },
+      "checklist": [
+        {
+          "key": "1_body",
+          "num": 1,
+          "label": "1. สภาพตัวถัง/สี",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "2_tires",
+          "num": 2,
+          "label": "2. ลมยางและสภาพยาง",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "3_radiator",
+          "num": 3,
+          "label": "3. น้ำในหม้อน้ำ / น้ำยาหล่อเย็น",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "4_hose",
+          "num": 4,
+          "label": "4. ท่อยางหม้อน้ำ",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "5_belt",
+          "num": 5,
+          "label": "5. สายพานเครื่องยนต์",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "6_brake_fluid",
+          "num": 6,
+          "label": "6. น้ำมันคลัช / เบรก",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "7_battery_water",
+          "num": 7,
+          "label": "7. น้ำกลั่นแบตเตอรี่",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "8_engine_oil",
+          "num": 8,
+          "label": "8. น้ำมันเครื่อง",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "9_engine_start",
+          "num": 9,
+          "label": "9. ติดเครื่องยนต์",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "10_brake",
+          "num": 10,
+          "label": "10. ระบบเบรก (ลองเหยียบเบรกดู)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "11_clutch",
+          "num": 11,
+          "label": "11. ระบบคลัช (ลองเหยียบคลัตช์ดู)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "12_steering",
+          "num": 12,
+          "label": "12. พวงมาลัย (ระยะฟรี/เสียง)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "13_horn",
+          "num": 13,
+          "label": "13. แตรสัญญาณ",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "14_lights",
+          "num": 14,
+          "label": "14. ดวงไฟสัญญาณต่างๆ",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "15_wiper",
+          "num": 15,
+          "label": "15. ที่ปัดน้ำฝนและน้ำฉีดกระจก",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "18_air",
+          "num": 18,
+          "label": "18. ระบบแอร์รถยนต์",
+          "group": "ความสะอาด & อุปกรณ์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "19_cleanliness",
+          "num": 19,
+          "label": "19. ความสะอาดทั่วไป",
+          "group": "ความสะอาด & อุปกรณ์",
+          "status": "pass",
+          "note": ""
+        }
+      ],
+      "summaryNote": "[ข้อมูลตัวอย่าง] สภาพปกติครบทั้ง 21 รายการ",
+      "recommendation": "-",
+      "nextInspectionDate": "2026-12-31",
+      "acknowledgedBy": "หัวหน้าฝ่ายบริหารทั่วไป",
+      "createdBy": "admin",
+      "createdAt": "2026-12-27T08:00:00.000Z",
+      "updatedAt": "2026-12-27T08:00:00.000Z"
+    },
+    {
+      "id": "ins_demo_04",
+      "inspectionNo": "INS-2569-004",
+      "vehicleId": "veh_demo_04",
+      "driverId": "drv_demo_04",
+      "inspectionDate": "2026-12-26",
+      "inspectionType": "daily_pretrip",
+      "inspectorName": "หัวหน้าฝ่ายป้องกันและปฏิบัติการ",
+      "driverName": "นายมานะ เด่นชัย",
+      "verifierName": "หัวหน้าฝ่ายป้องกันและปฏิบัติการ",
+      "formNumber": "FM-DPM-PPO-001 | Rev.00",
+      "fuelLevel": "quarter",
+      "odometerKm": 64180,
+      "overallResult": "unsafe",
+      "results": {
+        "1_body": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "2_tires": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "3_radiator": {
+          "status": "normal",
+          "low": false,
+          "refilled": false,
+          "frequent": false,
+          "mixed": false,
+          "rust": false,
+          "note": "",
+          "photos": []
+        },
+        "4_hose": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "5_belt": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "6_brake_fluid": {
+          "status": "normal",
+          "refilled": false,
+          "frequent": false,
+          "note": "",
+          "photos": []
+        },
+        "7_battery_water": {
+          "status": "normal",
+          "refilled": false,
+          "frequent": false,
+          "note": "",
+          "photos": []
+        },
+        "8_engine_oil": {
+          "status": "normal",
+          "frequent": false,
+          "mixed": false,
+          "note": "",
+          "photos": []
+        },
+        "9_engine_start": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "10_brake": {
+          "status": "not_normal",
+          "subStatus": "low",
+          "note": "ซีลเบรกลมล้อหลังรั่วซึม แป้นเบรกต่ำ",
+          "photos": []
+        },
+        "11_clutch": {
+          "status": "normal",
+          "subStatus": "",
+          "note": "",
+          "photos": []
+        },
+        "12_steering": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "13_horn": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "14_lights": {
+          "status": "not_normal",
+          "note": "ไฟเลี้ยวหลังขวาติดขัดบางจังหวะ",
+          "photos": []
+        },
+        "15_wiper": {
+          "status": "normal",
+          "unclean": false,
+          "note": "",
+          "photos": []
+        },
+        "17_fuel": {
+          "level": "quarter"
+        },
+        "18_air": {
+          "status": "normal",
+          "note": "",
+          "photos": []
+        },
+        "19_cleanliness": {
+          "status": "done",
+          "note": "",
+          "photos": []
+        },
+        "20_last_used": {
+          "datetime": "2026-12-25T16:10",
+          "note": "25 ธ.ค. 2569 เวลา 16:10 น."
+        },
+        "21_others": {
+          "note": "ส่งเข้าซ่อมที่อู่ฮีโน่บริการระยอง งดใช้งานชั่วคราว",
+          "photos": []
+        },
+        "driver_name": "นายมานะ เด่นชัย",
+        "verifier_name": "หัวหน้าฝ่ายป้องกันและปฏิบัติการ",
+        "form_number": "FM-DPM-PPO-001 | Rev.00",
+        "evidence_photos": []
+      },
+      "checklist": [
+        {
+          "key": "1_body",
+          "num": 1,
+          "label": "1. สภาพตัวถัง/สี",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "2_tires",
+          "num": 2,
+          "label": "2. ลมยางและสภาพยาง",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "3_radiator",
+          "num": 3,
+          "label": "3. น้ำในหม้อน้ำ / น้ำยาหล่อเย็น",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "4_hose",
+          "num": 4,
+          "label": "4. ท่อยางหม้อน้ำ",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "5_belt",
+          "num": 5,
+          "label": "5. สายพานเครื่องยนต์",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "6_brake_fluid",
+          "num": 6,
+          "label": "6. น้ำมันคลัช / เบรก",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "7_battery_water",
+          "num": 7,
+          "label": "7. น้ำกลั่นแบตเตอรี่",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "8_engine_oil",
+          "num": 8,
+          "label": "8. น้ำมันเครื่อง",
+          "group": "ก่อนติดเครื่องยนต์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "9_engine_start",
+          "num": 9,
+          "label": "9. ติดเครื่องยนต์",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "10_brake",
+          "num": 10,
+          "label": "10. ระบบเบรก (ลองเหยียบเบรกดู)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "fail",
+          "note": "ซีลเบรกลมล้อหลังรั่วซึม แป้นเบรกต่ำ"
+        },
+        {
+          "key": "11_clutch",
+          "num": 11,
+          "label": "11. ระบบคลัช (ลองเหยียบคลัตช์ดู)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "12_steering",
+          "num": 12,
+          "label": "12. พวงมาลัย (ระยะฟรี/เสียง)",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "13_horn",
+          "num": 13,
+          "label": "13. แตรสัญญาณ",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "14_lights",
+          "num": 14,
+          "label": "14. ดวงไฟสัญญาณต่างๆ",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "fail",
+          "note": "ไฟเลี้ยวหลังขวาติดขัดบางจังหวะ"
+        },
+        {
+          "key": "15_wiper",
+          "num": 15,
+          "label": "15. ที่ปัดน้ำฝนและน้ำฉีดกระจก",
+          "group": "เมื่อติดเครื่องยนต์แล้ว",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "18_air",
+          "num": 18,
+          "label": "18. ระบบแอร์รถยนต์",
+          "group": "ความสะอาด & อุปกรณ์",
+          "status": "pass",
+          "note": ""
+        },
+        {
+          "key": "19_cleanliness",
+          "num": 19,
+          "label": "19. ความสะอาดทั่วไป",
+          "group": "ความสะอาด & อุปกรณ์",
+          "status": "pass",
+          "note": ""
+        }
+      ],
+      "summaryNote": "[ข้อมูลตัวอย่าง] งดใช้ชั่วคราวเนื่องจากระบบเบรกลมรั่วซึมและไฟเลี้ยวหลังขวาติดขัด",
+      "recommendation": "รอผลการซ่อมจากอู่ฮีโน่บริการและตรวจซ้ำก่อนนำออกใช้งาน",
+      "nextInspectionDate": "2027-01-05",
+      "acknowledgedBy": "หัวหน้าฝ่ายป้องกันและปฏิบัติการ",
       "createdBy": "admin",
       "createdAt": "2026-12-27T08:00:00.000Z",
       "updatedAt": "2026-12-27T08:00:00.000Z"

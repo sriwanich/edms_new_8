@@ -917,6 +917,13 @@
                         <span class="main-menu-desc">ประวัติการซ่อม เช็กระยะ และค่าใช้จ่าย</span>
                       </span>
                     </a>
+                    <a class="main-menu-item <%= _vehTabInit === 'inspections' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=inspections" data-veh-nav-tab="inspections">
+                      <span class="main-menu-ic"><i class="bi bi-clipboard2-pulse"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">รายงานตรวจสภาพรถ</span>
+                        <span class="main-menu-desc">แบบตรวจ 12 รายการ ความพร้อมกองรถ และพิมพ์ A4</span>
+                      </span>
+                    </a>
                     <% if (_canVehSettings) { %>
                     <div class="main-menu-sep" role="separator"></div>
                     <a class="main-menu-item <%= _vehTabInit === 'settings' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=settings" data-veh-nav-tab="settings">

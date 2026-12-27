@@ -1,15 +1,24 @@
+import path from 'node:path';
+
 const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get('v') || String(Date.now()));
 const dbMod = await import(`./db.mjs?v=${_reloadTag}`);
 const {
   BOOKING_STATUSES,
+  CHECKLIST_ITEM_STATUSES,
+  DAILY_INSPECTION_ITEMS,
+  DEFAULT_INSPECTION_ITEMS,
   DRIVER_STATUSES,
+  FUEL_LEVEL_OPTIONS,
   FUEL_TYPES,
+  INSPECTION_RESULTS,
+  INSPECTION_TYPES,
   LICENSE_TYPES,
   MAINTENANCE_STATUSES,
   SERVICE_TYPES,
   VEHICLE_STATUSES,
   VEHICLE_TYPES,
   createVehiclesDb,
+  inferFormNumberForDepartment,
 } = dbMod;
 
 function serializeInlineJson(value) {
@@ -333,6 +342,106 @@ export function createModule(ctx, { Router }) {
     sendResult(res, result);
   }));
 
+  // ── Vehicle Condition Inspections & Report ──
+  const ALLOWED_INSP_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
+  const ALLOWED_INSP_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
+
+  const runInspectionUpload = (req, res, next) => {
+    if (!ctx.multer || !ctx.uploads) {
+      res.status(501).json({ ok: false, success: false, error: 'ระบบอัปโหลดไฟล์ยังไม่พร้อมใช้งาน' });
+      return;
+    }
+    const storage = ctx.multer.diskStorage({
+      destination: (_req, _file, cb) => {
+        try {
+          const dir = ctx.uploads.ensureUploadSubdir('vehicles', 'inspection');
+          cb(null, dir);
+        } catch (err) {
+          cb(err);
+        }
+      },
+      filename: (_req, file, cb) => {
+        try {
+          const name = ctx.uploads.sanitizeUploadFilename(file.originalname || 'inspection.jpg', 'insp_');
+          cb(null, name);
+        } catch (err) {
+          cb(err);
+        }
+      },
+    });
+    const uploader = ctx.multer({
+      storage,
+      limits: { fileSize: 8 * 1024 * 1024, files: 6 },
+      fileFilter: (_req, file, cb) => {
+        const mime = String(file.mimetype || '').toLowerCase();
+        const ext = path.extname(String(file.originalname || '')).toLowerCase();
+        if (!ALLOWED_INSP_MIME.has(mime) || !ALLOWED_INSP_EXT.has(ext)) {
+          cb(new Error('อนุญาตเฉพาะไฟล์ภาพ JPG, PNG, WebP หรือ GIF เท่านั้น'));
+          return;
+        }
+        cb(null, true);
+      },
+    }).any();
+
+    uploader(req, res, (err) => {
+      if (err) {
+        res.status(400).json({ ok: false, success: false, error: err.message || 'ไม่สามารถอัปโหลดรูปภาพได้' });
+        return;
+      }
+      next();
+    });
+  };
+
+  router.post('/inspections/upload', requireApiAuth, requirePerm('manageFleet'), runInspectionUpload, handleAsync(async (req, res) => {
+    const rawFiles = Array.isArray(req.files) ? req.files : [];
+    if (!rawFiles.length) {
+      res.status(400).json({ ok: false, success: false, error: 'กรุณาเลือกรูปภาพอย่างน้อย 1 ไฟล์' });
+      return;
+    }
+    const files = rawFiles.slice(0, 6).map((f) => {
+      const rel = ctx.uploads.toRelativeUploadPath(f.path);
+      const url = ctx.uploads.getUploadUrl(rel);
+      return {
+        url,
+        name: ctx.uploads.decodeUploadedFilename?.(f.originalname) || f.originalname || path.basename(f.path),
+        size: Number(f.size || 0),
+      };
+    });
+    logAudit(res, 'VEH_INSPECTION_UPLOAD', 'upload', `อัปโหลดภาพถ่ายประกอบการตรวจสภาพรถ ${files.length} ไฟล์`);
+    res.json({ ok: true, success: true, files });
+  }));
+
+  router.get('/inspections/report', requireApiAuth, requirePerm('view'), handleAsync(async (req, res) => {
+    const report = await db.getInspectionReport(req.query || {});
+    res.json({ ok: true, success: true, report });
+  }));
+
+  router.post('/inspections', requireApiAuth, requirePerm('manageFleet'), handleAsync(async (req, res) => {
+    const actor = getActor(res);
+    const result = await db.saveInspection(req.body || {}, null, actor.username);
+    if (result.ok) {
+      logAudit(res, 'VEH_INSPECTION_CREATE', result.inspection.id, `บันทึกตรวจสภาพรถ ${result.inspection.inspectionNo} (${INSPECTION_RESULTS[result.inspection.overallResult] || result.inspection.overallResult})`);
+    }
+    sendResult(res, result, 'inspection');
+  }));
+
+  router.put('/inspections/:id', requireApiAuth, requirePerm('manageFleet'), handleAsync(async (req, res) => {
+    const id = String(req.params.id || '');
+    const actor = getActor(res);
+    const result = await db.saveInspection(req.body || {}, id, actor.username);
+    if (result.ok) {
+      logAudit(res, 'VEH_INSPECTION_UPDATE', id, `แก้ไขรายงานตรวจสภาพรถ ${result.inspection.inspectionNo}`);
+    }
+    sendResult(res, result, 'inspection');
+  }));
+
+  router.delete('/inspections/:id', requireApiAuth, requirePerm('delete'), handleAsync(async (req, res) => {
+    const id = String(req.params.id || '');
+    const result = await db.deleteInspection(id);
+    if (result.ok) logAudit(res, 'VEH_INSPECTION_DELETE', id, `ลบรายงานตรวจสภาพรถ #${id}`);
+    sendResult(res, result);
+  }));
+
   // ── Settings ──
   router.put('/settings', requireApiAuth, requirePerm('settings'), handleAsync(async (req, res) => {
     const result = await db.saveSettings(req.body || {});
@@ -350,12 +459,14 @@ export function createModule(ctx, { Router }) {
     let filename = 'vehicles-export.csv';
     let csv = '';
 
+    const unitNumMap = new Map(data.vehicle_units.map((u) => [u.id, u.vehicleNumber || '']));
+
     if (type === 'fleet') {
       filename = 'vehicles-fleet.csv';
       csv = buildCsv(
-        ['ทะเบียน', 'จังหวัด', 'ยี่ห้อ', 'รุ่น', 'ประเภท', 'เชื้อเพลิง', 'ที่นั่ง', 'เลขไมล์', 'เช็กระยะถัดไป', 'พ.ร.บ.หมดอายุ', 'ภาษีหมดอายุ', 'ประกันหมดอายุ', 'สถานะ', 'หน่วยงาน'],
+        ['หมายเลขประจำรถ', 'ทะเบียน', 'จังหวัด', 'ยี่ห้อ', 'รุ่น', 'ประเภท', 'เชื้อเพลิง', 'ที่นั่ง', 'เลขไมล์', 'เช็กระยะถัดไป', 'พ.ร.บ.หมดอายุ', 'ภาษีหมดอายุ', 'ประกันหมดอายุ', 'สถานะ', 'หน่วยงาน'],
         data.vehicle_units.map((u) => [
-          u.plateNumber, u.province, u.brand, u.model, VEHICLE_TYPES[u.vehicleType] || u.vehicleType,
+          u.vehicleNumber || '', u.plateNumber, u.province, u.brand, u.model, VEHICLE_TYPES[u.vehicleType] || u.vehicleType,
           FUEL_TYPES[u.fuelType] || u.fuelType, u.seats, u.odometerKm, u.nextServiceKm,
           u.prbExpiresAt || '', u.taxExpiresAt || '', u.insuranceExpiresAt || '',
           VEHICLE_STATUSES[u.status] || u.status, u.department || '',
@@ -379,6 +490,30 @@ export function createModule(ctx, { Router }) {
           m.serviceDate, unitMap.get(m.vehicleId) || m.vehicleId, SERVICE_TYPES[m.serviceType] || m.serviceType,
           m.title, m.vendor || '', m.odometerKm, m.cost, m.nextServiceKm ?? '', m.nextServiceDate || '',
           MAINTENANCE_STATUSES[m.status] || m.status,
+        ])
+      );
+    } else if (type === 'inspections') {
+      filename = 'vehicles-inspections-report.csv';
+      const report = await db.getInspectionReport(req.query || {});
+      csv = buildCsv(
+        ['เลขที่ใบตรวจ', 'รหัสแบบฟอร์ม', 'วันที่ตรวจ', 'หมายเลขประจำรถ', 'ทะเบียนรถราชการ', 'ประเภทการตรวจ', 'พขร.ผู้รายงาน', 'ผู้ตรวจสอบ/รับรอง', 'เลขไมล์(กม.)', 'ระดับน้ำมันเชื้อเพลิง', 'ผลการประเมิน', 'ปกติ/ผ่าน', 'ไม่ปกติ/ต้องแก้ไข', 'สรุป/ข้อบกพร่องที่พบ', 'ข้อเสนอแนะ', 'นัดตรวจครั้งถัดไป'],
+        report.items.map((ins) => [
+          ins.inspectionNo,
+          ins.formNumber || ins.results?.form_number || 'FM-DPM-PPO-001 | Rev.00',
+          ins.inspectionDate,
+          unitNumMap.get(ins.vehicleId) || '',
+          unitMap.get(ins.vehicleId) || ins.vehicleId,
+          INSPECTION_TYPES[ins.inspectionType] || ins.inspectionType,
+          ins.driverName || ins.results?.driver_name || '',
+          ins.verifierName || ins.acknowledgedBy || ins.inspectorName || '',
+          ins.odometerKm,
+          FUEL_LEVEL_OPTIONS[ins.fuelLevel || ins.results?.['17_fuel']?.level] || (ins.fuelLevel || ''),
+          INSPECTION_RESULTS[ins.overallResult] || ins.overallResult,
+          `${ins.passCount}/${ins.applicableCount}`,
+          ins.failCount + ins.fairCount,
+          ins.summaryNote || ins.results?.['21_others']?.note || '',
+          ins.recommendation || '',
+          ins.nextInspectionDate || '',
         ])
       );
     } else {
@@ -417,8 +552,8 @@ export function createModule(ctx, { Router }) {
 
       const rawTab = String(req.query?.tab || 'overview').toLowerCase();
       const allowedTabs = perms.settings
-        ? ['overview', 'bookings', 'calendar', 'fleet', 'drivers', 'fuel', 'maintenance', 'settings']
-        : ['overview', 'bookings', 'calendar', 'fleet', 'drivers', 'fuel', 'maintenance'];
+        ? ['overview', 'bookings', 'calendar', 'fleet', 'drivers', 'fuel', 'maintenance', 'inspections', 'settings']
+        : ['overview', 'bookings', 'calendar', 'fleet', 'drivers', 'fuel', 'maintenance', 'inspections'];
       const initialTab = allowedTabs.includes(rawTab) ? rawTab : 'overview';
 
       const snap = await db.getWorkspaceSnapshot();
@@ -449,6 +584,12 @@ export function createModule(ctx, { Router }) {
           bookingStatuses: BOOKING_STATUSES,
           serviceTypes: SERVICE_TYPES,
           maintenanceStatuses: MAINTENANCE_STATUSES,
+          inspectionTypes: INSPECTION_TYPES,
+          inspectionResults: INSPECTION_RESULTS,
+          checklistStatuses: CHECKLIST_ITEM_STATUSES,
+          fuelLevels: FUEL_LEVEL_OPTIONS,
+          dailyInspectionItems: DAILY_INSPECTION_ITEMS,
+          defaultInspectionItems: DEFAULT_INSPECTION_ITEMS,
         }),
         ...footerLocals,
         generationTime: formatGenerationTime(startNs),
@@ -462,7 +603,7 @@ export function createModule(ctx, { Router }) {
   };
 
   router.get('/health', (_req, res) => {
-    res.json({ ok: true, module: 'vehicles', version: '1.0.0' });
+    res.json({ ok: true, module: 'vehicles', version: '1.2.0' });
   });
 
   rootRouter.use('/api/vehicles', router);
@@ -481,7 +622,7 @@ export function createModule(ctx, { Router }) {
     },
     healthCheck: () => ({
       ok: true,
-      detail: 'ระบบบริหารจัดการยานพาหนะ v1.0.0 active (/vehicles)',
+      detail: 'ระบบบริหารจัดการยานพาหนะ v1.2.0 active (/vehicles)',
     }),
   };
 }

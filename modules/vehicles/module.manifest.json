@@ -2,8 +2,8 @@
   "id": "vehicles",
   "name": "ระบบบริหารจัดการยานพาหนะ",
   "shortName": "ยานพาหนะ",
-  "version": "1.0.0",
-  "description": "บริหารจัดการรถราชการ คำขอใช้รถและอนุมัติ ปฏิทินคิวรถ พนักงานขับรถ บันทึกเชื้อเพลิง ซ่อมบำรุง แจ้งเตือน พ.ร.บ./ภาษี/เช็กระยะ และพิมพ์ใบขอใช้รถ A4 พร้อมฐานข้อมูลและ RBAC ในโมดูล",
+  "version": "1.2.0",
+  "description": "บริหารจัดการรถราชการ คำขอใช้รถและอนุมัติ ปฏิทินคิวรถ พนักงานขับรถ บันทึกเชื้อเพลิง ซ่อมบำรุง รายงานตรวจสภาพรถประจำวัน 21 รายการ (FM-DPM-PPO-001) พร้อมอัปโหลดภาพถ่ายประกอบและพิมพ์แบบฟอร์ม A4/ภาคผนวกภาพถ่าย และแจ้งเตือน พ.ร.บ./ภาษี/เช็กระยะครบในโมดูล",
   "author": "EDMS Core",
   "icon": "bi-truck",
   "category": "บริหารงานทั่วไปและพัสดุ",
@@ -48,6 +48,11 @@
       "label": "ซ่อมบำรุง & ตรวจสภาพ",
       "path": "/vehicles?tab=maintenance",
       "icon": "bi-wrench-adjustable"
+    },
+    {
+      "label": "รายงานตรวจสภาพรถ",
+      "path": "/vehicles?tab=inspections",
+      "icon": "bi-clipboard2-pulse"
     },
     {
       "label": "ตั้งค่าระบบยานพาหนะ",
@@ -114,10 +119,10 @@
       "moduleId": "vehicles",
       "category": "ระบบบริหารจัดการยานพาหนะ",
       "categoryIcon": "bi-truck",
-      "label": "จัดการทะเบียนรถ พนักงานขับรถ เชื้อเพลิง และซ่อมบำรุง",
-      "description": "เพิ่ม แก้ไข ข้อมูลยานพาหนะ พนักงานขับรถ บันทึกการเติมน้ำมัน และบันทึกงานซ่อมบำรุง/ต่อ พ.ร.บ.-ภาษี",
+      "label": "จัดการทะเบียนรถ พนักงานขับรถ เชื้อเพลิง ซ่อมบำรุง และตรวจสภาพ",
+      "description": "เพิ่ม แก้ไข ข้อมูลยานพาหนะ พนักงานขับรถ บันทึกการเติมน้ำมัน บันทึกงานซ่อมบำรุง/ต่อ พ.ร.บ.-ภาษี และบันทึกตรวจสภาพรถ",
       "parentPageKeys": ["page_vehicles"],
-      "scope": "POST/PUT /api/vehicles/units|drivers|fuel|maintenance",
+      "scope": "POST/PUT /api/vehicles/units|drivers|fuel|maintenance|inspections",
       "riskLevel": "standard",
       "defaults": {
         "admin": true,
@@ -175,6 +180,7 @@
       "vehicle_bookings",
       "vehicle_fuel_logs",
       "vehicle_maintenance_logs",
+      "vehicle_inspections",
       "vehicle_settings"
     ]
   }

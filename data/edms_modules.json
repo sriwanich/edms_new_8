@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27 11:48:19",
+  "updatedAt": "2026-12-27 22:00:00",
   "modules": [
     {
       "id": "saraban",
@@ -1135,10 +1135,10 @@
           }
         }
       ],
-      "packageSha256": "6b7c1dc8ad0cf3d18b26fc628337a132154137f423859d5c94fcf1cdbf56913b",
+      "packageSha256": "b35fbc3c1ef482877bd0ce5dbd8b04ff33db8b245ed748c5c8d5c6f836508bef",
       "installedAt": "2026-12-24 12:50:52",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-27 11:48:19",
+      "updatedAt": "2026-12-24 12:50:52",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,
@@ -1604,8 +1604,8 @@
       "id": "vehicles",
       "name": "ระบบบริหารจัดการยานพาหนะ",
       "shortName": "ยานพาหนะ",
-      "version": "1.0.0",
-      "description": "บริหารจัดการรถราชการ คำขอใช้รถและอนุมัติ ปฏิทินคิวรถ พนักงานขับรถ บันทึกเชื้อเพลิง ซ่อมบำรุง แจ้งเตือน พ.ร.บ./ภาษี/เช็กระยะ และพิมพ์ใบขอใช้รถ A4 พร้อมฐานข้อมูลและ RBAC ในโมดูล",
+      "version": "1.2.0",
+      "description": "บริหารจัดการรถราชการ คำขอใช้รถและอนุมัติ ปฏิทินคิวรถ พนักงานขับรถ บันทึกเชื้อเพลิง ซ่อมบำรุง รายงานตรวจสภาพรถประจำวัน 21 รายการ (FM-DPM-PPO-001) พร้อมอัปโหลดภาพถ่ายประกอบและพิมพ์แบบฟอร์ม A4/ภาคผนวกภาพถ่าย และแจ้งเตือน พ.ร.บ./ภาษี/เช็กระยะครบในโมดูล",
       "author": "EDMS Core",
       "icon": "bi-truck",
       "category": "บริหารงานทั่วไปและพัสดุ",
@@ -1656,10 +1656,9 @@
           "icon": "bi-wrench-adjustable"
         },
         {
-          "label": "ตั้งค่าระบบยานพาหนะ",
-          "path": "/vehicles?tab=settings",
-          "icon": "bi-gear",
-          "requiredPermission": "vehicles_manage_settings"
+          "label": "รายงานตรวจสภาพรถ",
+          "path": "/vehicles?tab=inspections",
+          "icon": "bi-clipboard2-pulse"
         }
       ],
       "permissions": [
@@ -1736,12 +1735,12 @@
           "moduleId": "vehicles",
           "category": "ระบบบริหารจัดการยานพาหนะ",
           "categoryIcon": "bi-truck",
-          "label": "จัดการทะเบียนรถ พนักงานขับรถ เชื้อเพลิง และซ่อมบำรุง",
-          "description": "เพิ่ม แก้ไข ข้อมูลยานพาหนะ พนักงานขับรถ บันทึกการเติมน้ำมัน และบันทึกงานซ่อมบำรุง/ต่อ พ.ร.บ.-ภาษี",
+          "label": "จัดการทะเบียนรถ พนักงานขับรถ เชื้อเพลิง ซ่อมบำรุง และตรวจสภาพ",
+          "description": "เพิ่ม แก้ไข ข้อมูลยานพาหนะ พนักงานขับรถ บันทึกการเติมน้ำมัน บันทึกงานซ่อมบำรุง/ต่อ พ.ร.บ.-ภาษี และบันทึกตรวจสภาพรถ",
           "parentPageKeys": [
             "page_vehicles"
           ],
-          "scope": "POST/PUT /api/vehicles/units|drivers|fuel|maintenance",
+          "scope": "POST/PUT /api/vehicles/units|drivers|fuel|maintenance|inspections",
           "riskLevel": "standard",
           "lockAdminTrue": false,
           "adminOnly": false,
@@ -1797,10 +1796,10 @@
           }
         }
       ],
-      "packageSha256": "7893b032740cfa2fc61f23107b0ca5eff3062c7dfb4552744489b32780a1cd60",
+      "packageSha256": "5237324f555bc4cc160bc06c9df0c94cf5e31982f668adb5c5228f8636315619",
       "installedAt": "2026-12-27 18:43:08",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-27 18:43:08",
+      "updatedAt": "2026-12-27 22:00:00",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,

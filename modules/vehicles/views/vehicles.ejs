@@ -442,21 +442,179 @@
       font-family: 'Sarabun', 'Noto Sans Thai', sans-serif !important;
       color: #000 !important;
       background: #fff !important;
-      padding: 18mm 20mm;
+      padding: 0;
       font-size: 14pt;
       line-height: 1.55;
     }
+    #vehPrintArea .vp-std-doc { padding: 18mm 20mm; }
+    #vehPrintArea .vp-fm-sheet {
+      margin: 0 !important;
+      width: 210mm !important;
+      min-height: 296mm !important;
+      height: 296mm !important;
+      padding: 6.5mm 8mm !important;
+      border: none !important;
+      box-shadow: none !important;
+      page-break-after: always !important;
+      break-after: page !important;
+      page-break-inside: avoid !important;
+      break-inside: avoid !important;
+      overflow: hidden !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    #vehPrintArea .vp-fm-sheet:last-child {
+      page-break-after: auto !important;
+      break-after: auto !important;
+    }
     @page { size: A4 portrait; margin: 0; }
   }
-  .vp-title { text-align: center; font-size: 18pt; font-weight: 700; margin-bottom: 2mm; }
-  .vp-agency { text-align: center; font-size: 13pt; margin-bottom: 6mm; }
-  .vp-meta { display: flex; justify-content: space-between; margin-bottom: 4mm; font-size: 12.5pt; }
-  .vp-table { width: 100%; border-collapse: collapse; margin: 4mm 0 6mm; font-size: 12.5pt; }
-  .vp-table th, .vp-table td { border: 1px solid #333; padding: 2.5mm 3.5mm; text-align: left; }
-  .vp-table th { background: #f2f2f2; width: 32%; font-weight: 600; }
-  .vp-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 12mm; text-align: center; font-size: 12.5pt; }
-  .vp-sign-line { border-bottom: 1px dotted #333; height: 10mm; margin: 0 10mm 2mm; }
-  .vp-footer { margin-top: 8mm; font-size: 10.5pt; color: #333; border-top: 1px solid #ccc; padding-top: 3mm; }
+  .vp-title { text-align: center; font-size: 17pt; font-weight: 700; margin-bottom: 1.5mm; }
+  .vp-agency { text-align: center; font-size: 12.5pt; margin-bottom: 5mm; }
+  .vp-meta { display: flex; justify-content: space-between; margin-bottom: 3.5mm; font-size: 11.5pt; gap: 6mm; flex-wrap: wrap; }
+  .vp-section-title { font-size: 12pt; font-weight: 700; margin: 4mm 0 2mm; }
+  .vp-table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 11.5pt; }
+  .vp-table th, .vp-table td { border: 1px solid #333; padding: 2mm 3mm; text-align: left; vertical-align: top; }
+  .vp-table th { background: #f2f2f2; width: 28%; font-weight: 600; }
+  .vp-report-table { width: 100%; border-collapse: collapse; margin: 2.5mm 0 5mm; font-size: 10.5pt; }
+  .vp-report-table th, .vp-report-table td { border: 1px solid #333; padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  .vp-report-table th { background: #efefef; font-weight: 700; text-align: center; }
+  .vp-kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 4.5mm; }
+  .vp-kpi-box { border: 1px solid #333; padding: 2.2mm 3mm; text-align: center; }
+  .vp-kpi-box .lbl { font-size: 9.5pt; color: #333; }
+  .vp-kpi-box .val { font-size: 14pt; font-weight: 700; }
+  .vp-res-pass { font-weight: 700; color: #047857; }
+  .vp-res-fair { font-weight: 700; color: #b45309; }
+  .vp-res-fail { font-weight: 700; color: #b91c1c; }
+  .vp-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 10mm; text-align: center; font-size: 11.5pt; page-break-inside: avoid; }
+  .vp-sign-line { border-bottom: 1px dotted #333; height: 9mm; margin: 0 10mm 2mm; }
+  .vp-footer { margin-top: 6mm; font-size: 10pt; color: #333; border-top: 1px solid #ccc; padding-top: 2.5mm; }
+
+  /* FM-DPM-PPO-001 A4 Paper Sheet Styles (Screen Preview + Print) */
+  .vp-fm-preview-stage {
+    background: #525659;
+    padding: 1.1rem;
+    overflow: auto;
+    max-height: 76vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+  .vp-fm-sheet {
+    width: 210mm;
+    min-height: 296mm;
+    padding: 6.5mm 8mm;
+    background: #fff;
+    color: #000;
+    font-family: 'Sarabun', 'TH Sarabun New', 'Noto Sans Thai', sans-serif;
+    box-sizing: border-box;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .vp-fm-top-meta {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    font-size: 11px;
+    color: #1a1a1a;
+    margin-bottom: 4px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.2px;
+  }
+  .vp-fm-bottom-meta {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    font-size: 9px;
+    color: #666;
+    margin-top: 3px;
+    line-height: 1.2;
+  }
+  .vp-fm-outer {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    line-height: 1.38;
+    font-family: 'Sarabun', 'TH Sarabun New', 'Noto Sans Thai', sans-serif;
+    color: #000;
+  }
+  .vp-fm-outer col.c1, .vp-fm-outer col.c2 { width: 50%; }
+  .vp-fm-outer > tbody > tr > td {
+    vertical-align: top;
+    padding: 3.5px 8px;
+    box-sizing: border-box;
+    color: #000;
+  }
+  .vp-fm-header-cell { text-align: center !important; padding: 6px 10px 5px !important; }
+  .vp-fm-header-cell .t1 { font-size: 17.5px; font-weight: 700; display: block; margin-bottom: 2px; line-height: 1.3; }
+  .vp-fm-header-cell .t2 { display: block; margin-bottom: 2px; line-height: 1.35; }
+  .vp-fm-header-cell .t3 { display: block; line-height: 1.35; }
+  .vp-fm-dots { letter-spacing: 0.8px; }
+  .vp-fm-col-head td { font-weight: 700; padding: 4px 8px !important; line-height: 1.35; }
+  .vp-fm-rules u { text-underline-offset: 3px; }
+  .vp-fm-rules ol { margin: 2px 0 0 0; padding-left: 18px; }
+  .vp-fm-rules li { margin-bottom: 1.5px; line-height: 1.38; }
+  .vp-fm-item { padding: 3px 8px !important; }
+  .vp-fm-item-num { font-weight: 700; }
+  .vp-fm-opt-row { margin: 1px 0 1.5px 2px; line-height: 1.38; }
+  .vp-fm-opt { display: inline-block; white-space: nowrap; margin-right: 16px; }
+  .vp-fm-note-line { margin: 1px 0 1px 2px; line-height: 1.38; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .vp-fm-inline-flex { display: flex; align-items: baseline; overflow: hidden; white-space: nowrap; gap: 4px; width: 100%; }
+  .vp-fm-inline-flex .vp-fm-dots { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vp-fm-footer-head td { font-weight: 700; padding: 4px 8px !important; text-align: center !important; }
+  .vp-fm-footer-body td { vertical-align: top; padding: 4px 8px 6px !important; line-height: 1.38; }
+  .vp-fm-footer-body p { margin: 1.5px 0; }
+  .vp-fm-sign-wrap { display: flex; justify-content: center; align-items: flex-start; margin: 2px 0; }
+  .vp-fm-sign-col { display: inline-flex; flex-direction: column; align-items: center; text-align: center; }
+  .vp-fm-sign-role { white-space: nowrap; margin-left: 4px; line-height: 1.25; }
+  .vp-fm-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .vp-fm-photo-grid.per-2 { grid-template-columns: 1fr; gap: 12px; }
+  .vp-fm-photo-card { border-radius: 6px; overflow: hidden; background: #fff; break-inside: avoid; }
+  .vp-fm-photo-box { background: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 6px; overflow: hidden; }
+  .vp-fm-photo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .vp-fm-photo-cap { padding: 4px 8px; font-size: 11px; color: #1e293b; border-top: 1px solid #e2e8f0; background: #fff; }
+
+  /* 3-Step Daily Inspection Wizard Styles */
+  .veh-step-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 1rem; }
+  @media (max-width: 768px) { .veh-step-bar { grid-template-columns: 1fr; } }
+  .veh-step-pill {
+    display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem 0.75rem;
+    border-radius: 10px; border: 1px solid var(--vc-border); background: var(--vc-bg);
+    color: var(--vc-text-muted); text-align: left; cursor: pointer; transition: all 140ms ease;
+  }
+  .veh-step-pill.active {
+    border-color: var(--vc-accent); background: rgba(37, 99, 235, 0.08); color: var(--vc-text);
+  }
+  .veh-step-num {
+    width: 28px; height: 28px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.8rem; background: var(--vc-surface-subtle); border: 1px solid var(--vc-border); flex-shrink: 0;
+  }
+  .veh-step-pill.active .veh-step-num { background: var(--vc-accent); border-color: var(--vc-accent); color: var(--vc-accent-fg); }
+  .veh-chk-card {
+    border: 1px solid var(--vc-border); border-radius: 10px; padding: 0.75rem 0.85rem; background: var(--vc-bg); margin-bottom: 0.6rem;
+  }
+  .veh-chk-card.is-issue { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.04); }
+  .veh-chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+  .veh-chip-btn {
+    border: 1px solid var(--vc-border); background: var(--vc-surface); color: var(--vc-text-muted);
+    border-radius: 7px; padding: 0.25rem 0.62rem; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+  }
+  .veh-chip-btn.active-pass { background: rgba(16, 185, 129, 0.14); color: #047857; border-color: rgba(16, 185, 129, 0.45); }
+  .veh-chip-btn.active-warn { background: rgba(245, 158, 11, 0.16); color: #b45309; border-color: rgba(245, 158, 11, 0.45); }
+  .veh-chip-btn.active-fail { background: rgba(220, 38, 38, 0.14); color: #dc2626; border-color: rgba(220, 38, 38, 0.45); }
+  .veh-photo-strip { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.45rem; }
+  .veh-photo-thumb {
+    position: relative; width: 64px; height: 64px; border-radius: 7px; overflow: hidden; border: 1px solid var(--vc-border); background: var(--vc-surface-subtle);
+  }
+  .veh-photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .veh-photo-del {
+    position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 999px; border: none;
+    background: rgba(220, 38, 38, 0.88); color: #fff; font-size: 11px; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer;
+  }
 </style>
 </head>
 <body class="veh-page">
@@ -477,6 +635,7 @@
       <a class="main-menu-item" href="/vehicles?tab=drivers" data-veh-tab="drivers"><span class="main-menu-ic"><i class="bi bi-person-badge"></i></span><span class="main-menu-text"><span class="main-menu-label">พนักงานขับรถ</span></span></a>
       <a class="main-menu-item" href="/vehicles?tab=fuel" data-veh-tab="fuel"><span class="main-menu-ic"><i class="bi bi-fuel-pump"></i></span><span class="main-menu-text"><span class="main-menu-label">บันทึกเชื้อเพลิง</span></span></a>
       <a class="main-menu-item" href="/vehicles?tab=maintenance" data-veh-tab="maintenance"><span class="main-menu-ic"><i class="bi bi-wrench-adjustable"></i></span><span class="main-menu-text"><span class="main-menu-label">ซ่อมบำรุง &amp; ตรวจสภาพ</span></span></a>
+      <a class="main-menu-item" href="/vehicles?tab=inspections" data-veh-tab="inspections"><span class="main-menu-ic"><i class="bi bi-clipboard2-pulse"></i></span><span class="main-menu-text"><span class="main-menu-label">รายงานตรวจสภาพรถ</span></span></a>
       <% if (vehPerms && vehPerms.settings) { %>
       <a class="main-menu-item" href="/vehicles?tab=settings" data-veh-tab="settings"><span class="main-menu-ic"><i class="bi bi-gear"></i></span><span class="main-menu-text"><span class="main-menu-label">ตั้งค่าระบบยานพาหนะ</span></span></a>
       <% } %>
@@ -527,7 +686,7 @@
       <div>
         <div class="veh-panel">
           <div class="veh-panel-head">
-            <h2 class="veh-panel-title"><i class="bi bi-bell"></i><span>แจ้งเตือน พ.ร.บ. / ภาษี / เช็กระยะ / ใบขับขี่</span></h2>
+            <h2 class="veh-panel-title"><i class="bi bi-bell"></i><span>แจ้งเตือน พ.ร.บ. / ภาษี / เช็กระยะ / ตรวจสภาพ</span></h2>
             <span class="veh-badge amber" id="overviewAlertCount">0 รายการ</span>
           </div>
           <div class="veh-panel-body" id="overviewAlerts"></div>
@@ -676,7 +835,58 @@
     </div>
   </section>
 
-  <!-- TAB 8: SETTINGS -->
+  <!-- TAB 8: INSPECTIONS & VEHICLE CONDITION REPORT -->
+  <section class="veh-tab-pane" id="tab-inspections">
+    <div class="veh-kpi-grid" id="inspReportKpis"></div>
+
+    <div class="veh-overview-grid mb-3">
+      <div class="veh-panel mb-0">
+        <div class="veh-panel-head">
+          <h2 class="veh-panel-title"><i class="bi bi-shield-check"></i><span>สถานะความพร้อมรายคัน (ผลตรวจสภาพล่าสุด)</span></h2>
+          <span class="veh-badge gray" id="inspFleetReadyBadge">-</span>
+        </div>
+        <div class="veh-table-wrap" id="inspFleetMatrixWrap"></div>
+      </div>
+      <div class="veh-panel mb-0">
+        <div class="veh-panel-head">
+          <h2 class="veh-panel-title"><i class="bi bi-exclamation-triangle"></i><span>สรุปข้อบกพร่อง / จุดเฝ้าระวังที่ตรวจพบ</span></h2>
+          <span class="veh-badge gray" id="inspTopIssuesBadge">0 รายการ</span>
+        </div>
+        <div class="veh-panel-body" id="inspTopIssuesWrap"></div>
+      </div>
+    </div>
+
+    <div class="veh-panel">
+      <div class="veh-panel-head">
+        <div class="veh-filters">
+          <input type="search" class="veh-input veh-input-sm" id="inspSearch" placeholder="ค้นหาเลขที่ใบตรวจ, ทะเบียน, ผู้ตรวจ..." style="min-width:200px;">
+          <select class="veh-select veh-input-sm" id="inspVehicleFilter"><option value="">รถทุกคัน</option></select>
+          <select class="veh-select veh-input-sm" id="inspTypeFilter">
+            <option value="">ทุกประเภทการตรวจ</option>
+          </select>
+          <select class="veh-select veh-input-sm" id="inspResultFilter">
+            <option value="">ทุกผลการประเมิน</option>
+            <option value="ready">พร้อมใช้งาน</option>
+            <option value="minor_issue">มีข้อสังเกต (ใช้งานได้)</option>
+            <option value="unsafe">ไม่พร้อมใช้งาน / งดใช้ชั่วคราว</option>
+          </select>
+          <input type="date" class="veh-input veh-input-sm" id="inspFromDate" title="ตั้งแต่วันที่">
+          <input type="date" class="veh-input veh-input-sm" id="inspToDate" title="ถึงวันที่">
+          <button type="button" class="veh-btn sm" id="btnInspClearFilters" title="ล้างตัวกรอง"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="veh-filters">
+          <button type="button" class="veh-btn sm" id="btnPrintInspSummary"><i class="bi bi-printer"></i><span>พิมพ์รายงานสรุป (A4)</span></button>
+          <a href="/api/vehicles/export/csv?type=inspections" id="inspExportCsvLink" class="veh-btn sm"><i class="bi bi-download"></i><span>ส่งออก CSV</span></a>
+          <% if (vehPerms && vehPerms.manageFleet) { %>
+          <button type="button" class="veh-btn primary sm" id="btnNewInspection"><i class="bi bi-plus-lg"></i><span>บันทึกตรวจสภาพรถ</span></button>
+          <% } %>
+        </div>
+      </div>
+      <div class="veh-table-wrap" id="inspTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 9: SETTINGS -->
   <section class="veh-tab-pane" id="tab-settings">
     <% if (vehPerms && vehPerms.settings) { %>
     <div class="veh-panel" style="max-width:780px;">
@@ -867,9 +1077,10 @@
       <div class="modal-body">
         <input type="hidden" name="id">
         <div class="row g-3">
-          <div class="col-md-4"><label class="veh-form-label">ทะเบียนรถ *</label><input type="text" class="veh-input w-100" name="plateNumber" required maxlength="40"></div>
-          <div class="col-md-4"><label class="veh-form-label">จังหวัด</label><input type="text" class="veh-input w-100" name="province" value="ระยอง" maxlength="80"></div>
-          <div class="col-md-4"><label class="veh-form-label">สถานะ</label><select class="veh-select w-100" name="status" id="unitStatusSelect"></select></div>
+          <div class="col-md-3"><label class="veh-form-label">หมายเลขประจำรถ</label><input type="text" class="veh-input w-100 veh-mono" name="vehicleNumber" maxlength="64" placeholder="เช่น รย-01"></div>
+          <div class="col-md-3"><label class="veh-form-label">ทะเบียนรถ *</label><input type="text" class="veh-input w-100" name="plateNumber" required maxlength="40"></div>
+          <div class="col-md-3"><label class="veh-form-label">จังหวัด</label><input type="text" class="veh-input w-100" name="province" value="ระยอง" maxlength="80"></div>
+          <div class="col-md-3"><label class="veh-form-label">สถานะ</label><select class="veh-select w-100" name="status" id="unitStatusSelect"></select></div>
           <div class="col-md-4"><label class="veh-form-label">ยี่ห้อ *</label><input type="text" class="veh-input w-100" name="brand" required maxlength="80"></div>
           <div class="col-md-5"><label class="veh-form-label">รุ่น</label><input type="text" class="veh-input w-100" name="model" maxlength="120"></div>
           <div class="col-md-3"><label class="veh-form-label">ปี พ.ศ.</label><input type="number" class="veh-input w-100" name="yearBE" min="2500" max="2650"></div>
@@ -993,6 +1204,165 @@
   </div>
 </div>
 
+<!-- Vehicle Daily Condition Inspection Modal (FM-DPM-PPO-001 · 3 Steps · 21 Items) -->
+<div class="modal fade" id="inspectionModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <form class="modal-content" id="inspectionForm">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title" id="inspectionModalTitle">บันทึกรายงานตรวจความเรียบร้อยรถยนต์ประจำวัน</h5>
+          <div style="font-size:0.75rem;color:var(--vc-text-muted);">แบบฟอร์มมาตรฐาน <span class="veh-mono" id="inspFormCodePreview">FM-DPM-PPO-001 | Rev.00</span> · ตรวจเช็ก 3 ขั้นตอน (21 รายการ)</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="row g-2 mb-3 p-2 rounded" style="background:var(--vc-surface-subtle);border:1px solid var(--vc-border);">
+          <div class="col-md-4"><label class="veh-form-label">รถราชการ *</label><select class="veh-select w-100" name="vehicleId" id="inspVehicleSelect" required></select></div>
+          <div class="col-md-3"><label class="veh-form-label">พนักงานขับรถประจำ</label><select class="veh-select w-100" name="driverId" id="inspDriverSelect"></select></div>
+          <div class="col-md-2"><label class="veh-form-label">วันที่ตรวจ *</label><input type="date" class="veh-input w-100" name="inspectionDate" required></div>
+          <div class="col-md-3"><label class="veh-form-label">ประเภทการตรวจ *</label><select class="veh-select w-100" name="inspectionType" id="inspTypeSelect"></select></div>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="veh-badge gray" id="inspModalLiveBadge">ปกติ 17/17</span>
+            <span style="font-size:0.76rem;color:var(--vc-text-muted);">ข้อปฏิบัติ: รายการใดที่ไม่ปกติ หรือชำรุดให้เขียนหมายเหตุ/แนบภาพประกอบ</span>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="veh-btn sm" id="btnInspMarkStepPass"><i class="bi bi-check2"></i><span>ตั้งขั้นตอนนี้เป็นปกติ</span></button>
+            <button type="button" class="veh-btn sm" id="btnInspMarkAllPass"><i class="bi bi-check-all"></i><span>ปกติทั้งหมด (1–19)</span></button>
+          </div>
+        </div>
+
+        <div class="veh-step-bar" id="inspStepBar">
+          <button type="button" class="veh-step-pill active" data-insp-step="1">
+            <span class="veh-step-num">1</span>
+            <div><div style="font-size:0.81rem;font-weight:700;">ก่อนติดเครื่องยนต์</div><div style="font-size:0.72rem;">รายการที่ 1 – 8</div></div>
+          </button>
+          <button type="button" class="veh-step-pill" data-insp-step="2">
+            <span class="veh-step-num">2</span>
+            <div><div style="font-size:0.81rem;font-weight:700;">เมื่อติดเครื่องยนต์แล้ว</div><div style="font-size:0.72rem;">รายการที่ 9 – 15</div></div>
+          </button>
+          <button type="button" class="veh-step-pill" data-insp-step="3">
+            <span class="veh-step-num">3</span>
+            <div><div style="font-size:0.81rem;font-weight:700;">เลขไมล์ น้ำมัน พขร./ผู้ตรวจ</div><div style="font-size:0.72rem;">รายการที่ 16 – 21 และภาพถ่าย</div></div>
+          </button>
+        </div>
+
+        <div id="inspWizardBody"></div>
+
+        <div class="row g-2 mt-2 pt-2" style="border-top:1px solid var(--vc-border);">
+          <div class="col-md-3">
+            <label class="veh-form-label">รหัสแบบฟอร์ม (มุมขวาบน A4)</label>
+            <input type="text" class="veh-input w-100 veh-mono" name="formNumber" maxlength="80" placeholder="FM-DPM-PPO-001 | Rev.00">
+          </div>
+          <div class="col-md-3">
+            <label class="veh-form-label">พขร. ผู้รายงาน *</label>
+            <input type="text" class="veh-input w-100" name="driverName" maxlength="160" placeholder="ชื่อพนักงานขับรถ">
+          </div>
+          <div class="col-md-3">
+            <label class="veh-form-label">ผู้ตรวจสอบ / ลงนามผู้ตรวจ *</label>
+            <input type="text" class="veh-input w-100" name="verifierName" required maxlength="160" placeholder="ชื่อผู้ตรวจสอบ">
+          </div>
+          <div class="col-md-3">
+            <label class="veh-form-label">ผลการประเมินภาพรวม</label>
+            <select class="veh-select w-100" name="overallResult" id="inspResultSelect"></select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <div class="d-flex gap-2">
+          <button type="button" class="veh-btn" id="btnInspPrevStep"><i class="bi bi-chevron-left"></i><span>ย้อนกลับ</span></button>
+          <button type="button" class="veh-btn" id="btnInspNextStep"><span>ถัดไป</span><i class="bi bi-chevron-right"></i></button>
+        </div>
+        <div class="d-flex gap-2">
+          <button type="button" class="veh-btn" data-bs-dismiss="modal">ยกเลิก</button>
+          <button type="submit" class="veh-btn primary"><i class="bi bi-save"></i><span>บันทึกรายงานตรวจสภาพรถ</span></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Official A4 Inspection Print Preview & Customization Modal (FM-DPM-PPO-001) -->
+<div class="modal fade" id="inspPrintPreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title" id="inspPreviewTitle">แบบฟอร์มตรวจความเรียบร้อยรถยนต์ประจำวัน (A4)</h5>
+          <div style="font-size:0.75rem;color:var(--vc-text-muted);" id="inspPreviewSub">FM-DPM-PPO-001 | Rev.00</div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body p-0">
+        <div class="p-3" style="background:var(--vc-surface-subtle);border-bottom:1px solid var(--vc-border);">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="veh-form-label">รหัสแบบฟอร์ม</label>
+              <input type="text" class="veh-input veh-input-sm w-100 veh-mono" id="prevFormNumber" value="FM-DPM-PPO-001 | Rev.00">
+            </div>
+            <div class="col-md-2">
+              <label class="veh-form-label">ขนาดตัวอักษร</label>
+              <select class="veh-select veh-input-sm w-100" id="prevFontSize">
+                <option value="sm">เล็ก (13px)</option>
+                <option value="base" selected>มาตรฐาน (14.5px)</option>
+                <option value="lg">ใหญ่ (15.5px)</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="veh-form-label">ความหนาเส้นกรอบ</label>
+              <select class="veh-select veh-input-sm w-100" id="prevBorderWeight">
+                <option value="ultrathin">บางพิเศษ</option>
+                <option value="thin" selected>บาง (มาตรฐาน)</option>
+                <option value="normal">ปกติ</option>
+                <option value="thick">หนา</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="veh-form-label">พขร. ผู้รายงาน</label>
+              <input type="text" class="veh-input veh-input-sm w-100" id="prevDriverName">
+            </div>
+            <div class="col-md-3">
+              <label class="veh-form-label">ผู้ตรวจสอบ</label>
+              <input type="text" class="veh-input veh-input-sm w-100" id="prevVerifierName">
+            </div>
+            <div class="col-md-12 d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
+              <div class="d-flex flex-wrap align-items-center gap-3">
+                <label class="d-inline-flex align-items-center gap-1" style="font-size:0.8rem;cursor:pointer;">
+                  <input type="checkbox" id="prevIncludePhotos" checked>
+                  <span>รวมภาคผนวกภาพถ่ายในเอกสาร A4 (<span id="prevPhotoCount">0</span> ภาพ)</span>
+                </label>
+                <div class="d-inline-flex align-items-center gap-1" style="font-size:0.8rem;">
+                  <span>จัดเรียง:</span>
+                  <select class="veh-select veh-input-sm" id="prevPhotosPerPage" style="width:auto;">
+                    <option value="2">2 รูป / หน้า</option>
+                    <option value="4" selected>4 รูป / หน้า</option>
+                    <option value="6">6 รูป / หน้า</option>
+                    <option value="8">8 รูป / หน้า</option>
+                  </select>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap align-items-center gap-2">
+                <% if (vehPerms && vehPerms.manageFleet) { %>
+                <label class="veh-btn sm mb-0" style="cursor:pointer;">
+                  <i class="bi bi-camera"></i><span>อัปโหลดรูปแนบเพิ่ม</span>
+                  <input type="file" id="prevPhotoUploadInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple class="d-none">
+                </label>
+                <button type="button" class="veh-btn sm" id="btnPrevSaveMeta"><i class="bi bi-save"></i><span>บันทึกแก้ไขลงระบบ</span></button>
+                <% } %>
+                <button type="button" class="veh-btn primary sm" id="btnPrevDoPrint"><i class="bi bi-printer"></i><span>สั่งพิมพ์เอกสาร A4</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="vp-fm-preview-stage" id="inspPreviewPaperHost"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Confirm Delete Modal -->
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered">
@@ -1047,6 +1417,7 @@
     drivers: { label: 'พนักงานขับรถ', icon: 'bi-person-badge' },
     fuel: { label: 'บันทึกเชื้อเพลิง', icon: 'bi-fuel-pump' },
     maintenance: { label: 'ซ่อมบำรุง & ตรวจสภาพ', icon: 'bi-wrench-adjustable' },
+    inspections: { label: 'รายงานตรวจสภาพรถ', icon: 'bi-clipboard2-pulse' },
     settings: { label: 'ตั้งค่าระบบยานพาหนะ', icon: 'bi-gear' },
   };
 
@@ -1197,6 +1568,8 @@
     const uds = document.getElementById('unitDriverSelect'); if (uds) uds.innerHTML = drvOpts;
     const fvs = document.getElementById('fuelVehicleSelect'); if (fvs) fvs.innerHTML = unitReqOpts;
     const mvs = document.getElementById('maintVehicleSelect'); if (mvs) mvs.innerHTML = unitReqOpts;
+    const ivs = document.getElementById('inspVehicleSelect'); if (ivs) ivs.innerHTML = unitReqOpts;
+    const ids = document.getElementById('inspDriverSelect'); if (ids) ids.innerHTML = drvOpts;
 
     const fvf = document.getElementById('fuelVehicleFilter');
     if (fvf) {
@@ -1209,6 +1582,12 @@
       const cur = mvf.value;
       mvf.innerHTML = '<option value="">รถทุกคัน</option>' + (STATE.units || []).map((u) => `<option value="${esc(u.id)}">${esc(u.plateNumber)} (${esc(u.province)})</option>`).join('');
       mvf.value = cur;
+    }
+    const ivf = document.getElementById('inspVehicleFilter');
+    if (ivf) {
+      const cur = ivf.value;
+      ivf.innerHTML = '<option value="">รถทุกคัน</option>' + (STATE.units || []).map((u) => `<option value="${esc(u.id)}">${esc(u.plateNumber)} (${esc(u.province)})</option>`).join('');
+      ivf.value = cur;
     }
   }
 
@@ -1387,7 +1766,7 @@
     const rows = (STATE.units || []).filter((u) => {
       if (st && u.status !== st) return false;
       if (!q) return true;
-      return `${u.plateNumber} ${u.province} ${u.brand} ${u.model} ${u.department || ''}`.toLowerCase().includes(q);
+      return `${u.vehicleNumber || ''} ${u.plateNumber} ${u.province} ${u.brand} ${u.model} ${u.department || ''}`.toLowerCase().includes(q);
     });
     const wrap = document.getElementById('fleetTableWrap');
     if (!rows.length) {
@@ -1395,12 +1774,12 @@
       return;
     }
     wrap.innerHTML = `<table class="veh-table"><thead><tr>
-      <th>ทะเบียนรถ</th><th>ยี่ห้อ / รุ่น / ประเภท</th><th>เลขไมล์ / เช็กระยะ</th><th>พ.ร.บ.</th><th>ภาษี</th><th>ประกันภัย</th><th>สถานะ</th><th style="text-align:right;">จัดการ</th>
+      <th>ทะเบียนรถ / หมายเลขรถ</th><th>ยี่ห้อ / รุ่น / ประเภท</th><th>เลขไมล์ / เช็กระยะ</th><th>พ.ร.บ.</th><th>ภาษี</th><th>ประกันภัย</th><th>สถานะ</th><th style="text-align:right;">จัดการ</th>
     </tr></thead><tbody>` + rows.map((u) => {
       const remain = u.nextServiceKm > 0 ? u.nextServiceKm - u.odometerKm : null;
       const svcCls = remain !== null && remain <= 0 ? 'text-danger' : (remain !== null && remain <= Number(STATE.settings?.serviceAlertKm || 1000) ? 'text-warning' : '');
       return `<tr>
-        <td><div style="font-weight:700;">${esc(u.plateNumber)}</div><div style="font-size:0.74rem;color:var(--vc-text-muted);">${esc(u.province)} · ${esc(u.seats)} ที่นั่ง</div></td>
+        <td><div style="font-weight:700;">${u.vehicleNumber ? `<span class="veh-badge gray veh-mono me-1">${esc(u.vehicleNumber)}</span>` : ''}${esc(u.plateNumber)}</div><div style="font-size:0.74rem;color:var(--vc-text-muted);">${esc(u.province)} · ${esc(u.seats)} ที่นั่ง</div></td>
         <td><div style="font-weight:600;">${esc(u.brand)} ${esc(u.model)}</div><div style="font-size:0.74rem;color:var(--vc-text-muted);">${esc(LABELS.vehicleTypes[u.vehicleType] || u.vehicleType)} · ${esc(LABELS.fuelTypes[u.fuelType] || u.fuelType)}</div></td>
         <td class="veh-mono" style="font-size:0.78rem;"><div>${fmtNum(u.odometerKm)} กม.</div>${u.nextServiceKm > 0 ? `<div class="${svcCls}" style="font-size:0.72rem;">เช็ก ${fmtNum(u.nextServiceKm)}</div>` : ''}</td>
         <td style="font-size:0.76rem;white-space:nowrap;">${expiryBadge(u.prbExpiresAt)}</td>
@@ -1499,6 +1878,232 @@
       : `<div class="veh-empty py-3">ไม่พบบันทึกซ่อมบำรุง</div>`;
   }
 
+  function inspectionResultBadge(res) {
+    const cls = { ready: 'green', minor_issue: 'amber', unsafe: 'red' }[res] || 'gray';
+    return `<span class="veh-badge ${cls}">${esc(LABELS.inspectionResults?.[res] || res || 'ยังไม่ตรวจ')}</span>`;
+  }
+
+  function computeFilteredInspectionReport() {
+    const q = (document.getElementById('inspSearch')?.value || '').trim().toLowerCase();
+    const veh = document.getElementById('inspVehicleFilter')?.value || '';
+    const typ = document.getElementById('inspTypeFilter')?.value || '';
+    const resFilter = document.getElementById('inspResultFilter')?.value || '';
+    const fromDt = document.getElementById('inspFromDate')?.value || '';
+    const toDt = document.getElementById('inspToDate')?.value || '';
+
+    const units = STATE.units || [];
+    const unitMap = new Map(units.map((u) => [u.id, u]));
+    const counts = { total: 0, ready: 0, minor_issue: 0, unsafe: 0 };
+    const issueMap = new Map();
+
+    const items = [...(STATE.inspections || [])]
+      .filter((ins) => {
+        if (!ins) return false;
+        if (veh && ins.vehicleId !== veh) return false;
+        if (typ && ins.inspectionType !== typ) return false;
+        if (resFilter && ins.overallResult !== resFilter) return false;
+        const dt = String(ins.inspectionDate || '');
+        if (fromDt && dt < fromDt) return false;
+        if (toDt && dt > toDt) return false;
+        if (q) {
+          const hay = `${ins.inspectionNo} ${unitLabel(ins.vehicleId)} ${ins.inspectorName} ${ins.summaryNote || ''} ${ins.recommendation || ''} ${LABELS.inspectionTypes?.[ins.inspectionType] || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => String(b.inspectionDate || '').localeCompare(String(a.inspectionDate || '')) || String(b.inspectionNo || '').localeCompare(String(a.inspectionNo || '')))
+      .map((ins) => {
+        const list = Array.isArray(ins.checklist) ? ins.checklist : [];
+        let passCount = 0; let fairCount = 0; let failCount = 0; let naCount = 0;
+        const u = unitMap.get(ins.vehicleId);
+        const plateLbl = u ? `${u.plateNumber} (${u.province})` : ins.vehicleId;
+        for (const c of list) {
+          if (c.status === 'pass') passCount++;
+          else if (c.status === 'fair') {
+            fairCount++;
+            const ent = issueMap.get(c.key) || { key: c.key, label: c.label, group: c.group, failCount: 0, fairCount: 0, totalIssues: 0, plates: new Set() };
+            ent.fairCount++; ent.totalIssues++; ent.plates.add(plateLbl);
+            issueMap.set(c.key, ent);
+          } else if (c.status === 'fail') {
+            failCount++;
+            const ent = issueMap.get(c.key) || { key: c.key, label: c.label, group: c.group, failCount: 0, fairCount: 0, totalIssues: 0, plates: new Set() };
+            ent.failCount++; ent.totalIssues++; ent.plates.add(plateLbl);
+            issueMap.set(c.key, ent);
+          } else {
+            naCount++;
+          }
+        }
+        counts.total++;
+        if (ins.overallResult === 'unsafe') counts.unsafe++;
+        else if (ins.overallResult === 'minor_issue') counts.minor_issue++;
+        else counts.ready++;
+        return {
+          ...ins,
+          checklist: list,
+          passCount,
+          fairCount,
+          failCount,
+          naCount,
+          applicableCount: passCount + fairCount + failCount,
+        };
+      });
+
+    const activeUnits = units.filter((u) => u && u.status !== 'retired' && (!veh || u.id === veh));
+    const byVehicle = activeUnits.map((u) => {
+      const vItems = items.filter((x) => x.vehicleId === u.id);
+      const latest = vItems[0] || null;
+      return {
+        unit: u,
+        count: vItems.length,
+        latest,
+      };
+    });
+
+    const fleetInspected = byVehicle.filter((v) => v.latest).length;
+    const fleetOperational = byVehicle.filter((v) => v.latest && (v.latest.overallResult === 'ready' || v.latest.overallResult === 'minor_issue')).length;
+    const readinessRate = counts.total > 0 ? Math.round(((counts.ready + counts.minor_issue) / counts.total) * 100) : 0;
+    const topIssues = Array.from(issueMap.values())
+      .map((x) => ({ ...x, affectedPlates: Array.from(x.plates) }))
+      .sort((a, b) => b.failCount - a.failCount || b.totalIssues - a.totalIssues);
+
+    return {
+      filters: { q, vehicleId: veh, inspectionType: typ, overallResult: resFilter, fromDate: fromDt, toDate: toDt },
+      counts,
+      readinessRate,
+      fleetStats: {
+        activeVehicles: activeUnits.length,
+        inspectedVehicles: fleetInspected,
+        uninspectedVehicles: Math.max(0, activeUnits.length - fleetInspected),
+        fleetOperational,
+      },
+      byVehicle,
+      topIssues,
+      items,
+    };
+  }
+
+  function renderInspections() {
+    const r = computeFilteredInspectionReport();
+    const csvLink = document.getElementById('inspExportCsvLink');
+    if (csvLink) {
+      const params = new URLSearchParams({ type: 'inspections' });
+      if (r.filters.vehicleId) params.set('vehicleId', r.filters.vehicleId);
+      if (r.filters.inspectionType) params.set('inspectionType', r.filters.inspectionType);
+      if (r.filters.overallResult) params.set('overallResult', r.filters.overallResult);
+      if (r.filters.fromDate) params.set('fromDate', r.filters.fromDate);
+      if (r.filters.toDate) params.set('toDate', r.filters.toDate);
+      csvLink.href = `/api/vehicles/export/csv?${params.toString()}`;
+    }
+
+    const kpiEl = document.getElementById('inspReportKpis');
+    if (kpiEl) {
+      kpiEl.innerHTML = `
+        <div class="veh-kpi">
+          <div class="veh-kpi-top"><span>รายงานตรวจสภาพทั้งหมด</span><i class="bi bi-clipboard2-pulse"></i></div>
+          <div class="veh-kpi-val">${fmtNum(r.counts.total)} <span style="font-size:0.86rem;font-weight:500;color:var(--vc-text-muted);">ครั้ง</span></div>
+          <div class="veh-kpi-foot">พร้อม ${fmtNum(r.counts.ready)} · มีข้อสังเกต ${fmtNum(r.counts.minor_issue)} · งดใช้ ${fmtNum(r.counts.unsafe)}</div>
+        </div>
+        <div class="veh-kpi">
+          <div class="veh-kpi-top"><span>ความพร้อมกองรถ</span><i class="bi bi-shield-check text-success"></i></div>
+          <div class="veh-kpi-val">${fmtNum(r.readinessRate)}%</div>
+          <div class="veh-kpi-foot">รถพร้อมปฏิบัติงาน ${fmtNum(r.fleetStats.fleetOperational)}/${fmtNum(r.fleetStats.activeVehicles)} คัน</div>
+        </div>
+        <div class="veh-kpi">
+          <div class="veh-kpi-top"><span>รถที่มีผลตรวจ / ยังไม่ตรวจ</span><i class="bi bi-truck"></i></div>
+          <div class="veh-kpi-val">${fmtNum(r.fleetStats.inspectedVehicles)} <span style="font-size:0.86rem;font-weight:500;color:var(--vc-text-muted);">/ ${fmtNum(r.fleetStats.activeVehicles)} คัน</span></div>
+          <div class="veh-kpi-foot">${r.fleetStats.uninspectedVehicles > 0 ? `ยังไม่มีผลตรวจ ${fmtNum(r.fleetStats.uninspectedVehicles)} คัน` : 'ตรวจครบทุกคันแล้ว'}</div>
+        </div>
+        <div class="veh-kpi">
+          <div class="veh-kpi-top"><span>จุดบกพร่อง / เฝ้าระวัง</span><i class="bi bi-exclamation-triangle ${r.counts.unsafe > 0 ? 'text-danger' : 'text-warning'}"></i></div>
+          <div class="veh-kpi-val">${fmtNum(r.topIssues.reduce((s, x) => s + x.failCount, 0))} <span style="font-size:0.86rem;font-weight:500;color:var(--vc-text-muted);">ชำรุด</span></div>
+          <div class="veh-kpi-foot">เฝ้าระวัง ${fmtNum(r.topIssues.reduce((s, x) => s + x.fairCount, 0))} รายการ</div>
+        </div>
+      `;
+    }
+
+    const readyBadge = document.getElementById('inspFleetReadyBadge');
+    if (readyBadge) {
+      readyBadge.textContent = `${r.fleetStats.fleetOperational}/${r.fleetStats.activeVehicles} คันพร้อมใช้`;
+      readyBadge.className = `veh-badge ${r.fleetStats.uninspectedVehicles === 0 && r.counts.unsafe === 0 ? 'green' : 'amber'}`;
+    }
+
+    const matrixWrap = document.getElementById('inspFleetMatrixWrap');
+    if (matrixWrap) {
+      matrixWrap.innerHTML = r.byVehicle.length
+        ? `<table class="veh-table"><thead><tr><th>รถราชการ</th><th>ตรวจล่าสุด</th><th>รายการผ่าน</th><th>ผลประเมิน</th><th style="text-align:right;">การจัดการ</th></tr></thead><tbody>` +
+          r.byVehicle.map((v) => {
+            const ins = v.latest;
+            return `<tr>
+              <td><div style="font-weight:600;">${esc(v.unit.plateNumber)} <span style="font-weight:400;color:var(--vc-text-muted);">(${esc(v.unit.province)})</span></div><div style="font-size:0.73rem;color:var(--vc-text-muted);">${esc(v.unit.brand)} ${esc(v.unit.model)}</div></td>
+              <td style="font-size:0.77rem;">${ins ? `<div>${fmtDateTh(ins.inspectionDate)}</div><div class="veh-mono" style="color:var(--vc-text-muted);">${esc(ins.inspectionNo)}</div>` : '<span style="color:var(--vc-text-muted);">ยังไม่มีประวัติ</span>'}</td>
+              <td class="veh-mono" style="font-size:0.78rem;">${ins ? `${ins.passCount}/${ins.applicableCount}${ins.failCount > 0 ? ` <span class="text-danger">(ชำรุด ${ins.failCount})</span>` : ''}` : '-'}</td>
+              <td>${ins ? inspectionResultBadge(ins.overallResult) : '<span class="veh-badge gray">รอตรวจ</span>'}</td>
+              <td style="text-align:right;"><div class="veh-row-actions">
+                ${ins ? `<button type="button" class="veh-btn sm icon-only" title="พิมพ์ใบตรวจสภาพ A4" data-print-insp="${esc(ins.id)}"><i class="bi bi-printer"></i></button>` : ''}
+                ${PERMS.manageFleet ? `<button type="button" class="veh-btn sm" title="บันทึกตรวจสภาพรถคันนี้" data-quick-insp="${esc(v.unit.id)}"><i class="bi bi-plus-lg"></i><span>ตรวจ</span></button>` : ''}
+              </div></td>
+            </tr>`;
+          }).join('') + `</tbody></table>`
+        : `<div class="veh-empty py-3">ไม่มีข้อมูลรถราชการ</div>`;
+    }
+
+    const issuesBadge = document.getElementById('inspTopIssuesBadge');
+    if (issuesBadge) {
+      issuesBadge.textContent = `${r.topIssues.length} หัวข้อ`;
+      issuesBadge.className = `veh-badge ${r.topIssues.some((x) => x.failCount > 0) ? 'red' : (r.topIssues.length ? 'amber' : 'green')}`;
+    }
+
+    const issuesWrap = document.getElementById('inspTopIssuesWrap');
+    if (issuesWrap) {
+      issuesWrap.innerHTML = r.topIssues.length
+        ? r.topIssues.slice(0, 6).map((it) => `<div class="veh-alert-item">
+            <span class="veh-alert-dot ${it.failCount > 0 ? 'critical' : 'warning'}"></span>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:0.81rem;font-weight:600;">${esc(it.label)}</div>
+              <div style="font-size:0.74rem;color:var(--vc-text-muted);">หมวด ${esc(it.group)} · พบในรถ: ${esc(it.affectedPlates.join(', '))}</div>
+            </div>
+            <div class="d-flex gap-1 align-items-center">
+              ${it.failCount > 0 ? `<span class="veh-badge red">ชำรุด ${it.failCount}</span>` : ''}
+              ${it.fairCount > 0 ? `<span class="veh-badge amber">เฝ้าระวัง ${it.fairCount}</span>` : ''}
+            </div>
+          </div>`).join('')
+        : `<div class="veh-empty py-3"><i class="bi bi-check2-circle text-success"></i>ไม่พบรายการชำรุดหรือข้อบกพร่องในช่วงข้อมูลนี้</div>`;
+    }
+
+    const wrap = document.getElementById('inspTableWrap');
+    if (wrap) {
+      wrap.innerHTML = r.items.length
+        ? `<table class="veh-table"><thead><tr>
+            <th>เลขที่ใบตรวจ</th><th>วันที่ตรวจ / แบบฟอร์ม</th><th>รถราชการ / เลขไมล์</th><th>พขร. / ผู้ตรวจสอบ</th><th>ผลตรวจ (17 ข้อ)</th><th>ผลการประเมิน</th><th>นัดครั้งถัดไป</th><th style="text-align:right;">จัดการ</th>
+          </tr></thead><tbody>` +
+          r.items.map((ins) => {
+            const pCount = countInspectionPhotos(ins);
+            const fuelLbl = LABELS.fuelLevels?.[ins.fuelLevel || ins.results?.['17_fuel']?.level] || '';
+            const drv = ins.driverName || ins.results?.driver_name || '-';
+            const ver = ins.verifierName || ins.acknowledgedBy || ins.inspectorName || '-';
+            return `<tr>
+              <td class="veh-mono" style="white-space:nowrap;font-size:0.78rem;">${esc(ins.inspectionNo)}${pCount > 0 ? `<div style="margin-top:2px;"><span class="veh-badge blue"><i class="bi bi-camera"></i> ${pCount} รูป</span></div>` : ''}</td>
+              <td><div style="white-space:nowrap;font-weight:600;">${fmtDateTh(ins.inspectionDate)}</div><div style="font-size:0.73rem;color:var(--vc-text-muted);">${esc(LABELS.inspectionTypes?.[ins.inspectionType] || ins.inspectionType)}</div></td>
+              <td><div style="font-weight:600;">${esc(unitLabel(ins.vehicleId))}</div><div class="veh-mono" style="font-size:0.73rem;color:var(--vc-text-muted);">${fmtNum(ins.odometerKm)} กม.${fuelLbl ? ` · น้ำมัน ${esc(fuelLbl)}` : ''}</div></td>
+              <td><div style="font-size:0.78rem;">พขร.: ${esc(drv)}</div><div style="font-size:0.73rem;color:var(--vc-text-muted);">ผู้ตรวจ: ${esc(ver)}</div></td>
+              <td style="font-size:0.76rem;white-space:nowrap;">
+                <span class="veh-badge green">ปกติ ${ins.passCount}</span>
+                ${ins.fairCount > 0 ? `<span class="veh-badge amber">เฝ้าระวัง ${ins.fairCount}</span>` : ''}
+                ${ins.failCount > 0 ? `<span class="veh-badge red">ชำรุด ${ins.failCount}</span>` : ''}
+              </td>
+              <td>${inspectionResultBadge(ins.overallResult)}${ins.summaryNote ? `<div style="font-size:0.72rem;color:var(--vc-text-muted);max-width:210px;" class="text-truncate" title="${esc(ins.summaryNote)}">${esc(ins.summaryNote)}</div>` : ''}</td>
+              <td style="font-size:0.76rem;white-space:nowrap;">${ins.nextInspectionDate ? expiryBadge(ins.nextInspectionDate) : '<span style="color:var(--vc-text-muted);">-</span>'}</td>
+              <td style="text-align:right;"><div class="veh-row-actions">
+                <button type="button" class="veh-btn sm" title="ดูแบบฟอร์ม FM-DPM-PPO-001 และพิมพ์ A4" data-print-insp="${esc(ins.id)}"><i class="bi bi-printer"></i><span>พิมพ์ A4</span></button>
+                ${PERMS.manageFleet ? `<button type="button" class="veh-btn sm icon-only" title="แก้ไข 21 รายการ" data-edit-insp="${esc(ins.id)}"><i class="bi bi-pencil"></i></button>` : ''}
+                ${PERMS.delete ? `<button type="button" class="veh-btn sm icon-only danger" title="ลบ" data-del-insp="${esc(ins.id)}"><i class="bi bi-trash3"></i></button>` : ''}
+              </div></td>
+            </tr>`;
+          }).join('') + `</tbody></table>`
+        : `<div class="veh-empty py-4"><i class="bi bi-clipboard2-x"></i>ไม่พบรายงานตรวจสภาพรถตามเงื่อนไขที่เลือก</div>`;
+    }
+  }
+
   function renderSettings() {
     const form = document.getElementById('settingsForm');
     if (!form || !STATE.settings) return;
@@ -1515,7 +2120,7 @@
     if (sb) sb.style.display = hasDemo ? 'inline-flex' : 'none';
     const sub = document.getElementById('vehPageSubtitle');
     if (sub && STATE.settings?.agencyName) {
-      sub.textContent = `${STATE.settings.agencyName} — ติดตามรถราชการ คำขอใช้รถ พนักงานขับรถ เชื้อเพลิง และซ่อมบำรุง`;
+      sub.textContent = `${STATE.settings.agencyName} — ติดตามรถราชการ คำขอใช้รถ พนักงานขับรถ เชื้อเพลิง ซ่อมบำรุง และรายงานตรวจสภาพรถ`;
     }
     renderOverview();
     renderBookings();
@@ -1524,6 +2129,7 @@
     renderDrivers();
     renderFuel();
     renderMaintenance();
+    renderInspections();
     renderSettings();
   }
 
@@ -1577,7 +2183,7 @@
     if (!b) return;
     const s = STATE.settings || {};
     const printEl = document.getElementById('vehPrintArea');
-    printEl.innerHTML = `
+    printEl.innerHTML = `<div class="vp-std-doc">
       <div class="vp-title">ใบขออนุญาตใช้รถยนต์ส่วนกลาง</div>
       <div class="vp-agency">${esc(s.agencyName || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง')}</div>
       <div class="vp-meta">
@@ -1610,7 +2216,887 @@
         </div>
       </div>
       ${s.printFooterNote ? `<div class="vp-footer">${esc(s.printFooterNote)}</div>` : ''}
+    </div>`;
+    window.print();
+  }
+
+  // ── Daily Vehicle Inspection (FM-DPM-PPO-001 · 3 Steps · 21 Items + Photo Appendix) ──
+  const THAI_FULL_MONTHS = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  const THAI_SHORT_MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+
+  function isSafePhotoUrl(url) {
+    const s = String(url || '').trim();
+    if (!s || s.includes('..')) return false;
+    return s.startsWith('/uploads/') || /^https:\/\//i.test(s);
+  }
+
+  function createDefaultDailyResultsClient() {
+    return {
+      '1_body': { status: 'normal', note: '', photos: [] },
+      '2_tires': { status: 'normal', note: '', photos: [] },
+      '3_radiator': { status: 'normal', low: false, refilled: false, frequent: false, mixed: false, rust: false, note: '', photos: [] },
+      '4_hose': { status: 'normal', note: '', photos: [] },
+      '5_belt': { status: 'normal', note: '', photos: [] },
+      '6_brake_fluid': { status: 'normal', refilled: false, frequent: false, note: '', photos: [] },
+      '7_battery_water': { status: 'normal', refilled: false, frequent: false, note: '', photos: [] },
+      '8_engine_oil': { status: 'normal', frequent: false, mixed: false, note: '', photos: [] },
+      '9_engine_start': { status: 'normal', subStatus: '', note: '', photos: [] },
+      '10_brake': { status: 'normal', subStatus: '', note: '', photos: [] },
+      '11_clutch': { status: 'normal', subStatus: '', note: '', photos: [] },
+      '12_steering': { status: 'normal', note: '', photos: [] },
+      '13_horn': { status: 'normal', note: '', photos: [] },
+      '14_lights': { status: 'normal', note: '', photos: [] },
+      '15_wiper': { status: 'normal', unclean: false, note: '', photos: [] },
+      '17_fuel': { level: 'half' },
+      '18_air': { status: 'normal', note: '', photos: [] },
+      '19_cleanliness': { status: 'done', note: '', photos: [] },
+      '20_last_used': { datetime: '', note: '' },
+      '21_others': { note: '', photos: [] },
+      driver_name: '',
+      verifier_name: '',
+      form_number: 'FM-DPM-PPO-001 | Rev.00',
+      evidence_photos: [],
+    };
+  }
+
+  function cloneResultsForModal(src) {
+    const base = createDefaultDailyResultsClient();
+    if (!src || typeof src !== 'object') return base;
+    for (const k of Object.keys(base)) {
+      if (src[k] === undefined) continue;
+      if (Array.isArray(base[k])) {
+        base[k] = Array.isArray(src[k]) ? src[k].filter(isSafePhotoUrl) : [];
+      } else if (base[k] && typeof base[k] === 'object') {
+        const merged = { ...base[k], ...(src[k] && typeof src[k] === 'object' ? src[k] : {}) };
+        if (Array.isArray(merged.photos)) merged.photos = merged.photos.filter(isSafePhotoUrl);
+        base[k] = merged;
+      } else {
+        base[k] = String(src[k] ?? '');
+      }
+    }
+    return base;
+  }
+
+  function gatherInspectionPhotos(ins) {
+    const r = (ins && ins.results) || {};
+    const out = [];
+    const seen = new Set();
+    const defs = LABELS.dailyInspectionItems || LABELS.defaultInspectionItems || [];
+    for (const def of defs) {
+      const entry = r[def.key];
+      const photos = Array.isArray(entry?.photos) ? entry.photos : [];
+      for (const u of photos) {
+        if (!isSafePhotoUrl(u) || seen.has(u)) continue;
+        seen.add(u);
+        out.push({
+          url: u,
+          title: `${def.num}. ${def.label}`,
+          note: entry?.note ? `รายละเอียด: ${entry.note}` : 'ภาพถ่ายประกอบรายการตรวจ',
+        });
+      }
+    }
+    const othersPhotos = Array.isArray(r['21_others']?.photos) ? r['21_others'].photos : [];
+    for (const u of othersPhotos) {
+      if (!isSafePhotoUrl(u) || seen.has(u)) continue;
+      seen.add(u);
+      out.push({ url: u, title: '21. อื่นๆ / ข้อสังเกตเพิ่มเติม', note: r['21_others']?.note || '' });
+    }
+    const evPhotos = Array.isArray(r.evidence_photos) ? r.evidence_photos : [];
+    for (const u of evPhotos) {
+      if (!isSafePhotoUrl(u) || seen.has(u)) continue;
+      seen.add(u);
+      out.push({ url: u, title: 'ภาพถ่ายหลักฐานประกอบการตรวจรถ', note: 'แนบในภาคผนวกท้ายรายงาน' });
+    }
+    return out;
+  }
+
+  function countInspectionPhotos(ins) {
+    return gatherInspectionPhotos(ins).length;
+  }
+
+  function formatDatetimeToThaiNote(dtVal) {
+    if (!dtVal) return '';
+    const m = String(dtVal).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    if (!m) return String(dtVal);
+    return `${Number(m[3])} ${THAI_SHORT_MONTHS[Number(m[2]) - 1] || m[2]} ${Number(m[1]) + 543} เวลา ${m[4]}:${m[5]} น.`;
+  }
+
+  function inferDefaultFormCode(unit) {
+    const d = String(unit?.department || '');
+    if (d.includes('ป้องกัน') || d.includes('ปฏิบัติการ')) return 'FM-DPM-PPO-001 | Rev.00';
+    if (d.includes('สงเคราะห์') || d.includes('ผู้ประสบภัย')) return 'FM-DPM-RLF-001 | Rev.00';
+    if (d.includes('ยุทธศาสตร์') || d.includes('จัดการ')) return 'FM-DPM-SMG-001 | Rev.00';
+    return 'FM-DPM-PPO-001 | Rev.00';
+  }
+
+  const INSP_WIZARD = {
+    step: 1,
+    results: createDefaultDailyResultsClient(),
+    odometerKm: 0,
+    nextInspectionDate: '',
+    summaryNote: '',
+    recommendation: '',
+    uploadingKey: '',
+  };
+
+  async function uploadInspectionFiles(fileList) {
+    const files = Array.from(fileList || []).filter((f) => f && f.size > 0).slice(0, 6);
+    if (!files.length) return [];
+    const fd = new FormData();
+    for (const f of files) fd.append('photos', f);
+    const res = await fetch('/api/vehicles/inspections/upload', { method: 'POST', body: fd });
+    const data = await res.json().catch(() => ({ ok: false, error: 'ไม่สามารถอัปโหลดรูปภาพได้' }));
+    if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return (data.files || []).map((f) => f.url).filter(isSafePhotoUrl);
+  }
+
+  function computeWizardCounts(results) {
+    const r = results || createDefaultDailyResultsClient();
+    const defs = LABELS.dailyInspectionItems || LABELS.defaultInspectionItems || [];
+    let pass = 0; let fair = 0; let fail = 0;
+    for (const def of defs) {
+      const e = r[def.key] || {};
+      let st = 'pass';
+      if (def.key === '19_cleanliness') {
+        if (e.status === 'not_done' || e.status === 'not_normal') st = 'fair';
+      } else if (def.key === '9_engine_start' || def.key === '10_brake' || def.key === '11_clutch') {
+        if (e.status === 'no_start' || e.status === 'low' || e.subStatus === 'low' || e.status === 'not_normal') {
+          st = def.key === '10_brake' || e.status === 'no_start' ? 'fail' : 'fair';
+        } else if (e.status !== 'normal' || (e.subStatus && e.subStatus !== '')) {
+          st = 'fair';
+        }
+      } else if (def.key === '3_radiator') {
+        if (e.frequent || e.rust || e.mixed) st = 'fail';
+        else if (e.status !== 'normal' || e.low || e.refilled) st = e.status === 'not_normal' ? 'fair' : 'pass';
+      } else if (def.key === '6_brake_fluid' || def.key === '7_battery_water') {
+        if (e.frequent) st = 'fail';
+        else if (e.status !== 'normal') st = 'fair';
+      } else if (def.key === '8_engine_oil') {
+        if (e.frequent || e.mixed) st = 'fail';
+        else if (e.status !== 'normal') st = 'fair';
+      } else if (def.key === '15_wiper') {
+        if (e.status !== 'normal' || e.unclean) st = 'fair';
+      } else {
+        if (e.status === 'not_normal') st = (def.key === '12_steering' || def.key === '14_lights') ? 'fail' : 'fair';
+      }
+      if (st === 'pass') pass++;
+      else if (st === 'fair') fair++;
+      else fail++;
+    }
+    return { pass, fair, fail, total: defs.length };
+  }
+
+  function updateWizardLiveBadge(autoAdjustOverall = false) {
+    const c = computeWizardCounts(INSP_WIZARD.results);
+    const badge = document.getElementById('inspModalLiveBadge');
+    if (badge) {
+      badge.textContent = `ปกติ ${c.pass}/${c.total}` + (c.fair ? ` · เฝ้าระวัง ${c.fair}` : '') + (c.fail ? ` · ชำรุด ${c.fail}` : '');
+      badge.className = `veh-badge ${c.fail > 0 ? 'red' : (c.fair > 0 ? 'amber' : 'green')}`;
+    }
+    if (autoAdjustOverall) {
+      const resSel = document.getElementById('inspResultSelect');
+      if (resSel) resSel.value = c.fail > 0 ? 'unsafe' : (c.fair > 0 ? 'minor_issue' : 'ready');
+    }
+  }
+
+  function renderPhotoThumbStrip(photos, targetKey) {
+    const list = (Array.isArray(photos) ? photos : []).filter(isSafePhotoUrl);
+    return `
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+        <label class="veh-btn sm mb-0" style="cursor:pointer;">
+          <i class="bi bi-camera"></i><span>${INSP_WIZARD.uploadingKey === targetKey ? 'กำลังอัปโหลด...' : 'แนบภาพถ่าย'}</span>
+          <input type="file" class="d-none insp-photo-file" data-photo-target="${esc(targetKey)}" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
+        </label>
+        ${list.length ? `<span style="font-size:0.72rem;color:var(--vc-text-muted);">${list.length} ภาพ</span>` : ''}
+      </div>
+      ${list.length ? `<div class="veh-photo-strip">${list.map((url, idx) => `
+        <div class="veh-photo-thumb">
+          <img src="${esc(url)}" alt="ภาพประกอบ">
+          <button type="button" class="veh-photo-del" title="ลบรูปนี้" data-del-photo-target="${esc(targetKey)}" data-del-photo-idx="${idx}">×</button>
+        </div>
+      `).join('')}</div>` : ''}
     `;
+  }
+
+  function renderCheckCard(key, num, title, optionsHtml, extraHtml = '', notePlaceholder = 'หมายเหตุ / ตำแหน่งที่พบปัญหา...') {
+    const entry = INSP_WIZARD.results[key] || { status: 'normal', note: '', photos: [] };
+    const isIssue = entry.status !== 'normal' && entry.status !== 'done';
+    return `
+      <div class="veh-chk-card${isIssue ? ' is-issue' : ''}" data-card-key="${esc(key)}">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <div style="font-size:0.84rem;font-weight:700;">${num}. ${esc(title)}</div>
+          <div class="veh-chip-row">${optionsHtml}</div>
+        </div>
+        ${extraHtml}
+        <input type="text" class="veh-input veh-input-sm w-100 insp-note-input" data-item-key="${esc(key)}" value="${esc(entry.note || '')}" maxlength="350" placeholder="${esc(notePlaceholder)}">
+        ${renderPhotoThumbStrip(entry.photos, key)}
+      </div>
+    `;
+  }
+
+  function renderBinaryChips(key, normalLbl = 'ปกติ', abnormalLbl = 'ไม่ปกติ') {
+    const st = INSP_WIZARD.results[key]?.status || 'normal';
+    return `
+      <button type="button" class="veh-chip-btn ${st === 'normal' ? 'active-pass' : ''}" data-set-status="${esc(key)}" data-val="normal"><i class="bi bi-check2 me-1"></i>${esc(normalLbl)}</button>
+      <button type="button" class="veh-chip-btn ${st === 'not_normal' ? 'active-fail' : ''}" data-set-status="${esc(key)}" data-val="not_normal"><i class="bi bi-exclamation-triangle me-1"></i>${esc(abnormalLbl)}</button>
+    `;
+  }
+
+  function renderSubChecks(key, flags) {
+    const entry = INSP_WIZARD.results[key] || {};
+    return `<div class="d-flex flex-wrap gap-3 mb-2" style="font-size:0.78rem;">` +
+      flags.map(([flag, lbl]) => `
+        <label class="d-inline-flex align-items-center gap-1" style="cursor:pointer;">
+          <input type="checkbox" class="insp-flag-chk" data-item-key="${esc(key)}" data-flag="${esc(flag)}" ${entry[flag] ? 'checked' : ''}>
+          <span>${esc(lbl)}</span>
+        </label>
+      `).join('') + `</div>`;
+  }
+
+  function renderInspWizardStep() {
+    const step = INSP_WIZARD.step;
+    document.querySelectorAll('#inspStepBar [data-insp-step]').forEach((b) => {
+      b.classList.toggle('active', Number(b.getAttribute('data-insp-step')) === step);
+    });
+    const prevBtn = document.getElementById('btnInspPrevStep');
+    const nextBtn = document.getElementById('btnInspNextStep');
+    if (prevBtn) prevBtn.disabled = step <= 1;
+    if (nextBtn) nextBtn.style.display = step >= 3 ? 'none' : 'inline-flex';
+
+    const r = INSP_WIZARD.results;
+    const host = document.getElementById('inspWizardBody');
+    if (!host) return;
+
+    if (step === 1) {
+      host.innerHTML = [
+        renderCheckCard('1_body', 1, 'สภาพตัวถัง / สี', renderBinaryChips('1_body', 'ปกติ', 'ไม่ปกติ / มีรอยยุบ'), '', 'ระบุจุดที่มีรอยยุบ/เฉี่ยวชน (ถ้ามี)'),
+        renderCheckCard('2_tires', 2, 'ลมยางและสภาพยาง', renderBinaryChips('2_tires', 'ปกติ', 'ไม่ปกติ / ชำรุด'), '', 'ระบุล้อที่รั่วซึม ฉีกขาด หรือแบน (ถ้ามี)'),
+        renderCheckCard('3_radiator', 3, 'น้ำในหม้อน้ำ / น้ำยาหล่อเย็น', renderBinaryChips('3_radiator', 'ระดับปกติ', 'ไม่ปกติ'), renderSubChecks('3_radiator', [['low', 'ต่ำกว่าระดับ'], ['refilled', 'ตรวจเติมแล้ว'], ['frequent', 'เติมบ่อย หรือทุกครั้ง'], ['rust', 'มีสนิมในหม้อน้ำ']])),
+        renderCheckCard('4_hose', 4, 'ท่อยางหม้อน้ำ', renderBinaryChips('4_hose', 'ปกติ', 'ไม่ปกติ')),
+        renderCheckCard('5_belt', 5, 'สายพานเครื่องยนต์', renderBinaryChips('5_belt', 'ปกติ', 'ชำรุด เปื่อย ฉีกขาด')),
+        renderCheckCard('6_brake_fluid', 6, 'น้ำมันคลัช เบรก', renderBinaryChips('6_brake_fluid', 'ระดับปกติ', 'ไม่ปกติ'), renderSubChecks('6_brake_fluid', [['refilled', 'ตรวจเติมแล้ว'], ['frequent', 'ขาดบ่อย']])),
+        renderCheckCard('7_battery_water', 7, 'น้ำกลั่นแบตเตอรี่', renderBinaryChips('7_battery_water', 'ระดับปกติ', 'ไม่ปกติ'), renderSubChecks('7_battery_water', [['refilled', 'ตรวจเติมแล้ว'], ['frequent', 'ขาดบ่อย']])),
+        renderCheckCard('8_engine_oil', 8, 'น้ำมันเครื่อง', renderBinaryChips('8_engine_oil', 'ปกติ', 'ไม่ปกติ'), renderSubChecks('8_engine_oil', [['frequent', 'ขาดบ่อย'], ['mixed', 'มีสิ่งเจือปน']])),
+      ].join('');
+    } else if (step === 2) {
+      const s9 = r['9_engine_start']?.status || 'normal';
+      const s9sub = r['9_engine_start']?.subStatus || '';
+      const chips9 = `
+        <button type="button" class="veh-chip-btn ${s9 === 'normal' && !s9sub ? 'active-pass' : ''}" data-set-sub="9_engine_start" data-st="normal" data-sub="">ปกติ</button>
+        <button type="button" class="veh-chip-btn ${s9 === 'hard' || s9sub === 'hard' ? 'active-warn' : ''}" data-set-sub="9_engine_start" data-st="hard" data-sub="hard">ติดยาก</button>
+        <button type="button" class="veh-chip-btn ${s9 === 'no_start' || s9sub === 'no_start' ? 'active-fail' : ''}" data-set-sub="9_engine_start" data-st="no_start" data-sub="no_start">ไม่ติด</button>
+        <button type="button" class="veh-chip-btn ${s9 === 'not_normal' && !s9sub ? 'active-warn' : ''}" data-set-sub="9_engine_start" data-st="not_normal" data-sub="">ไม่ปกติ</button>
+      `;
+      const s10 = r['10_brake']?.status || 'normal';
+      const s10sub = r['10_brake']?.subStatus || '';
+      const chips10 = `
+        <button type="button" class="veh-chip-btn ${s10 === 'normal' && !s10sub ? 'active-pass' : ''}" data-set-sub="10_brake" data-st="normal" data-sub="">ปกติ</button>
+        <button type="button" class="veh-chip-btn ${s10 === 'high' || s10sub === 'high' ? 'active-warn' : ''}" data-set-sub="10_brake" data-st="high" data-sub="high">สูงกว่าปกติ</button>
+        <button type="button" class="veh-chip-btn ${s10 === 'low' || s10sub === 'low' ? 'active-fail' : ''}" data-set-sub="10_brake" data-st="low" data-sub="low">ต่ำเกินไป</button>
+      `;
+      const s11 = r['11_clutch']?.status || 'normal';
+      const s11sub = r['11_clutch']?.subStatus || '';
+      const chips11 = `
+        <button type="button" class="veh-chip-btn ${s11 === 'normal' && !s11sub ? 'active-pass' : ''}" data-set-sub="11_clutch" data-st="normal" data-sub="">ปกติ</button>
+        <button type="button" class="veh-chip-btn ${s11 === 'high' || s11sub === 'high' ? 'active-warn' : ''}" data-set-sub="11_clutch" data-st="high" data-sub="high">สูงกว่าปกติ</button>
+        <button type="button" class="veh-chip-btn ${s11 === 'low' || s11sub === 'low' ? 'active-warn' : ''}" data-set-sub="11_clutch" data-st="low" data-sub="low">ต่ำเกินไป</button>
+      `;
+      host.innerHTML = [
+        renderCheckCard('9_engine_start', 9, 'ติดเครื่องยนต์', chips9),
+        renderCheckCard('10_brake', 10, 'เบรก (เดินเครื่องเบาอยู่กับที่ ลองเบรกดู)', chips10),
+        renderCheckCard('11_clutch', 11, 'คลัช (เดินเครื่องเบาอยู่กับที่ ลองเหยียบดู)', chips11),
+        renderCheckCard('12_steering', 12, 'พวงมาลัย', renderBinaryChips('12_steering', 'ปกติ', 'ไม่ปกติ')),
+        renderCheckCard('13_horn', 13, 'แตรสัญญาณ', renderBinaryChips('13_horn', 'ดัง', 'ไม่ดัง')),
+        renderCheckCard('14_lights', 14, 'ดวงไฟสัญญาณต่างๆ', renderBinaryChips('14_lights', 'ปกติ', 'ไม่ปกติ / มีเสีย'), '', 'ระบุจุดหลอดไฟที่เสีย/ขาด (ถ้ามี)'),
+        renderCheckCard('15_wiper', 15, 'ที่ปัดน้ำฝน', renderBinaryChips('15_wiper', 'ปกติ', 'ชำรุด'), renderSubChecks('15_wiper', [['unclean', 'ปัดไม่สะอาด']])),
+      ].join('');
+    } else {
+      const fuelMap = LABELS.fuelLevels || { empty: 'ต่ำกว่า 1 ใน 4', quarter: '1 ใน 4', almost_half: 'เกือบครึ่งถัง', half: 'ครึ่งถัง', full: 'มากกว่าครึ่งถัง' };
+      const curFuel = r['17_fuel']?.level || 'half';
+      const s19 = r['19_cleanliness']?.status || 'done';
+      const chips19 = `
+        <button type="button" class="veh-chip-btn ${s19 === 'done' || s19 === 'normal' ? 'active-pass' : ''}" data-set-status="19_cleanliness" data-val="done">ทำแล้ว</button>
+        <button type="button" class="veh-chip-btn ${s19 === 'not_done' || s19 === 'not_normal' ? 'active-warn' : ''}" data-set-status="19_cleanliness" data-val="not_done">ยังไม่ทำ</button>
+      `;
+      host.innerHTML = `
+        <div class="veh-chk-card">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="veh-form-label">16. เลข กม. วันนี้ (กม.) *</label>
+              <input type="number" min="0" max="5000000" class="veh-input w-100 veh-mono" id="wizOdometerKm" value="${esc(INSP_WIZARD.odometerKm)}">
+            </div>
+            <div class="col-md-6">
+              <label class="veh-form-label">กำหนดนัดตรวจครั้งถัดไป</label>
+              <input type="date" class="veh-input w-100" id="wizNextDate" value="${esc(INSP_WIZARD.nextInspectionDate || '')}">
+            </div>
+          </div>
+        </div>
+        <div class="veh-chk-card">
+          <div style="font-size:0.84rem;font-weight:700;" class="mb-2">17. น้ำมันเชื้อเพลิง</div>
+          <div class="veh-chip-row">
+            ${Object.entries(fuelMap).map(([k, v]) => `
+              <button type="button" class="veh-chip-btn ${curFuel === k ? 'active-pass' : ''}" data-set-fuel="${esc(k)}">${esc(v)}</button>
+            `).join('')}
+          </div>
+        </div>
+        ${renderCheckCard('18_air', 18, 'ระบบแอร์รถยนต์', renderBinaryChips('18_air', 'ปกติ', 'ไม่ปกติ'))}
+        ${renderCheckCard('19_cleanliness', 19, 'ความสะอาดทั่วไป', chips19)}
+        <div class="veh-chk-card">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+            <div style="font-size:0.84rem;font-weight:700;">20. ใช้รถครั้งสุดท้าย เมื่อ</div>
+            <div class="d-flex gap-1">
+              <button type="button" class="veh-btn sm" data-lastused-preset="now">วันนี้ตอนนี้</button>
+              <button type="button" class="veh-btn sm" data-lastused-preset="yesterday">เมื่อวาน 16:30</button>
+            </div>
+          </div>
+          <div class="row g-2">
+            <div class="col-md-5"><input type="datetime-local" class="veh-input veh-input-sm w-100" id="wizLastUsedDt" value="${esc(r['20_last_used']?.datetime || '')}"></div>
+            <div class="col-md-7"><input type="text" class="veh-input veh-input-sm w-100" id="wizLastUsedNote" value="${esc(r['20_last_used']?.note || '')}" maxlength="300" placeholder="ข้อความแสดงในแบบฟอร์ม เช่น 25 ธ.ค. 2569 เวลา 16:30 น."></div>
+          </div>
+        </div>
+        <div class="veh-chk-card">
+          <div style="font-size:0.84rem;font-weight:700;" class="mb-2">21. อื่นๆ และภาพถ่ายหลักฐานประกอบรายงาน (ภาคผนวก A4)</div>
+          <input type="text" class="veh-input veh-input-sm w-100 mb-2 insp-note-input" data-item-key="21_others" value="${esc(r['21_others']?.note || '')}" maxlength="350" placeholder="ระบุข้อสังเกตเพิ่มเติมในข้อ 21 ของแบบฟอร์ม">
+          ${renderPhotoThumbStrip(r.evidence_photos, 'evidence_photos')}
+        </div>
+        <div class="row g-2 mt-1">
+          <div class="col-md-6">
+            <label class="veh-form-label">บันทึกของผู้ตรวจสอบ (ท้ายแบบฟอร์ม)</label>
+            <textarea class="veh-textarea w-100" id="wizSummaryNote" rows="2" maxlength="1500">${esc(INSP_WIZARD.summaryNote || '')}</textarea>
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">ข้อเสนอแนะ / แนวทางแก้ไข</label>
+            <textarea class="veh-textarea w-100" id="wizRecommendation" rows="2" maxlength="1500">${esc(INSP_WIZARD.recommendation || '')}</textarea>
+          </div>
+        </div>
+      `;
+    }
+    updateWizardLiveBadge(false);
+  }
+
+  function openInspectionModal(ins = null, prefillVehicleId = '') {
+    const f = document.getElementById('inspectionForm');
+    if (!f) return;
+    f.reset();
+    f.elements.id.value = ins?.id || '';
+    const vId = ins?.vehicleId || prefillVehicleId || (STATE.units?.[0]?.id || '');
+    f.elements.vehicleId.value = vId;
+    const unit = (STATE.units || []).find((u) => u.id === vId);
+    const drvObj = (STATE.drivers || []).find((d) => d.id === (ins?.driverId ?? unit?.assignedDriverId));
+    f.elements.driverId.value = ins?.driverId ?? (unit?.assignedDriverId || '');
+    f.elements.inspectionDate.value = ins?.inspectionDate || new Date().toISOString().slice(0, 10);
+    f.elements.inspectionType.value = ins?.inspectionType || 'daily_pretrip';
+
+    INSP_WIZARD.step = 1;
+    INSP_WIZARD.results = cloneResultsForModal(ins?.results);
+    INSP_WIZARD.odometerKm = ins?.odometerKm ?? (unit?.odometerKm || 0);
+    INSP_WIZARD.nextInspectionDate = ins?.nextInspectionDate || new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+    INSP_WIZARD.summaryNote = ins?.summaryNote || '';
+    INSP_WIZARD.recommendation = ins?.recommendation || '';
+
+    const defaultForm = ins?.formNumber || INSP_WIZARD.results.form_number || inferDefaultFormCode(unit);
+    f.elements.formNumber.value = defaultForm;
+    f.elements.driverName.value = ins?.driverName || INSP_WIZARD.results.driver_name || drvObj?.fullName || '';
+    f.elements.verifierName.value = ins?.verifierName || INSP_WIZARD.results.verifier_name || ins?.inspectorName || ACTOR.fullName || ACTOR.username || '';
+    f.elements.overallResult.value = ins?.overallResult || 'ready';
+
+    document.getElementById('inspFormCodePreview').textContent = defaultForm;
+    document.getElementById('inspectionModalTitle').textContent = ins
+      ? `แก้ไขรายงานตรวจสภาพรถ ${ins.inspectionNo}`
+      : 'บันทึกรายงานตรวจความเรียบร้อยรถยนต์ประจำวัน';
+    renderInspWizardStep();
+    updateWizardLiveBadge(!ins);
+    modal('inspectionModal').show();
+  }
+
+  // ── Official FM-DPM-PPO-001 A4 Print View Renderer & Preview Modal ──
+  const PREVIEW_STATE = {
+    ins: null,
+    fontSize: 'base',
+    borderWeight: 'thin',
+    formNumber: 'FM-DPM-PPO-001 | Rev.00',
+    driverName: '',
+    verifierName: '',
+    includePhotos: true,
+    photosPerPage: 4,
+  };
+
+  function getBorderCfg(weight) {
+    if (weight === 'ultrathin') return { screen: '0.5px solid #94a3b8', screenOuter: '0.75px solid #64748b', print: '0.3pt solid #666', printOuter: '0.45pt solid #444' };
+    if (weight === 'thin') return { screen: '0.6px solid #475569', screenOuter: '0.85px solid #334155', print: '0.45pt solid #444', printOuter: '0.65pt solid #222' };
+    if (weight === 'normal') return { screen: '1px solid #1e293b', screenOuter: '1.35px solid #0f172a', print: '0.75pt solid #000', printOuter: '1.0pt solid #000' };
+    return { screen: '1.5px solid #0f172a', screenOuter: '2.2px solid #000', print: '1.1pt solid #000', printOuter: '1.6pt solid #000' };
+  }
+
+  function buildFmDpmPaperHtml(ins, opts = {}) {
+    const unit = (STATE.units || []).find((u) => u.id === ins.vehicleId) || {};
+    const drv = (STATE.drivers || []).find((d) => d.id === ins.driverId);
+    const r = cloneResultsForModal(ins.results);
+    const formNo = opts.formNumber || ins.formNumber || r.form_number || 'FM-DPM-PPO-001 | Rev.00';
+    const driverName = opts.driverName !== undefined ? opts.driverName : (ins.driverName || r.driver_name || drv?.fullName || '');
+    const verifierName = opts.verifierName !== undefined ? opts.verifierName : (ins.verifierName || r.verifier_name || ins.acknowledgedBy || ins.inspectorName || '');
+    const fontSizePx = opts.fontSize === 'sm' ? '13px' : (opts.fontSize === 'lg' ? '15.5px' : '14.5px');
+    const bCfg = getBorderCfg(opts.borderWeight || 'thin');
+
+    let day = '......'; let month = '..................'; let year = '........';
+    const dm = String(ins.inspectionDate || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (dm) {
+      day = String(Number(dm[3]));
+      month = THAI_FULL_MONTHS[Number(dm[2]) - 1] || dm[2];
+      year = String(Number(dm[1]) + 543);
+    }
+
+    const chk = (cond) => (cond ? '✓' : '&nbsp;&nbsp;');
+    const tdBorder = `border-left:${bCfg.screen};border-right:${bCfg.screen};border-bottom:${bCfg.screen};`;
+    const outerStyle = `border:${bCfg.screenOuter};font-size:${fontSizePx};`;
+
+    const allPhotos = gatherInspectionPhotos({ ...ins, results: r });
+    const includePhotos = opts.includePhotos !== false;
+    const perPage = Number(opts.photosPerPage || 4);
+    const photoPages = [];
+    if (includePhotos && allPhotos.length > 0) {
+      for (let i = 0; i < allPhotos.length; i += perPage) {
+        photoPages.push(allPhotos.slice(i, i + perPage));
+      }
+    }
+
+    const summaryComment = ins.summaryNote ? String(ins.summaryNote).trim() : '';
+
+    const page1 = `
+      <div class="vp-fm-sheet">
+        <div>
+          <div class="vp-fm-top-meta"><span>${esc(formNo)}</span></div>
+          <table class="vp-fm-outer" style="${outerStyle}">
+            <colgroup><col class="c1"><col class="c2"></colgroup>
+            <tbody>
+              <tr>
+                <td colspan="2" class="vp-fm-header-cell" style="${tdBorder}">
+                  <span class="t1">บันทึกรายงานตรวจความเรียบร้อยรถยนต์ประจำวัน</span>
+                  <span class="t2"><b>รถยนต์ หมายเลข</b> <span class="vp-fm-dots">${unit.vehicleNumber ? `&nbsp;${esc(unit.vehicleNumber)}&nbsp;` : '..........................'}</span> &nbsp;&nbsp;<b>หมายเลขทะเบียน</b> <span class="vp-fm-dots">&nbsp;${esc(unit.plateNumber || '....................')} ${esc(unit.province || 'ระยอง')}&nbsp;</span></span>
+                  <span class="t3"><b>วันที่</b> <span class="vp-fm-dots">&nbsp;${esc(day)}&nbsp;</span> &nbsp;&nbsp;<b>เดือน</b> <span class="vp-fm-dots">&nbsp;${esc(month)}&nbsp;</span> &nbsp;&nbsp;<b>พ.ศ.</b> <span class="vp-fm-dots">&nbsp;${esc(year)}&nbsp;</span></span>
+                </td>
+              </tr>
+              <tr class="vp-fm-col-head">
+                <td style="${tdBorder}height:20px;">&nbsp;</td>
+                <td style="${tdBorder}">เมื่อตรวจครบ 8 ข้อ แล้ว จึงติดเครื่องยนต์</td>
+              </tr>
+              <tr>
+                <td class="vp-fm-rules" style="${tdBorder}">
+                  <u><b>ข้อปฏิบัติ</b></u>
+                  <ol>
+                    <li>รายการใดที่ไม่ปกติ หรือชำรุดต้องเขียนใบชำรุด</li>
+                    <li>ตรวจทุกรายการอย่างจริงจัง</li>
+                    <li>การรายงานเท็จเป็นการผิดวินัย</li>
+                  </ol>
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">9. ติดเครื่องยนต์</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['9_engine_start']?.status === 'normal' && !r['9_engine_start']?.subStatus)}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['9_engine_start']?.status === 'hard' || r['9_engine_start']?.subStatus === 'hard')}) ติดยาก</span>
+                    <span class="vp-fm-opt">(${chk(r['9_engine_start']?.status === 'no_start' || r['9_engine_start']?.subStatus === 'no_start')}) ไม่ติด</span>
+                    <span class="vp-fm-opt">(${chk(r['9_engine_start']?.status === 'not_normal' && !r['9_engine_start']?.subStatus)}) ไม่ปกติ</span>
+                  </div>
+                  <span class="vp-fm-item-num">10. เบรก (เดินเครื่องเบาอยู่กับที่ ลองเบรกดู)</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['10_brake']?.status === 'normal' && !r['10_brake']?.subStatus)}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['10_brake']?.status === 'high' || r['10_brake']?.subStatus === 'high')}) สูงกว่าปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['10_brake']?.status === 'low' || r['10_brake']?.subStatus === 'low')}) ต่ำเกินไป</span>
+                  </div>
+                  <span class="vp-fm-item-num">11. คลัช (เดินเครื่องเบาอยู่กับที่ ลองเหยียบดู)</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['11_clutch']?.status === 'normal' && !r['11_clutch']?.subStatus)}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['11_clutch']?.status === 'high' || r['11_clutch']?.subStatus === 'high')}) สูงกว่าปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['11_clutch']?.status === 'low' || r['11_clutch']?.subStatus === 'low')}) ต่ำเกินไป</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">1. สภาพตัวถัง/สี</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['1_body']?.status === 'normal')}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['1_body']?.status !== 'normal')}) ไม่ปกติ</span>
+                  </div>
+                  <div class="vp-fm-note-line">(${chk(Boolean(r['1_body']?.note))}) มีรอยยุบที่ <span class="vp-fm-dots">${r['1_body']?.note ? `&nbsp;${esc(r['1_body'].note)}` : '...................................................................'}</span></div>
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">12. พวงมาลัย</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['12_steering']?.status === 'normal')}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['12_steering']?.status !== 'normal')}) ไม่ปกติ</span>
+                  </div>
+                  ${r['12_steering']?.note ? `<div class="vp-fm-note-line">${esc(r['12_steering'].note)}</div>` : ''}
+                </td>
+              </tr>
+              <tr>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">2. ลมยางและสภาพยาง</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['2_tires']?.status === 'normal')}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['2_tires']?.status !== 'normal')}) ไม่ปกติ</span>
+                  </div>
+                  <div class="vp-fm-note-line">(${chk(r['2_tires']?.status !== 'normal' || Boolean(r['2_tires']?.note))}) ชำรุด มีรอยฉีก รั่วซึม แบนที่ล้อข้าง <span class="vp-fm-dots">${r['2_tires']?.note ? `&nbsp;${esc(r['2_tires'].note)}` : '.................................'}</span></div>
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">13. แตร</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['13_horn']?.status === 'normal')}) ดัง</span>
+                    <span class="vp-fm-opt">(${chk(r['13_horn']?.status !== 'normal')}) ไม่ดัง</span>
+                  </div>
+                  ${r['13_horn']?.note ? `<div class="vp-fm-note-line">${esc(r['13_horn'].note)}</div>` : ''}
+                </td>
+              </tr>
+              <tr>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">3. น้ำในหม้อน้ำ/น้ำยาหล่อเย็น</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['3_radiator']?.status === 'normal' && !r['3_radiator']?.low)}) ระดับปกติ</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['3_radiator']?.low) || r['3_radiator']?.status !== 'normal')}) ต่ำกว่าระดับ</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['3_radiator']?.refilled))}) ตรวจเติมแล้ว</span>
+                  </div>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(Boolean(r['3_radiator']?.frequent))}) เติมบ่อย หรือทุกครั้ง</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['3_radiator']?.rust || r['3_radiator']?.mixed))}) มีสนิมในหม้อน้ำ</span>
+                  </div>
+                  ${r['3_radiator']?.note ? `<div class="vp-fm-note-line">หมายเหตุ: ${esc(r['3_radiator'].note)}</div>` : ''}
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">14. ดวงไฟสัญญาณต่างๆ</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['14_lights']?.status === 'normal')}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['14_lights']?.status !== 'normal')}) ไม่ปกติ</span>
+                  </div>
+                  <div class="vp-fm-note-line">(${chk(Boolean(r['14_lights']?.note))}) มีเสียที่ <span class="vp-fm-dots">${r['14_lights']?.note ? `&nbsp;${esc(r['14_lights'].note)}` : '...................................................................'}</span></div>
+                </td>
+              </tr>
+              <tr>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">4. ท่อยางหม้อน้ำ</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['4_hose']?.status === 'normal')}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['4_hose']?.status !== 'normal')}) ไม่ปกติ</span>
+                  </div>
+                  ${r['4_hose']?.note ? `<div class="vp-fm-note-line">${esc(r['4_hose'].note)}</div>` : ''}
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">15. ที่ปัดน้ำฝน</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['15_wiper']?.status === 'normal' && !r['15_wiper']?.unclean)}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['15_wiper']?.status !== 'normal')}) ชำรุด</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['15_wiper']?.unclean))}) ปัดไม่สะอาด</span>
+                  </div>
+                  ${r['15_wiper']?.note ? `<div class="vp-fm-note-line">${esc(r['15_wiper'].note)}</div>` : ''}
+                </td>
+              </tr>
+              <tr>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">5. สายพาน</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['5_belt']?.status === 'normal')}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['5_belt']?.status !== 'normal')}) ชำรุด เปื่อย ฉีกขาด</span>
+                  </div>
+                  ${r['5_belt']?.note ? `<div class="vp-fm-note-line">${esc(r['5_belt'].note)}</div>` : ''}
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <div class="vp-fm-inline-flex">
+                    <span class="vp-fm-item-num" style="flex-shrink:0;">16. เลข กม วันนี้</span>
+                    <span class="vp-fm-dots">${ins.odometerKm ? `&nbsp;${fmtNum(ins.odometerKm)} กม.&nbsp;` : '....................................................................................'}</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">6. น้ำมันคลัช เบรก</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['6_brake_fluid']?.status === 'normal')}) ระดับปกติ</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['6_brake_fluid']?.refilled))}) ตรวจเติมแล้ว</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['6_brake_fluid']?.frequent))}) ขาดบ่อย</span>
+                  </div>
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">17. น้ำมันเชื้อเพลิง</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['17_fuel']?.level === 'empty')}) ต่ำกว่า 1 ใน 4</span>
+                    <span class="vp-fm-opt">(${chk(r['17_fuel']?.level === 'quarter')}) 1 ใน 4</span>
+                    <span class="vp-fm-opt">(${chk(r['17_fuel']?.level === 'almost_half')}) เกือบครึ่งถัง</span>
+                  </div>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['17_fuel']?.level === 'half')}) ครึ่งถัง</span>
+                    <span class="vp-fm-opt">(${chk(r['17_fuel']?.level === 'full')}) มากกว่าครึ่งถัง</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">7. น้ำกลั่นแบตเตอรี่</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['7_battery_water']?.status === 'normal')}) ระดับปกติ</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['7_battery_water']?.refilled))}) ตรวจเติมแล้ว</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['7_battery_water']?.frequent))}) ขาดบ่อย</span>
+                  </div>
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">18. ระบบแอร์รถยนต์</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['18_air']?.status === 'normal')}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['18_air']?.status !== 'normal')}) ไม่ปกติ</span>
+                  </div>
+                  ${r['18_air']?.note ? `<div class="vp-fm-note-line">${esc(r['18_air'].note)}</div>` : ''}
+                </td>
+              </tr>
+              <tr>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">8. น้ำมันเครื่อง</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['8_engine_oil']?.status === 'normal')}) ปกติ</span>
+                    <span class="vp-fm-opt">(${chk(r['8_engine_oil']?.status !== 'normal')}) ไม่ปกติ</span>
+                  </div>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(Boolean(r['8_engine_oil']?.frequent))}) ขาดบ่อย</span>
+                    <span class="vp-fm-opt">(${chk(Boolean(r['8_engine_oil']?.mixed))}) มีสิ่งเจือปน</span>
+                  </div>
+                  <div class="vp-fm-note-line"><span class="vp-fm-dots">${r['8_engine_oil']?.note ? esc(r['8_engine_oil'].note) : '......................................................................................'}</span></div>
+                </td>
+                <td class="vp-fm-item" style="${tdBorder}">
+                  <span class="vp-fm-item-num">19. ความสะอาดทั่วไป</span>
+                  <div class="vp-fm-opt-row">
+                    <span class="vp-fm-opt">(${chk(r['19_cleanliness']?.status === 'done' || r['19_cleanliness']?.status === 'normal')}) ทำแล้ว</span>
+                    <span class="vp-fm-opt">(${chk(r['19_cleanliness']?.status === 'not_done' || r['19_cleanliness']?.status === 'not_normal')}) ยังไม่ทำ</span>
+                  </div>
+                  <div class="vp-fm-inline-flex">
+                    <span class="vp-fm-item-num" style="flex-shrink:0;">20. ใช้รถครั้งสุดท้าย เมื่อ</span>
+                    <span class="vp-fm-dots">${r['20_last_used']?.note ? `&nbsp;${esc(r['20_last_used'].note)}` : '............................................................................'}</span>
+                  </div>
+                  <div class="vp-fm-inline-flex">
+                    <span class="vp-fm-item-num" style="flex-shrink:0;">21. อื่นๆ</span>
+                    <span class="vp-fm-dots">${r['21_others']?.note ? `&nbsp;${esc(r['21_others'].note)}` : '........................................................................................'}</span>
+                  </div>
+                  <div class="vp-fm-note-line"><span class="vp-fm-dots">......................................................................................</span></div>
+                </td>
+              </tr>
+              <tr class="vp-fm-footer-head">
+                <td style="${tdBorder}">พนักงานขับรถ</td>
+                <td style="${tdBorder}">ผู้ตรวจสอบ</td>
+              </tr>
+              <tr class="vp-fm-footer-body">
+                <td style="${tdBorder}">
+                  <p style="text-align:center;">ขอรับรองว่าเป็นความจริง</p>
+                  <div class="vp-fm-sign-wrap">
+                    <div class="vp-fm-sign-col">
+                      <div><span class="vp-fm-dots">..........................................</span></div>
+                      <div>(&nbsp;${driverName ? `<span>&nbsp;${esc(driverName)}&nbsp;</span>` : '<span class="vp-fm-dots">..........................................</span>'}&nbsp;)</div>
+                    </div>
+                    <div class="vp-fm-sign-role">พขร. ผู้รายงาน</div>
+                  </div>
+                  <p style="font-size:13px;"><b>หมายเหตุ</b> &nbsp;: &nbsp;ตรวจเช็ค ทุกวันอังคาร</p>
+                </td>
+                <td style="${tdBorder}">
+                  <p>บันทึกของผู้ตรวจสอบ <span class="vp-fm-dots">${summaryComment ? `&nbsp;${esc(summaryComment)}` : '............................................'}</span></p>
+                  <p><span class="vp-fm-dots">${ins.recommendation && ins.recommendation !== '-' ? esc(ins.recommendation) : '...................................................................................'}</span></p>
+                  <div class="vp-fm-sign-wrap">
+                    <div class="vp-fm-sign-col">
+                      <div><span class="vp-fm-dots">..........................................</span></div>
+                      <div>(&nbsp;${verifierName ? `<span>&nbsp;${esc(verifierName)}&nbsp;</span>` : '<span class="vp-fm-dots">..........................................</span>'}&nbsp;)</div>
+                    </div>
+                    <div class="vp-fm-sign-role">ลงนาม ผู้ตรวจ</div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="vp-fm-bottom-meta"><span>ระบบสารบรรณและบริหารเอกสารอิเล็กทรอนิกส์ (EDMS)</span></div>
+      </div>
+    `;
+
+    const imgHeights = { 2: '280px', 4: '185px', 6: '130px', 8: '95px' };
+    const imgH = imgHeights[perPage] || '185px';
+    const appendixPages = photoPages.map((chunk, pageIdx) => `
+      <div class="vp-fm-sheet">
+        <div>
+          <div class="vp-fm-top-meta"><span>${esc(formNo)} | หน้า ${pageIdx + 2} (ภาคผนวกภาพถ่าย)</span></div>
+          <div style="text-align:center;margin:6px 0;">
+            <div style="font-size:16px;font-weight:700;">บันทึกรายงานตรวจความเรียบร้อยรถยนต์ประจำวัน</div>
+            <div style="font-size:13.5px;font-weight:700;margin-top:2px;">ภาคผนวกภาพถ่ายการตรวจสภาพและความเรียบร้อยของยานพาหนะ (ชุดที่ ${pageIdx + 1} จาก ${photoPages.length} หน้า)</div>
+            <div style="font-size:12.5px;margin-top:3px;">
+              <b>รถยนต์หมายเลข</b> ${esc(unit.vehicleNumber || '-')} &nbsp;&nbsp;
+              <b>หมายเลขทะเบียน</b> ${esc(unit.plateNumber || '-')} ${esc(unit.province || 'ระยอง')} &nbsp;&nbsp;
+              <b>วันที่ตรวจ</b> ${esc(day)} ${esc(month)} ${esc(year)}
+            </div>
+          </div>
+          <div class="vp-fm-photo-grid ${perPage === 2 ? 'per-2' : ''}">
+            ${chunk.map((photo, pIdx) => {
+              const globalIdx = pageIdx * perPage + pIdx + 1;
+              return `
+                <div class="vp-fm-photo-card" style="border:${bCfg.screen};">
+                  <div class="vp-fm-photo-box" style="height:${imgH};">
+                    <img src="${esc(photo.url)}" alt="${esc(photo.title)}" loading="eager">
+                  </div>
+                  <div class="vp-fm-photo-cap">
+                    <div style="font-weight:700;">ภาพที่ ${globalIdx}: ${esc(photo.title)}</div>
+                    ${photo.note ? `<div style="font-size:10px;color:#475569;">${esc(photo.note)}</div>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+        <div class="vp-fm-bottom-meta"><span>เลขที่เอกสาร ${esc(ins.inspectionNo)} · ระบบสารบรรณและบริหารเอกสารอิเล็กทรอนิกส์ (EDMS)</span></div>
+      </div>
+    `).join('');
+
+    return { html: page1 + appendixPages, photoCount: allPhotos.length };
+  }
+
+  function renderInspectionPrintPreview() {
+    const ins = PREVIEW_STATE.ins;
+    if (!ins) return;
+    const res = buildFmDpmPaperHtml(ins, PREVIEW_STATE);
+    const host = document.getElementById('inspPreviewPaperHost');
+    if (host) host.innerHTML = res.html;
+    const cntEl = document.getElementById('prevPhotoCount');
+    if (cntEl) cntEl.textContent = String(res.photoCount);
+  }
+
+  function openInspectionPrintPreview(id) {
+    const ins = (STATE.inspections || []).find((x) => x.id === id);
+    if (!ins) return;
+    const drv = (STATE.drivers || []).find((d) => d.id === ins.driverId);
+    PREVIEW_STATE.ins = JSON.parse(JSON.stringify(ins));
+    PREVIEW_STATE.formNumber = ins.formNumber || ins.results?.form_number || 'FM-DPM-PPO-001 | Rev.00';
+    PREVIEW_STATE.driverName = ins.driverName || ins.results?.driver_name || drv?.fullName || '';
+    PREVIEW_STATE.verifierName = ins.verifierName || ins.results?.verifier_name || ins.acknowledgedBy || ins.inspectorName || '';
+
+    document.getElementById('inspPreviewTitle').textContent = `แบบฟอร์มตรวจความเรียบร้อยรถยนต์ประจำวัน (${ins.inspectionNo})`;
+    document.getElementById('inspPreviewSub').textContent = `${unitLabel(ins.vehicleId)} · วันที่ ${fmtDateTh(ins.inspectionDate)}`;
+    document.getElementById('prevFormNumber').value = PREVIEW_STATE.formNumber;
+    document.getElementById('prevDriverName').value = PREVIEW_STATE.driverName;
+    document.getElementById('prevVerifierName').value = PREVIEW_STATE.verifierName;
+    document.getElementById('prevFontSize').value = PREVIEW_STATE.fontSize;
+    document.getElementById('prevBorderWeight').value = PREVIEW_STATE.borderWeight;
+    document.getElementById('prevIncludePhotos').checked = PREVIEW_STATE.includePhotos;
+    document.getElementById('prevPhotosPerPage').value = String(PREVIEW_STATE.photosPerPage);
+
+    renderInspectionPrintPreview();
+    modal('inspPrintPreviewModal').show();
+  }
+
+  function printInspectionSummaryReport() {
+    const r = computeFilteredInspectionReport();
+    const s = STATE.settings || {};
+    const f = r.filters || {};
+    const periodText = (f.fromDate || f.toDate)
+      ? `${f.fromDate ? fmtDateTh(f.fromDate) : 'เริ่มต้น'} ถึง ${f.toDate ? fmtDateTh(f.toDate) : 'ปัจจุบัน'}`
+      : 'ทั้งหมดที่มีในระบบ';
+    const printEl = document.getElementById('vehPrintArea');
+    printEl.innerHTML = `<div class="vp-std-doc">
+      <div class="vp-title">รายงานสรุปผลการตรวจสอบสภาพรถยนต์ราชการ (FM-DPM-PPO-001)</div>
+      <div class="vp-agency">${esc(s.agencyName || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง')}</div>
+      <div class="vp-meta">
+        <div><strong>ช่วงเวลาตรวจสภาพ:</strong> ${esc(periodText)}</div>
+        <div><strong>วันที่ออกรายงาน:</strong> ${fmtDateTh(new Date().toISOString().slice(0, 10))}</div>
+      </div>
+      <div class="vp-kpi-strip">
+        <div class="vp-kpi-box"><div class="lbl">ตรวจสภาพทั้งหมด</div><div class="val">${fmtNum(r.counts.total)} ครั้ง</div></div>
+        <div class="vp-kpi-box"><div class="lbl">พร้อมใช้งาน</div><div class="val">${fmtNum(r.counts.ready)} ครั้ง</div></div>
+        <div class="vp-kpi-box"><div class="lbl">มีข้อสังเกต / ไม่พร้อม</div><div class="val">${fmtNum(r.counts.minor_issue)} / ${fmtNum(r.counts.unsafe)}</div></div>
+        <div class="vp-kpi-box"><div class="lbl">อัตราความพร้อมกองรถ</div><div class="val">${fmtNum(r.readinessRate)}%</div></div>
+      </div>
+
+      <div class="vp-section-title">1. สรุปสถานะความพร้อมรถราชการรายคัน (ผลตรวจล่าสุด)</div>
+      <table class="vp-report-table">
+        <thead>
+          <tr>
+            <th style="width:22%;">หมายเลขรถ / ทะเบียน</th>
+            <th style="width:14%;">เลขที่ใบตรวจล่าสุด</th>
+            <th style="width:12%;">วันที่ตรวจ</th>
+            <th style="width:12%;">เลขไมล์ (กม.)</th>
+            <th style="width:15%;">ผ่าน/ทั้งหมด</th>
+            <th style="width:25%;">ผลการประเมินล่าสุด</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${r.byVehicle.length ? r.byVehicle.map((v) => {
+            const ins = v.latest;
+            const resText = ins ? (LABELS.inspectionResults?.[ins.overallResult] || ins.overallResult) : 'ยังไม่มีผลตรวจ';
+            const cls = ins ? (ins.overallResult === 'unsafe' ? 'vp-res-fail' : (ins.overallResult === 'minor_issue' ? 'vp-res-fair' : 'vp-res-pass')) : '';
+            return `<tr>
+              <td>${v.unit.vehicleNumber ? `<b>[${esc(v.unit.vehicleNumber)}]</b> ` : ''}<strong>${esc(v.unit.plateNumber)}</strong> (${esc(v.unit.province)})<br><span style="font-size:9pt;">${esc(v.unit.brand)} ${esc(v.unit.model)}</span></td>
+              <td style="text-align:center;">${ins ? esc(ins.inspectionNo) : '-'}</td>
+              <td style="text-align:center;">${ins ? fmtDateTh(ins.inspectionDate) : '-'}</td>
+              <td style="text-align:right;">${fmtNum(ins ? ins.odometerKm : v.unit.odometerKm)}</td>
+              <td style="text-align:center;">${ins ? `${ins.passCount}/${ins.applicableCount} (ชำรุด ${ins.failCount})` : '-'}</td>
+              <td class="${cls}">${esc(resText)}</td>
+            </tr>`;
+          }).join('') : '<tr><td colspan="6" style="text-align:center;">ไม่มีข้อมูล</td></tr>'}
+        </tbody>
+      </table>
+
+      <div class="vp-section-title">2. ทะเบียนประวัติการตรวจสอบสภาพรถตามเงื่อนไขรายงาน (${fmtNum(r.items.length)} รายการ)</div>
+      <table class="vp-report-table">
+        <thead>
+          <tr>
+            <th style="width:13%;">เลขที่ใบตรวจ</th>
+            <th style="width:12%;">วันที่ตรวจ</th>
+            <th style="width:16%;">ทะเบียนรถ</th>
+            <th style="width:17%;">พขร. / ผู้ตรวจสอบ</th>
+            <th style="width:14%;">ผลตรวจ (17 ข้อ)</th>
+            <th style="width:28%;">ผลการประเมิน / ข้อเสนอแนะ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${r.items.length ? r.items.map((ins) => {
+            const cls = ins.overallResult === 'unsafe' ? 'vp-res-fail' : (ins.overallResult === 'minor_issue' ? 'vp-res-fair' : 'vp-res-pass');
+            return `<tr>
+              <td style="text-align:center;">${esc(ins.inspectionNo)}</td>
+              <td style="text-align:center;">${fmtDateTh(ins.inspectionDate)}</td>
+              <td>${esc(unitLabel(ins.vehicleId))}<br><span style="font-size:9pt;">ไมล์ ${fmtNum(ins.odometerKm)} กม.</span></td>
+              <td>พขร.: ${esc(ins.driverName || ins.results?.driver_name || '-')}<br><span style="font-size:9pt;">ผู้ตรวจ: ${esc(ins.verifierName || ins.acknowledgedBy || ins.inspectorName || '-')}</span></td>
+              <td style="text-align:center;">ปกติ ${ins.passCount}<br>เฝ้าระวัง ${ins.fairCount} · ชำรุด ${ins.failCount}</td>
+              <td><span class="${cls}">${esc(LABELS.inspectionResults?.[ins.overallResult] || ins.overallResult)}</span>${ins.summaryNote ? `<br>${esc(ins.summaryNote)}` : ''}${ins.recommendation && ins.recommendation !== '-' ? `<br><span style="font-size:9pt;">แนะนำ: ${esc(ins.recommendation)}</span>` : ''}</td>
+            </tr>`;
+          }).join('') : '<tr><td colspan="6" style="text-align:center;">ไม่พบรายงานตรวจสภาพรถตามเงื่อนไข</td></tr>'}
+        </tbody>
+      </table>
+
+      ${r.topIssues.length ? `
+      <div class="vp-section-title">3. สรุปข้อบกพร่องและจุดเฝ้าระวังที่ตรวจพบ</div>
+      <table class="vp-report-table">
+        <thead>
+          <tr>
+            <th style="width:18%;">หมวดหมู่</th>
+            <th style="width:40%;">รายการที่พบประเด็น</th>
+            <th style="width:14%;">ชำรุด (ครั้ง)</th>
+            <th style="width:14%;">เฝ้าระวัง (ครั้ง)</th>
+            <th style="width:14%;">รถที่พบ</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${r.topIssues.map((it) => `<tr>
+            <td>${esc(it.group)}</td>
+            <td>${esc(it.label)}</td>
+            <td style="text-align:center;">${it.failCount}</td>
+            <td style="text-align:center;">${it.fairCount}</td>
+            <td>${esc(it.affectedPlates.join(', '))}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>` : ''}
+
+      <div class="vp-signs">
+        <div>
+          <div class="vp-sign-line"></div>
+          <div>(${esc(ACTOR.fullName || '........................................')})</div>
+          <div>ผู้จัดทำรายงาน</div>
+        </div>
+        <div>
+          <div class="vp-sign-line"></div>
+          <div>(........................................)</div>
+          <div>${esc(s.approverTitle || 'ผู้อนุมัติ')}</div>
+        </div>
+      </div>
+      ${s.printFooterNote ? `<div class="vp-footer">${esc(s.printFooterNote)}</div>` : ''}
+    </div>`;
     window.print();
   }
 
@@ -1623,6 +3109,9 @@
   fillSelect('fuelTypeSelect', LABELS.fuelTypes);
   fillSelect('maintStatusSelect', LABELS.maintenanceStatuses);
   fillSelect('maintTypeSelect', LABELS.serviceTypes);
+  fillSelect('inspTypeFilter', LABELS.inspectionTypes, true, 'ทุกประเภทการตรวจ');
+  fillSelect('inspTypeSelect', LABELS.inspectionTypes);
+  fillSelect('inspResultSelect', LABELS.inspectionResults);
   const dl = document.getElementById('vehDeptList');
   if (dl) dl.innerHTML = (DEPARTMENTS || []).map((d) => `<option value="${esc(d)}"></option>`).join('');
 
@@ -1800,6 +3289,32 @@
       });
       return;
     }
+
+    // Inspection print/quick/edit/delete
+    const pi = e.target.closest('[data-print-insp]');
+    if (pi) {
+      openInspectionPrintPreview(pi.getAttribute('data-print-insp'));
+      return;
+    }
+    const qi = e.target.closest('[data-quick-insp]');
+    if (qi) {
+      openInspectionModal(null, qi.getAttribute('data-quick-insp'));
+      return;
+    }
+    const ei = e.target.closest('[data-edit-insp]');
+    if (ei) {
+      const ins = (STATE.inspections || []).find((x) => x.id === ei.getAttribute('data-edit-insp'));
+      if (ins) openInspectionModal(ins);
+      return;
+    }
+    const di = e.target.closest('[data-del-insp]');
+    if (di) {
+      const id = di.getAttribute('data-del-insp');
+      confirmAction('ลบรายงานตรวจสภาพรถ', 'ยืนยันการลบรายงานตรวจสภาพรถรายการนี้หรือไม่?', async () => {
+        try { await api(`/api/vehicles/inspections/${encodeURIComponent(id)}`, { method: 'DELETE' }); notify('ลบรายงานตรวจสภาพรถเรียบร้อย'); await refreshWorkspace(); } catch (err) { notify(err.message, 'danger'); }
+      });
+      return;
+    }
   });
 
   // Top & Tab action buttons
@@ -1810,6 +3325,254 @@
   document.getElementById('btnNewDriver')?.addEventListener('click', () => { const f = document.getElementById('driverForm'); f.reset(); f.elements.id.value = ''; document.getElementById('driverModalTitle').textContent = 'เพิ่มพนักงานขับรถ'; modal('driverModal').show(); });
   document.getElementById('btnNewFuel')?.addEventListener('click', () => { const f = document.getElementById('fuelForm'); f.reset(); f.elements.id.value = ''; f.elements.logDate.value = new Date().toISOString().slice(0, 10); document.getElementById('fuelModalTitle').textContent = 'บันทึกการเติมเชื้อเพลิง'; modal('fuelModal').show(); });
   document.getElementById('btnNewMaint')?.addEventListener('click', () => { const f = document.getElementById('maintForm'); f.reset(); f.elements.id.value = ''; f.elements.serviceDate.value = new Date().toISOString().slice(0, 10); f.elements.status.value = 'completed'; document.getElementById('maintModalTitle').textContent = 'บันทึกซ่อมบำรุง / ตรวจสภาพ'; modal('maintModal').show(); });
+  document.getElementById('btnNewInspection')?.addEventListener('click', () => openInspectionModal());
+  document.getElementById('btnPrintInspSummary')?.addEventListener('click', () => printInspectionSummaryReport());
+
+  // 3-Step Daily Inspection Wizard Events
+  document.getElementById('inspStepBar')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-insp-step]');
+    if (!btn) return;
+    INSP_WIZARD.step = Number(btn.getAttribute('data-insp-step') || 1);
+    renderInspWizardStep();
+  });
+  document.getElementById('btnInspPrevStep')?.addEventListener('click', () => {
+    if (INSP_WIZARD.step > 1) { INSP_WIZARD.step--; renderInspWizardStep(); }
+  });
+  document.getElementById('btnInspNextStep')?.addEventListener('click', () => {
+    if (INSP_WIZARD.step < 3) { INSP_WIZARD.step++; renderInspWizardStep(); }
+  });
+  document.getElementById('btnInspMarkStepPass')?.addEventListener('click', () => {
+    const r = INSP_WIZARD.results;
+    if (INSP_WIZARD.step === 1) {
+      for (const k of ['1_body', '2_tires', '3_radiator', '4_hose', '5_belt', '6_brake_fluid', '7_battery_water', '8_engine_oil']) {
+        r[k] = { ...r[k], status: 'normal', low: false, refilled: false, frequent: false, mixed: false, rust: false };
+      }
+    } else if (INSP_WIZARD.step === 2) {
+      for (const k of ['9_engine_start', '10_brake', '11_clutch', '12_steering', '13_horn', '14_lights', '15_wiper']) {
+        r[k] = { ...r[k], status: 'normal', subStatus: '', unclean: false };
+      }
+    } else {
+      r['18_air'] = { ...r['18_air'], status: 'normal' };
+      r['19_cleanliness'] = { ...r['19_cleanliness'], status: 'done' };
+    }
+    renderInspWizardStep();
+    updateWizardLiveBadge(true);
+  });
+  document.getElementById('btnInspMarkAllPass')?.addEventListener('click', () => {
+    const r = INSP_WIZARD.results;
+    for (const k of ['1_body', '2_tires', '3_radiator', '4_hose', '5_belt', '6_brake_fluid', '7_battery_water', '8_engine_oil', '9_engine_start', '10_brake', '11_clutch', '12_steering', '13_horn', '14_lights', '15_wiper', '18_air']) {
+      r[k] = { ...r[k], status: 'normal', subStatus: '', low: false, refilled: false, frequent: false, mixed: false, rust: false, unclean: false };
+    }
+    r['19_cleanliness'] = { ...r['19_cleanliness'], status: 'done' };
+    renderInspWizardStep();
+    updateWizardLiveBadge(true);
+  });
+
+  document.getElementById('inspWizardBody')?.addEventListener('click', (e) => {
+    const stBtn = e.target.closest('[data-set-status]');
+    if (stBtn) {
+      const key = stBtn.getAttribute('data-set-status');
+      const val = stBtn.getAttribute('data-val');
+      INSP_WIZARD.results[key] = { ...(INSP_WIZARD.results[key] || {}), status: val };
+      renderInspWizardStep();
+      updateWizardLiveBadge(true);
+      return;
+    }
+    const subBtn = e.target.closest('[data-set-sub]');
+    if (subBtn) {
+      const key = subBtn.getAttribute('data-set-sub');
+      const st = subBtn.getAttribute('data-st');
+      const sub = subBtn.getAttribute('data-sub') || '';
+      INSP_WIZARD.results[key] = { ...(INSP_WIZARD.results[key] || {}), status: st, subStatus: sub };
+      renderInspWizardStep();
+      updateWizardLiveBadge(true);
+      return;
+    }
+    const fuelBtn = e.target.closest('[data-set-fuel]');
+    if (fuelBtn) {
+      INSP_WIZARD.results['17_fuel'] = { level: fuelBtn.getAttribute('data-set-fuel') };
+      renderInspWizardStep();
+      return;
+    }
+    const presetBtn = e.target.closest('[data-lastused-preset]');
+    if (presetBtn) {
+      const mode = presetBtn.getAttribute('data-lastused-preset');
+      const d = mode === 'yesterday' ? new Date(Date.now() - 86400000) : new Date();
+      const dtStr = mode === 'yesterday'
+        ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T16:30`
+        : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const thai = formatDatetimeToThaiNote(dtStr);
+      INSP_WIZARD.results['20_last_used'] = { datetime: dtStr, note: thai };
+      renderInspWizardStep();
+      return;
+    }
+    const delPhoto = e.target.closest('[data-del-photo-target]');
+    if (delPhoto) {
+      const tKey = delPhoto.getAttribute('data-del-photo-target');
+      const idx = Number(delPhoto.getAttribute('data-del-photo-idx'));
+      if (tKey === 'evidence_photos') {
+        INSP_WIZARD.results.evidence_photos = (INSP_WIZARD.results.evidence_photos || []).filter((_, i) => i !== idx);
+      } else if (INSP_WIZARD.results[tKey]) {
+        INSP_WIZARD.results[tKey].photos = (INSP_WIZARD.results[tKey].photos || []).filter((_, i) => i !== idx);
+      }
+      renderInspWizardStep();
+      return;
+    }
+  });
+
+  document.getElementById('inspWizardBody')?.addEventListener('input', (e) => {
+    if (e.target.classList.contains('insp-note-input')) {
+      const k = e.target.getAttribute('data-item-key');
+      if (k && INSP_WIZARD.results[k]) INSP_WIZARD.results[k].note = e.target.value;
+    } else if (e.target.id === 'wizOdometerKm') {
+      INSP_WIZARD.odometerKm = Number(e.target.value || 0);
+    } else if (e.target.id === 'wizNextDate') {
+      INSP_WIZARD.nextInspectionDate = e.target.value;
+    } else if (e.target.id === 'wizLastUsedDt') {
+      const dt = e.target.value;
+      const thai = formatDatetimeToThaiNote(dt);
+      INSP_WIZARD.results['20_last_used'] = { datetime: dt, note: thai };
+      const noteEl = document.getElementById('wizLastUsedNote');
+      if (noteEl) noteEl.value = thai;
+    } else if (e.target.id === 'wizLastUsedNote') {
+      INSP_WIZARD.results['20_last_used'] = { ...(INSP_WIZARD.results['20_last_used'] || {}), note: e.target.value };
+    } else if (e.target.id === 'wizSummaryNote') {
+      INSP_WIZARD.summaryNote = e.target.value;
+    } else if (e.target.id === 'wizRecommendation') {
+      INSP_WIZARD.recommendation = e.target.value;
+    }
+  });
+
+  document.getElementById('inspWizardBody')?.addEventListener('change', async (e) => {
+    if (e.target.classList.contains('insp-flag-chk')) {
+      const k = e.target.getAttribute('data-item-key');
+      const flag = e.target.getAttribute('data-flag');
+      if (k && flag && INSP_WIZARD.results[k]) {
+        INSP_WIZARD.results[k][flag] = e.target.checked;
+        updateWizardLiveBadge(true);
+      }
+      return;
+    }
+    if (e.target.classList.contains('insp-photo-file')) {
+      const targetKey = e.target.getAttribute('data-photo-target');
+      const fileList = e.target.files;
+      if (!fileList || !fileList.length) return;
+      INSP_WIZARD.uploadingKey = targetKey;
+      renderInspWizardStep();
+      try {
+        const urls = await uploadInspectionFiles(fileList);
+        if (targetKey === 'evidence_photos') {
+          INSP_WIZARD.results.evidence_photos = [...(INSP_WIZARD.results.evidence_photos || []), ...urls];
+        } else if (INSP_WIZARD.results[targetKey]) {
+          INSP_WIZARD.results[targetKey].photos = [...(INSP_WIZARD.results[targetKey].photos || []), ...urls];
+        }
+        notify(`อัปโหลดภาพถ่าย ${urls.length} ไฟล์เรียบร้อย`);
+      } catch (err) {
+        notify(err.message, 'danger');
+      } finally {
+        INSP_WIZARD.uploadingKey = '';
+        renderInspWizardStep();
+      }
+    }
+  });
+
+  document.getElementById('inspVehicleSelect')?.addEventListener('change', (e) => {
+    const f = document.getElementById('inspectionForm');
+    if (!f || f.elements.id.value) return;
+    const unit = (STATE.units || []).find((u) => u.id === e.target.value);
+    if (unit) {
+      INSP_WIZARD.odometerKm = Number(unit.odometerKm || 0);
+      const odoInput = document.getElementById('wizOdometerKm');
+      if (odoInput) odoInput.value = String(INSP_WIZARD.odometerKm);
+      if (unit.assignedDriverId) {
+        f.elements.driverId.value = unit.assignedDriverId;
+        const drv = (STATE.drivers || []).find((d) => d.id === unit.assignedDriverId);
+        if (drv && !f.elements.driverName.value) f.elements.driverName.value = drv.fullName;
+      }
+      const fc = inferDefaultFormCode(unit);
+      f.elements.formNumber.value = fc;
+      document.getElementById('inspFormCodePreview').textContent = fc;
+    }
+  });
+  document.getElementById('inspDriverSelect')?.addEventListener('change', (e) => {
+    const f = document.getElementById('inspectionForm');
+    if (!f) return;
+    const drv = (STATE.drivers || []).find((d) => d.id === e.target.value);
+    if (drv) f.elements.driverName.value = drv.fullName;
+  });
+
+  // Official FM-DPM-PPO-001 A4 Print Preview Modal Events
+  document.getElementById('prevFormNumber')?.addEventListener('input', (e) => { PREVIEW_STATE.formNumber = e.target.value; renderInspectionPrintPreview(); });
+  document.getElementById('prevDriverName')?.addEventListener('input', (e) => { PREVIEW_STATE.driverName = e.target.value; renderInspectionPrintPreview(); });
+  document.getElementById('prevVerifierName')?.addEventListener('input', (e) => { PREVIEW_STATE.verifierName = e.target.value; renderInspectionPrintPreview(); });
+  document.getElementById('prevFontSize')?.addEventListener('change', (e) => { PREVIEW_STATE.fontSize = e.target.value; renderInspectionPrintPreview(); });
+  document.getElementById('prevBorderWeight')?.addEventListener('change', (e) => { PREVIEW_STATE.borderWeight = e.target.value; renderInspectionPrintPreview(); });
+  document.getElementById('prevIncludePhotos')?.addEventListener('change', (e) => { PREVIEW_STATE.includePhotos = e.target.checked; renderInspectionPrintPreview(); });
+  document.getElementById('prevPhotosPerPage')?.addEventListener('change', (e) => { PREVIEW_STATE.photosPerPage = Number(e.target.value || 4); renderInspectionPrintPreview(); });
+
+  document.getElementById('prevPhotoUploadInput')?.addEventListener('change', async (e) => {
+    const files = e.target.files;
+    if (!files || !files.length || !PREVIEW_STATE.ins) return;
+    try {
+      const urls = await uploadInspectionFiles(files);
+      const r = cloneResultsForModal(PREVIEW_STATE.ins.results);
+      r.evidence_photos = [...(r.evidence_photos || []), ...urls];
+      r.form_number = PREVIEW_STATE.formNumber;
+      r.driver_name = PREVIEW_STATE.driverName;
+      r.verifier_name = PREVIEW_STATE.verifierName;
+      await api(`/api/vehicles/inspections/${encodeURIComponent(PREVIEW_STATE.ins.id)}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          results: r,
+          driverName: PREVIEW_STATE.driverName,
+          verifierName: PREVIEW_STATE.verifierName,
+          formNumber: PREVIEW_STATE.formNumber,
+          acknowledgedBy: PREVIEW_STATE.verifierName,
+        }),
+      });
+      PREVIEW_STATE.ins.results = r;
+      notify(`แนบภาพถ่ายเพิ่ม ${urls.length} รูปและบันทึกลงระบบแล้ว`);
+      renderInspectionPrintPreview();
+      await refreshWorkspace();
+    } catch (err) {
+      notify(err.message, 'danger');
+    } finally {
+      e.target.value = '';
+    }
+  });
+
+  document.getElementById('btnPrevSaveMeta')?.addEventListener('click', async () => {
+    if (!PREVIEW_STATE.ins) return;
+    try {
+      const r = cloneResultsForModal(PREVIEW_STATE.ins.results);
+      r.form_number = PREVIEW_STATE.formNumber;
+      r.driver_name = PREVIEW_STATE.driverName;
+      r.verifier_name = PREVIEW_STATE.verifierName;
+      await api(`/api/vehicles/inspections/${encodeURIComponent(PREVIEW_STATE.ins.id)}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          results: r,
+          driverName: PREVIEW_STATE.driverName,
+          verifierName: PREVIEW_STATE.verifierName,
+          formNumber: PREVIEW_STATE.formNumber,
+          acknowledgedBy: PREVIEW_STATE.verifierName,
+        }),
+      });
+      PREVIEW_STATE.ins.results = r;
+      notify('บันทึกข้อมูลหัวเอกสารและผู้ลงนามเรียบร้อย');
+      await refreshWorkspace();
+    } catch (err) {
+      notify(err.message, 'danger');
+    }
+  });
+
+  document.getElementById('btnPrevDoPrint')?.addEventListener('click', () => {
+    if (!PREVIEW_STATE.ins) return;
+    const { html } = buildFmDpmPaperHtml(PREVIEW_STATE.ins, PREVIEW_STATE);
+    const printEl = document.getElementById('vehPrintArea');
+    printEl.innerHTML = html;
+    window.print();
+  });
 
   // Filters & Calendar controls
   document.getElementById('bkgSearch')?.addEventListener('input', renderBookings);
@@ -1819,6 +3582,19 @@
   document.getElementById('fuelVehicleFilter')?.addEventListener('change', renderFuel);
   document.getElementById('maintVehicleFilter')?.addEventListener('change', renderMaintenance);
   document.getElementById('maintStatusFilter')?.addEventListener('change', renderMaintenance);
+  document.getElementById('inspSearch')?.addEventListener('input', renderInspections);
+  document.getElementById('inspVehicleFilter')?.addEventListener('change', renderInspections);
+  document.getElementById('inspTypeFilter')?.addEventListener('change', renderInspections);
+  document.getElementById('inspResultFilter')?.addEventListener('change', renderInspections);
+  document.getElementById('inspFromDate')?.addEventListener('change', renderInspections);
+  document.getElementById('inspToDate')?.addEventListener('change', renderInspections);
+  document.getElementById('btnInspClearFilters')?.addEventListener('click', () => {
+    for (const id of ['inspSearch', 'inspVehicleFilter', 'inspTypeFilter', 'inspResultFilter', 'inspFromDate', 'inspToDate']) {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    }
+    renderInspections();
+  });
   document.getElementById('calPrev')?.addEventListener('click', () => { CAL_STATE.month--; if (CAL_STATE.month < 0) { CAL_STATE.month = 11; CAL_STATE.year--; } renderCalendar(); });
   document.getElementById('calNext')?.addEventListener('click', () => { CAL_STATE.month++; if (CAL_STATE.month > 11) { CAL_STATE.month = 0; CAL_STATE.year++; } renderCalendar(); });
   document.getElementById('calToday')?.addEventListener('click', () => { const n = new Date(); CAL_STATE.year = n.getFullYear(); CAL_STATE.month = n.getMonth(); renderCalendar(); });
@@ -1931,6 +3707,29 @@
       await api(id ? `/api/vehicles/maintenance/${encodeURIComponent(id)}` : '/api/vehicles/maintenance', { method: id ? 'PUT' : 'POST', body: JSON.stringify(obj) });
       modal('maintModal').hide();
       notify('บันทึกซ่อมบำรุงเรียบร้อย');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('inspectionForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    const id = obj.id; delete obj.id;
+    const results = cloneResultsForModal(INSP_WIZARD.results);
+    results.driver_name = String(obj.driverName || '').trim();
+    results.verifier_name = String(obj.verifierName || '').trim();
+    results.form_number = String(obj.formNumber || 'FM-DPM-PPO-001 | Rev.00').trim();
+    obj.results = results;
+    obj.odometerKm = Number(INSP_WIZARD.odometerKm || 0);
+    obj.nextInspectionDate = INSP_WIZARD.nextInspectionDate || '';
+    obj.summaryNote = INSP_WIZARD.summaryNote || '';
+    obj.recommendation = INSP_WIZARD.recommendation || '';
+    obj.inspectorName = results.verifier_name || results.driver_name || ACTOR.fullName || ACTOR.username || '';
+    obj.acknowledgedBy = results.verifier_name || '';
+    try {
+      await api(id ? `/api/vehicles/inspections/${encodeURIComponent(id)}` : '/api/vehicles/inspections', { method: id ? 'PUT' : 'POST', body: JSON.stringify(obj) });
+      modal('inspectionModal').hide();
+      notify('บันทึกรายงานตรวจความเรียบร้อยรถยนต์เรียบร้อย');
       await refreshWorkspace();
     } catch (err) { notify(err.message, 'danger'); }
   });
