@@ -46,6 +46,12 @@
       "icon": "bi-tv"
     },
     {
+      "label": "ถังขยะวาระงาน",
+      "path": "/trash",
+      "icon": "bi-trash3",
+      "requiredPermission": "manage_trash"
+    },
+    {
       "label": "ตั้งค่าระบบปฏิทิน",
       "path": "/schedule-settings",
       "icon": "bi-gear-fill"

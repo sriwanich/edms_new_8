@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1<%= (typeof isMobile !== 'undefined' && isMobile) ? ', viewport-fit=cover' : '' %>">
+<title>ระบบบริหารจัดการยานพาหนะ — <%= typeof siteBrand !== 'undefined' ? siteBrand.title : 'EDMS Core' %></title>
+<%- include('partials/seo_meta', {
+  seoTitle: 'ระบบบริหารจัดการยานพาหนะ — ' + (typeof siteBrand !== 'undefined' ? siteBrand.title : 'EDMS Core'),
+  seoDescription: 'บริหารจัดการรถราชการ คำขอใช้รถและอนุมัติ ปฏิทินคิวรถ พนักงานขับรถ เชื้อเพลิง ซ่อมบำรุง และแจ้งเตือนต่ออายุ',
+  seoPath: (typeof isMobile !== 'undefined' && isMobile) ? '/m_vehicles' : '/vehicles'
+}) %>
+<link rel="icon" href="/favicon.ico">
+<%- include('partials/pwa_head') %>
+<meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script src="/theme.js"></script>
+<script type="module" src="/device-switch.js?v=20261221b" data-page-mode="<%= (typeof isMobile !== 'undefined' && isMobile) ? 'mobile' : 'desktop' %>" crossorigin="anonymous"></script>
+<link href="<%= (typeof googleFontsHref !== 'undefined' && googleFontsHref) ? googleFontsHref : 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap' %>" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<%- include('partials/dashboard_styles') %>
+<style>
+  body.veh-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background: var(--vc-bg);
+    color: var(--vc-text);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  .veh-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 1.4rem 1.5rem 3rem;
+  }
+  @media (max-width: 768px) {
+    .veh-main { padding: 0.9rem 0.75rem 2.25rem; }
+  }
+  .veh-mono {
+    font-family: var(--vc-font-mono, 'JetBrains Mono', ui-monospace, monospace);
+    font-variant-numeric: tabular-nums;
+  }
+  .veh-page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.05rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--vc-border);
+  }
+  .veh-page-title {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--vc-text);
+  }
+  .veh-page-title i { color: var(--vc-text-muted); font-size: 1.18rem; }
+  .veh-page-sub {
+    margin: 0.28rem 0 0;
+    font-size: 0.83rem;
+    color: var(--vc-text-muted);
+    line-height: 1.5;
+  }
+  .veh-head-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+
+  .veh-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    height: 36px;
+    padding: 0 0.9rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    border: 1px solid var(--vc-border);
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: all 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .veh-btn:hover { background: var(--vc-surface-hover); border-color: var(--vc-border-strong); color: var(--vc-text); }
+  .veh-btn.primary {
+    background: var(--vc-accent);
+    border-color: var(--vc-accent);
+    color: var(--vc-accent-fg);
+    font-weight: 600;
+  }
+  .veh-btn.primary:hover { opacity: 0.9; color: var(--vc-accent-fg); }
+  .veh-btn.danger {
+    color: #dc2626;
+    border-color: rgba(220, 38, 38, 0.3);
+    background: rgba(220, 38, 38, 0.05);
+  }
+  .veh-btn.danger:hover { background: rgba(220, 38, 38, 0.12); border-color: rgba(220, 38, 38, 0.5); }
+  .veh-btn.sm { height: 30px; padding: 0 0.62rem; font-size: 0.76rem; border-radius: 7px; }
+  .veh-btn.icon-only { width: 30px; height: 30px; padding: 0; }
+
+  /* Mobile Drop List nav */
+  .mod-mobile-subnav { display: none; margin-bottom: 1rem; position: relative; }
+  @media (max-width: 991.98px) {
+    .mod-mobile-subnav { display: block; }
+  }
+  .mod-mobile-subnav-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.62rem 0.9rem;
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 10px;
+    color: var(--vc-text);
+    font-size: 0.87rem;
+    font-weight: 600;
+  }
+  .mod-mobile-subnav-menu {
+    width: 100%;
+    padding: 0.45rem;
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.14);
+  }
+  .mod-mobile-subnav-menu .main-menu-item { width: 100%; }
+
+  /* KPI Grid */
+  .veh-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.1rem;
+  }
+  @media (max-width: 992px) { .veh-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 480px) { .veh-kpi-grid { grid-template-columns: 1fr; } }
+  .veh-kpi {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 10px;
+    padding: 1rem 1.05rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .veh-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--vc-text-muted);
+    font-weight: 500;
+  }
+  .veh-kpi-val {
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--vc-text);
+  }
+  .veh-kpi-foot { font-size: 0.75rem; color: var(--vc-text-muted); }
+
+  /* Panels */
+  .veh-panel {
+    background: var(--vc-surface);
+    border: 1px solid var(--vc-border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .veh-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.88rem 1.05rem;
+    border-bottom: 1px solid var(--vc-border);
+  }
+  .veh-panel-title {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--vc-text);
+  }
+  .veh-panel-body { padding: 1rem 1.05rem; }
+
+  .veh-overview-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 992px) { .veh-overview-grid { grid-template-columns: 1fr; } }
+
+  /* Status badges */
+  .veh-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28rem;
+    padding: 0.2rem 0.56rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .veh-badge.green { background: rgba(16, 185, 129, 0.12); color: #059669; border-color: rgba(16, 185, 129, 0.25); }
+  .veh-badge.blue { background: rgba(37, 99, 235, 0.11); color: #2563eb; border-color: rgba(37, 99, 235, 0.24); }
+  .veh-badge.amber { background: rgba(245, 158, 11, 0.13); color: #b45309; border-color: rgba(245, 158, 11, 0.28); }
+  .veh-badge.red { background: rgba(220, 38, 38, 0.11); color: #dc2626; border-color: rgba(220, 38, 38, 0.25); }
+  .veh-badge.gray { background: var(--vc-surface-subtle); color: var(--vc-text-muted); border-color: var(--vc-border); }
+  html[data-theme="dark"] .veh-badge.green { color: #34d399; }
+  html[data-theme="dark"] .veh-badge.blue { color: #60a5fa; }
+  html[data-theme="dark"] .veh-badge.amber { color: #fbbf24; }
+  html[data-theme="dark"] .veh-badge.red { color: #f87171; }
+
+  /* Filter toolbar */
+  .veh-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .veh-input, .veh-select, .veh-textarea {
+    background: var(--vc-bg);
+    color: var(--vc-text);
+    border: 1px solid var(--vc-border);
+    border-radius: 7px;
+    padding: 0.42rem 0.68rem;
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 140ms ease;
+  }
+  .veh-input:focus, .veh-select:focus, .veh-textarea:focus {
+    border-color: var(--vc-accent);
+  }
+  .veh-input-sm { height: 32px; padding: 0.2rem 0.6rem; font-size: 0.79rem; }
+
+  /* Tables */
+  .veh-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .veh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  .veh-table th {
+    text-align: left;
+    font-size: 0.73rem;
+    font-weight: 600;
+    color: var(--vc-text-muted);
+    background: var(--vc-surface-subtle);
+    padding: 0.62rem 0.78rem;
+    border-bottom: 1px solid var(--vc-border);
+    white-space: nowrap;
+  }
+  .veh-table td {
+    padding: 0.68rem 0.78rem;
+    border-bottom: 1px solid var(--vc-border);
+    vertical-align: middle;
+    color: var(--vc-text);
+  }
+  .veh-table tbody tr:last-child td { border-bottom: none; }
+  .veh-table tbody tr:hover td { background: var(--vc-surface-hover); }
+  .veh-row-actions { display: inline-flex; gap: 0.28rem; flex-wrap: nowrap; align-items: center; }
+
+  /* Alerts list */
+  .veh-alert-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.68rem 0.82rem;
+    border-radius: 8px;
+    border: 1px solid var(--vc-border);
+    background: var(--vc-bg);
+    margin-bottom: 0.5rem;
+  }
+  .veh-alert-item:last-child { margin-bottom: 0; }
+  .veh-alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    margin-top: 0.42rem;
+    flex-shrink: 0;
+  }
+  .veh-alert-dot.critical { background: #dc2626; }
+  .veh-alert-dot.warning { background: #d97706; }
+  .veh-alert-dot.info { background: #2563eb; }
+
+  /* Expense chart */
+  .veh-chart {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.6rem;
+    align-items: end;
+    height: 170px;
+    padding-top: 1.4rem;
+  }
+  .veh-chart-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 0.35rem;
+  }
+  .veh-chart-bars {
+    width: 100%;
+    max-width: 44px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 2px;
+    background: var(--vc-surface-subtle);
+    border-radius: 6px;
+    overflow: hidden;
+    padding: 2px;
+  }
+  .veh-bar-fuel { background: var(--vc-accent); border-radius: 3px; min-height: 0; transition: height 280ms ease; }
+  .veh-bar-maint { background: #f59e0b; border-radius: 3px; min-height: 0; transition: height 280ms ease; }
+  .veh-chart-lbl { font-size: 0.72rem; color: var(--vc-text-muted); white-space: nowrap; }
+  .veh-chart-val { font-size: 0.68rem; color: var(--vc-text-muted); }
+
+  /* Calendar Grid */
+  .veh-cal-head {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--vc-surface-subtle);
+    border-bottom: 1px solid var(--vc-border);
+  }
+  .veh-cal-head div {
+    padding: 0.5rem 0.4rem;
+    text-align: center;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--vc-text-muted);
+  }
+  .veh-cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .veh-cal-cell {
+    min-height: 98px;
+    border-right: 1px solid var(--vc-border);
+    border-bottom: 1px solid var(--vc-border);
+    padding: 0.35rem 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+  }
+  .veh-cal-cell:nth-child(7n) { border-right: none; }
+  .veh-cal-cell.is-muted { opacity: 0.42; background: var(--vc-surface-subtle); }
+  .veh-cal-cell.is-today { background: rgba(37, 99, 235, 0.05); }
+  .veh-cal-day { font-size: 0.74rem; font-weight: 600; color: var(--vc-text-muted); }
+  .veh-cal-cell.is-today .veh-cal-day { color: #2563eb; }
+  .veh-cal-ev {
+    font-size: 0.69rem;
+    line-height: 1.25;
+    padding: 0.18rem 0.36rem;
+    border-radius: 5px;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .veh-cal-ev.pending { background: rgba(245,158,11,0.16); color: #b45309; }
+  .veh-cal-ev.approved { background: rgba(37,99,235,0.14); color: #1d4ed8; }
+  .veh-cal-ev.in_trip { background: rgba(16,185,129,0.16); color: #047857; }
+  .veh-cal-ev.completed { background: var(--vc-surface-subtle); color: var(--vc-text-muted); }
+  @media (max-width: 768px) {
+    .veh-cal-cell { min-height: 68px; padding: 0.25rem; }
+    .veh-cal-ev { font-size: 0.63rem; padding: 0.12rem 0.22rem; }
+  }
+
+  /* Empty state */
+  .veh-empty {
+    text-align: center;
+    padding: 2.2rem 1rem;
+    color: var(--vc-text-muted);
+    font-size: 0.85rem;
+  }
+  .veh-empty i { font-size: 1.8rem; opacity: 0.45; display: block; margin-bottom: 0.45rem; }
+
+  /* Tab panes */
+  .veh-tab-pane { display: none; }
+  .veh-tab-pane.active { display: block; }
+
+  /* Sample data hint */
+  .veh-sample-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    font-size: 0.72rem;
+    color: #b45309;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+    padding: 0.14rem 0.5rem;
+    border-radius: 6px;
+    margin-left: 0.45rem;
+    font-weight: 500;
+  }
+  html[data-theme="dark"] .veh-sample-note { color: #fbbf24; }
+
+  /* Modal theming */
+  .modal-content {
+    background: var(--vc-surface);
+    color: var(--vc-text);
+    border: 1px solid var(--vc-border);
+    border-radius: 12px;
+  }
+  .modal-header, .modal-footer { border-color: var(--vc-border); }
+  .btn-close { filter: var(--vc-close-filter, none); }
+  html[data-theme="dark"] .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+  .veh-form-label { font-size: 0.78rem; font-weight: 600; color: var(--vc-text-secondary); margin-bottom: 0.26rem; display: block; }
+
+  /* A4 Government Print Form */
+  #vehPrintArea { display: none; }
+  @media print {
+    body > *:not(#vehPrintArea) { display: none !important; }
+    #vehPrintArea {
+      display: block !important;
+      font-family: 'Sarabun', 'Noto Sans Thai', sans-serif !important;
+      color: #000 !important;
+      background: #fff !important;
+      padding: 18mm 20mm;
+      font-size: 14pt;
+      line-height: 1.55;
+    }
+    @page { size: A4 portrait; margin: 0; }
+  }
+  .vp-title { text-align: center; font-size: 18pt; font-weight: 700; margin-bottom: 2mm; }
+  .vp-agency { text-align: center; font-size: 13pt; margin-bottom: 6mm; }
+  .vp-meta { display: flex; justify-content: space-between; margin-bottom: 4mm; font-size: 12.5pt; }
+  .vp-table { width: 100%; border-collapse: collapse; margin: 4mm 0 6mm; font-size: 12.5pt; }
+  .vp-table th, .vp-table td { border: 1px solid #333; padding: 2.5mm 3.5mm; text-align: left; }
+  .vp-table th { background: #f2f2f2; width: 32%; font-weight: 600; }
+  .vp-signs { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 12mm; text-align: center; font-size: 12.5pt; }
+  .vp-sign-line { border-bottom: 1px dotted #333; height: 10mm; margin: 0 10mm 2mm; }
+  .vp-footer { margin-top: 8mm; font-size: 10.5pt; color: #333; border-top: 1px solid #ccc; padding-top: 3mm; }
+</style>
+</head>
+<body class="veh-page">
+<%- include('partials/dashboard_header') %>
+
+<main class="veh-main" id="main-content">
+  <!-- Mobile-only Drop List Fallback -->
+  <div class="mod-mobile-subnav dropdown">
+    <button class="mod-mobile-subnav-btn dropdown-toggle" id="vehMobileNavBtn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+      <span><i class="bi bi-speedometer2 me-2" id="vehMobileNavIcon"></i><span id="vehMobileNavLabel">ภาพรวมยานพาหนะ</span></span>
+    </button>
+    <div class="dropdown-menu mod-mobile-subnav-menu" id="vehSubnavLinks">
+      <div class="main-menu-cat-head"><i class="bi bi-truck"></i> <span>เมนูระบบยานพาหนะ</span></div>
+      <a class="main-menu-item" href="/vehicles?tab=overview" data-veh-tab="overview"><span class="main-menu-ic"><i class="bi bi-speedometer2"></i></span><span class="main-menu-text"><span class="main-menu-label">ภาพรวม</span></span></a>
+      <a class="main-menu-item" href="/vehicles?tab=bookings" data-veh-tab="bookings"><span class="main-menu-ic"><i class="bi bi-clipboard-check"></i></span><span class="main-menu-text"><span class="main-menu-label">คำขอใช้รถ &amp; อนุมัติ</span></span></a>
+      <a class="main-menu-item" href="/vehicles?tab=calendar" data-veh-tab="calendar"><span class="main-menu-ic"><i class="bi bi-calendar3"></i></span><span class="main-menu-text"><span class="main-menu-label">ปฏิทินการใช้รถ</span></span></a>
+      <a class="main-menu-item" href="/vehicles?tab=fleet" data-veh-tab="fleet"><span class="main-menu-ic"><i class="bi bi-truck"></i></span><span class="main-menu-text"><span class="main-menu-label">ทะเบียนรถราชการ</span></span></a>
+      <a class="main-menu-item" href="/vehicles?tab=drivers" data-veh-tab="drivers"><span class="main-menu-ic"><i class="bi bi-person-badge"></i></span><span class="main-menu-text"><span class="main-menu-label">พนักงานขับรถ</span></span></a>
+      <a class="main-menu-item" href="/vehicles?tab=fuel" data-veh-tab="fuel"><span class="main-menu-ic"><i class="bi bi-fuel-pump"></i></span><span class="main-menu-text"><span class="main-menu-label">บันทึกเชื้อเพลิง</span></span></a>
+      <a class="main-menu-item" href="/vehicles?tab=maintenance" data-veh-tab="maintenance"><span class="main-menu-ic"><i class="bi bi-wrench-adjustable"></i></span><span class="main-menu-text"><span class="main-menu-label">ซ่อมบำรุง &amp; ตรวจสภาพ</span></span></a>
+      <% if (vehPerms && vehPerms.settings) { %>
+      <a class="main-menu-item" href="/vehicles?tab=settings" data-veh-tab="settings"><span class="main-menu-ic"><i class="bi bi-gear"></i></span><span class="main-menu-text"><span class="main-menu-label">ตั้งค่าระบบยานพาหนะ</span></span></a>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Page Header -->
+  <div class="veh-page-head">
+    <div>
+      <h1 class="veh-page-title">
+        <i class="bi bi-truck"></i>
+        <span>ระบบบริหารจัดการยานพาหนะ</span>
+        <span class="veh-sample-note" id="vehSampleBadge" style="display:none;"><i class="bi bi-info-circle"></i> มีข้อมูลตัวอย่างสำหรับทดสอบ</span>
+      </h1>
+      <p class="veh-page-sub" id="vehPageSubtitle">ติดตามสถานะรถราชการ คำขอใช้รถและอนุมัติ พนักงานขับรถ บันทึกเชื้อเพลิง และซ่อมบำรุง</p>
+    </div>
+    <div class="veh-head-actions">
+      <button type="button" class="veh-btn" id="btnRefreshData" title="รีเฟรชข้อมูล"><i class="bi bi-arrow-clockwise"></i><span>รีเฟรช</span></button>
+      <% if (vehPerms && vehPerms.request) { %>
+      <button type="button" class="veh-btn primary" id="btnNewBookingTop"><i class="bi bi-plus-lg"></i><span>ยื่นคำขอใช้รถ</span></button>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- TAB 1: OVERVIEW -->
+  <section class="veh-tab-pane" id="tab-overview">
+    <div class="veh-kpi-grid" id="overviewKpis"></div>
+    <div class="veh-overview-grid">
+      <div>
+        <div class="veh-panel">
+          <div class="veh-panel-head">
+            <h2 class="veh-panel-title"><i class="bi bi-clipboard-check"></i><span>คำขอและภารกิจล่าสุด</span></h2>
+            <button type="button" class="veh-btn sm" data-switch-tab="bookings">ดูทั้งหมด</button>
+          </div>
+          <div class="veh-table-wrap" id="overviewRecentBookings"></div>
+        </div>
+        <div class="veh-panel">
+          <div class="veh-panel-head">
+            <h2 class="veh-panel-title"><i class="bi bi-bar-chart-line"></i><span>สรุปค่าใช้จ่ายเชื้อเพลิงและซ่อมบำรุง (6 เดือน)</span></h2>
+            <div style="display:flex;gap:0.75rem;font-size:0.74rem;color:var(--vc-text-muted);">
+              <span><span style="display:inline-block;width:9px;height:9px;background:var(--vc-accent);border-radius:2px;margin-right:4px;"></span>เชื้อเพลิง</span>
+              <span><span style="display:inline-block;width:9px;height:9px;background:#f59e0b;border-radius:2px;margin-right:4px;"></span>ซ่อมบำรุง</span>
+            </div>
+          </div>
+          <div class="veh-panel-body" id="overviewExpenseChart"></div>
+        </div>
+      </div>
+      <div>
+        <div class="veh-panel">
+          <div class="veh-panel-head">
+            <h2 class="veh-panel-title"><i class="bi bi-bell"></i><span>แจ้งเตือน พ.ร.บ. / ภาษี / เช็กระยะ / ใบขับขี่</span></h2>
+            <span class="veh-badge amber" id="overviewAlertCount">0 รายการ</span>
+          </div>
+          <div class="veh-panel-body" id="overviewAlerts"></div>
+        </div>
+        <div class="veh-panel">
+          <div class="veh-panel-head">
+            <h2 class="veh-panel-title"><i class="bi bi-truck"></i><span>สถานะกองรถปัจจุบัน</span></h2>
+            <button type="button" class="veh-btn sm" data-switch-tab="fleet">จัดการกองรถ</button>
+          </div>
+          <div class="veh-panel-body" id="overviewFleetStatus"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: BOOKINGS -->
+  <section class="veh-tab-pane" id="tab-bookings">
+    <div class="veh-panel">
+      <div class="veh-panel-head">
+        <div class="veh-filters">
+          <input type="search" class="veh-input veh-input-sm" id="bkgSearch" placeholder="ค้นหาเลขที่คำขอ, ผู้ขอ, ปลายทาง..." style="min-width:220px;">
+          <select class="veh-select veh-input-sm" id="bkgStatusFilter">
+            <option value="">ทุกสถานะ</option>
+            <option value="pending">รออนุมัติ</option>
+            <option value="approved">อนุมัติแล้ว</option>
+            <option value="in_trip">กำลังเดินทาง</option>
+            <option value="completed">คืนรถแล้ว</option>
+            <option value="rejected">ไม่อนุมัติ</option>
+            <option value="cancelled">ยกเลิก</option>
+          </select>
+        </div>
+        <div class="veh-filters">
+          <a href="/api/vehicles/export/csv?type=bookings" class="veh-btn sm"><i class="bi bi-download"></i><span>ส่งออก CSV</span></a>
+          <% if (vehPerms && vehPerms.request) { %>
+          <button type="button" class="veh-btn primary sm" id="btnNewBooking"><i class="bi bi-plus-lg"></i><span>ยื่นคำขอใช้รถ</span></button>
+          <% } %>
+        </div>
+      </div>
+      <div class="veh-table-wrap" id="bookingsTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CALENDAR -->
+  <section class="veh-tab-pane" id="tab-calendar">
+    <div class="veh-panel">
+      <div class="veh-panel-head">
+        <h2 class="veh-panel-title"><i class="bi bi-calendar3"></i><span id="calMonthTitle">ปฏิทินการใช้รถ</span></h2>
+        <div class="veh-filters">
+          <button type="button" class="veh-btn sm" id="calPrev"><i class="bi bi-chevron-left"></i></button>
+          <button type="button" class="veh-btn sm" id="calToday">เดือนนี้</button>
+          <button type="button" class="veh-btn sm" id="calNext"><i class="bi bi-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="veh-cal-head">
+        <div>อา.</div><div>จ.</div><div>อ.</div><div>พ.</div><div>พฤ.</div><div>ศ.</div><div>ส.</div>
+      </div>
+      <div class="veh-cal-grid" id="calGrid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: FLEET -->
+  <section class="veh-tab-pane" id="tab-fleet">
+    <div class="veh-panel">
+      <div class="veh-panel-head">
+        <div class="veh-filters">
+          <input type="search" class="veh-input veh-input-sm" id="fleetSearch" placeholder="ค้นหาทะเบียน, ยี่ห้อ, รุ่น..." style="min-width:220px;">
+          <select class="veh-select veh-input-sm" id="fleetStatusFilter">
+            <option value="">ทุกสถานะ</option>
+            <option value="available">พร้อมใช้งาน</option>
+            <option value="in_use">กำลังปฏิบัติภารกิจ</option>
+            <option value="maintenance">ซ่อมบำรุง</option>
+            <option value="retired">จำหน่าย/งดใช้</option>
+          </select>
+        </div>
+        <div class="veh-filters">
+          <a href="/api/vehicles/export/csv?type=fleet" class="veh-btn sm"><i class="bi bi-download"></i><span>ส่งออก CSV</span></a>
+          <% if (vehPerms && vehPerms.manageFleet) { %>
+          <button type="button" class="veh-btn primary sm" id="btnNewUnit"><i class="bi bi-plus-lg"></i><span>เพิ่มรถราชการ</span></button>
+          <% } %>
+        </div>
+      </div>
+      <div class="veh-table-wrap" id="fleetTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: DRIVERS -->
+  <section class="veh-tab-pane" id="tab-drivers">
+    <div class="veh-panel">
+      <div class="veh-panel-head">
+        <h2 class="veh-panel-title"><i class="bi bi-person-badge"></i><span>ทำเนียบพนักงานขับรถ</span></h2>
+        <% if (vehPerms && vehPerms.manageFleet) { %>
+        <button type="button" class="veh-btn primary sm" id="btnNewDriver"><i class="bi bi-plus-lg"></i><span>เพิ่มพนักงานขับรถ</span></button>
+        <% } %>
+      </div>
+      <div class="veh-table-wrap" id="driversTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: FUEL -->
+  <section class="veh-tab-pane" id="tab-fuel">
+    <div class="veh-panel">
+      <div class="veh-panel-head">
+        <h2 class="veh-panel-title"><i class="bi bi-speedometer"></i><span>สรุปอัตราสิ้นเปลืองเชื้อเพลิงรายคัน</span></h2>
+        <span class="veh-badge gray" id="fuelFleetSummaryBadge">-</span>
+      </div>
+      <div class="veh-table-wrap" id="fuelEffTableWrap"></div>
+    </div>
+    <div class="veh-panel">
+      <div class="veh-panel-head">
+        <div class="veh-filters">
+          <select class="veh-select veh-input-sm" id="fuelVehicleFilter"><option value="">รถทุกคัน</option></select>
+        </div>
+        <div class="veh-filters">
+          <a href="/api/vehicles/export/csv?type=fuel" class="veh-btn sm"><i class="bi bi-download"></i><span>ส่งออก CSV</span></a>
+          <% if (vehPerms && vehPerms.manageFleet) { %>
+          <button type="button" class="veh-btn primary sm" id="btnNewFuel"><i class="bi bi-plus-lg"></i><span>บันทึกการเติมน้ำมัน</span></button>
+          <% } %>
+        </div>
+      </div>
+      <div class="veh-table-wrap" id="fuelTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 7: MAINTENANCE -->
+  <section class="veh-tab-pane" id="tab-maintenance">
+    <div class="veh-panel">
+      <div class="veh-panel-head">
+        <div class="veh-filters">
+          <select class="veh-select veh-input-sm" id="maintVehicleFilter"><option value="">รถทุกคัน</option></select>
+          <select class="veh-select veh-input-sm" id="maintStatusFilter">
+            <option value="">ทุกสถานะ</option>
+            <option value="scheduled">นัดหมายแล้ว</option>
+            <option value="in_progress">กำลังดำเนินการ</option>
+            <option value="completed">เสร็จสิ้น</option>
+            <option value="cancelled">ยกเลิก</option>
+          </select>
+        </div>
+        <div class="veh-filters">
+          <a href="/api/vehicles/export/csv?type=maintenance" class="veh-btn sm"><i class="bi bi-download"></i><span>ส่งออก CSV</span></a>
+          <% if (vehPerms && vehPerms.manageFleet) { %>
+          <button type="button" class="veh-btn primary sm" id="btnNewMaint"><i class="bi bi-plus-lg"></i><span>บันทึกซ่อมบำรุง</span></button>
+          <% } %>
+        </div>
+      </div>
+      <div class="veh-table-wrap" id="maintTableWrap"></div>
+    </div>
+  </section>
+
+  <!-- TAB 8: SETTINGS -->
+  <section class="veh-tab-pane" id="tab-settings">
+    <% if (vehPerms && vehPerms.settings) { %>
+    <div class="veh-panel" style="max-width:780px;">
+      <div class="veh-panel-head">
+        <h2 class="veh-panel-title"><i class="bi bi-gear"></i><span>ตั้งค่าระบบบริหารจัดการยานพาหนะ</span></h2>
+      </div>
+      <form class="veh-panel-body" id="settingsForm">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="veh-form-label">ชื่อหน่วยงาน (แสดงบนใบขอใช้รถ)</label>
+            <input type="text" class="veh-input w-100" name="agencyName" required maxlength="180">
+          </div>
+          <div class="col-md-4">
+            <label class="veh-form-label">คำนำหน้าเลขคำขอ (Prefix)</label>
+            <input type="text" class="veh-input w-100 veh-mono" name="requestPrefix" required maxlength="12" placeholder="VH">
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">หน่วยงานเริ่มต้นในแบบฟอร์ม</label>
+            <input type="text" class="veh-input w-100" name="defaultDepartment" maxlength="120">
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">ตำแหน่งผู้มีอำนาจอนุมัติ (หัวกระดาษพิมพ์)</label>
+            <input type="text" class="veh-input w-100" name="approverTitle" maxlength="180">
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">แจ้งเตือนล่วงหน้าก่อนหมดอายุ (วัน)</label>
+            <input type="number" class="veh-input w-100" name="alertDaysBefore" min="7" max="180" required>
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">แจ้งเตือนก่อนถึงกำหนดเช็กระยะ (กม.)</label>
+            <input type="number" class="veh-input w-100" name="serviceAlertKm" min="100" max="10000" step="100" required>
+          </div>
+          <div class="col-12">
+            <label class="veh-form-label">หมายเหตุท้ายแบบฟอร์มพิมพ์ (A4)</label>
+            <textarea class="veh-textarea w-100" name="printFooterNote" rows="3" maxlength="600"></textarea>
+          </div>
+        </div>
+        <div class="mt-3 d-flex justify-content-end">
+          <button type="submit" class="veh-btn primary"><i class="bi bi-save"></i><span>บันทึกการตั้งค่า</span></button>
+        </div>
+      </form>
+    </div>
+    <% } else { %>
+    <div class="veh-panel"><div class="veh-empty"><i class="bi bi-shield-lock"></i>คุณไม่มีสิทธิ์เข้าถึงหน้าตั้งค่าระบบยานพาหนะ</div></div>
+    <% } %>
+  </section>
+</main>
+
+<!-- ── MODALS ── -->
+<!-- Booking Modal -->
+<div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <form class="modal-content" id="bookingForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="bookingModalTitle">ยื่นคำขอใช้รถราชการ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="veh-form-label">ชื่อผู้ขอใช้รถ</label>
+            <input type="text" class="veh-input w-100" name="requesterName" required maxlength="160">
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">กลุ่มงาน / ฝ่าย</label>
+            <input type="text" class="veh-input w-100" name="department" list="vehDeptList" maxlength="160">
+            <datalist id="vehDeptList"></datalist>
+          </div>
+          <div class="col-12">
+            <label class="veh-form-label">วัตถุประสงค์การเดินทาง <span class="text-danger">*</span></label>
+            <textarea class="veh-textarea w-100" name="purpose" rows="2" required maxlength="1500"></textarea>
+          </div>
+          <div class="col-md-8">
+            <label class="veh-form-label">สถานที่ปลายทาง <span class="text-danger">*</span></label>
+            <input type="text" class="veh-input w-100" name="destination" required maxlength="255">
+          </div>
+          <div class="col-md-4">
+            <label class="veh-form-label">จำนวนผู้โดยสาร (คน)</label>
+            <input type="number" class="veh-input w-100" name="passengers" min="1" max="60" value="1" required>
+          </div>
+          <div class="col-12">
+            <label class="veh-form-label">รายชื่อผู้ร่วมเดินทาง</label>
+            <input type="text" class="veh-input w-100" name="passengerNames" maxlength="1000" placeholder="ระบุชื่อหรือคณะผู้ร่วมเดินทาง">
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">วัน-เวลาออกเดินทาง <span class="text-danger">*</span></label>
+            <input type="datetime-local" class="veh-input w-100" name="startAt" required>
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">วัน-เวลากลับ <span class="text-danger">*</span></label>
+            <input type="datetime-local" class="veh-input w-100" name="endAt" required>
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">รถที่ต้องการ (ถ้ามี)</label>
+            <select class="veh-select w-100" name="vehicleId" id="bookingVehicleSelect"></select>
+          </div>
+          <div class="col-md-6">
+            <label class="veh-form-label">พนักงานขับรถ (ถ้ามี)</label>
+            <select class="veh-select w-100" name="driverId" id="bookingDriverSelect"></select>
+          </div>
+          <div class="col-12">
+            <label class="veh-form-label">หมายเหตุเพิ่มเติม</label>
+            <input type="text" class="veh-input w-100" name="tripNote" maxlength="1000">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="veh-btn" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="veh-btn primary"><i class="bi bi-check2"></i><span>บันทึกคำขอ</span></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Approve / Assign Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="approveForm">
+      <div class="modal-header">
+        <h5 class="modal-title">อนุมัติและจัดสรรรถราชการ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div id="approveBookingMeta" class="mb-3 p-2 rounded" style="background:var(--vc-surface-subtle);font-size:0.82rem;"></div>
+        <div class="mb-3">
+          <label class="veh-form-label">จัดสรรรถราชการ <span class="text-danger">*</span></label>
+          <select class="veh-select w-100" name="vehicleId" id="approveVehicleSelect" required></select>
+        </div>
+        <div class="mb-3">
+          <label class="veh-form-label">จัดสรรพนักงานขับรถ</label>
+          <select class="veh-select w-100" name="driverId" id="approveDriverSelect"></select>
+        </div>
+        <div class="mb-1">
+          <label class="veh-form-label">ความเห็นผู้อนุมัติ / เหตุผล</label>
+          <textarea class="veh-textarea w-100" name="approvalNote" rows="2" maxlength="1000"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="veh-btn danger" id="btnRejectBooking"><i class="bi bi-x-circle"></i><span>ไม่อนุมัติ</span></button>
+        <div class="d-flex gap-2">
+          <button type="button" class="veh-btn" data-bs-dismiss="modal">ปิด</button>
+          <button type="submit" class="veh-btn primary"><i class="bi bi-check2-circle"></i><span>อนุมัติ</span></button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Dispatch / Return Odometer Modal -->
+<div class="modal fade" id="odoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <form class="modal-content" id="odoForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="odoModalTitle">บันทึกเลขไมล์</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <input type="hidden" name="mode">
+        <div class="mb-2" id="odoMeta" style="font-size:0.8rem;color:var(--vc-text-muted);"></div>
+        <div class="mb-3">
+          <label class="veh-form-label" id="odoLabel">เลขไมล์ (กม.)</label>
+          <input type="number" class="veh-input w-100 veh-mono" name="odometerKm" min="0" max="5000000" required>
+        </div>
+        <div>
+          <label class="veh-form-label">หมายเหตุการเดินทาง</label>
+          <input type="text" class="veh-input w-100" name="tripNote" maxlength="1000">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="veh-btn" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="veh-btn primary">บันทึก</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Fleet Unit Modal -->
+<div class="modal fade" id="unitModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <form class="modal-content" id="unitForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="unitModalTitle">เพิ่มรถราชการ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="veh-form-label">ทะเบียนรถ *</label><input type="text" class="veh-input w-100" name="plateNumber" required maxlength="40"></div>
+          <div class="col-md-4"><label class="veh-form-label">จังหวัด</label><input type="text" class="veh-input w-100" name="province" value="ระยอง" maxlength="80"></div>
+          <div class="col-md-4"><label class="veh-form-label">สถานะ</label><select class="veh-select w-100" name="status" id="unitStatusSelect"></select></div>
+          <div class="col-md-4"><label class="veh-form-label">ยี่ห้อ *</label><input type="text" class="veh-input w-100" name="brand" required maxlength="80"></div>
+          <div class="col-md-5"><label class="veh-form-label">รุ่น</label><input type="text" class="veh-input w-100" name="model" maxlength="120"></div>
+          <div class="col-md-3"><label class="veh-form-label">ปี พ.ศ.</label><input type="number" class="veh-input w-100" name="yearBE" min="2500" max="2650"></div>
+          <div class="col-md-4"><label class="veh-form-label">ประเภทรถ</label><select class="veh-select w-100" name="vehicleType" id="unitTypeSelect"></select></div>
+          <div class="col-md-4"><label class="veh-form-label">เชื้อเพลิง</label><select class="veh-select w-100" name="fuelType" id="unitFuelSelect"></select></div>
+          <div class="col-md-2"><label class="veh-form-label">สี</label><input type="text" class="veh-input w-100" name="color" maxlength="40"></div>
+          <div class="col-md-2"><label class="veh-form-label">ที่นั่ง</label><input type="number" class="veh-input w-100" name="seats" min="1" max="60" value="4"></div>
+          <div class="col-md-6"><label class="veh-form-label">เลขไมล์ปัจจุบัน (กม.)</label><input type="number" class="veh-input w-100 veh-mono" name="odometerKm" min="0" value="0"></div>
+          <div class="col-md-6"><label class="veh-form-label">กำหนดเช็กระยะถัดไป (กม.)</label><input type="number" class="veh-input w-100 veh-mono" name="nextServiceKm" min="0" value="0"></div>
+          <div class="col-md-4"><label class="veh-form-label">พ.ร.บ. หมดอายุ</label><input type="date" class="veh-input w-100" name="prbExpiresAt"></div>
+          <div class="col-md-4"><label class="veh-form-label">ภาษีหมดอายุ</label><input type="date" class="veh-input w-100" name="taxExpiresAt"></div>
+          <div class="col-md-4"><label class="veh-form-label">ประกันภัยหมดอายุ</label><input type="date" class="veh-input w-100" name="insuranceExpiresAt"></div>
+          <div class="col-md-6"><label class="veh-form-label">บริษัทประกันภัย</label><input type="text" class="veh-input w-100" name="insuranceCompany" maxlength="120"></div>
+          <div class="col-md-6"><label class="veh-form-label">พนักงานขับรถประจำ</label><select class="veh-select w-100" name="assignedDriverId" id="unitDriverSelect"></select></div>
+          <div class="col-md-6"><label class="veh-form-label">หน่วยงานที่รับผิดชอบ</label><input type="text" class="veh-input w-100" name="department" list="vehDeptList" maxlength="160"></div>
+          <div class="col-md-3"><label class="veh-form-label">เลขตัวถัง</label><input type="text" class="veh-input w-100 veh-mono" name="chassisNo" maxlength="80"></div>
+          <div class="col-md-3"><label class="veh-form-label">เลขเครื่องยนต์</label><input type="text" class="veh-input w-100 veh-mono" name="engineNo" maxlength="80"></div>
+          <div class="col-12"><label class="veh-form-label">หมายเหตุ</label><textarea class="veh-textarea w-100" name="notes" rows="2" maxlength="1000"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="veh-btn" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="veh-btn primary">บันทึก</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Driver Modal -->
+<div class="modal fade" id="driverModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="driverForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="driverModalTitle">เพิ่มพนักงานขับรถ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="row g-3">
+          <div class="col-md-8"><label class="veh-form-label">ชื่อ-นามสกุล *</label><input type="text" class="veh-input w-100" name="fullName" required maxlength="160"></div>
+          <div class="col-md-4"><label class="veh-form-label">ชื่อเล่น</label><input type="text" class="veh-input w-100" name="nickname" maxlength="80"></div>
+          <div class="col-md-6"><label class="veh-form-label">ตำแหน่ง</label><input type="text" class="veh-input w-100" name="position" maxlength="140"></div>
+          <div class="col-md-6"><label class="veh-form-label">สังกัด/ฝ่าย</label><input type="text" class="veh-input w-100" name="department" list="vehDeptList" maxlength="160"></div>
+          <div class="col-md-6"><label class="veh-form-label">เบอร์โทรศัพท์</label><input type="text" class="veh-input w-100" name="phone" maxlength="40"></div>
+          <div class="col-md-6"><label class="veh-form-label">สถานะ</label><select class="veh-select w-100" name="status" id="driverStatusSelect"></select></div>
+          <div class="col-md-6"><label class="veh-form-label">เลขที่ใบขับขี่</label><input type="text" class="veh-input w-100 veh-mono" name="licenseNo" maxlength="64"></div>
+          <div class="col-md-6"><label class="veh-form-label">ประเภทใบขับขี่</label><select class="veh-select w-100" name="licenseType" id="driverLicenseSelect"></select></div>
+          <div class="col-md-6"><label class="veh-form-label">วันหมดอายุใบขับขี่</label><input type="date" class="veh-input w-100" name="licenseExpiresAt"></div>
+          <div class="col-12"><label class="veh-form-label">หมายเหตุ</label><textarea class="veh-textarea w-100" name="notes" rows="2" maxlength="1000"></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="veh-btn" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="veh-btn primary">บันทึก</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Fuel Log Modal -->
+<div class="modal fade" id="fuelModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="fuelForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="fuelModalTitle">บันทึกการเติมเชื้อเพลิง</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="row g-3">
+          <div class="col-md-7"><label class="veh-form-label">รถราชการ *</label><select class="veh-select w-100" name="vehicleId" id="fuelVehicleSelect" required></select></div>
+          <div class="col-md-5"><label class="veh-form-label">วันที่เติม *</label><input type="date" class="veh-input w-100" name="logDate" required></div>
+          <div class="col-md-4"><label class="veh-form-label">ประเภท</label><select class="veh-select w-100" name="fuelType" id="fuelTypeSelect"></select></div>
+          <div class="col-md-4"><label class="veh-form-label">ปริมาณ (ลิตร)</label><input type="number" step="0.01" min="0" class="veh-input w-100 veh-mono" name="liters" id="fuelLiters"></div>
+          <div class="col-md-4"><label class="veh-form-label">ราคา/ลิตร</label><input type="number" step="0.01" min="0" class="veh-input w-100 veh-mono" name="pricePerLiter" id="fuelPpl"></div>
+          <div class="col-md-6"><label class="veh-form-label">ยอดเงินรวม (บาท) *</label><input type="number" step="0.01" min="0" class="veh-input w-100 veh-mono" name="totalCost" id="fuelTotal" required></div>
+          <div class="col-md-6"><label class="veh-form-label">เลขไมล์ขณะเติม (กม.)</label><input type="number" min="0" class="veh-input w-100 veh-mono" name="odometerKm"></div>
+          <div class="col-md-6"><label class="veh-form-label">สถานีบริการ</label><input type="text" class="veh-input w-100" name="station" maxlength="160"></div>
+          <div class="col-md-6"><label class="veh-form-label">เลขที่ใบเสร็จ</label><input type="text" class="veh-input w-100 veh-mono" name="receiptNo" maxlength="80"></div>
+          <div class="col-12"><label class="veh-form-label">ผู้เติม/ผู้ขับขี่</label><input type="text" class="veh-input w-100" name="driverName" maxlength="160"></div>
+          <div class="col-12"><label class="veh-form-label">หมายเหตุ</label><input type="text" class="veh-input w-100" name="notes" maxlength="1000"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="veh-btn" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="veh-btn primary">บันทึก</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Maintenance Modal -->
+<div class="modal fade" id="maintModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <form class="modal-content" id="maintForm">
+      <div class="modal-header">
+        <h5 class="modal-title" id="maintModalTitle">บันทึกซ่อมบำรุง / ตรวจสภาพ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" name="id">
+        <div class="row g-3">
+          <div class="col-md-6"><label class="veh-form-label">รถราชการ *</label><select class="veh-select w-100" name="vehicleId" id="maintVehicleSelect" required></select></div>
+          <div class="col-md-3"><label class="veh-form-label">วันที่ *</label><input type="date" class="veh-input w-100" name="serviceDate" required></div>
+          <div class="col-md-3"><label class="veh-form-label">สถานะ</label><select class="veh-select w-100" name="status" id="maintStatusSelect"></select></div>
+          <div class="col-md-5"><label class="veh-form-label">ประเภทงาน</label><select class="veh-select w-100" name="serviceType" id="maintTypeSelect"></select></div>
+          <div class="col-md-7"><label class="veh-form-label">หัวข้องานซ่อมบำรุง *</label><input type="text" class="veh-input w-100" name="title" required maxlength="255"></div>
+          <div class="col-12"><label class="veh-form-label">รายละเอียด</label><textarea class="veh-textarea w-100" name="description" rows="2" maxlength="1500"></textarea></div>
+          <div class="col-md-6"><label class="veh-form-label">ศูนย์บริการ / อู่</label><input type="text" class="veh-input w-100" name="vendor" maxlength="180"></div>
+          <div class="col-md-3"><label class="veh-form-label">เลขไมล์ (กม.)</label><input type="number" min="0" class="veh-input w-100 veh-mono" name="odometerKm" value="0"></div>
+          <div class="col-md-3"><label class="veh-form-label">ค่าใช้จ่าย (บาท)</label><input type="number" step="0.01" min="0" class="veh-input w-100 veh-mono" name="cost" value="0"></div>
+          <div class="col-md-6"><label class="veh-form-label">กำหนดเช็กระยะครั้งถัดไป (กม.)</label><input type="number" min="0" class="veh-input w-100 veh-mono" name="nextServiceKm"></div>
+          <div class="col-md-6"><label class="veh-form-label">วันนัดหมายครั้งถัดไป</label><input type="date" class="veh-input w-100" name="nextServiceDate"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="veh-btn" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="veh-btn primary">บันทึก</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="confirmTitle">ยืนยันการดำเนินการ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body" id="confirmBody" style="font-size:0.86rem;"></div>
+      <div class="modal-footer">
+        <button type="button" class="veh-btn" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="button" class="veh-btn danger" id="confirmOkBtn">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Trip Detail Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="detailModalTitle">รายละเอียดคำขอใช้รถ</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+      <div class="modal-footer" id="detailModalFooter"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden A4 Print Area -->
+<div id="vehPrintArea"></div>
+
+<%- include('partials/dashboard_footer') %>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(function() {
+  const PERMS = <%- vehPermsJson %>;
+  const ACTOR = <%- currentActorJson %>;
+  const LABELS = <%- labelsJson %>;
+  const DEPARTMENTS = <%- departmentsJson %>;
+  let STATE = <%- workspaceJson %>;
+  let ACTIVE_TAB = <%- JSON.stringify(initialTab || 'overview') %>;
+  const CAL_STATE = { year: new Date().getFullYear(), month: new Date().getMonth() };
+
+  const TAB_META = {
+    overview: { label: 'ภาพรวมยานพาหนะ', icon: 'bi-speedometer2' },
+    bookings: { label: 'คำขอใช้รถ & อนุมัติ', icon: 'bi-clipboard-check' },
+    calendar: { label: 'ปฏิทินการใช้รถ', icon: 'bi-calendar3' },
+    fleet: { label: 'ทะเบียนรถราชการ', icon: 'bi-truck' },
+    drivers: { label: 'พนักงานขับรถ', icon: 'bi-person-badge' },
+    fuel: { label: 'บันทึกเชื้อเพลิง', icon: 'bi-fuel-pump' },
+    maintenance: { label: 'ซ่อมบำรุง & ตรวจสภาพ', icon: 'bi-wrench-adjustable' },
+    settings: { label: 'ตั้งค่าระบบยานพาหนะ', icon: 'bi-gear' },
+  };
+
+  function esc(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function fmtNum(n, d = 0) {
+    const x = Number(n || 0);
+    return Number.isFinite(x) ? x.toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d }) : '0';
+  }
+
+  function fmtDateTh(ymd) {
+    if (!ymd) return '-';
+    const m = String(ymd).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return esc(ymd);
+    const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    return `${Number(m[3])} ${months[Number(m[2]) - 1] || m[2]} ${Number(m[1]) + 543}`;
+  }
+
+  function fmtDateTimeTh(iso) {
+    if (!iso) return '-';
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    if (!m) return esc(iso);
+    return `${fmtDateTh(m[0].slice(0, 10))} ${m[4]}:${m[5]}`;
+  }
+
+  function daysUntil(ymd) {
+    if (!ymd) return null;
+    const t = new Date(`${ymd}T00:00:00`);
+    if (!Number.isFinite(t.getTime())) return null;
+    const n = new Date();
+    const today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((t.getTime() - today.getTime()) / 86400000);
+  }
+
+  function notify(msg, type = 'success') {
+    if (typeof window.showToast === 'function') {
+      window.showToast(msg, type);
+      return;
+    }
+    const c = document.getElementById('toast-container');
+    if (!c) return;
+    const el = document.createElement('div');
+    el.className = `alert alert-${type === 'danger' ? 'danger' : (type === 'warning' ? 'warning' : 'success')} py-2 px-3 shadow-sm mb-2`;
+    el.style.fontSize = '0.84rem';
+    el.textContent = msg;
+    c.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  function modal(id) {
+    return bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
+  }
+
+  function confirmAction(title, bodyHtml, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmBody').innerHTML = bodyHtml;
+    const okBtn = document.getElementById('confirmOkBtn');
+    const newBtn = okBtn.cloneNode(true);
+    okBtn.parentNode.replaceChild(newBtn, okBtn);
+    newBtn.addEventListener('click', async () => {
+      modal('confirmModal').hide();
+      await onOk();
+    });
+    modal('confirmModal').show();
+  }
+
+  async function api(url, opts = {}) {
+    const res = await fetch(url, {
+      headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      ...opts,
+    });
+    const data = await res.json().catch(() => ({ ok: false, error: 'ไม่สามารถอ่านผลลัพธ์จากเซิร์ฟเวอร์' }));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  async function refreshWorkspace() {
+    const data = await api('/api/vehicles/workspace');
+    STATE = data;
+    renderAll();
+  }
+
+  function unitLabel(id) {
+    const u = (STATE.units || []).find((x) => x.id === id);
+    return u ? `${u.plateNumber} (${u.province})` : '-';
+  }
+
+  function driverLabel(id) {
+    const d = (STATE.drivers || []).find((x) => x.id === id);
+    return d ? d.fullName : '-';
+  }
+
+  function bookingStatusBadge(st) {
+    const cls = { pending: 'amber', approved: 'blue', in_trip: 'green', completed: 'gray', rejected: 'red', cancelled: 'gray' }[st] || 'gray';
+    return `<span class="veh-badge ${cls}">${esc(LABELS.bookingStatuses[st] || st)}</span>`;
+  }
+
+  function unitStatusBadge(st) {
+    const cls = { available: 'green', in_use: 'blue', maintenance: 'amber', retired: 'gray' }[st] || 'gray';
+    return `<span class="veh-badge ${cls}">${esc(LABELS.vehicleStatuses[st] || st)}</span>`;
+  }
+
+  function driverStatusBadge(st) {
+    const cls = { available: 'green', on_trip: 'blue', leave: 'amber', inactive: 'gray' }[st] || 'gray';
+    return `<span class="veh-badge ${cls}">${esc(LABELS.driverStatuses[st] || st)}</span>`;
+  }
+
+  function expiryBadge(ymd) {
+    if (!ymd) return '<span style="color:var(--vc-text-muted);">-</span>';
+    const d = daysUntil(ymd);
+    const limit = Number(STATE.settings?.alertDaysBefore || 30);
+    if (d !== null && d < 0) return `<span class="veh-badge red">${fmtDateTh(ymd)} (เกิน ${Math.abs(d)}ว.)</span>`;
+    if (d !== null && d <= limit) return `<span class="veh-badge amber">${fmtDateTh(ymd)} (${d}ว.)</span>`;
+    return `<span>${fmtDateTh(ymd)}</span>`;
+  }
+
+  function fillSelect(elId, mapObj, includeBlank = false, blankLabel = '— ไม่ระบุ —') {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    let html = includeBlank ? `<option value="">${esc(blankLabel)}</option>` : '';
+    for (const [k, v] of Object.entries(mapObj || {})) {
+      html += `<option value="${esc(k)}">${esc(v)}</option>`;
+    }
+    el.innerHTML = html;
+  }
+
+  function syncDynamicSelects() {
+    const unitOpts = '<option value="">— ไม่ระบุ / ให้เจ้าหน้าที่จัดสรร —</option>' +
+      (STATE.units || []).filter((u) => u.status !== 'retired').map((u) => `<option value="${esc(u.id)}">${esc(u.plateNumber)} (${esc(u.province)}) — ${esc(u.brand)} ${esc(u.model)}</option>`).join('');
+    const unitReqOpts = '<option value="">— เลือกรถราชการ —</option>' +
+      (STATE.units || []).map((u) => `<option value="${esc(u.id)}">${esc(u.plateNumber)} (${esc(u.province)}) — ${esc(u.brand)} ${esc(u.model)}</option>`).join('');
+    const drvOpts = '<option value="">— ไม่ระบุ —</option>' +
+      (STATE.drivers || []).filter((d) => d.status !== 'inactive').map((d) => `<option value="${esc(d.id)}">${esc(d.fullName)}</option>`).join('');
+
+    const bvs = document.getElementById('bookingVehicleSelect'); if (bvs) bvs.innerHTML = unitOpts;
+    const bds = document.getElementById('bookingDriverSelect'); if (bds) bds.innerHTML = drvOpts;
+    const avs = document.getElementById('approveVehicleSelect'); if (avs) avs.innerHTML = unitOpts.replace('— ไม่ระบุ / ให้เจ้าหน้าที่จัดสรร —', '— เลือกรถราชการ —');
+    const ads = document.getElementById('approveDriverSelect'); if (ads) ads.innerHTML = drvOpts;
+    const uds = document.getElementById('unitDriverSelect'); if (uds) uds.innerHTML = drvOpts;
+    const fvs = document.getElementById('fuelVehicleSelect'); if (fvs) fvs.innerHTML = unitReqOpts;
+    const mvs = document.getElementById('maintVehicleSelect'); if (mvs) mvs.innerHTML = unitReqOpts;
+
+    const fvf = document.getElementById('fuelVehicleFilter');
+    if (fvf) {
+      const cur = fvf.value;
+      fvf.innerHTML = '<option value="">รถทุกคัน</option>' + (STATE.units || []).map((u) => `<option value="${esc(u.id)}">${esc(u.plateNumber)} (${esc(u.province)})</option>`).join('');
+      fvf.value = cur;
+    }
+    const mvf = document.getElementById('maintVehicleFilter');
+    if (mvf) {
+      const cur = mvf.value;
+      mvf.innerHTML = '<option value="">รถทุกคัน</option>' + (STATE.units || []).map((u) => `<option value="${esc(u.id)}">${esc(u.plateNumber)} (${esc(u.province)})</option>`).join('');
+      mvf.value = cur;
+    }
+  }
+
+  function setTab(tabId, pushUrl = true) {
+    if (!TAB_META[tabId]) tabId = 'overview';
+    if (tabId === 'settings' && !PERMS.settings) tabId = 'overview';
+    ACTIVE_TAB = tabId;
+    document.querySelectorAll('.veh-tab-pane').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabId}`));
+    document.querySelectorAll('[data-veh-tab]').forEach((a) => a.classList.toggle('active', a.getAttribute('data-veh-tab') === tabId));
+    const mIcon = document.getElementById('vehMobileNavIcon');
+    const mLabel = document.getElementById('vehMobileNavLabel');
+    if (mIcon) mIcon.className = `bi ${TAB_META[tabId].icon} me-2`;
+    if (mLabel) mLabel.textContent = TAB_META[tabId].label;
+    if (pushUrl) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tabId);
+      window.history.replaceState({}, '', url.toString());
+    }
+    window.dispatchEvent(new CustomEvent('vehicles:tabChange', { detail: { tab: tabId } }));
+    if (tabId === 'calendar') renderCalendar();
+  }
+
+  // ── Render Functions ──
+  function renderOverview() {
+    const s = STATE.summary || {};
+    document.getElementById('overviewKpis').innerHTML = `
+      <div class="veh-kpi">
+        <div class="veh-kpi-top"><span>รถพร้อมใช้งาน</span><i class="bi bi-check-circle text-success"></i></div>
+        <div class="veh-kpi-val">${fmtNum(s.availableUnits)} <span style="font-size:0.9rem;font-weight:500;color:var(--vc-text-muted);">/ ${fmtNum(s.totalUnits)} คัน</span></div>
+        <div class="veh-kpi-foot">กำลังเดินทาง ${fmtNum(s.inUseUnits)} · ซ่อมบำรุง ${fmtNum(s.maintenanceUnits)}</div>
+      </div>
+      <div class="veh-kpi">
+        <div class="veh-kpi-top"><span>คำขอรออนุมัติ</span><i class="bi bi-hourglass-split text-warning"></i></div>
+        <div class="veh-kpi-val">${fmtNum(s.pendingBookings)}</div>
+        <div class="veh-kpi-foot">อนุมัติแล้ว ${fmtNum(s.approvedBookings)} · กำลังเดินทาง ${fmtNum(s.inTripBookings)}</div>
+      </div>
+      <div class="veh-kpi">
+        <div class="veh-kpi-top"><span>ค่าใช้จ่ายเดือนนี้</span><i class="bi bi-fuel-pump"></i></div>
+        <div class="veh-kpi-val">${fmtNum(s.totalMonthCost, 0)} <span style="font-size:0.86rem;font-weight:500;color:var(--vc-text-muted);">บาท</span></div>
+        <div class="veh-kpi-foot">น้ำมัน ${fmtNum(s.fuelMonthCost)} · ซ่อมบำรุง ${fmtNum(s.maintMonthCost)}</div>
+      </div>
+      <div class="veh-kpi">
+        <div class="veh-kpi-top"><span>รายการแจ้งเตือน</span><i class="bi bi-bell ${s.criticalAlertCount > 0 ? 'text-danger' : 'text-primary'}"></i></div>
+        <div class="veh-kpi-val">${fmtNum(s.alertCount)}</div>
+        <div class="veh-kpi-foot">เร่งด่วน ${fmtNum(s.criticalAlertCount)} รายการ · พขร.พร้อม ${fmtNum(s.availableDrivers)}/${fmtNum(s.totalDrivers)}</div>
+      </div>
+    `;
+
+    const recent = (STATE.bookings || []).slice(0, 6);
+    document.getElementById('overviewRecentBookings').innerHTML = recent.length
+      ? `<table class="veh-table"><thead><tr><th>เลขที่</th><th>ผู้ขอ / ปลายทาง</th><th>เวลาเดินทาง</th><th>รถ</th><th>สถานะ</th></tr></thead><tbody>` +
+        recent.map((b) => `<tr style="cursor:pointer;" data-open-detail="${esc(b.id)}">
+          <td class="veh-mono" style="font-size:0.78rem;white-space:nowrap;">${esc(b.requestNo)}</td>
+          <td><div style="font-weight:600;">${esc(b.destination)}</div><div style="font-size:0.75rem;color:var(--vc-text-muted);">${esc(b.requesterName)}</div></td>
+          <td style="font-size:0.76rem;white-space:nowrap;">${fmtDateTimeTh(b.startAt)}</td>
+          <td style="font-size:0.78rem;white-space:nowrap;">${esc(unitLabel(b.vehicleId))}</td>
+          <td>${bookingStatusBadge(b.status)}</td>
+        </tr>`).join('') + `</tbody></table>`
+      : `<div class="veh-empty"><i class="bi bi-inbox"></i>ยังไม่มีคำขอใช้รถ</div>`;
+
+    const series = STATE.expenseSeries || [];
+    const maxTotal = Math.max(1000, ...series.map((x) => Number(x.total || 0)));
+    document.getElementById('overviewExpenseChart').innerHTML = `<div class="veh-chart">` +
+      series.map((x) => {
+        const fh = Math.round((Number(x.fuel || 0) / maxTotal) * 100);
+        const mh = Math.round((Number(x.maintenance || 0) / maxTotal) * 100);
+        return `<div class="veh-chart-col" title="${esc(x.label)}: น้ำมัน ${fmtNum(x.fuel, 2)} บ. | ซ่อม ${fmtNum(x.maintenance, 2)} บ.">
+          <div class="veh-chart-val">${x.total > 0 ? fmtNum(x.total, 0) : ''}</div>
+          <div class="veh-chart-bars">
+            <div class="veh-bar-maint" style="height:${mh}%"></div>
+            <div class="veh-bar-fuel" style="height:${fh}%"></div>
+          </div>
+          <div class="veh-chart-lbl">${esc(x.label)}</div>
+        </div>`;
+      }).join('') + `</div>`;
+
+    const alerts = STATE.alerts || [];
+    const ac = document.getElementById('overviewAlertCount');
+    ac.textContent = `${alerts.length} รายการ`;
+    ac.className = `veh-badge ${alerts.some((a) => a.severity === 'critical') ? 'red' : (alerts.length ? 'amber' : 'green')}`;
+    document.getElementById('overviewAlerts').innerHTML = alerts.length
+      ? alerts.slice(0, 8).map((a) => `<div class="veh-alert-item">
+          <span class="veh-alert-dot ${esc(a.severity)}"></span>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:0.82rem;font-weight:600;">${esc(a.targetLabel)}</div>
+            <div style="font-size:0.77rem;color:var(--vc-text-muted);">${esc(a.title)}</div>
+          </div>
+          <span class="veh-mono" style="font-size:0.73rem;color:var(--vc-text-muted);white-space:nowrap;">${a.kind === 'service' ? esc(a.dueValue) : fmtDateTh(a.dueValue)}</span>
+        </div>`).join('')
+      : `<div class="veh-empty py-3"><i class="bi bi-check2-circle text-success"></i>ทุกรายการยังไม่ถึงกำหนดต่ออายุหรือเช็กระยะ</div>`;
+
+    const units = (STATE.units || []).filter((u) => u.status !== 'retired');
+    document.getElementById('overviewFleetStatus').innerHTML = units.length
+      ? units.map((u) => `<div class="d-flex align-items-center justify-content-between py-2" style="border-bottom:1px solid var(--vc-border);">
+          <div>
+            <div style="font-size:0.83rem;font-weight:600;">${esc(u.plateNumber)} <span style="font-weight:400;color:var(--vc-text-muted);">(${esc(u.province)})</span></div>
+            <div style="font-size:0.75rem;color:var(--vc-text-muted);">${esc(u.brand)} ${esc(u.model)} · ${fmtNum(u.odometerKm)} กม.</div>
+          </div>
+          ${unitStatusBadge(u.status)}
+        </div>`).join('')
+      : `<div class="veh-empty py-3">ยังไม่มีข้อมูลรถราชการ</div>`;
+  }
+
+  function renderBookings() {
+    const q = (document.getElementById('bkgSearch')?.value || '').trim().toLowerCase();
+    const st = document.getElementById('bkgStatusFilter')?.value || '';
+    const rows = (STATE.bookings || []).filter((b) => {
+      if (st && b.status !== st) return false;
+      if (!q) return true;
+      return `${b.requestNo} ${b.requesterName} ${b.destination} ${b.purpose} ${unitLabel(b.vehicleId)} ${driverLabel(b.driverId)}`.toLowerCase().includes(q);
+    });
+    const wrap = document.getElementById('bookingsTableWrap');
+    if (!rows.length) {
+      wrap.innerHTML = `<div class="veh-empty"><i class="bi bi-clipboard-x"></i>ไม่พบรายการคำขอใช้รถตามเงื่อนไข</div>`;
+      return;
+    }
+    wrap.innerHTML = `<table class="veh-table"><thead><tr>
+      <th>เลขที่คำขอ</th><th>ผู้ขอ / หน่วยงาน</th><th>ปลายทาง / วัตถุประสงค์</th><th>กำหนดเดินทาง</th><th>รถ / พนักงานขับรถ</th><th>สถานะ</th><th style="text-align:right;">จัดการ</th>
+    </tr></thead><tbody>` + rows.map((b) => {
+      const isOwn = b.requesterUsername === ACTOR.username;
+      const canEdit = PERMS.approve || PERMS.manageFleet || (PERMS.request && isOwn && b.status === 'pending');
+      const canCancel = (PERMS.approve || PERMS.manageFleet || (PERMS.request && isOwn)) && ['pending', 'approved'].includes(b.status) && (PERMS.approve || PERMS.manageFleet || b.status === 'pending');
+      return `<tr>
+        <td class="veh-mono" style="white-space:nowrap;font-size:0.78rem;">${esc(b.requestNo)}</td>
+        <td><div style="font-weight:600;">${esc(b.requesterName)}</div><div style="font-size:0.74rem;color:var(--vc-text-muted);">${esc(b.department || '-')}</div></td>
+        <td style="max-width:260px;"><div style="font-weight:600;">${esc(b.destination)}</div><div style="font-size:0.74rem;color:var(--vc-text-muted);" class="text-truncate">${esc(b.purpose)}</div></td>
+        <td style="font-size:0.76rem;white-space:nowrap;"><div>${fmtDateTimeTh(b.startAt)}</div><div style="color:var(--vc-text-muted);">ถึง ${fmtDateTimeTh(b.endAt)}</div></td>
+        <td style="font-size:0.78rem;"><div>${esc(unitLabel(b.vehicleId))}</div><div style="font-size:0.73rem;color:var(--vc-text-muted);">${esc(driverLabel(b.driverId))}</div></td>
+        <td>${bookingStatusBadge(b.status)}${b.distanceKm ? `<div style="font-size:0.71rem;color:var(--vc-text-muted);margin-top:2px;">${fmtNum(b.distanceKm)} กม.</div>` : ''}</td>
+        <td style="text-align:right;"><div class="veh-row-actions">
+          <button type="button" class="veh-btn sm icon-only" title="พิมพ์ใบขอใช้รถ A4" data-print-booking="${esc(b.id)}"><i class="bi bi-printer"></i></button>
+          ${PERMS.approve && b.status === 'pending' ? `<button type="button" class="veh-btn sm primary" data-approve-booking="${esc(b.id)}"><i class="bi bi-check2-circle"></i><span>อนุมัติ</span></button>` : ''}
+          ${PERMS.approve && b.status === 'approved' ? `<button type="button" class="veh-btn sm" data-dispatch-booking="${esc(b.id)}" title="บันทึกปล่อยรถ/เลขไมล์ออก"><i class="bi bi-box-arrow-up-right"></i><span>ปล่อยรถ</span></button>` : ''}
+          ${PERMS.approve && b.status === 'in_trip' ? `<button type="button" class="veh-btn sm primary" data-return-booking="${esc(b.id)}" title="บันทึกคืนรถ/เลขไมล์กลับ"><i class="bi bi-box-arrow-in-down-left"></i><span>รับคืน</span></button>` : ''}
+          ${canEdit ? `<button type="button" class="veh-btn sm icon-only" title="แก้ไข" data-edit-booking="${esc(b.id)}"><i class="bi bi-pencil"></i></button>` : ''}
+          ${canCancel ? `<button type="button" class="veh-btn sm icon-only" title="ยกเลิก" data-cancel-booking="${esc(b.id)}"><i class="bi bi-slash-circle"></i></button>` : ''}
+          ${PERMS.delete ? `<button type="button" class="veh-btn sm icon-only danger" title="ลบ" data-del-booking="${esc(b.id)}"><i class="bi bi-trash3"></i></button>` : ''}
+        </div></td>
+      </tr>`;
+    }).join('') + `</tbody></table>`;
+  }
+
+  function renderCalendar() {
+    const { year, month } = CAL_STATE;
+    const monthsTh = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    document.getElementById('calMonthTitle').textContent = `ปฏิทินการใช้รถ — ${monthsTh[month]} ${year + 543}`;
+    const first = new Date(year, month, 1);
+    const startOffset = first.getDay();
+    const startDate = new Date(year, month, 1 - startOffset);
+    const todayYmd = new Date().toISOString().slice(0, 10);
+    const activeBookings = (STATE.bookings || []).filter((b) => !['rejected', 'cancelled'].includes(b.status));
+
+    let html = '';
+    for (let i = 0; i < 42; i++) {
+      const dt = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+      const ymd = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      const isMuted = dt.getMonth() !== month;
+      const isToday = ymd === todayYmd;
+      const dayEvents = activeBookings.filter((b) => {
+        const s = String(b.startAt || '').slice(0, 10);
+        const e = String(b.endAt || '').slice(0, 10);
+        return s && e && ymd >= s && ymd <= e;
+      });
+      html += `<div class="veh-cal-cell${isMuted ? ' is-muted' : ''}${isToday ? ' is-today' : ''}">
+        <div class="veh-cal-day">${dt.getDate()}</div>
+        ${dayEvents.slice(0, 3).map((b) => `<button type="button" class="veh-cal-ev ${esc(b.status)}" data-open-detail="${esc(b.id)}" title="${esc(b.requestNo)} · ${esc(b.destination)} (${esc(unitLabel(b.vehicleId))})">${esc(b.vehicleId ? (STATE.units.find(u => u.id === b.vehicleId)?.plateNumber || '') : 'รอจัดรถ')} ${esc(b.destination)}</button>`).join('')}
+        ${dayEvents.length > 3 ? `<div style="font-size:0.66rem;color:var(--vc-text-muted);">+${dayEvents.length - 3} รายการ</div>` : ''}
+      </div>`;
+    }
+    document.getElementById('calGrid').innerHTML = html;
+  }
+
+  function renderFleet() {
+    const q = (document.getElementById('fleetSearch')?.value || '').trim().toLowerCase();
+    const st = document.getElementById('fleetStatusFilter')?.value || '';
+    const rows = (STATE.units || []).filter((u) => {
+      if (st && u.status !== st) return false;
+      if (!q) return true;
+      return `${u.plateNumber} ${u.province} ${u.brand} ${u.model} ${u.department || ''}`.toLowerCase().includes(q);
+    });
+    const wrap = document.getElementById('fleetTableWrap');
+    if (!rows.length) {
+      wrap.innerHTML = `<div class="veh-empty"><i class="bi bi-truck"></i>ไม่พบข้อมูลรถราชการ</div>`;
+      return;
+    }
+    wrap.innerHTML = `<table class="veh-table"><thead><tr>
+      <th>ทะเบียนรถ</th><th>ยี่ห้อ / รุ่น / ประเภท</th><th>เลขไมล์ / เช็กระยะ</th><th>พ.ร.บ.</th><th>ภาษี</th><th>ประกันภัย</th><th>สถานะ</th><th style="text-align:right;">จัดการ</th>
+    </tr></thead><tbody>` + rows.map((u) => {
+      const remain = u.nextServiceKm > 0 ? u.nextServiceKm - u.odometerKm : null;
+      const svcCls = remain !== null && remain <= 0 ? 'text-danger' : (remain !== null && remain <= Number(STATE.settings?.serviceAlertKm || 1000) ? 'text-warning' : '');
+      return `<tr>
+        <td><div style="font-weight:700;">${esc(u.plateNumber)}</div><div style="font-size:0.74rem;color:var(--vc-text-muted);">${esc(u.province)} · ${esc(u.seats)} ที่นั่ง</div></td>
+        <td><div style="font-weight:600;">${esc(u.brand)} ${esc(u.model)}</div><div style="font-size:0.74rem;color:var(--vc-text-muted);">${esc(LABELS.vehicleTypes[u.vehicleType] || u.vehicleType)} · ${esc(LABELS.fuelTypes[u.fuelType] || u.fuelType)}</div></td>
+        <td class="veh-mono" style="font-size:0.78rem;"><div>${fmtNum(u.odometerKm)} กม.</div>${u.nextServiceKm > 0 ? `<div class="${svcCls}" style="font-size:0.72rem;">เช็ก ${fmtNum(u.nextServiceKm)}</div>` : ''}</td>
+        <td style="font-size:0.76rem;white-space:nowrap;">${expiryBadge(u.prbExpiresAt)}</td>
+        <td style="font-size:0.76rem;white-space:nowrap;">${expiryBadge(u.taxExpiresAt)}</td>
+        <td style="font-size:0.76rem;white-space:nowrap;">${expiryBadge(u.insuranceExpiresAt)}</td>
+        <td>${unitStatusBadge(u.status)}</td>
+        <td style="text-align:right;"><div class="veh-row-actions">
+          ${PERMS.manageFleet ? `<button type="button" class="veh-btn sm icon-only" title="แก้ไข" data-edit-unit="${esc(u.id)}"><i class="bi bi-pencil"></i></button>` : ''}
+          ${PERMS.delete ? `<button type="button" class="veh-btn sm icon-only danger" title="ลบ" data-del-unit="${esc(u.id)}"><i class="bi bi-trash3"></i></button>` : ''}
+        </div></td>
+      </tr>`;
+    }).join('') + `</tbody></table>`;
+  }
+
+  function renderDrivers() {
+    const rows = STATE.drivers || [];
+    const wrap = document.getElementById('driversTableWrap');
+    if (!rows.length) {
+      wrap.innerHTML = `<div class="veh-empty"><i class="bi bi-person-x"></i>ยังไม่มีข้อมูลพนักงานขับรถ</div>`;
+      return;
+    }
+    wrap.innerHTML = `<table class="veh-table"><thead><tr>
+      <th>ชื่อ-นามสกุล</th><th>ตำแหน่ง / สังกัด</th><th>โทรศัพท์</th><th>ใบขับขี่</th><th>วันหมดอายุ</th><th>สถานะ</th><th style="text-align:right;">จัดการ</th>
+    </tr></thead><tbody>` + rows.map((d) => `<tr>
+      <td><div style="font-weight:600;">${esc(d.fullName)}</div>${d.nickname ? `<div style="font-size:0.73rem;color:var(--vc-text-muted);">(${esc(d.nickname)})</div>` : ''}</td>
+      <td><div>${esc(d.position || '-')}</div><div style="font-size:0.74rem;color:var(--vc-text-muted);">${esc(d.department || '-')}</div></td>
+      <td class="veh-mono" style="font-size:0.79rem;">${esc(d.phone || '-')}</td>
+      <td><div class="veh-mono" style="font-size:0.78rem;">${esc(d.licenseNo || '-')}</div><div style="font-size:0.73rem;color:var(--vc-text-muted);">${esc(LABELS.licenseTypes[d.licenseType] || d.licenseType)}</div></td>
+      <td style="font-size:0.76rem;white-space:nowrap;">${expiryBadge(d.licenseExpiresAt)}</td>
+      <td>${driverStatusBadge(d.status)}</td>
+      <td style="text-align:right;"><div class="veh-row-actions">
+        ${PERMS.manageFleet ? `<button type="button" class="veh-btn sm icon-only" title="แก้ไข" data-edit-driver="${esc(d.id)}"><i class="bi bi-pencil"></i></button>` : ''}
+        ${PERMS.delete ? `<button type="button" class="veh-btn sm icon-only danger" title="ลบ" data-del-driver="${esc(d.id)}"><i class="bi bi-trash3"></i></button>` : ''}
+      </div></td>
+    </tr>`).join('') + `</tbody></table>`;
+  }
+
+  function renderFuel() {
+    const eff = STATE.efficiency || { byVehicle: [], totals: {} };
+    const t = eff.totals || {};
+    document.getElementById('fuelFleetSummaryBadge').textContent = `รวม ${fmtNum(t.totalLiters, 2)} ลิตร · ${fmtNum(t.totalCost, 2)} บาท` + (t.avgKmPerLiter ? ` · เฉลี่ย ${fmtNum(t.avgKmPerLiter, 2)} กม./ล.` : '');
+    const effRows = (eff.byVehicle || []).filter((r) => r.fillCount > 0);
+    document.getElementById('fuelEffTableWrap').innerHTML = effRows.length
+      ? `<table class="veh-table"><thead><tr><th>รถราชการ</th><th>จำนวนครั้ง</th><th>ปริมาณรวม (ล.)</th><th>ระยะทาง (กม.)</th><th>อัตราสิ้นเปลือง</th><th>ต้นทุน/กม.</th><th style="text-align:right;">ยอดเงินรวม (บาท)</th></tr></thead><tbody>` +
+        effRows.map((r) => `<tr>
+          <td style="font-weight:600;">${esc(r.plateNumber)} <span style="font-weight:400;color:var(--vc-text-muted);">(${esc(r.province)})</span></td>
+          <td>${fmtNum(r.fillCount)}</td>
+          <td class="veh-mono">${fmtNum(r.totalLiters, 2)}</td>
+          <td class="veh-mono">${r.distanceKm > 0 ? fmtNum(r.distanceKm) : '-'}</td>
+          <td>${r.avgKmPerLiter ? `<span class="veh-badge green">${fmtNum(r.avgKmPerLiter, 2)} กม./ล.</span>` : '<span style="color:var(--vc-text-muted);">รอข้อมูลไมล์</span>'}</td>
+          <td class="veh-mono">${r.avgCostPerKm ? `${fmtNum(r.avgCostPerKm, 2)} บ./กม.` : '-'}</td>
+          <td class="veh-mono" style="text-align:right;font-weight:600;">${fmtNum(r.totalCost, 2)}</td>
+        </tr>`).join('') + `</tbody></table>`
+      : `<div class="veh-empty py-3">ยังไม่มีบันทึกการเติมเชื้อเพลิง</div>`;
+
+    const vf = document.getElementById('fuelVehicleFilter')?.value || '';
+    const logs = (STATE.fuelLogs || []).filter((f) => !vf || f.vehicleId === vf);
+    document.getElementById('fuelTableWrap').innerHTML = logs.length
+      ? `<table class="veh-table"><thead><tr><th>วันที่</th><th>รถราชการ</th><th>ประเภท</th><th>ปริมาณ / ราคา</th><th>รวมเงิน</th><th>เลขไมล์</th><th>สถานี / ใบเสร็จ</th><th style="text-align:right;">จัดการ</th></tr></thead><tbody>` +
+        logs.map((f) => `<tr>
+          <td style="white-space:nowrap;font-size:0.78rem;">${fmtDateTh(f.logDate)}</td>
+          <td style="font-weight:600;">${esc(unitLabel(f.vehicleId))}</td>
+          <td>${esc(LABELS.fuelTypes[f.fuelType] || f.fuelType)}</td>
+          <td class="veh-mono" style="font-size:0.78rem;">${fmtNum(f.liters, 2)} ล. × ${fmtNum(f.pricePerLiter, 2)}</td>
+          <td class="veh-mono" style="font-weight:600;">${fmtNum(f.totalCost, 2)}</td>
+          <td class="veh-mono">${fmtNum(f.odometerKm)}</td>
+          <td style="font-size:0.77rem;"><div>${esc(f.station || '-')}</div><div style="color:var(--vc-text-muted);">${esc(f.receiptNo || '')}</div></td>
+          <td style="text-align:right;"><div class="veh-row-actions">
+            ${PERMS.manageFleet ? `<button type="button" class="veh-btn sm icon-only" data-edit-fuel="${esc(f.id)}"><i class="bi bi-pencil"></i></button>` : ''}
+            ${PERMS.delete ? `<button type="button" class="veh-btn sm icon-only danger" data-del-fuel="${esc(f.id)}"><i class="bi bi-trash3"></i></button>` : ''}
+          </div></td>
+        </tr>`).join('') + `</tbody></table>`
+      : `<div class="veh-empty py-3">ไม่พบบันทึกเชื้อเพลิง</div>`;
+  }
+
+  function renderMaintenance() {
+    const vf = document.getElementById('maintVehicleFilter')?.value || '';
+    const sf = document.getElementById('maintStatusFilter')?.value || '';
+    const logs = (STATE.maintenanceLogs || []).filter((m) => (!vf || m.vehicleId === vf) && (!sf || m.status === sf));
+    const stCls = { scheduled: 'blue', in_progress: 'amber', completed: 'green', cancelled: 'gray' };
+    document.getElementById('maintTableWrap').innerHTML = logs.length
+      ? `<table class="veh-table"><thead><tr><th>วันที่</th><th>รถราชการ</th><th>ประเภท / รายการ</th><th>ศูนย์บริการ/อู่</th><th>เลขไมล์</th><th style="text-align:right;">ค่าใช้จ่าย</th><th>สถานะ</th><th style="text-align:right;">จัดการ</th></tr></thead><tbody>` +
+        logs.map((m) => `<tr>
+          <td style="white-space:nowrap;font-size:0.78rem;">${fmtDateTh(m.serviceDate)}</td>
+          <td style="font-weight:600;">${esc(unitLabel(m.vehicleId))}</td>
+          <td><div style="font-weight:600;">${esc(m.title)}</div><div style="font-size:0.73rem;color:var(--vc-text-muted);">${esc(LABELS.serviceTypes[m.serviceType] || m.serviceType)}</div></td>
+          <td style="font-size:0.78rem;">${esc(m.vendor || '-')}</td>
+          <td class="veh-mono">${fmtNum(m.odometerKm)}</td>
+          <td class="veh-mono" style="text-align:right;font-weight:600;">${fmtNum(m.cost, 2)}</td>
+          <td><span class="veh-badge ${stCls[m.status] || 'gray'}">${esc(LABELS.maintenanceStatuses[m.status] || m.status)}</span></td>
+          <td style="text-align:right;"><div class="veh-row-actions">
+            ${PERMS.manageFleet ? `<button type="button" class="veh-btn sm icon-only" data-edit-maint="${esc(m.id)}"><i class="bi bi-pencil"></i></button>` : ''}
+            ${PERMS.delete ? `<button type="button" class="veh-btn sm icon-only danger" data-del-maint="${esc(m.id)}"><i class="bi bi-trash3"></i></button>` : ''}
+          </div></td>
+        </tr>`).join('') + `</tbody></table>`
+      : `<div class="veh-empty py-3">ไม่พบบันทึกซ่อมบำรุง</div>`;
+  }
+
+  function renderSettings() {
+    const form = document.getElementById('settingsForm');
+    if (!form || !STATE.settings) return;
+    const s = STATE.settings;
+    for (const k of ['agencyName', 'requestPrefix', 'defaultDepartment', 'approverTitle', 'alertDaysBefore', 'serviceAlertKm', 'printFooterNote']) {
+      if (form.elements[k]) form.elements[k].value = s[k] ?? '';
+    }
+  }
+
+  function renderAll() {
+    syncDynamicSelects();
+    const hasDemo = (STATE.units || []).some((u) => String(u.id || '').startsWith('veh_demo_'));
+    const sb = document.getElementById('vehSampleBadge');
+    if (sb) sb.style.display = hasDemo ? 'inline-flex' : 'none';
+    const sub = document.getElementById('vehPageSubtitle');
+    if (sub && STATE.settings?.agencyName) {
+      sub.textContent = `${STATE.settings.agencyName} — ติดตามรถราชการ คำขอใช้รถ พนักงานขับรถ เชื้อเพลิง และซ่อมบำรุง`;
+    }
+    renderOverview();
+    renderBookings();
+    renderCalendar();
+    renderFleet();
+    renderDrivers();
+    renderFuel();
+    renderMaintenance();
+    renderSettings();
+  }
+
+  function openBookingForm(booking = null) {
+    const f = document.getElementById('bookingForm');
+    f.reset();
+    f.elements.id.value = booking?.id || '';
+    f.elements.requesterName.value = booking?.requesterName || ACTOR.fullName || ACTOR.username;
+    f.elements.department.value = booking?.department || ACTOR.department || STATE.settings?.defaultDepartment || '';
+    f.elements.purpose.value = booking?.purpose || '';
+    f.elements.destination.value = booking?.destination || '';
+    f.elements.passengers.value = booking?.passengers || 1;
+    f.elements.passengerNames.value = booking?.passengerNames || '';
+    f.elements.startAt.value = booking?.startAt || new Date(Date.now() + 86400000).toISOString().slice(0, 10) + 'T08:30';
+    f.elements.endAt.value = booking?.endAt || new Date(Date.now() + 86400000).toISOString().slice(0, 10) + 'T16:30';
+    f.elements.vehicleId.value = booking?.vehicleId || '';
+    f.elements.driverId.value = booking?.driverId || '';
+    f.elements.tripNote.value = booking?.tripNote || '';
+    document.getElementById('bookingModalTitle').textContent = booking ? `แก้ไขคำขอ ${booking.requestNo}` : 'ยื่นคำขอใช้รถราชการ';
+    modal('bookingModal').show();
+  }
+
+  function openBookingDetail(id) {
+    const b = (STATE.bookings || []).find((x) => x.id === id);
+    if (!b) return;
+    document.getElementById('detailModalTitle').textContent = `คำขอใช้รถ ${b.requestNo}`;
+    document.getElementById('detailModalBody').innerHTML = `
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        ${bookingStatusBadge(b.status)}
+        <span class="veh-mono" style="font-size:0.77rem;color:var(--vc-text-muted);">${esc(b.requestNo)}</span>
+      </div>
+      <div style="font-size:0.84rem;display:grid;gap:0.45rem;">
+        <div><strong>ผู้ขอ:</strong> ${esc(b.requesterName)} (${esc(b.department || '-')})</div>
+        <div><strong>ปลายทาง:</strong> ${esc(b.destination)}</div>
+        <div><strong>วัตถุประสงค์:</strong> ${esc(b.purpose)}</div>
+        <div><strong>ผู้โดยสาร:</strong> ${fmtNum(b.passengers)} คน ${b.passengerNames ? `— ${esc(b.passengerNames)}` : ''}</div>
+        <div><strong>กำหนดเดินทาง:</strong> ${fmtDateTimeTh(b.startAt)} ถึง ${fmtDateTimeTh(b.endAt)}</div>
+        <div><strong>รถราชการ:</strong> ${esc(unitLabel(b.vehicleId))}</div>
+        <div><strong>พนักงานขับรถ:</strong> ${esc(driverLabel(b.driverId))}</div>
+        ${b.startOdometerKm !== null ? `<div><strong>เลขไมล์:</strong> ออก ${fmtNum(b.startOdometerKm)} → กลับ ${b.endOdometerKm !== null ? fmtNum(b.endOdometerKm) : '-'} ${b.distanceKm !== null ? `(${fmtNum(b.distanceKm)} กม.)` : ''}</div>` : ''}
+        ${b.approvalNote ? `<div><strong>ความเห็นผู้อนุมัติ:</strong> ${esc(b.approvalNote)}</div>` : ''}
+      </div>`;
+    document.getElementById('detailModalFooter').innerHTML = `
+      <button type="button" class="veh-btn sm" data-print-booking="${esc(b.id)}"><i class="bi bi-printer"></i><span>พิมพ์ใบขอใช้รถ</span></button>
+      <button type="button" class="veh-btn sm" data-bs-dismiss="modal">ปิด</button>`;
+    modal('detailModal').show();
+  }
+
+  function printBooking(id) {
+    const b = (STATE.bookings || []).find((x) => x.id === id);
+    if (!b) return;
+    const s = STATE.settings || {};
+    const printEl = document.getElementById('vehPrintArea');
+    printEl.innerHTML = `
+      <div class="vp-title">ใบขออนุญาตใช้รถยนต์ส่วนกลาง</div>
+      <div class="vp-agency">${esc(s.agencyName || 'สำนักงานป้องกันและบรรเทาสาธารณภัยจังหวัดระยอง')}</div>
+      <div class="vp-meta">
+        <div><strong>เลขที่คำขอ:</strong> ${esc(b.requestNo)}</div>
+        <div><strong>วันที่พิมพ์:</strong> ${fmtDateTh(new Date().toISOString().slice(0, 10))}</div>
+      </div>
+      <table class="vp-table">
+        <tr><th>ผู้ขออนุญาตใช้รถ</th><td>${esc(b.requesterName)}</td></tr>
+        <tr><th>กลุ่มงาน / ฝ่าย</th><td>${esc(b.department || '-')}</td></tr>
+        <tr><th>สถานที่ปลายทาง</th><td>${esc(b.destination)}</td></tr>
+        <tr><th>เพื่อปฏิบัติราชการ</th><td>${esc(b.purpose)}</td></tr>
+        <tr><th>จำนวน / รายชื่อผู้ร่วมเดินทาง</th><td>${fmtNum(b.passengers)} คน ${b.passengerNames ? `(${esc(b.passengerNames)})` : ''}</td></tr>
+        <tr><th>กำหนดออกเดินทาง</th><td>${fmtDateTimeTh(b.startAt)} น.</td></tr>
+        <tr><th>กำหนดกลับถึงสำนักงาน</th><td>${fmtDateTimeTh(b.endAt)} น.</td></tr>
+        <tr><th>รถยนต์ที่จัดสรร</th><td>${esc(unitLabel(b.vehicleId))}</td></tr>
+        <tr><th>พนักงานขับรถ</th><td>${esc(driverLabel(b.driverId))}</td></tr>
+        <tr><th>บันทึกเลขไมล์</th><td>ออกเดินทาง: ${b.startOdometerKm !== null ? fmtNum(b.startOdometerKm) + ' กม.' : '......................'} &nbsp;&nbsp;|&nbsp;&nbsp; กลับถึง: ${b.endOdometerKm !== null ? fmtNum(b.endOdometerKm) + ' กม.' : '......................'} ${b.distanceKm !== null ? `&nbsp;(รวม ${fmtNum(b.distanceKm)} กม.)` : ''}</td></tr>
+        <tr><th>สถานะคำขอ / ความเห็น</th><td>${esc(LABELS.bookingStatuses[b.status] || b.status)} ${b.approvalNote ? '— ' + esc(b.approvalNote) : ''}</td></tr>
+      </table>
+      <div class="vp-signs">
+        <div>
+          <div class="vp-sign-line"></div>
+          <div>(${esc(b.requesterName)})</div>
+          <div>ผู้ขออนุญาตใช้รถ</div>
+        </div>
+        <div>
+          <div class="vp-sign-line"></div>
+          <div>(${esc(b.approverName || '........................................')})</div>
+          <div>${esc(s.approverTitle || 'ผู้อนุมัติ')}</div>
+        </div>
+      </div>
+      ${s.printFooterNote ? `<div class="vp-footer">${esc(s.printFooterNote)}</div>` : ''}
+    `;
+    window.print();
+  }
+
+  // ── Init Static Selects & Datalist ──
+  fillSelect('unitStatusSelect', LABELS.vehicleStatuses);
+  fillSelect('unitTypeSelect', LABELS.vehicleTypes);
+  fillSelect('unitFuelSelect', LABELS.fuelTypes);
+  fillSelect('driverStatusSelect', LABELS.driverStatuses);
+  fillSelect('driverLicenseSelect', LABELS.licenseTypes);
+  fillSelect('fuelTypeSelect', LABELS.fuelTypes);
+  fillSelect('maintStatusSelect', LABELS.maintenanceStatuses);
+  fillSelect('maintTypeSelect', LABELS.serviceTypes);
+  const dl = document.getElementById('vehDeptList');
+  if (dl) dl.innerHTML = (DEPARTMENTS || []).map((d) => `<option value="${esc(d)}"></option>`).join('');
+
+  // ── Events ──
+  window.addEventListener('vehicles:setTab', (e) => {
+    const t = e?.detail?.tab;
+    if (t) setTab(t);
+  });
+  document.addEventListener('click', async (e) => {
+    const tabLink = e.target.closest('[data-veh-tab]');
+    if (tabLink) {
+      e.preventDefault();
+      setTab(tabLink.getAttribute('data-veh-tab'));
+      const ddBtn = document.getElementById('vehMobileNavBtn');
+      if (ddBtn && window.bootstrap?.Dropdown) bootstrap.Dropdown.getInstance(ddBtn)?.hide();
+      return;
+    }
+    const switchBtn = e.target.closest('[data-switch-tab]');
+    if (switchBtn) { setTab(switchBtn.getAttribute('data-switch-tab')); return; }
+
+    const det = e.target.closest('[data-open-detail]');
+    if (det) { openBookingDetail(det.getAttribute('data-open-detail')); return; }
+
+    const pr = e.target.closest('[data-print-booking]');
+    if (pr) { printBooking(pr.getAttribute('data-print-booking')); return; }
+
+    const eb = e.target.closest('[data-edit-booking]');
+    if (eb) {
+      const b = STATE.bookings.find((x) => x.id === eb.getAttribute('data-edit-booking'));
+      if (b) openBookingForm(b);
+      return;
+    }
+    const ab = e.target.closest('[data-approve-booking]');
+    if (ab) {
+      const b = STATE.bookings.find((x) => x.id === ab.getAttribute('data-approve-booking'));
+      if (!b) return;
+      const f = document.getElementById('approveForm');
+      f.reset();
+      f.elements.id.value = b.id;
+      f.elements.vehicleId.value = b.vehicleId || '';
+      f.elements.driverId.value = b.driverId || '';
+      f.elements.approvalNote.value = b.approvalNote || '';
+      document.getElementById('approveBookingMeta').innerHTML = `<strong>${esc(b.requestNo)}</strong> · ${esc(b.requesterName)}<br>ไป: ${esc(b.destination)} (${fmtDateTimeTh(b.startAt)} – ${fmtDateTimeTh(b.endAt)})`;
+      modal('approveModal').show();
+      return;
+    }
+    const dbBtn = e.target.closest('[data-dispatch-booking]');
+    if (dbBtn) {
+      const b = STATE.bookings.find((x) => x.id === dbBtn.getAttribute('data-dispatch-booking'));
+      if (!b) return;
+      const u = STATE.units.find((x) => x.id === b.vehicleId);
+      const f = document.getElementById('odoForm');
+      f.elements.id.value = b.id;
+      f.elements.mode.value = 'dispatch';
+      f.elements.odometerKm.value = u?.odometerKm ?? 0;
+      f.elements.tripNote.value = b.tripNote || '';
+      document.getElementById('odoModalTitle').textContent = `ปล่อยรถออก (${b.requestNo})`;
+      document.getElementById('odoLabel').textContent = 'เลขไมล์ขาออก (กม.)';
+      document.getElementById('odoMeta').textContent = `${unitLabel(b.vehicleId)} → ${b.destination}`;
+      modal('odoModal').show();
+      return;
+    }
+    const rbBtn = e.target.closest('[data-return-booking]');
+    if (rbBtn) {
+      const b = STATE.bookings.find((x) => x.id === rbBtn.getAttribute('data-return-booking'));
+      if (!b) return;
+      const f = document.getElementById('odoForm');
+      f.elements.id.value = b.id;
+      f.elements.mode.value = 'return';
+      f.elements.odometerKm.value = b.startOdometerKm ?? 0;
+      f.elements.tripNote.value = b.tripNote || '';
+      document.getElementById('odoModalTitle').textContent = `รับคืนรถ (${b.requestNo})`;
+      document.getElementById('odoLabel').textContent = `เลขไมล์ขากลับ (ไม่ต่ำกว่า ${fmtNum(b.startOdometerKm)} กม.)`;
+      document.getElementById('odoMeta').textContent = `${unitLabel(b.vehicleId)} · กลับจาก ${b.destination}`;
+      modal('odoModal').show();
+      return;
+    }
+    const cb = e.target.closest('[data-cancel-booking]');
+    if (cb) {
+      const id = cb.getAttribute('data-cancel-booking');
+      confirmAction('ยกเลิกคำขอใช้รถ', 'ต้องการยกเลิกคำขอใช้รถรายการนี้หรือไม่?', async () => {
+        try { await api(`/api/vehicles/bookings/${encodeURIComponent(id)}/cancel`, { method: 'POST', body: '{}' }); notify('ยกเลิกคำขอเรียบร้อย'); await refreshWorkspace(); } catch (err) { notify(err.message, 'danger'); }
+      });
+      return;
+    }
+    const delB = e.target.closest('[data-del-booking]');
+    if (delB) {
+      const id = delB.getAttribute('data-del-booking');
+      confirmAction('ลบคำขอใช้รถ', 'ต้องการลบคำขอนี้ถาวรหรือไม่?', async () => {
+        try { await api(`/api/vehicles/bookings/${encodeURIComponent(id)}`, { method: 'DELETE' }); notify('ลบคำขอเรียบร้อย'); await refreshWorkspace(); } catch (err) { notify(err.message, 'danger'); }
+      });
+      return;
+    }
+
+    // Unit edit/delete
+    const eu = e.target.closest('[data-edit-unit]');
+    if (eu) {
+      const u = STATE.units.find((x) => x.id === eu.getAttribute('data-edit-unit'));
+      if (!u) return;
+      const f = document.getElementById('unitForm');
+      f.reset();
+      for (const k of Object.keys(u)) { if (f.elements[k]) f.elements[k].value = u[k] ?? ''; }
+      document.getElementById('unitModalTitle').textContent = `แก้ไขรถ ${u.plateNumber}`;
+      modal('unitModal').show();
+      return;
+    }
+    const du = e.target.closest('[data-del-unit]');
+    if (du) {
+      const id = du.getAttribute('data-del-unit');
+      confirmAction('ลบรถราชการ', 'ข้อมูลเชื้อเพลิงและซ่อมบำรุงของรถคันนี้จะถูกลบไปด้วย ยืนยันหรือไม่?', async () => {
+        try { await api(`/api/vehicles/units/${encodeURIComponent(id)}`, { method: 'DELETE' }); notify('ลบข้อมูลรถเรียบร้อย'); await refreshWorkspace(); } catch (err) { notify(err.message, 'danger'); }
+      });
+      return;
+    }
+
+    // Driver edit/delete
+    const ed = e.target.closest('[data-edit-driver]');
+    if (ed) {
+      const d = STATE.drivers.find((x) => x.id === ed.getAttribute('data-edit-driver'));
+      if (!d) return;
+      const f = document.getElementById('driverForm');
+      f.reset();
+      for (const k of Object.keys(d)) { if (f.elements[k]) f.elements[k].value = d[k] ?? ''; }
+      document.getElementById('driverModalTitle').textContent = `แก้ไขข้อมูล ${d.fullName}`;
+      modal('driverModal').show();
+      return;
+    }
+    const dd = e.target.closest('[data-del-driver]');
+    if (dd) {
+      const id = dd.getAttribute('data-del-driver');
+      confirmAction('ลบพนักงานขับรถ', 'ยืนยันการลบรายชื่อพนักงานขับรถคนนี้หรือไม่?', async () => {
+        try { await api(`/api/vehicles/drivers/${encodeURIComponent(id)}`, { method: 'DELETE' }); notify('ลบข้อมูลพนักงานขับรถเรียบร้อย'); await refreshWorkspace(); } catch (err) { notify(err.message, 'danger'); }
+      });
+      return;
+    }
+
+    // Fuel edit/delete
+    const ef = e.target.closest('[data-edit-fuel]');
+    if (ef) {
+      const fl = STATE.fuelLogs.find((x) => x.id === ef.getAttribute('data-edit-fuel'));
+      if (!fl) return;
+      const f = document.getElementById('fuelForm');
+      f.reset();
+      for (const k of Object.keys(fl)) { if (f.elements[k]) f.elements[k].value = fl[k] ?? ''; }
+      document.getElementById('fuelModalTitle').textContent = 'แก้ไขบันทึกเชื้อเพลิง';
+      modal('fuelModal').show();
+      return;
+    }
+    const df = e.target.closest('[data-del-fuel]');
+    if (df) {
+      const id = df.getAttribute('data-del-fuel');
+      confirmAction('ลบบันทึกเชื้อเพลิง', 'ยืนยันการลบรายการนี้หรือไม่?', async () => {
+        try { await api(`/api/vehicles/fuel/${encodeURIComponent(id)}`, { method: 'DELETE' }); notify('ลบรายการเรียบร้อย'); await refreshWorkspace(); } catch (err) { notify(err.message, 'danger'); }
+      });
+      return;
+    }
+
+    // Maint edit/delete
+    const em = e.target.closest('[data-edit-maint]');
+    if (em) {
+      const m = STATE.maintenanceLogs.find((x) => x.id === em.getAttribute('data-edit-maint'));
+      if (!m) return;
+      const f = document.getElementById('maintForm');
+      f.reset();
+      for (const k of Object.keys(m)) { if (f.elements[k]) f.elements[k].value = m[k] ?? ''; }
+      document.getElementById('maintModalTitle').textContent = 'แก้ไขบันทึกซ่อมบำรุง';
+      modal('maintModal').show();
+      return;
+    }
+    const dm = e.target.closest('[data-del-maint]');
+    if (dm) {
+      const id = dm.getAttribute('data-del-maint');
+      confirmAction('ลบบันทึกซ่อมบำรุง', 'ยืนยันการลบรายการนี้หรือไม่?', async () => {
+        try { await api(`/api/vehicles/maintenance/${encodeURIComponent(id)}`, { method: 'DELETE' }); notify('ลบรายการเรียบร้อย'); await refreshWorkspace(); } catch (err) { notify(err.message, 'danger'); }
+      });
+      return;
+    }
+  });
+
+  // Top & Tab action buttons
+  document.getElementById('btnRefreshData')?.addEventListener('click', () => refreshWorkspace().then(() => notify('อัปเดตข้อมูลแล้ว')).catch((e) => notify(e.message, 'danger')));
+  document.getElementById('btnNewBookingTop')?.addEventListener('click', () => openBookingForm());
+  document.getElementById('btnNewBooking')?.addEventListener('click', () => openBookingForm());
+  document.getElementById('btnNewUnit')?.addEventListener('click', () => { const f = document.getElementById('unitForm'); f.reset(); f.elements.id.value = ''; f.elements.province.value = 'ระยอง'; f.elements.seats.value = 4; document.getElementById('unitModalTitle').textContent = 'เพิ่มรถราชการ'; modal('unitModal').show(); });
+  document.getElementById('btnNewDriver')?.addEventListener('click', () => { const f = document.getElementById('driverForm'); f.reset(); f.elements.id.value = ''; document.getElementById('driverModalTitle').textContent = 'เพิ่มพนักงานขับรถ'; modal('driverModal').show(); });
+  document.getElementById('btnNewFuel')?.addEventListener('click', () => { const f = document.getElementById('fuelForm'); f.reset(); f.elements.id.value = ''; f.elements.logDate.value = new Date().toISOString().slice(0, 10); document.getElementById('fuelModalTitle').textContent = 'บันทึกการเติมเชื้อเพลิง'; modal('fuelModal').show(); });
+  document.getElementById('btnNewMaint')?.addEventListener('click', () => { const f = document.getElementById('maintForm'); f.reset(); f.elements.id.value = ''; f.elements.serviceDate.value = new Date().toISOString().slice(0, 10); f.elements.status.value = 'completed'; document.getElementById('maintModalTitle').textContent = 'บันทึกซ่อมบำรุง / ตรวจสภาพ'; modal('maintModal').show(); });
+
+  // Filters & Calendar controls
+  document.getElementById('bkgSearch')?.addEventListener('input', renderBookings);
+  document.getElementById('bkgStatusFilter')?.addEventListener('change', renderBookings);
+  document.getElementById('fleetSearch')?.addEventListener('input', renderFleet);
+  document.getElementById('fleetStatusFilter')?.addEventListener('change', renderFleet);
+  document.getElementById('fuelVehicleFilter')?.addEventListener('change', renderFuel);
+  document.getElementById('maintVehicleFilter')?.addEventListener('change', renderMaintenance);
+  document.getElementById('maintStatusFilter')?.addEventListener('change', renderMaintenance);
+  document.getElementById('calPrev')?.addEventListener('click', () => { CAL_STATE.month--; if (CAL_STATE.month < 0) { CAL_STATE.month = 11; CAL_STATE.year--; } renderCalendar(); });
+  document.getElementById('calNext')?.addEventListener('click', () => { CAL_STATE.month++; if (CAL_STATE.month > 11) { CAL_STATE.month = 0; CAL_STATE.year++; } renderCalendar(); });
+  document.getElementById('calToday')?.addEventListener('click', () => { const n = new Date(); CAL_STATE.year = n.getFullYear(); CAL_STATE.month = n.getMonth(); renderCalendar(); });
+
+  // Auto compute fuel total
+  function autoFuelTotal() {
+    const l = Number(document.getElementById('fuelLiters')?.value || 0);
+    const p = Number(document.getElementById('fuelPpl')?.value || 0);
+    if (l > 0 && p > 0) document.getElementById('fuelTotal').value = (l * p).toFixed(2);
+  }
+  document.getElementById('fuelLiters')?.addEventListener('input', autoFuelTotal);
+  document.getElementById('fuelPpl')?.addEventListener('input', autoFuelTotal);
+
+  // Form Submits
+  function formToObj(form) {
+    const obj = {};
+    new FormData(form).forEach((v, k) => { obj[k] = v; });
+    return obj;
+  }
+
+  document.getElementById('bookingForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    const id = obj.id; delete obj.id;
+    try {
+      await api(id ? `/api/vehicles/bookings/${encodeURIComponent(id)}` : '/api/vehicles/bookings', { method: id ? 'PUT' : 'POST', body: JSON.stringify(obj) });
+      modal('bookingModal').hide();
+      notify(id ? 'บันทึกการแก้ไขคำขอแล้ว' : 'ยื่นคำขอใช้รถเรียบร้อยแล้ว');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('approveForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    try {
+      await api(`/api/vehicles/bookings/${encodeURIComponent(obj.id)}/approve`, { method: 'POST', body: JSON.stringify(obj) });
+      modal('approveModal').hide();
+      notify('อนุมัติและจัดสรรรถเรียบร้อยแล้ว');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('btnRejectBooking')?.addEventListener('click', async () => {
+    const obj = formToObj(document.getElementById('approveForm'));
+    try {
+      await api(`/api/vehicles/bookings/${encodeURIComponent(obj.id)}/reject`, { method: 'POST', body: JSON.stringify({ approvalNote: obj.approvalNote }) });
+      modal('approveModal').hide();
+      notify('บันทึกไม่อนุมัติคำขอแล้ว', 'warning');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('odoForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    const isRet = obj.mode === 'return';
+    const payload = isRet
+      ? { endOdometerKm: Number(obj.odometerKm), tripNote: obj.tripNote }
+      : { startOdometerKm: Number(obj.odometerKm), tripNote: obj.tripNote };
+    try {
+      await api(`/api/vehicles/bookings/${encodeURIComponent(obj.id)}/${isRet ? 'return' : 'dispatch'}`, { method: 'POST', body: JSON.stringify(payload) });
+      modal('odoModal').hide();
+      notify(isRet ? 'รับคืนรถและอัปเดตเลขไมล์เรียบร้อย' : 'บันทึกปล่อยรถออกเดินทางแล้ว');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('unitForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    const id = obj.id; delete obj.id;
+    try {
+      await api(id ? `/api/vehicles/units/${encodeURIComponent(id)}` : '/api/vehicles/units', { method: id ? 'PUT' : 'POST', body: JSON.stringify(obj) });
+      modal('unitModal').hide();
+      notify('บันทึกข้อมูลรถราชการเรียบร้อย');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('driverForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    const id = obj.id; delete obj.id;
+    try {
+      await api(id ? `/api/vehicles/drivers/${encodeURIComponent(id)}` : '/api/vehicles/drivers', { method: id ? 'PUT' : 'POST', body: JSON.stringify(obj) });
+      modal('driverModal').hide();
+      notify('บันทึกข้อมูลพนักงานขับรถเรียบร้อย');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('fuelForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    const id = obj.id; delete obj.id;
+    try {
+      await api(id ? `/api/vehicles/fuel/${encodeURIComponent(id)}` : '/api/vehicles/fuel', { method: id ? 'PUT' : 'POST', body: JSON.stringify(obj) });
+      modal('fuelModal').hide();
+      notify('บันทึกการเติมเชื้อเพลิงเรียบร้อย');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('maintForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    const id = obj.id; delete obj.id;
+    try {
+      await api(id ? `/api/vehicles/maintenance/${encodeURIComponent(id)}` : '/api/vehicles/maintenance', { method: id ? 'PUT' : 'POST', body: JSON.stringify(obj) });
+      modal('maintModal').hide();
+      notify('บันทึกซ่อมบำรุงเรียบร้อย');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  document.getElementById('settingsForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const obj = formToObj(e.target);
+    try {
+      await api('/api/vehicles/settings', { method: 'PUT', body: JSON.stringify(obj) });
+      notify('บันทึกการตั้งค่าระบบยานพาหนะเรียบร้อย');
+      await refreshWorkspace();
+    } catch (err) { notify(err.message, 'danger'); }
+  });
+
+  renderAll();
+  setTab(ACTIVE_TAB, false);
+})();
+</script>
+</body>
+</html>

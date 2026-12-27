@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25 12:38:26",
+  "updatedAt": "2026-12-27 11:48:19",
   "modules": [
     {
       "id": "saraban",
@@ -364,7 +364,7 @@
           }
         }
       ],
-      "packageSha256": "f9fb41681e3c9917872d7bd14c407590d923a4075dc530099a1f81532e6e0dc7",
+      "packageSha256": "0c448efb99422ef125c94890e0ff7698b733922827acfdd939459c8eb0d6ae64",
       "installedAt": "2026-12-24 12:50:49",
       "installedBy": "sriwanich",
       "updatedAt": "2026-12-24 12:50:49",
@@ -447,6 +447,12 @@
           "label": "จอ Live Board",
           "path": "/shows",
           "icon": "bi-tv"
+        },
+        {
+          "label": "ถังขยะวาระงาน",
+          "path": "/trash",
+          "icon": "bi-trash3",
+          "requiredPermission": "manage_trash"
         },
         {
           "label": "ตั้งค่าระบบปฏิทิน",
@@ -1129,10 +1135,10 @@
           }
         }
       ],
-      "packageSha256": "b35fbc3c1ef482877bd0ce5dbd8b04ff33db8b245ed748c5c8d5c6f836508bef",
+      "packageSha256": "6b7c1dc8ad0cf3d18b26fc628337a132154137f423859d5c94fcf1cdbf56913b",
       "installedAt": "2026-12-24 12:50:52",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-24 12:50:52",
+      "updatedAt": "2026-12-27 11:48:19",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,
@@ -1585,14 +1591,222 @@
           }
         }
       ],
-      "packageSha256": "4b06b39ffc2573196f845ef49f72a580fdb9f97aa7b504630b248ca2cf54bb2f",
-      "installedAt": "2026-12-24 23:21:10",
+      "packageSha256": "e8017dcf57b3117d175b27bfff627ff8c106777436accb3c1c1a8d9be4889a50",
+      "installedAt": "2026-12-27 18:35:18",
       "installedBy": "sriwanich",
-      "updatedAt": "2026-12-24 23:21:10",
+      "updatedAt": "2026-12-27 18:35:18",
       "runtimeStatus": "active",
       "runtimeError": null,
       "hasDatabasePackage": true,
       "databaseSummary": null
+    },
+    {
+      "id": "vehicles",
+      "name": "ระบบบริหารจัดการยานพาหนะ",
+      "shortName": "ยานพาหนะ",
+      "version": "1.0.0",
+      "description": "บริหารจัดการรถราชการ คำขอใช้รถและอนุมัติ ปฏิทินคิวรถ พนักงานขับรถ บันทึกเชื้อเพลิง ซ่อมบำรุง แจ้งเตือน พ.ร.บ./ภาษี/เช็กระยะ และพิมพ์ใบขอใช้รถ A4 พร้อมฐานข้อมูลและ RBAC ในโมดูล",
+      "author": "EDMS Core",
+      "icon": "bi-truck",
+      "category": "บริหารงานทั่วไปและพัสดุ",
+      "sourceType": "zip",
+      "subsystem": null,
+      "installed": true,
+      "removable": true,
+      "entryUrl": "/vehicles",
+      "mobileEntryUrl": "/m_vehicles",
+      "apiPrefix": "/api/vehicles",
+      "uiEntry": "public/index.html",
+      "backendEntry": "index.mjs",
+      "requiresAuth": true,
+      "quickLinks": [
+        {
+          "label": "ภาพรวมยานพาหนะ",
+          "path": "/vehicles?tab=overview",
+          "icon": "bi-speedometer2"
+        },
+        {
+          "label": "คำขอใช้รถ & อนุมัติ",
+          "path": "/vehicles?tab=bookings",
+          "icon": "bi-clipboard-check"
+        },
+        {
+          "label": "ปฏิทินการใช้รถ",
+          "path": "/vehicles?tab=calendar",
+          "icon": "bi-calendar3"
+        },
+        {
+          "label": "ทะเบียนรถราชการ",
+          "path": "/vehicles?tab=fleet",
+          "icon": "bi-truck"
+        },
+        {
+          "label": "พนักงานขับรถ",
+          "path": "/vehicles?tab=drivers",
+          "icon": "bi-person-badge"
+        },
+        {
+          "label": "บันทึกเชื้อเพลิง",
+          "path": "/vehicles?tab=fuel",
+          "icon": "bi-fuel-pump"
+        },
+        {
+          "label": "ซ่อมบำรุง & ตรวจสภาพ",
+          "path": "/vehicles?tab=maintenance",
+          "icon": "bi-wrench-adjustable"
+        },
+        {
+          "label": "ตั้งค่าระบบยานพาหนะ",
+          "path": "/vehicles?tab=settings",
+          "icon": "bi-gear",
+          "requiredPermission": "vehicles_manage_settings"
+        }
+      ],
+      "permissions": [
+        {
+          "key": "page_vehicles",
+          "type": "page",
+          "moduleId": "vehicles",
+          "category": "ระบบบริหารจัดการยานพาหนะ",
+          "categoryIcon": "bi-truck",
+          "label": "เข้าใช้งานระบบบริหารจัดการยานพาหนะ",
+          "description": "เปิดดูภาพรวม สถานะรถว่าง ปฏิทินการใช้รถ คำขอใช้รถ ทะเบียนรถ พนักงานขับรถ ประวัติเชื้อเพลิง และซ่อมบำรุง",
+          "routes": [
+            "/vehicles",
+            "/m_vehicles"
+          ],
+          "scope": "/vehicles, /m_vehicles, GET /api/vehicles/*",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "vehicles_request",
+          "type": "feature",
+          "moduleId": "vehicles",
+          "category": "ระบบบริหารจัดการยานพาหนะ",
+          "categoryIcon": "bi-truck",
+          "label": "ยื่นคำขอใช้รถราชการและจัดการคำขอของตนเอง",
+          "description": "สร้างคำขอใช้รถยนต์ส่วนกลาง แก้ไข หรือยกเลิกคำขอที่ยังรออนุมัติของตนเอง และพิมพ์ใบขออนุญาตใช้รถ",
+          "parentPageKeys": [
+            "page_vehicles"
+          ],
+          "scope": "POST/PUT /api/vehicles/bookings (own)",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": true
+          }
+        },
+        {
+          "key": "vehicles_approve",
+          "type": "feature",
+          "moduleId": "vehicles",
+          "category": "ระบบบริหารจัดการยานพาหนะ",
+          "categoryIcon": "bi-truck",
+          "label": "อนุมัติคำขอ จัดสรรรถ/พนักงานขับรถ และบันทึกการคืนรถ",
+          "description": "อนุมัติหรือไม่อนุมัติคำขอใช้รถ จัดสรรยานพาหนะและพนักงานขับรถ บันทึกเลขไมล์ออก-กลับ และปิดภารกิจ",
+          "parentPageKeys": [
+            "page_vehicles"
+          ],
+          "scope": "POST /api/vehicles/bookings/:id/approve|reject|dispatch|return",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "vehicles_manage_fleet",
+          "type": "feature",
+          "moduleId": "vehicles",
+          "category": "ระบบบริหารจัดการยานพาหนะ",
+          "categoryIcon": "bi-truck",
+          "label": "จัดการทะเบียนรถ พนักงานขับรถ เชื้อเพลิง และซ่อมบำรุง",
+          "description": "เพิ่ม แก้ไข ข้อมูลยานพาหนะ พนักงานขับรถ บันทึกการเติมน้ำมัน และบันทึกงานซ่อมบำรุง/ต่อ พ.ร.บ.-ภาษี",
+          "parentPageKeys": [
+            "page_vehicles"
+          ],
+          "scope": "POST/PUT /api/vehicles/units|drivers|fuel|maintenance",
+          "riskLevel": "standard",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": true,
+            "user": false
+          }
+        },
+        {
+          "key": "vehicles_delete",
+          "type": "feature",
+          "moduleId": "vehicles",
+          "category": "ระบบบริหารจัดการยานพาหนะ",
+          "categoryIcon": "bi-truck",
+          "label": "ลบข้อมูลยานพาหนะ คำขอ พนักงานขับรถ และประวัติ",
+          "description": "ลบรายการรถราชการ พนักงานขับรถ คำขอใช้รถ บันทึกเชื้อเพลิง และประวัติซ่อมบำรุงออกจากระบบ",
+          "parentPageKeys": [
+            "page_vehicles"
+          ],
+          "scope": "DELETE /api/vehicles/*",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": false,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        },
+        {
+          "key": "vehicles_manage_settings",
+          "type": "feature",
+          "moduleId": "vehicles",
+          "category": "ระบบบริหารจัดการยานพาหนะ",
+          "categoryIcon": "bi-truck",
+          "label": "ตั้งค่าระบบบริหารจัดการยานพาหนะ",
+          "description": "กำหนดชื่อหน่วยงาน รูปแบบเลขคำขอ เกณฑ์แจ้งเตือน พ.ร.บ./ภาษี/ใบขับขี่ และระยะทางแจ้งเตือนเช็กระยะ",
+          "parentPageKeys": [
+            "page_vehicles"
+          ],
+          "scope": "PUT /api/vehicles/settings",
+          "riskLevel": "elevated",
+          "lockAdminTrue": false,
+          "adminOnly": false,
+          "sensitive": true,
+          "defaults": {
+            "admin": true,
+            "editor": false,
+            "user": false
+          }
+        }
+      ],
+      "packageSha256": "7893b032740cfa2fc61f23107b0ca5eff3062c7dfb4552744489b32780a1cd60",
+      "installedAt": "2026-12-27 18:43:08",
+      "installedBy": "sriwanich",
+      "updatedAt": "2026-12-27 18:43:08",
+      "runtimeStatus": "active",
+      "runtimeError": null,
+      "hasDatabasePackage": true,
+      "databaseSummary": {
+        "ok": true
+      }
     }
   ]
 }

@@ -474,8 +474,9 @@
       </div>
       <% } %>
       <%
+        const _trashCountNum = (typeof trashedEventsCount !== 'undefined' && Number(trashedEventsCount) > 0) ? Number(trashedEventsCount) : 0;
         const _hasSchedViewCat = _canPage('page_home') || _can('view_dashboard') || _canPage('page_calendar') || _canPage('page_cards') || _canPage('page_shows');
-        const _hasSchedOpsCat = _can('view_manage_events') || _canViewAnyReport || _can('view_old_events') || _canPage('page_duty_status') || _can('schedule_manage_settings') || _can('manage_integrations');
+        const _hasSchedOpsCat = _can('view_manage_events') || _canViewAnyReport || _can('view_old_events') || _canPage('page_duty_status') || _can('manage_trash') || _can('schedule_manage_settings') || _can('manage_integrations');
         const _schedCatCount = (_hasSchedViewCat ? 1 : 0) + (_hasSchedOpsCat ? 1 : 0);
         const _hasScheduleMenu = _scheduleInstalled && _schedCatCount > 0;
       %>
@@ -574,6 +575,16 @@
                   <span class="main-menu-label">สถานะปฏิบัติราชการ</span>
                   <span class="main-menu-desc">บันทึกการลาและการไปราชการ</span>
                 </span>
+              </a>
+              <% } %>
+              <% if (_can('manage_trash')) { %>
+              <a class="main-menu-item <%= _activeNav === 'trash' ? 'active' : '' %>" href="/trash">
+                <span class="main-menu-ic rose"><i class="bi bi-trash3"></i></span>
+                <span class="main-menu-text">
+                  <span class="main-menu-label">ถังขยะวาระงาน</span>
+                  <span class="main-menu-desc">กู้คืนหรือลบวาระงานที่ถูกลบชั่วคราว</span>
+                </span>
+                <% if (_trashCountNum > 0) { %><span class="main-menu-badge"><%= _trashCountNum %></span><% } %>
               </a>
               <% } %>
               <% if (_can('schedule_manage_settings') || _can('manage_integrations')) { %>
@@ -835,6 +846,86 @@
                       </span>
                     </button>
                     <% } %>
+                    <% } %>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% } else if (_modId === 'vehicles') { %>
+            <%
+              const _vehTabInit = (typeof initialTab !== 'undefined' && _activeNav === 'module_vehicles') ? String(initialTab) : '';
+              const _canVehSettings = _can('vehicles_manage_settings');
+            %>
+            <div class="dropdown" style="display: inline-block;">
+              <button class="toolbar-pill-btn dropdown-toggle <%= _modIsActive ? 'active' : '' %>" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="<%= mod.name %>">
+                <span class="toolbar-pill-icon"><i class="bi <%= mod.icon || 'bi-truck' %>"></i></span>
+                <span><%= mod.shortName || mod.name %></span>
+              </button>
+              <div class="dropdown-menu dropdown-menu-themed main-menu-dropdown">
+                <div class="main-menu-grid">
+                  <div class="main-menu-cat">
+                    <div class="main-menu-cat-head"><i class="bi bi-calendar2-check"></i> <span>การใช้งานและคิวรถ</span></div>
+                    <a class="main-menu-item <%= _vehTabInit === 'overview' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=overview" data-veh-nav-tab="overview">
+                      <span class="main-menu-ic"><i class="bi bi-speedometer2"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">ภาพรวม</span>
+                        <span class="main-menu-desc">สถานะกองรถ แจ้งเตือน และค่าใช้จ่าย</span>
+                      </span>
+                    </a>
+                    <a class="main-menu-item <%= _vehTabInit === 'bookings' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=bookings" data-veh-nav-tab="bookings">
+                      <span class="main-menu-ic"><i class="bi bi-clipboard-check"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">คำขอใช้รถ &amp; อนุมัติ</span>
+                        <span class="main-menu-desc">ยื่นคำขอ จัดสรรรถ และพิมพ์ใบขอใช้รถ</span>
+                      </span>
+                    </a>
+                    <a class="main-menu-item <%= _vehTabInit === 'calendar' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=calendar" data-veh-nav-tab="calendar">
+                      <span class="main-menu-ic"><i class="bi bi-calendar3"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">ปฏิทินการใช้รถ</span>
+                        <span class="main-menu-desc">ตารางคิวรถราชการแบบรายเดือน</span>
+                      </span>
+                    </a>
+                  </div>
+                  <div class="main-menu-cat">
+                    <div class="main-menu-cat-head"><i class="bi bi-truck"></i> <span>กองรถ ซ่อมบำรุง &amp; ตั้งค่า</span></div>
+                    <a class="main-menu-item <%= _vehTabInit === 'fleet' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=fleet" data-veh-nav-tab="fleet">
+                      <span class="main-menu-ic"><i class="bi bi-truck"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">ทะเบียนรถราชการ</span>
+                        <span class="main-menu-desc">ข้อมูลรถ พ.ร.บ. ภาษี และประกันภัย</span>
+                      </span>
+                    </a>
+                    <a class="main-menu-item <%= _vehTabInit === 'drivers' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=drivers" data-veh-nav-tab="drivers">
+                      <span class="main-menu-ic"><i class="bi bi-person-badge"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">พนักงานขับรถ</span>
+                        <span class="main-menu-desc">รายชื่อ ข้อมูลติดต่อ และใบขับขี่</span>
+                      </span>
+                    </a>
+                    <a class="main-menu-item <%= _vehTabInit === 'fuel' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=fuel" data-veh-nav-tab="fuel">
+                      <span class="main-menu-ic"><i class="bi bi-fuel-pump"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">บันทึกเชื้อเพลิง</span>
+                        <span class="main-menu-desc">ประวัติการเติมและอัตราสิ้นเปลือง</span>
+                      </span>
+                    </a>
+                    <a class="main-menu-item <%= _vehTabInit === 'maintenance' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=maintenance" data-veh-nav-tab="maintenance">
+                      <span class="main-menu-ic"><i class="bi bi-wrench-adjustable"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">ซ่อมบำรุง &amp; ตรวจสภาพ</span>
+                        <span class="main-menu-desc">ประวัติการซ่อม เช็กระยะ และค่าใช้จ่าย</span>
+                      </span>
+                    </a>
+                    <% if (_canVehSettings) { %>
+                    <div class="main-menu-sep" role="separator"></div>
+                    <a class="main-menu-item <%= _vehTabInit === 'settings' ? 'active' : '' %>" href="<%= _modBaseHref %>?tab=settings" data-veh-nav-tab="settings">
+                      <span class="main-menu-ic"><i class="bi bi-gear"></i></span>
+                      <span class="main-menu-text">
+                        <span class="main-menu-label">ตั้งค่าระบบยานพาหนะ</span>
+                        <span class="main-menu-desc">รูปแบบเลขคำขอและเกณฑ์แจ้งเตือน</span>
+                      </span>
+                    </a>
                     <% } %>
                   </div>
                 </div>
@@ -1166,8 +1257,6 @@
 
   <%
     const _hasRightUtility = Boolean(_showTodayStatus || (_showNotificationBtn && _hasUser) || _showShareBtn);
-    const _hasTrashBtn = Boolean(_scheduleInstalled && _isStaffNav && _can('manage_trash'));
-    const _trashCountNum = (typeof trashedEventsCount !== 'undefined' && Number(trashedEventsCount) > 0) ? Number(trashedEventsCount) : 0;
   %>
   <% if (_isStaffNav || _hasRightUtility) { %>
   <div class="toolbar-right">
@@ -1200,19 +1289,7 @@
       </button>
     <% } %>
     <% if (_isStaffNav) { %>
-      <div class="toolbar-end-actions<%= _hasRightUtility ? ' has-divider' : '' %>" role="group" aria-label="ถังขยะและออกจากระบบ">
-        <% if (_hasTrashBtn) { %>
-          <a href="/trash"
-             class="toolbar-pill-btn toolbar-trash-btn <%= _activeNav === 'trash' ? 'active' : '' %><%= _trashCountNum > 0 ? ' has-items' : '' %>"
-             title="ถังขยะวาระงาน<%= _trashCountNum > 0 ? ' (' + _trashCountNum + ' รายการ)' : '' %>"
-             aria-label="ถังขยะวาระงาน<%= _trashCountNum > 0 ? ' (' + _trashCountNum + ' รายการ)' : '' %>">
-            <span class="toolbar-pill-icon" aria-hidden="true"><i class="bi bi-trash3-fill"></i></span>
-            <span>ถังขยะ</span>
-            <% if (_trashCountNum > 0) { %>
-              <span class="toolbar-trash-count"><%= _trashCountNum %></span>
-            <% } %>
-          </a>
-        <% } %>
+      <div class="toolbar-end-actions<%= _hasRightUtility ? ' has-divider' : '' %>" role="group" aria-label="ออกจากระบบ">
         <a href="/logout"
            class="toolbar-pill-btn toolbar-logout-btn danger"
            title="ออกจากระบบ"
@@ -1371,6 +1448,33 @@
     }
   });
   syncDesignMenuActive();
+
+  // ── Vehicles Drop List Sync ──
+  function isOnVehiclesPage() {
+    var p = window.location.pathname || '';
+    return p === '/vehicles' || p === '/m_vehicles';
+  }
+  function syncVehiclesMenuActive(tabId) {
+    if (!isOnVehiclesPage()) return;
+    var cur = tabId || (new URLSearchParams(window.location.search).get('tab') || 'overview');
+    document.querySelectorAll('.main-menu-item[data-veh-nav-tab]').forEach(function(el) {
+      el.classList.toggle('active', el.getAttribute('data-veh-nav-tab') === cur);
+    });
+  }
+  document.addEventListener('click', function(e) {
+    var link = e.target && e.target.closest ? e.target.closest('.main-menu-item[data-veh-nav-tab]') : null;
+    if (!link || !isOnVehiclesPage()) return;
+    var tab = link.getAttribute('data-veh-nav-tab');
+    if (!tab) return;
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('vehicles:setTab', { detail: { tab: tab } }));
+    syncVehiclesMenuActive(tab);
+    closeParentDropdown(link);
+  });
+  window.addEventListener('vehicles:tabChange', function(e) {
+    syncVehiclesMenuActive(e && e.detail && e.detail.tab);
+  });
+  syncVehiclesMenuActive();
 })();
 </script>
 <% } %>
