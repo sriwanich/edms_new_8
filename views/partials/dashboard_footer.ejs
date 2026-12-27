@@ -137,7 +137,11 @@ if (typeof window.showToast !== 'function') {
 }
 </script>
 
-<% if (!(typeof isLoginPage !== 'undefined' && isLoginPage)) { %>
+<% if (!(typeof isLoginPage !== 'undefined' && isLoginPage) && !(typeof hideGlobalAvatarLightbox !== 'undefined' && hideGlobalAvatarLightbox)) { %>
+<style>
+  .global-avatar-lightbox-backdrop { display: none; position: fixed; inset: 0; z-index: 10050; background: rgba(0, 0, 0, .86); flex-direction: column; align-items: center; justify-content: center; padding: 20px; gap: 14px; }
+  .global-avatar-lightbox-backdrop.open { display: flex; }
+</style>
 <div class="global-avatar-lightbox-backdrop" id="globalAvatarLightbox" role="dialog" aria-modal="true" aria-label="รูปโปรไฟล์ขนาดใหญ่" onclick="if(event.target===this) closeGlobalAvatarLightbox()">
   <button type="button" class="global-avatar-lightbox-close" onclick="closeGlobalAvatarLightbox()" aria-label="ปิดรูปภาพ">
     <i class="bi bi-x-lg"></i>
