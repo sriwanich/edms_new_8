@@ -1464,6 +1464,42 @@ export function createSurveysDb(ctx) {
     return normalizeSurvey(record, 0);
   }
 
+  async function duplicateSurvey(id, overrides = {}, creator = {}) {
+    const cleanId = String(id || '').trim();
+    if (!cleanId) return null;
+    const source = await getSurveyById(cleanId);
+    if (!source) return null;
+
+    const clonedQuestions = JSON.parse(JSON.stringify(Array.isArray(source.questions) ? source.questions : []));
+    const clonedSettings = JSON.parse(JSON.stringify(source.settings && typeof source.settings === 'object' ? source.settings : {}));
+
+    const reqTitle = String(overrides.title || '').trim();
+    const baseTitle = String(source.title || 'แบบฟอร์ม').trim();
+    const nextTitle = reqTitle || `${baseTitle} (สำเนา)`;
+    const reqStatus = String(overrides.status || 'draft').trim().toLowerCase();
+    const nextStatus = ['published', 'draft', 'closed'].includes(reqStatus) ? reqStatus : 'draft';
+    const nextCategory = String(overrides.category || source.category || 'general').trim();
+    const nextDept = overrides.department !== undefined
+      ? String(overrides.department || '').trim()
+      : String(source.department || '').trim();
+
+    clonedSettings.status = nextStatus;
+    clonedSettings.duplicatedFromId = source.id;
+    clonedSettings.duplicatedFromTitle = baseTitle;
+    clonedSettings.duplicatedAt = new Date().toISOString();
+
+    return createSurvey({
+      title: nextTitle,
+      description: String(overrides.description !== undefined ? overrides.description : (source.description || '')).trim(),
+      category: nextCategory,
+      categoryLabel: String(overrides.categoryLabel || SURVEY_CATEGORY_LABELS[nextCategory] || source.categoryLabel || nextCategory).trim(),
+      department: nextDept,
+      status: nextStatus,
+      settings: clonedSettings,
+      questions: clonedQuestions,
+    }, creator);
+  }
+
   async function updateSurvey(id, input = {}) {
     const cleanId = String(id || '').trim();
     if (!cleanId) return null;
@@ -2320,6 +2356,7 @@ export function createSurveysDb(ctx) {
     getSurveyById,
     incrementSurveyView,
     createSurvey,
+    duplicateSurvey,
     updateSurvey,
     deleteSurvey,
     listSurveyResponses,

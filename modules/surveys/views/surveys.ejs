@@ -1270,6 +1270,7 @@
         <div id="srvTabSim" class="d-none"></div>
       </div>
       <div class="modal-footer">
+        <button type="button" class="srv-btn-ghost me-auto d-none" id="srvEditDuplicateBtn"><i class="bi bi-copy"></i> คัดลอกฟอร์มนี้เป็นชุดใหม่</button>
         <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ยกเลิก</button>
         <button type="submit" class="srv-btn-primary"><i class="bi bi-check2-circle"></i> บันทึกแบบฟอร์ม</button>
       </div>
@@ -1481,6 +1482,52 @@
         <button type="button" class="btn btn-sm btn-danger" id="srvDelConfirmBtn">ลบรายการ</button>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- Duplicate Survey Modal -->
+<div class="modal fade" id="srvDupModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form class="modal-content" id="srvDupForm">
+      <div class="modal-header">
+        <h6 class="modal-title d-flex align-items-center gap-2"><i class="bi bi-copy"></i> คัดลอกแบบฟอร์ม / ฟอร์มตัวอย่าง</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="srvDupSourceId">
+        <div class="p-2 px-3 rounded-3 mb-3 small" style="border:1px solid var(--vc-border);background:var(--vc-bg);">
+          <div class="fw-semibold mb-1" style="color:var(--vc-text);">สิ่งที่จะถูกคัดลอกครบชุด:</div>
+          <div id="srvDupSummary" style="color:var(--vc-text-muted);line-height:1.6;"></div>
+          <div class="mt-1" style="color:var(--vc-text-muted);font-size:0.74rem;"><i class="bi bi-info-circle me-1"></i>ระบบจะรีเซ็ตจำนวนคำตอบและยอดเข้าชมเป็น 0 และสร้างรหัสแบบฟอร์มใหม่ให้อัตโนมัติ</div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold" for="srvDupTitle">ชื่อแบบฟอร์มใหม่</label>
+          <input type="text" class="form-control form-control-sm" id="srvDupTitle" required maxlength="250">
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="srvDupStatus">สถานะเริ่มต้น</label>
+            <select class="form-select form-select-sm" id="srvDupStatus">
+              <option value="draft" selected>ฉบับร่าง (แนะนำ — แก้ไขก่อนเปิดใช้)</option>
+              <option value="published">เปิดรับคำตอบทันที</option>
+              <option value="closed">ปิดรับคำตอบ</option>
+            </select>
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small fw-semibold" for="srvDupDept">ฝ่าย / กลุ่มงานรับผิดชอบ</label>
+            <select class="form-select form-select-sm" id="srvDupDept"></select>
+          </div>
+        </div>
+        <div class="form-check form-switch mt-2">
+          <input class="form-check-input" type="checkbox" id="srvDupOpenEdit" checked>
+          <label class="form-check-label small" for="srvDupOpenEdit">เปิดหน้าต่างแก้ไขทันทีหลังคัดลอกเสร็จ</label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="srv-btn-ghost" data-bs-dismiss="modal">ยกเลิก</button>
+        <button type="submit" class="srv-btn-primary" id="srvDupSubmitBtn"><i class="bi bi-copy"></i> คัดลอกแบบฟอร์ม</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -2879,6 +2926,7 @@
             '<button type="button" class="srv-btn-ghost" data-act="copy" data-id="' + esc(s.id) + '"><i class="bi bi-link-45deg"></i> คัดลอกลิงก์</button>' +
             '<button type="button" class="srv-btn-ghost" data-act="responses" data-id="' + esc(s.id) + '"><i class="bi bi-bar-chart"></i> ' + (isExam ? 'คะแนน & ตรวจ (' : 'ดูผล (') + (s.responseCount || 0) + ')</button>' +
             '<a class="srv-btn-ghost" href="/saraban/api/surveys/' + encodeURIComponent(s.id) + '/report" target="_blank" rel="noopener" title="พิมพ์และส่งออกรายงานเฉพาะบุคคล"><i class="bi bi-printer"></i> รายงาน</a>' +
+            '<button type="button" class="srv-btn-ghost" data-act="duplicate" data-id="' + esc(s.id) + '" title="คัดลอกรูปแบบ ความสามารถ และคุณสมบัติของฟอร์มนี้"><i class="bi bi-copy"></i> คัดลอกฟอร์ม</button>' +
             '<button type="button" class="srv-btn-ghost" data-act="edit" data-id="' + esc(s.id) + '"><i class="bi bi-sliders"></i> แก้ไข</button>' +
             '<button type="button" class="srv-btn-ghost is-danger" data-act="del" data-id="' + esc(s.id) + '" title="ลบ"><i class="bi bi-trash3"></i></button>' +
           '</div>' +
@@ -3748,6 +3796,8 @@
     var deptEl = document.getElementById('srvDept');
     deptEl.innerHTML = deptOptsHtml;
     document.getElementById('srvId').value = survey ? survey.id : '';
+    var editDupBtn = document.getElementById('srvEditDuplicateBtn');
+    if (editDupBtn) editDupBtn.classList.toggle('d-none', !survey);
     document.getElementById('srvTitle').value = survey ? (survey.title || '') : '';
     document.getElementById('srvDesc').value = survey ? (survey.description || '') : '';
     document.getElementById('srvCategory').value = survey ? (survey.category || 'general') : (state.cat !== 'all' ? state.cat : 'satisfaction');
@@ -5198,6 +5248,8 @@
     } else if (act === 'edit') {
       var found = ((state.data && state.data.surveys) || []).find(function(s) { return s.id === id; });
       if (found) openEditModal(found, 'questions');
+    } else if (act === 'duplicate') {
+      openDuplicateModal(id);
     } else if (act === 'copy') {
       var link = buildPublicSurveyUrl(id, true);
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -5213,6 +5265,101 @@
       bootstrap.Modal.getOrCreateInstance(document.getElementById('srvDelModal')).show();
     }
   });
+
+  function openDuplicateModal(sourceId) {
+    var src = ((state.data && state.data.surveys) || []).find(function(s) { return s.id === sourceId; });
+    if (!src) return;
+    document.getElementById('srvDupSourceId').value = src.id;
+    document.getElementById('srvDupTitle').value = (src.title || 'แบบฟอร์ม') + ' (สำเนา)';
+    document.getElementById('srvDupStatus').value = 'draft';
+    var wgNames = getWorkgroupNames();
+    var srcDept = String(src.department || '').trim();
+    var opts = '<option value="">-- ไม่ระบุฝ่าย / กลุ่มงาน --</option>' +
+      wgNames.map(function(name) { return '<option value="' + esc(name) + '">' + esc(name) + '</option>'; }).join('');
+    if (srcDept && wgNames.indexOf(srcDept) === -1) {
+      opts += '<option value="' + esc(srcDept) + '">' + esc(srcDept) + ' (ค่าเดิม)</option>';
+    }
+    var dSel = document.getElementById('srvDupDept');
+    dSel.innerHTML = opts;
+    dSel.value = srcDept;
+
+    var qCount = Array.isArray(src.questions) ? src.questions.length : 0;
+    var lc = Number(src.logicRulesCount || (engine ? engine.countSurveyLogicRules(src) : 0));
+    var st = src.settings || {};
+    var ex = st.examConfig || {};
+    var feats = ['คำถามทั้งหมด ' + qCount + ' ข้อ'];
+    if (lc > 0) feats.push('ตรรกะเงื่อนไข ' + lc + ' กฎ');
+    if (st.isExamMode) {
+      var exParts = ['โหมดข้อสอบ'];
+      if (ex.enableAntiCheat) exParts.push('Anti-Cheat');
+      if (ex.randomDrawEnabled) exParts.push('สุ่มคลังข้อสอบ');
+      if (ex.certificateOnPass || st.certificateOnPass) exParts.push('E-Certificate');
+      feats.push(exParts.join(' + '));
+    }
+    if (st.themeConfig && st.themeConfig.presetId) feats.push('ธีม: ' + st.themeConfig.presetId);
+    else if (st.themeColor) feats.push('ธีมสี ' + st.themeColor);
+    if (Array.isArray(st.redirectRules) && st.redirectRules.length > 0) feats.push('กฎ Redirect ' + st.redirectRules.length + ' ข้อ');
+    if (st.thankYouTitle || st.thankYouMessage) feats.push('ข้อความขอบคุณ / Piping');
+
+    document.getElementById('srvDupSummary').innerHTML = feats.map(function(f) {
+      return '<span class="d-inline-block me-2"><i class="bi bi-check2-circle me-1" style="color:var(--vc-text);"></i>' + esc(f) + '</span>';
+    }).join('');
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('srvDupModal')).show();
+  }
+
+  var editDupBtnEl = document.getElementById('srvEditDuplicateBtn');
+  if (editDupBtnEl) {
+    editDupBtnEl.addEventListener('click', function() {
+      var curId = document.getElementById('srvId').value;
+      if (!curId) return;
+      var editM = bootstrap.Modal.getInstance(document.getElementById('srvEditModal'));
+      if (editM) editM.hide();
+      setTimeout(function() { openDuplicateModal(curId); }, 180);
+    });
+  }
+
+  var dupFormEl = document.getElementById('srvDupForm');
+  if (dupFormEl) {
+    dupFormEl.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      var srcId = document.getElementById('srvDupSourceId').value;
+      var nextTitle = document.getElementById('srvDupTitle').value.trim();
+      var nextStatus = document.getElementById('srvDupStatus').value;
+      var nextDept = document.getElementById('srvDupDept').value;
+      var openAfter = Boolean(document.getElementById('srvDupOpenEdit').checked);
+      if (!srcId || !nextTitle) return;
+      var btn = document.getElementById('srvDupSubmitBtn');
+      btn.disabled = true;
+      try {
+        var res = await fetch('/saraban/api/surveys/' + encodeURIComponent(srcId) + '/duplicate', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title: nextTitle,
+            status: nextStatus,
+            department: nextDept
+          })
+        });
+        var j = await res.json().catch(function() { return {}; });
+        if (!res.ok || !j.data) {
+          toast(j.error || 'ไม่สามารถคัดลอกแบบฟอร์มได้', 'danger');
+          return;
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('srvDupModal')).hide();
+        await refresh();
+        toast('คัดลอกแบบฟอร์มเรียบร้อย: ' + j.data.title, 'success');
+        if (openAfter) {
+          var created = ((state.data && state.data.surveys) || []).find(function(s) { return s.id === j.data.id; }) || j.data;
+          openEditModal(created, 'questions');
+        }
+      } catch (err) {
+        toast(err.message || 'ไม่สามารถคัดลอกแบบฟอร์มได้', 'danger');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
 
   document.getElementById('srvDelConfirmBtn').addEventListener('click', async function() {
     if (!state.pendingDelete) return;

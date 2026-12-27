@@ -2152,6 +2152,30 @@ Return strictly valid JSON with property "questions" containing exactly ${count}
     }
   });
 
+  rootRouter.post('/saraban/api/surveys/:id/duplicate', requireApiAuth, async (req, res) => {
+    try {
+      const sourceId = String(req.params.id || '').trim();
+      const u = res.locals.currentUser;
+      const displayName = `${u?.first_name || ''} ${u?.last_name || ''}`.trim() || u?.username || 'ผู้ดูแลระบบ';
+      const body = req.body && typeof req.body === 'object' ? req.body : {};
+      const cloned = await db.duplicateSurvey(sourceId, {
+        title: body.title,
+        status: body.status,
+        department: body.department,
+        category: body.category,
+        description: body.description,
+      }, { id: u?.id, name: displayName });
+      if (!cloned) {
+        res.status(404).json({ ok: false, success: false, error: 'ไม่พบแบบฟอร์มต้นฉบับที่ต้องการคัดลอก' });
+        return;
+      }
+      logSurveyAudit(res, 'SURVEY_DUPLICATE', cloned.id, `คัดลอกแบบฟอร์มจาก #${sourceId} → ${cloned.title}`);
+      res.status(201).json({ ok: true, success: true, data: cloned });
+    } catch (err) {
+      res.status(500).json({ ok: false, success: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
   // ─── SurveyKing Exam Session, Practice Mode, Analytics & Manual Review ─
   rootRouter.post('/saraban/api/surveys/:id/exam-session', async (req, res) => {
     try {
