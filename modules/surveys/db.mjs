@@ -5,10 +5,20 @@ const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get(
 const [
   { evaluateSurveyLogic, calculateExamScore, countSurveyLogicRules, analyzeSurveyLogic, normalizeExamConfig, isExamQuestionScorable },
   themeDbMod,
+  reportEngineMod,
 ] = await Promise.all([
   import(`./logicEngine.mjs?v=${_reloadTag}`),
   import(`./themeEngine.mjs?v=${_reloadTag}`),
+  import(`./reportEngine.mjs?v=${_reloadTag}`),
 ]);
+
+export const {
+  DEFAULT_REPORT_CONFIG,
+  REPORT_PRESETS,
+  REPORT_CATEGORIES,
+  sanitizeReportConfig,
+  sanitizeReportTemplate,
+} = reportEngineMod;
 
 const { normalizeThemeConfig } = themeDbMod;
 const resolveHeaderLogoUrl = typeof themeDbMod.resolveHeaderLogoUrl === 'function'
@@ -270,6 +280,7 @@ export const SURVEYS_DEFAULT_SETTINGS = {
   subdomainRootBehavior: 'portal',
   mainFallbackUrl: '',
   certificateConfig: { ...DEFAULT_CERTIFICATE_CONFIG },
+  reportConfig: sanitizeReportConfig(DEFAULT_REPORT_CONFIG),
   updatedAt: '',
 };
 
@@ -342,6 +353,7 @@ export function sanitizeSurveySettings(raw) {
     subdomainRootBehavior: rootBehavior,
     mainFallbackUrl: checkedFallback && checkedFallback !== null ? checkedFallback : '',
     certificateConfig: sanitizeCertificateConfig(obj?.certificateConfig ?? obj?.certificateConfigJson),
+    reportConfig: sanitizeReportConfig(obj?.reportConfig ?? obj?.reportConfigJson),
     updatedAt: String(obj?.updatedAt || ''),
   };
 }
@@ -952,6 +964,7 @@ export function createSurveysDb(ctx) {
       { k: 'subdomainRootBehavior', v: clean.subdomainRootBehavior || 'portal', updatedAt },
       { k: 'mainFallbackUrl', v: clean.mainFallbackUrl || '', updatedAt },
       { k: 'certificateConfigJson', v: JSON.stringify(clean.certificateConfig || DEFAULT_CERTIFICATE_CONFIG), updatedAt },
+      { k: 'reportConfigJson', v: JSON.stringify(clean.reportConfig || DEFAULT_REPORT_CONFIG), updatedAt },
     ];
   }
 
@@ -966,6 +979,7 @@ export function createSurveysDb(ctx) {
       subdomainRootBehavior: m.subdomainRootBehavior || 'portal',
       mainFallbackUrl: m.mainFallbackUrl || '',
       certificateConfigJson: m.certificateConfigJson || '',
+      reportConfigJson: m.reportConfigJson || '',
       updatedAt: m.updatedAt || '',
     });
   }
@@ -1028,6 +1042,10 @@ export function createSurveysDb(ctx) {
       ? sanitizeCertificateConfig(input.certificateConfig)
       : sanitizeCertificateConfig(cur.certificateConfig);
 
+    const nextReportConfig = input.reportConfig !== undefined
+      ? sanitizeReportConfig(input.reportConfig)
+      : sanitizeReportConfig(cur.reportConfig);
+
     const updatedAt = new Date().toISOString();
     const nextSettings = sanitizeSurveySettings({
       subdomainEnabled: enabledReq,
@@ -1035,6 +1053,7 @@ export function createSurveysDb(ctx) {
       subdomainRootBehavior: input.subdomainRootBehavior !== undefined ? input.subdomainRootBehavior : cur.subdomainRootBehavior,
       mainFallbackUrl,
       certificateConfig: nextCertificateConfig,
+      reportConfig: nextReportConfig,
       updatedAt,
     });
 
@@ -1056,6 +1075,7 @@ export function createSurveysDb(ctx) {
           ['subdomainRootBehavior', nextSettings.subdomainRootBehavior],
           ['mainFallbackUrl', nextSettings.mainFallbackUrl],
           ['certificateConfigJson', JSON.stringify(nextSettings.certificateConfig)],
+          ['reportConfigJson', JSON.stringify(nextSettings.reportConfig)],
           ['updatedAt', nextSettings.updatedAt],
         ];
         for (const [k, v] of entries) {

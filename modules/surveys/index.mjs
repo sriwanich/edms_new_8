@@ -7,12 +7,26 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import { GoogleGenAI } from '@google/genai';
 
 const _reloadTag = encodeURIComponent(new URL(import.meta.url).searchParams.get('v') || String(Date.now()));
-const [dbMod, logicMod, themeMod] = await Promise.all([
+const [dbMod, logicMod, themeMod, reportMod] = await Promise.all([
   import(`./db.mjs?v=${_reloadTag}`),
   import(`./logicEngine.mjs?v=${_reloadTag}`),
   import(`./themeEngine.mjs?v=${_reloadTag}`),
+  import(`./reportEngine.mjs?v=${_reloadTag}`),
 ]);
 const { createSurveysDb, DEFAULT_CERTIFICATE_CONFIG, CERTIFICATE_PRESETS, sanitizeCertificateConfig } = dbMod;
+const {
+  REPORT_CATEGORIES,
+  REPORT_BAND_ORDER,
+  REPORT_TOOLBOX,
+  REPORT_TOKENS,
+  REPORT_FONT_OPTIONS,
+  REPORT_PRESETS,
+  DEFAULT_REPORT_CONFIG,
+  sanitizeReportConfig,
+  resolveTemplateForSurvey,
+  computeSummaryStats,
+  renderCrystalReportHtml,
+} = reportMod;
 const CERTIFICATE_FONTS_HREF = 'https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap';
 
 const {
@@ -189,6 +203,42 @@ global.SurveyThemeEngine = {
   return cachedThemeEngineBrowserJs;
 }
 
+let cachedReportEngineBrowserJs = '';
+function getReportEngineBrowserJs() {
+  if (cachedReportEngineBrowserJs) return cachedReportEngineBrowserJs;
+  const srcPath = path.join(__dirname, 'reportEngine.mjs');
+  const raw = fs.readFileSync(srcPath, 'utf8');
+  const transformed = raw
+    .replace(/^export\s+const\s+/gm, 'const ')
+    .replace(/^export\s+function\s+/gm, 'function ');
+  cachedReportEngineBrowserJs = `(function(global){
+${transformed}
+global.SurveyReportEngine = {
+  REPORT_CATEGORIES,
+  REPORT_BAND_ORDER,
+  REPORT_TOOLBOX,
+  REPORT_TOKENS,
+  REPORT_FONT_OPTIONS,
+  REPORT_PRESETS,
+  DEFAULT_REPORT_CONFIG,
+  buildPresetTemplate,
+  sanitizeReportElement,
+  sanitizeReportTemplate,
+  sanitizeReportConfig,
+  resolveTemplateForSurvey,
+  getFontStackById,
+  resolveReportLogoSrc,
+  interpretSatisfactionLevel,
+  computeSummaryStats,
+  buildTokenMap,
+  interpolateReportTokens,
+  renderCrystalReportHtml,
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+`;
+  return cachedReportEngineBrowserJs;
+}
+
 const serializeInlineJson = (value) =>
   JSON.stringify(value)
     .replace(/</g, '\\u003c')
@@ -306,6 +356,14 @@ function formatThaiDateTimeShort(input) {
   const p = toBangkokDateParts(input);
   if (!p) return '—';
   return `${p.day} ${THAI_MONTHS_SHORT[p.month]} ${p.yearBe} ${p.hh}:${p.mm}`;
+}
+
+function formatDurationThai(sec) {
+  const n = Math.max(0, Number(sec || 0) || 0);
+  if (!n) return '—';
+  const m = Math.floor(n / 60);
+  const s = n % 60;
+  return m > 0 ? `${m} นาที ${s} วินาที` : `${s} วินาที`;
 }
 
 function formatAnswerReadable(q, ans) {
@@ -920,6 +978,18 @@ export function createModule(ctx, { Router }) {
     res.send(getThemeEngineBrowserJs());
   });
 
+  rootRouter.get('/saraban/api/surveys/report-engine.js', (_req, res) => {
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.send(getReportEngineBrowserJs());
+  });
+
+  rootRouter.get('/saraban/api/surveys/report-designer.js', (_req, res) => {
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.send(fs.readFileSync(path.join(__dirname, 'reportDesigner.js'), 'utf8'));
+  });
+
   // Theme presets & image asset upload APIs
   rootRouter.get('/saraban/api/surveys/theme/presets', (_req, res) => {
     res.json({
@@ -1252,6 +1322,27 @@ export function createModule(ctx, { Router }) {
 
       const individualItems = selectedResponse ? buildIndividualResponseItems(survey, selectedResponse) : [];
       const analytics = buildSurveyAnalytics(survey, rawResponses);
+      const sysSettings = await db.getSettings(false).catch(() => ({}));
+      const reportConfig = sanitizeReportConfig(sysSettings?.reportConfig || DEFAULT_REPORT_CONFIG);
+      const requestedTemplate = String(req.query?.template || '').trim().toLowerCase();
+      const validTemplateIds = new Set(REPORT_CATEGORIES.map((c) => c.id));
+      const overrideCat = validTemplateIds.has(requestedTemplate) ? requestedTemplate : '';
+      const resolvedTemplate = resolveTemplateForSurvey(reportConfig, survey, overrideCat);
+      const reportTemplate = JSON.parse(JSON.stringify(resolvedTemplate));
+      const requestedOrient = String(req.query?.orientation || '').trim().toLowerCase();
+      if (requestedOrient === 'portrait' || requestedOrient === 'landscape') {
+        reportTemplate.page.orientation = requestedOrient;
+      }
+      const activeReportCategory = overrideCat || reportTemplate.category || survey.category || 'general';
+      const requestedMode = String(req.query?.mode || '').trim().toLowerCase();
+      const activeReportMode = (requestedMode === 'individual' || requestedMode === 'summary')
+        ? requestedMode
+        : (reportTemplate.mode === 'individual' || reportTemplate.mode === 'summary'
+            ? reportTemplate.mode
+            : (selectedResponse ? 'individual' : 'summary'));
+      const reportStats = computeSummaryStats(survey, responsesList, analytics);
+      const durationThai = selectedResponse ? formatDurationThai(selectedResponse.timeSpentSeconds) : '—';
+
       const themeBundle = buildThemeCssVars(survey.settings?.themeConfig, survey.settings?.themeColor);
       const siteBrand = res.locals?.siteBrand || null;
       const baseReportLogo = resolveReportLogoUrl(survey, siteBrand);
@@ -1259,6 +1350,33 @@ export function createModule(ctx, { Router }) {
       const isWordDownload = downloadType === 'doc' || downloadType === 'word';
       const reportLogoUrl = isWordDownload ? resolveInlineLogoDataUri(baseReportLogo) : baseReportLogo;
       const now = new Date();
+      const generatedDateThai = formatThaiDateFull(now);
+      const generatedTimeThai = formatThaiTime(now);
+
+      const crystalReportHtml = renderCrystalReportHtml(
+        reportTemplate,
+        {
+          survey,
+          responses: responsesList,
+          selectedResponse,
+          individualItems,
+          analytics,
+          stats: reportStats,
+          siteBrand,
+          reportLogoUrl,
+          generatedDateThai,
+          generatedTimeThai,
+          durationThai,
+        },
+        { mode: activeReportMode, isWordDownload }
+      );
+
+      const pg = reportTemplate.page || {};
+      const mm = pg.marginsMm || { top: 15, right: 15, bottom: 15, left: 15 };
+      const pgSize = ['A4', 'A5', 'Letter'].includes(pg.size) ? pg.size : 'A4';
+      const pgOrient = pg.orientation === 'landscape' ? 'landscape' : 'portrait';
+      const reportPageCss = `@page { size: ${pgSize} ${pgOrient}; margin: ${Math.max(4, Math.min(35, Number(mm.top) || 15))}mm ${Math.max(4, Math.min(35, Number(mm.right) || 15))}mm ${Math.max(4, Math.min(35, Number(mm.bottom) || 15))}mm ${Math.max(4, Math.min(35, Number(mm.left) || 15))}mm; }`;
+      const canManageSettings = canUserManageSettings(res.locals.currentUser);
 
       const coreFooterText = getCoreFooterText(res);
       const locals = {
@@ -1275,8 +1393,17 @@ export function createModule(ctx, { Router }) {
         reportLogoUrl,
         coreFooterText,
         isWordDownload,
-        generatedDateThai: formatThaiDateFull(now),
-        generatedTimeThai: formatThaiTime(now),
+        generatedDateThai,
+        generatedTimeThai,
+        reportConfig,
+        reportCategories: REPORT_CATEGORIES,
+        activeReportCategory,
+        activeReportMode,
+        reportTemplate,
+        reportStats,
+        crystalReportHtml,
+        reportPageCss,
+        canManageSettings,
       };
 
       if (isWordDownload) {
@@ -1284,11 +1411,12 @@ export function createModule(ctx, { Router }) {
         const html = await ejs.renderFile(viewFile, locals);
         const wordDoc = `\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">\n${html.replace(/^<!DOCTYPE html>\s*<html[^>]*>/i, '').replace(/<\/html>\s*$/i, '')}\n</html>`;
         const safeSurveyPart = survey.id.replace(/[^a-zA-Z0-9_-]/g, '_');
-        const safeRespPart = selectedResponse ? `-${String(selectedResponse.id).replace(/[^a-zA-Z0-9_-]/g, '_')}` : '';
-        const safeName = `survey-individual-report-${safeSurveyPart}${safeRespPart}.doc`;
+        const safeModePart = activeReportMode === 'summary' ? 'summary' : 'individual';
+        const safeRespPart = (activeReportMode === 'individual' && selectedResponse) ? `-${String(selectedResponse.id).replace(/[^a-zA-Z0-9_-]/g, '_')}` : '';
+        const safeName = `survey-${safeModePart}-report-${safeSurveyPart}${safeRespPart}.doc`;
         res.setHeader('Content-Type', 'application/msword; charset=utf-8');
         res.setHeader('Content-Disposition', `attachment; filename="${safeName}"; filename*=UTF-8''${encodeURIComponent(safeName)}`);
-        logSurveyAudit(res, 'SURVEY_EXPORT_REPORT', survey.id, `ดาวน์โหลดรายงาน Word แบบฟอร์ม: ${survey.title || survey.id}${selectedResponse ? ` (คำตอบ #${selectedResponse.id})` : ''}`);
+        logSurveyAudit(res, 'SURVEY_EXPORT_REPORT', survey.id, `ดาวน์โหลดรายงาน Word แบบฟอร์ม (${activeReportCategory}/${activeReportMode}): ${survey.title || survey.id}${selectedResponse ? ` (คำตอบ #${selectedResponse.id})` : ''}`);
         res.send(wordDoc);
         return;
       }
@@ -1921,6 +2049,10 @@ Return strictly valid JSON with property "questions" containing exactly ${count}
       if (req.body && req.body.certificateConfig !== undefined) {
         changedParts.push(`E-Certificate Preset: ${saved?.certificateConfig?.presetId || 'custom'}`);
       }
+      if (req.body && req.body.reportConfig !== undefined) {
+        const tKeys = Object.keys(saved?.reportConfig?.templatesByCategory || {});
+        changedParts.push(`Report Designer (${tKeys.length} แม่แบบ)`);
+      }
       logSurveyAudit(
         res,
         'SURVEY_UPDATE_SETTINGS',
@@ -2259,7 +2391,10 @@ Return strictly valid JSON with property "questions" containing exactly ${count}
     const initialCat = String(req.query?.cat || 'all').toLowerCase();
     const initialAction = String(req.query?.action || '').toLowerCase();
     const initialView = String(req.query?.view || 'surveys').toLowerCase();
-    const initialSettingsTab = String(req.query?.stab || 'subdomain').toLowerCase() === 'certificate' ? 'certificate' : 'subdomain';
+    const rawStab = String(req.query?.stab || 'subdomain').toLowerCase();
+    const initialSettingsTab = (rawStab === 'certificate' || rawStab === 'report') ? rawStab : 'subdomain';
+    const rawRcat = String(req.query?.rcat || 'rsvp_acknowledgment').toLowerCase();
+    const initialReportCat = REPORT_CATEGORIES.some((c) => c.id === rawRcat) ? rawRcat : 'rsvp_acknowledgment';
     const bootstrapPayload = buildSsoBootstrap(req, res);
     const canManageSettings = canUserManageSettings(res.locals.currentUser);
     const baseUrl = getBaseUrl(req);
@@ -2279,6 +2414,7 @@ Return strictly valid JSON with property "questions" containing exactly ${count}
       initialAction,
       initialView,
       initialSettingsTab,
+      initialReportCat,
       coreFooterText,
       googleFontsHref: CERTIFICATE_FONTS_HREF,
       surveysSummary: surveysData.summary,
@@ -2288,6 +2424,13 @@ Return strictly valid JSON with property "questions" containing exactly ${count}
       surveysSettingsJson: serializeInlineJson(safeSettings),
       certificatePresetsJson: serializeInlineJson(CERTIFICATE_PRESETS),
       certificateDefaultsJson: serializeInlineJson(DEFAULT_CERTIFICATE_CONFIG),
+      reportCategoriesJson: serializeInlineJson(REPORT_CATEGORIES),
+      reportBandsJson: serializeInlineJson(REPORT_BAND_ORDER),
+      reportToolboxJson: serializeInlineJson(REPORT_TOOLBOX),
+      reportTokensJson: serializeInlineJson(REPORT_TOKENS),
+      reportFontsJson: serializeInlineJson(REPORT_FONT_OPTIONS),
+      reportPresetsJson: serializeInlineJson(REPORT_PRESETS),
+      reportDefaultsJson: serializeInlineJson(DEFAULT_REPORT_CONFIG),
       presetLogosJson: serializeInlineJson(PRESET_LOGOS),
       coreSignaturesJson: serializeInlineJson(coreSignatures),
       surveysDataJson: serializeInlineJson(surveysData),

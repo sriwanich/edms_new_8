@@ -8,9 +8,63 @@
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <% } %>
+<% if (typeof reportPageCss !== 'undefined' && reportPageCss) { %>
+<style id="govPrintOrientStyle">@media print { <%- reportPageCss %> }</style>
+<% } %>
+<style>
+  /* Shared Crystal Report Print & Word Engine Styles */
+  .cr-paper-inner { position: relative; background: #fff; color: #0f172a; box-sizing: border-box; width: 100%; }
+  .cr-watermark { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 1fr; place-items: center; pointer-events: none; opacity: 0.06; font-size: 38px; font-weight: 700; transform: rotate(-24deg); z-index: 0; overflow: hidden; }
+  .cr-paper-flow { position: relative; z-index: 1; }
+  .cr-view-band { margin-bottom: 4px; }
+  .cr-band-body { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .cr-view-el { box-sizing: border-box; }
+  .cr-table { width: 100%; border-collapse: collapse; font-size: 0.92em; color: #0f172a; }
+  .cr-table th, .cr-table td { border: 1px solid #cbd5e1; padding: 6px 8px; vertical-align: top; }
+  .cr-table th { background: #f1f5f9; font-weight: 700; text-align: left; }
+  .cr-sec-title { font-weight: 700; font-size: 0.98em; border-left: 4px solid #0f172a; padding: 3px 8px; background: #f8fafc; margin: 4px 0 6px; page-break-after: avoid; }
+  .cr-sec-divider { font-weight: 700; background: #e2e8f0; padding: 4px 8px; margin: 8px 0 4px; page-break-after: avoid; }
+  .cr-rsvp-box { border: 1.5px solid #0f172a; padding: 12px 14px; border-radius: 4px; background: #fff; page-break-inside: avoid; }
+  .cr-rsvp-head { font-weight: 700; margin-bottom: 8px; }
+  .cr-rsvp-opt { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .cr-chk { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1.5px solid #0f172a; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+  .cr-chk.is-checked { background: #0f172a; color: #fff; }
+  .cr-kpi-grid { display: grid; gap: 8px; page-break-inside: avoid; }
+  .cr-kpi-cell { border: 1px solid #cbd5e1; border-radius: 4px; padding: 10px 8px; text-align: center; background: #f8fafc; }
+  .cr-kpi-val { font-size: 1.35em; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .cr-kpi-lbl { font-size: 0.78em; color: #475569; margin-top: 2px; }
+  .cr-bar-track { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+  .cr-bar-fill { height: 100%; background: #0f172a; }
+  .cr-sign-table { width: 100%; border-collapse: collapse; margin-top: 14px; page-break-inside: avoid; }
+  .cr-sign-cell { text-align: center; padding: 12px 8px; vertical-align: bottom; font-size: 0.92em; }
+  .cr-sign-line { margin-bottom: 4px; }
+  .cr-sign-role, .cr-sign-date { color: #334155; font-size: 0.9em; }
+  .cr-qr-box { display: flex; align-items: center; gap: 10px; border: 1px solid #cbd5e1; padding: 8px 10px; border-radius: 4px; background: #f8fafc; page-break-inside: avoid; }
+  .cr-qr-badge { font-size: 28px; line-height: 1; }
+  .cr-page-info { display: flex; justify-content: space-between; font-size: 0.8em; color: #64748b; }
+  .cr-mono { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; }
+  .cr-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .cr-tag-ok { color: #166534; font-weight: 700; }
+  .cr-tag-err { color: #991b1b; font-weight: 700; }
+  .cr-tag-neu { color: #475569; }
+  .cr-row-section td { background: #e2e8f0; font-weight: 700; }
+  .cr-stat-block { margin-bottom: 10px; page-break-inside: avoid; }
+  .cr-stat-q { font-weight: 700; margin-bottom: 4px; font-size: 0.93em; }
+  .cr-stat-meta { font-weight: 400; font-size: 0.85em; color: #64748b; }
+  .cr-comments { margin: 4px 0 0; padding-left: 18px; font-size: 0.9em; }
+  .cr-muted-box { border: 1px dashed #cbd5e1; color: #64748b; padding: 10px; font-size: 0.86em; text-align: center; background: #f8fafc; }
+  .cr-logo-cap { font-size: 0.82em; color: #475569; margin-top: 3px; }
+  .gov-paper.is-crystal { padding: 0 !important; overflow: hidden; }
+  .gov-paper.is-crystal.is-landscape { max-width: 1123px !important; }
+  @media print {
+    .gov-paper.is-crystal { box-shadow: none !important; margin: 0 !important; border: none !important; width: 100% !important; max-width: none !important; }
+    .gov-paper.is-crystal .cr-paper-inner { padding: 0 !important; border: none !important; }
+  }
+  .gov-tb-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; font-size: 0.72rem; font-weight: 700; color: #0f172a; margin-left: 6px; vertical-align: middle; }
+</style>
 <style>
   * { box-sizing: border-box; }
   html, body {
@@ -557,7 +611,20 @@
   const _indItems = (typeof individualItems !== 'undefined' && Array.isArray(individualItems)) ? individualItems : [];
   const _statusLabel = _s.status === 'published' ? 'เปิดรับคำตอบ' : (_s.status === 'draft' ? 'ฉบับร่าง' : 'ปิดรับคำตอบ');
   const _respIdParam = _resp ? ('responseId=' + encodeURIComponent(_resp.id)) : '';
-  const _wordHref = '/saraban/api/surveys/' + encodeURIComponent(_s.id || '') + '/report?' + (_respIdParam ? (_respIdParam + '&') : '') + 'download=doc';
+  const _rptCats = (typeof reportCategories !== 'undefined' && Array.isArray(reportCategories)) ? reportCategories : [];
+  const _activeCat = typeof activeReportCategory !== 'undefined' ? String(activeReportCategory) : (_s.category || 'general');
+  const _activeMode = typeof activeReportMode !== 'undefined' ? String(activeReportMode) : (_resp ? 'individual' : 'summary');
+  const _tplObj = (typeof reportTemplate !== 'undefined' && reportTemplate) ? reportTemplate : null;
+  const _tplOrient = (_tplObj && _tplObj.page && _tplObj.page.orientation === 'landscape') ? 'landscape' : 'portrait';
+  const _hasCrystal = typeof crystalReportHtml !== 'undefined' && Boolean(crystalReportHtml);
+  const _canEditTpl = typeof canManageSettings !== 'undefined' && Boolean(canManageSettings);
+  const _activeCatMeta = _rptCats.find(function(c){ return c.id === _activeCat; }) || { shortLabel: _s.categoryLabel || 'รายงานมาตรฐาน', label: _s.categoryLabel || 'รายงานมาตรฐาน' };
+  const _qParts = [];
+  if (_respIdParam) _qParts.push(_respIdParam);
+  if (_activeCat) _qParts.push('template=' + encodeURIComponent(_activeCat));
+  if (_activeMode) _qParts.push('mode=' + encodeURIComponent(_activeMode));
+  if (_tplOrient === 'landscape') _qParts.push('orientation=landscape');
+  const _wordHref = '/saraban/api/surveys/' + encodeURIComponent(_s.id || '') + '/report?' + _qParts.join('&') + (_qParts.length ? '&' : '') + 'download=doc';
   const _csvHref = '/saraban/api/surveys/' + encodeURIComponent(_s.id || '') + '/export-csv' + (_respIdParam ? ('?' + _respIdParam) : '');
 
   function formatDurationThai(sec) {
@@ -575,41 +642,55 @@
     <div class="gov-tb-brand">
       <img src="<%= _logoSrc %>" alt="โลโก้หน่วยงาน" onerror="this.style.display='none'">
       <div>
-        <div class="gov-tb-title"><%= _s.title || 'รายงานเฉพาะบุคคล' %></div>
-        <div class="gov-tb-sub">รายงานเฉพาะบุคคลมาตรฐานหน่วยงานราชการ (A4)<% if (_resp) { %> · <%= _resp.respondentName || 'ผู้ตอบไม่ระบุชื่อ' %><% } %></div>
+        <div class="gov-tb-title"><%= _s.title || 'รายงานแบบฟอร์ม' %><span class="gov-tb-badge"><i class="bi bi-file-earmark-richtext"></i> <%= _activeCatMeta.shortLabel %></span></div>
+        <div class="gov-tb-sub"><%= _tplObj ? _tplObj.label : 'รายงานมาตรฐานหน่วยงานราชการ' %> · <%= _activeMode === 'summary' ? 'สรุปภาพรวม' : 'รายบุคคล' %><% if (_activeMode === 'individual' && _resp) { %> · <%= _resp.respondentName || 'ผู้ตอบไม่ระบุชื่อ' %><% } %></div>
       </div>
     </div>
     <div class="gov-tb-actions">
-      <% if (_respList.length > 0) { %>
+      <% if (_rptCats.length > 0) { %>
       <div class="gov-resp-picker">
-        <label for="govRespSelect"><i class="bi bi-person-check"></i> ผู้ส่งข้อมูล:</label>
-        <select id="govRespSelect" class="gov-resp-select" onchange="selectGovRespondent(this.value)">
+        <label for="govTplSelect"><i class="bi bi-layout-text-window-reverse"></i> แม่แบบ:</label>
+        <select id="govTplSelect" class="gov-resp-select" style="max-width:170px;" onchange="setGovTemplate(this.value)">
+          <% _rptCats.forEach(function(c) { %>
+            <option value="<%= c.id %>" <%= _activeCat === c.id ? 'selected' : '' %>><%= c.shortLabel %></option>
+          <% }); %>
+        </select>
+      </div>
+      <% } %>
+      <div class="gov-orient-group" role="group" aria-label="โหมดรายงาน">
+        <button type="button" class="gov-orient-btn <%= _activeMode === 'individual' ? 'is-active' : '' %>" onclick="setGovMode('individual')"><i class="bi bi-person"></i> รายบุคคล</button>
+        <button type="button" class="gov-orient-btn <%= _activeMode === 'summary' ? 'is-active' : '' %>" onclick="setGovMode('summary')"><i class="bi bi-bar-chart"></i> สรุปภาพรวม</button>
+      </div>
+      <% if (_activeMode === 'individual' && _respList.length > 0) { %>
+      <div class="gov-resp-picker">
+        <label for="govRespSelect"><i class="bi bi-person-check"></i> ผู้ส่ง:</label>
+        <select id="govRespSelect" class="gov-resp-select" style="max-width:210px;" onchange="selectGovRespondent(this.value)">
           <% _respList.forEach(function(item, idx) { %>
             <option value="<%= item.id %>" <%= _resp && String(_resp.id) === String(item.id) ? 'selected' : '' %>>
-              คนที่ <%= idx + 1 %>: <%= item.respondentName || 'ผู้ตอบไม่ระบุชื่อ' %><%= item.respondentDepartment ? (' (' + item.respondentDepartment + ')') : '' %> — <%= item.submittedThai || '' %>
+              #<%= idx + 1 %> <%= item.respondentName || 'ผู้ตอบไม่ระบุชื่อ' %><%= item.respondentDepartment ? (' (' + item.respondentDepartment + ')') : '' %>
             </option>
           <% }); %>
         </select>
       </div>
       <% } %>
       <div class="gov-orient-group" role="group" aria-label="แนวกระดาษ">
-        <button type="button" class="gov-orient-btn is-active" data-gov-orient="portrait" onclick="setGovOrient('portrait')"><i class="bi bi-file-earmark"></i> แนวตั้ง</button>
-        <button type="button" class="gov-orient-btn" data-gov-orient="landscape" onclick="setGovOrient('landscape')"><i class="bi bi-file-earmark-ruled"></i> แนวนอน</button>
+        <button type="button" class="gov-orient-btn <%= _tplOrient !== 'landscape' ? 'is-active' : '' %>" data-gov-orient="portrait" onclick="setGovOrient('portrait')"><i class="bi bi-file-earmark"></i> แนวตั้ง</button>
+        <button type="button" class="gov-orient-btn <%= _tplOrient === 'landscape' ? 'is-active' : '' %>" data-gov-orient="landscape" onclick="setGovOrient('landscape')"><i class="bi bi-file-earmark-ruled"></i> แนวนอน</button>
       </div>
-      <% if (_resp) { %>
       <button type="button" class="gov-btn gov-btn-primary" onclick="window.print()">
-        <i class="bi bi-printer-fill"></i> พิมพ์รายงาน / PDF
+        <i class="bi bi-printer-fill"></i> พิมพ์ / PDF
       </button>
       <a class="gov-btn gov-btn-doc" href="<%= _wordHref %>">
-        <i class="bi bi-file-earmark-word"></i> ส่งออก Word (.doc)
+        <i class="bi bi-file-earmark-word"></i> Word (.doc)
       </a>
       <a class="gov-btn" href="<%= _csvHref %>">
-        <i class="bi bi-file-earmark-spreadsheet"></i> ส่งออก Excel (.csv)
+        <i class="bi bi-file-earmark-spreadsheet"></i> CSV
+      </a>
+      <% if (_canEditTpl) { %>
+      <a class="gov-btn" href="/surveys?view=settings&amp;stab=report&amp;rcat=<%= encodeURIComponent(_activeCat) %>" title="เปิดตัวออกแบบรายงาน (Crystal Reports)">
+        <i class="bi bi-palette2"></i> ตกแต่งรายงาน
       </a>
       <% } %>
-      <a class="gov-btn" href="/public/survey/<%= encodeURIComponent(_s.id || '') %>" target="_blank" rel="noopener">
-        <i class="bi bi-box-arrow-up-right"></i> หน้าฟอร์ม
-      </a>
       <a class="gov-btn" href="/surveys">
         <i class="bi bi-arrow-left"></i> กลับ
       </a>
@@ -619,7 +700,10 @@
 <% } %>
 
 <main class="gov-stage">
-  <article class="gov-paper" id="govReportPaper" style="--gov-accent:<%= _accent %>;">
+  <article class="gov-paper<%= _hasCrystal ? ' is-crystal' : '' %><%= _tplOrient === 'landscape' ? ' is-landscape' : '' %>" id="govReportPaper" style="--gov-accent:<%= _accent %>;">
+    <% if (_hasCrystal) { %>
+      <%- crystalReportHtml %>
+    <% } else { %>
     <% if (_t.watermarkText && !isWordDownload) { %>
       <div class="gov-watermark" aria-hidden="true">
         <% for (let wi = 0; wi < 8; wi++) { %><span><%= _t.watermarkText %></span><% } %>
@@ -867,6 +951,7 @@
         <span>พิมพ์เมื่อ <%= generatedDateThai %> เวลา <%= generatedTimeThai %> น.</span>
       </div>
     </div>
+    <% } %>
   </article>
 </main>
 
@@ -881,13 +966,25 @@
 </div>
 <script>
 (function() {
-  function selectGovRespondent(rid) {
-    if (!rid) return;
-    window.location.href = '/saraban/api/surveys/<%= encodeURIComponent(_s.id || "") %>/report?responseId=' + encodeURIComponent(rid);
+  function navigateWithParams(updates) {
+    var u = new URL(window.location.href);
+    Object.keys(updates).forEach(function(k) {
+      if (updates[k]) u.searchParams.set(k, updates[k]);
+      else u.searchParams.delete(k);
+    });
+    window.location.href = u.pathname + u.search;
   }
-  window.selectGovRespondent = selectGovRespondent;
-
-  function setGovOrient(orient) {
+  window.selectGovRespondent = function(rid) {
+    if (!rid) return;
+    navigateWithParams({ responseId: rid });
+  };
+  window.setGovTemplate = function(tplId) {
+    navigateWithParams({ template: tplId });
+  };
+  window.setGovMode = function(mode) {
+    navigateWithParams({ mode: mode });
+  };
+  window.setGovOrient = function(orient) {
     var next = orient === 'landscape' ? 'landscape' : 'portrait';
     var paper = document.getElementById('govReportPaper');
     if (paper) paper.classList.toggle('is-landscape', next === 'landscape');
@@ -900,9 +997,13 @@
       st.id = 'govPrintOrientStyle';
       document.head.appendChild(st);
     }
-    st.textContent = '@media print { @page { size: A4 ' + next + '; margin: 12mm 13mm; } }';
-  }
-  window.setGovOrient = setGovOrient;
+    st.textContent = '@media print { @page { size: A4 ' + next + '; margin: 15mm; } }';
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.set('orientation', next);
+      window.history.replaceState({}, '', u.pathname + u.search);
+    } catch (e) {}
+  };
 })();
 </script>
 <% } %>
