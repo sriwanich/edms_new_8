@@ -6484,8 +6484,7 @@
       "end_datetime": null,
       "details": null,
       "is_office_staff": 1,
-      "group": 2,
-      "user_id": 5
+      "group": 2
     },
     {
       "id": 13,
@@ -7726,6 +7725,296 @@
     }
   },
   "audit_logs": [
+    {
+      "id": 1086,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "TERMINATE_OTHER_SESSIONS",
+      "target_type": "session",
+      "target_id": null,
+      "detail": "ยุติเซสชันผู้ใช้งานอื่นทั้งหมดจำนวน 8 เซสชัน",
+      "created_at": "2026-12-27 17:44:36"
+    },
+    {
+      "id": 1085,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "LOGIN_SUCCESS",
+      "target_type": "auth",
+      "target_id": "5",
+      "detail": "เข้าสู่ระบบสำเร็จ (admin)",
+      "created_at": "2026-12-27 17:43:33"
+    },
+    {
+      "id": 1084,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SMART_GITHUB_SYNC",
+      "target_type": "system",
+      "target_id": "6581e6295b98",
+      "detail": "ซิงค์จาก GitHub (sriwanich/edms_new_8@6581e62) สำเร็จ 15 ไฟล์ · โหมด: core-worker-b-verified, frontend-zero-restart",
+      "created_at": "2026-12-27 17:42:48"
+    },
+    {
+      "id": 1083,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "LOGIN_SUCCESS",
+      "target_type": "auth",
+      "target_id": "5",
+      "detail": "เข้าสู่ระบบสำเร็จ (admin)",
+      "created_at": "2026-12-27 17:24:28"
+    },
+    {
+      "id": 1082,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SARABAN_DELETE_WF_TEMPLATE",
+      "target_type": "saraban",
+      "target_id": "std_wf_certificate_std",
+      "detail": "ลบกฎผังการเดินเอกสาร & SLA #std_wf_certificate_std",
+      "created_at": "2026-12-27 17:08:20"
+    },
+    {
+      "id": 1081,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SARABAN_DELETE_WF_TEMPLATE",
+      "target_type": "saraban",
+      "target_id": "std_wf_announcement_std",
+      "detail": "ลบกฎผังการเดินเอกสาร & SLA #std_wf_announcement_std",
+      "created_at": "2026-12-27 17:08:05"
+    },
+    {
+      "id": 1080,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "DESIGN_TRASH_PROJECT",
+      "target_type": "design",
+      "target_id": "proj_my2t9tm6_9a1f4138",
+      "detail": "ย้ายงานออกแบบลงถังขยะ #proj_my2t9tm6_9a1f4138",
+      "created_at": "2026-12-27 17:07:25"
+    },
+    {
+      "id": 1079,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SURVEY_UPDATE_SETTINGS",
+      "target_type": "survey",
+      "target_id": null,
+      "detail": "อัปเดตการตั้งค่าระบบแบบฟอร์มออนไลน์ (Report Designer (5 แม่แบบ))",
+      "created_at": "2026-12-27 16:44:36"
+    },
+    {
+      "id": 1078,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SURVEY_UPDATE_SETTINGS",
+      "target_type": "survey",
+      "target_id": null,
+      "detail": "อัปเดตการตั้งค่าระบบแบบฟอร์มออนไลน์ (Report Designer (5 แม่แบบ))",
+      "created_at": "2026-12-27 16:44:22"
+    },
+    {
+      "id": 1077,
+      "username": "guest",
+      "actor_name": "นายณัฐพันธุ์ ศรีวนิช",
+      "action": "SURVEY_RESPONSE_SUBMIT",
+      "target_type": "survey",
+      "target_id": "survey_official_4",
+      "detail": "ส่งคำตอบแบบฟอร์ม: แบบสำรวจความคิดเห็นและความสุขในการทำงานของบุคลากร (Happy Workplace) (โดย นายณัฐพันธุ์ ศรีวนิช)",
+      "created_at": "2026-12-27 16:40:48"
+    },
+    {
+      "id": 1076,
+      "username": "guest",
+      "actor_name": "นายณัฐพันธุ์",
+      "action": "SURVEY_RESPONSE_SUBMIT",
+      "target_type": "survey",
+      "target_id": "srv_1798334286966_6fymn6",
+      "detail": "ส่งคำตอบแบบฟอร์ม: แบบตอบรับการเข้าร่วมประชุม / ฝึกอบรม / สัมมนา ปภ. จังหวัดระยอง (RSVP) (สำเนา) (โดย นายณัฐพันธุ์)",
+      "created_at": "2026-12-27 16:39:41"
+    },
+    {
+      "id": 1075,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SURVEY_UPDATE_SETTINGS",
+      "target_type": "survey",
+      "target_id": null,
+      "detail": "อัปเดตการตั้งค่าระบบแบบฟอร์มออนไลน์ (Report Designer (5 แม่แบบ))",
+      "created_at": "2026-12-27 16:37:22"
+    },
+    {
+      "id": 1074,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SURVEY_UPDATE_SETTINGS",
+      "target_type": "survey",
+      "target_id": null,
+      "detail": "อัปเดตการตั้งค่าระบบแบบฟอร์มออนไลน์ (Report Designer (5 แม่แบบ))",
+      "created_at": "2026-12-27 16:35:30"
+    },
+    {
+      "id": 1073,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "QR_DELETE",
+      "target_type": "qr",
+      "target_id": "qr_1798190296067_9ebf0f",
+      "detail": "ลบ Dynamic QR Code #qr_1798190296067_9ebf0f",
+      "created_at": "2026-12-27 16:34:25"
+    },
+    {
+      "id": 1072,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "DESIGN_UPDATE_PROJECT",
+      "target_type": "design",
+      "target_id": "proj_my56njbl_b286afb8",
+      "detail": "บันทึกแก้ไขงานออกแบบ: อินโฟกราฟิกมาตรการป้องกันภัย (A4)",
+      "created_at": "2026-12-27 16:34:12"
+    },
+    {
+      "id": 1071,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "LOGIN_SUCCESS",
+      "target_type": "auth",
+      "target_id": "5",
+      "detail": "เข้าสู่ระบบสำเร็จ (admin)",
+      "created_at": "2026-12-27 16:33:43"
+    },
+    {
+      "id": 1070,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "LOGIN_SUCCESS",
+      "target_type": "auth",
+      "target_id": "5",
+      "detail": "เข้าสู่ระบบสำเร็จ (admin)",
+      "created_at": "2026-12-27 15:25:07"
+    },
+    {
+      "id": 1069,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "DESIGN_UPDATE_PROJECT",
+      "target_type": "design",
+      "target_id": "proj_my56njbl_b286afb8",
+      "detail": "บันทึกแก้ไขงานออกแบบ: อินโฟกราฟิกมาตรการป้องกันภัย (A4)",
+      "created_at": "2026-12-27 08:42:43"
+    },
+    {
+      "id": 1068,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "DESIGN_UPDATE_PROJECT",
+      "target_type": "design",
+      "target_id": "proj_my56njbl_b286afb8",
+      "detail": "บันทึกแก้ไขงานออกแบบ: อินโฟกราฟิกมาตรการป้องกันภัย (A4)",
+      "created_at": "2026-12-27 08:42:32"
+    },
+    {
+      "id": 1067,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "DESIGN_CREATE_PROJECT",
+      "target_type": "design",
+      "target_id": "proj_my56njbl_b286afb8",
+      "detail": "สร้างงานออกแบบส่วนตัว: อินโฟกราฟิกมาตรการป้องกันภัย (A4) (794x1123)",
+      "created_at": "2026-12-27 08:41:56"
+    },
+    {
+      "id": 1066,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SURVEY_UPDATE",
+      "target_type": "survey",
+      "target_id": "srv_1798334286966_6fymn6",
+      "detail": "แก้ไขแบบฟอร์ม: แบบตอบรับการเข้าร่วมประชุม / ฝึกอบรม / สัมมนา ปภ. จังหวัดระยอง (RSVP) (สำเนา)",
+      "created_at": "2026-12-27 08:18:46"
+    },
+    {
+      "id": 1065,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SURVEY_DUPLICATE",
+      "target_type": "survey",
+      "target_id": "srv_1798334286966_6fymn6",
+      "detail": "คัดลอกแบบฟอร์มจาก #survey_official_5 → แบบตอบรับการเข้าร่วมประชุม / ฝึกอบรม / สัมมนา ปภ. จังหวัดระยอง (RSVP) (สำเนา)",
+      "created_at": "2026-12-27 08:18:06"
+    },
+    {
+      "id": 1064,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SMART_GITHUB_SYNC",
+      "target_type": "system",
+      "target_id": "8b5166679d96",
+      "detail": "ซิงค์จาก GitHub (sriwanich/edms_new_8@8b51666) สำเร็จ 5 ไฟล์ · โหมด: core-worker-b-verified",
+      "created_at": "2026-12-27 08:08:52"
+    },
+    {
+      "id": 1063,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SMART_GITHUB_SYNC",
+      "target_type": "system",
+      "target_id": "0712a83dad63",
+      "detail": "ซิงค์จาก GitHub (sriwanich/edms_new_8@0712a83) สำเร็จ 5 ไฟล์ · โหมด: core-worker-b-verified, frontend-zero-restart",
+      "created_at": "2026-12-27 07:59:56"
+    },
+    {
+      "id": 1062,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SMART_GITHUB_SYNC",
+      "target_type": "system",
+      "target_id": "5da0c0515a5f",
+      "detail": "ซิงค์จาก GitHub (sriwanich/edms_new_8@5da0c05) สำเร็จ 7 ไฟล์ · โหมด: core-worker-b-verified",
+      "created_at": "2026-12-27 07:52:13"
+    },
+    {
+      "id": 1061,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "LOGIN_SUCCESS",
+      "target_type": "auth",
+      "target_id": "5",
+      "detail": "เข้าสู่ระบบสำเร็จ (admin)",
+      "created_at": "2026-12-27 07:49:35"
+    },
+    {
+      "id": 1060,
+      "username": "sandy",
+      "actor_name": "สิราวรรณ มั่นฟัก",
+      "action": "LOGOUT",
+      "target_type": "auth",
+      "target_id": "7",
+      "detail": "ออกจากระบบ",
+      "created_at": "2026-12-27 07:49:30"
+    },
+    {
+      "id": 1059,
+      "username": "guest",
+      "actor_name": "ณ",
+      "action": "SURVEY_RESPONSE_SUBMIT",
+      "target_type": "survey",
+      "target_id": "survey_official_5",
+      "detail": "ส่งคำตอบแบบฟอร์ม: แบบตอบรับการเข้าร่วมประชุม / ฝึกอบรม / สัมมนา ปภ. จังหวัดระยอง (RSVP) (โดย ณ)",
+      "created_at": "2026-12-27 07:24:58"
+    },
+    {
+      "id": 1058,
+      "username": "sriwanich",
+      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
+      "action": "SMART_GITHUB_SYNC",
+      "target_type": "system",
+      "target_id": "1b65bd71ddf4",
+      "detail": "ซิงค์จาก GitHub (sriwanich/edms_new_8@1b65bd7) สำเร็จ 80 ไฟล์ · โหมด: core-worker-b-verified, frontend-zero-restart",
+      "created_at": "2026-12-27 07:19:18"
+    },
     {
       "id": 1057,
       "username": "sandy",
@@ -12435,296 +12724,6 @@
       "target_id": "design",
       "detail": "อัปเดตโมดูล ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์ v1.0.0 จากไฟล์ edms-module-design.zip (22 ไฟล์)",
       "created_at": "2026-12-24 17:34:47"
-    },
-    {
-      "id": 586,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "INSTALL_MODULE_PACKAGE",
-      "target_type": "module",
-      "target_id": "design",
-      "detail": "ติดตั้งโมดูล \"ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์\" จากคลังแพ็กเกจ edms-module-design.zip",
-      "created_at": "2026-12-24 17:28:13"
-    },
-    {
-      "id": 585,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_CREATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1eqade_56f3fd4f",
-      "detail": "สร้างงานออกแบบส่วนตัว: โซเชียลโพสต์ 1:1 (1080x1080)",
-      "created_at": "2026-12-24 17:16:56"
-    },
-    {
-      "id": 584,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_CREATE_FOLDER",
-      "target_type": "design",
-      "target_id": "fld_my1epxa3_90b89307",
-      "detail": "สร้างโฟลเดอร์ส่วนตัว: แจ้งเตือน",
-      "created_at": "2026-12-24 17:16:39"
-    },
-    {
-      "id": 583,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_TRASH_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1enlqv_76462318",
-      "detail": "ย้ายงานออกแบบลงถังขยะ #proj_my1enlqv_76462318",
-      "created_at": "2026-12-24 17:16:11"
-    },
-    {
-      "id": 582,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1enlqv_76462318",
-      "detail": "บันทึกแก้ไขงานออกแบบ: งานออกแบบใหม่",
-      "created_at": "2026-12-24 17:15:46"
-    },
-    {
-      "id": 581,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1enlqv_76462318",
-      "detail": "บันทึกแก้ไขงานออกแบบ: งานออกแบบใหม่",
-      "created_at": "2026-12-24 17:15:20"
-    },
-    {
-      "id": 580,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1enlqv_76462318",
-      "detail": "บันทึกแก้ไขงานออกแบบ: งานออกแบบใหม่",
-      "created_at": "2026-12-24 17:15:05"
-    },
-    {
-      "id": 579,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1enlqv_76462318",
-      "detail": "บันทึกแก้ไขงานออกแบบ: งานออกแบบใหม่",
-      "created_at": "2026-12-24 17:15:00"
-    },
-    {
-      "id": 578,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1enlqv_76462318",
-      "detail": "บันทึกแก้ไขงานออกแบบ: งานออกแบบใหม่",
-      "created_at": "2026-12-24 17:14:57"
-    },
-    {
-      "id": 577,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_CREATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1enlqv_76462318",
-      "detail": "สร้างงานออกแบบส่วนตัว: งานออกแบบใหม่ (1080x1080)",
-      "created_at": "2026-12-24 17:14:51"
-    },
-    {
-      "id": 576,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "INSTALL_MODULE_ZIP",
-      "target_type": "module",
-      "target_id": "design",
-      "detail": "ติดตั้งโมดูล ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์ v1.0.0 จากไฟล์ edms-module-design.zip (22 ไฟล์)",
-      "created_at": "2026-12-24 17:14:36"
-    },
-    {
-      "id": 575,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "UNINSTALL_MODULE",
-      "target_type": "module",
-      "target_id": "design",
-      "detail": "ถอดการติดตั้งโมดูล \"ระบบออกแบบกราฟิกและสื่อประชาสัมพันธ์\" พร้อมฐานข้อมูลของโมดูล",
-      "created_at": "2026-12-24 17:14:30"
-    },
-    {
-      "id": 574,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "SYSTEM_APP_RESTART",
-      "target_type": "system",
-      "target_id": null,
-      "detail": "ส่งสัญญาณ Rolling Restart (tmp/restart.txt) ให้ Plesk Passenger รีสตาร์ท Node.js เรียบร้อยแล้ว (tmp/restart.txt)",
-      "created_at": "2026-12-24 17:08:35"
-    },
-    {
-      "id": 573,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "CLEAR_CACHE",
-      "target_type": "system",
-      "target_id": null,
-      "detail": "ล้าง Cache ระบบ (Google Calendar Cache (1 รายการ), MySQL Connection Host Cache, Application Cache (1350 รายการ), ข้อมูลหลักและสถานะปฏิบัติราชการในหน่วยความจำ)",
-      "created_at": "2026-12-24 17:07:46"
-    },
-    {
-      "id": 572,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_CREATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e7v8i_31f71812",
-      "detail": "สร้างงานออกแบบส่วนตัว: โซเชียลโพสต์ 1:1 (1080x1080)",
-      "created_at": "2026-12-24 17:02:37"
-    },
-    {
-      "id": 571,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_DELETE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1dxii9_21b22c63",
-      "detail": "ลบงานออกแบบถาวร #proj_my1dxii9_21b22c63",
-      "created_at": "2026-12-24 17:01:16"
-    },
-    {
-      "id": 570,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_DELETE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "ลบงานออกแบบถาวร #proj_my1e0epy_9e6c7f48",
-      "created_at": "2026-12-24 17:01:14"
-    },
-    {
-      "id": 569,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_TRASH_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "ย้ายงานออกแบบลงถังขยะ #proj_my1e0epy_9e6c7f48",
-      "created_at": "2026-12-24 17:00:21"
-    },
-    {
-      "id": 568,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 17:00:10"
-    },
-    {
-      "id": 567,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 17:00:06"
-    },
-    {
-      "id": 566,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 17:00:00"
-    },
-    {
-      "id": 565,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 16:59:33"
-    },
-    {
-      "id": 564,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 16:59:29"
-    },
-    {
-      "id": 563,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 16:59:18"
-    },
-    {
-      "id": 562,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 16:58:39"
-    },
-    {
-      "id": 561,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 16:58:36"
-    },
-    {
-      "id": 560,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_UPDATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "บันทึกแก้ไขงานออกแบบ: เกียรติบัตรมาตรฐาน (A4 แนวนอน)",
-      "created_at": "2026-12-24 16:58:26"
-    },
-    {
-      "id": 559,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_CREATE_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1e0epy_9e6c7f48",
-      "detail": "สร้างงานออกแบบส่วนตัว: เกียรติบัตรมาตรฐาน (A4 แนวนอน) (1123x794)",
-      "created_at": "2026-12-24 16:56:49"
-    },
-    {
-      "id": 558,
-      "username": "sriwanich",
-      "actor_name": "ณัฐพันธุ์ ศรีวนิช",
-      "action": "DESIGN_TRASH_PROJECT",
-      "target_type": "design",
-      "target_id": "proj_my1dxii9_21b22c63",
-      "detail": "ย้ายงานออกแบบลงถังขยะ #proj_my1dxii9_21b22c63",
-      "created_at": "2026-12-24 16:56:28"
     }
   ],
   "last_audit_clear": {
@@ -22866,8 +22865,8 @@
     "google_oauth_app_mode": "production",
     "google_auto_renew_enabled": true,
     "google_token_issued_at": "2026-12-10T12:38:04.220Z",
-    "google_token_last_refreshed_at": "2026-12-27T00:11:32.163Z",
-    "google_token_renew_count": 345,
+    "google_token_last_refreshed_at": "2026-12-27T10:46:04.435Z",
+    "google_token_renew_count": 346,
     "mysql_host": "",
     "mysql_port": "3306",
     "mysql_database": "",
@@ -22906,7 +22905,7 @@
     "social_login_google_client_id": "94441885067-9rjjfgc4hc1hvfur6rkge2d7ef9bp13c.apps.googleusercontent.com",
     "social_login_google_client_secret_enc": "enc:oauth:v1:4eaaf2c8c8664a7423954087:406ca9c210bc78c2ff3b9e8632ff52b4:1a128abc546bc31f8c813755eea42f73e76388eb1d8c040f7bfd65f18984e979e3caf0",
     "social_login_auto_register": false,
-    "updated_at": "2026-12-27 07:11:32",
+    "updated_at": "2026-12-27 17:46:04",
     "social_login_callback_url": "",
     "ai_hub_config": {
       "enabled": true,
@@ -22992,15 +22991,15 @@
     "subPath": "",
     "includeCore": true,
     "autoDeployOnCheck": false,
-    "lastCheckedAt": "2026-12-27 06:22:33",
-    "lastRemoteCommitSha": "9670ad3a37f177c94c29521742217c8f8f180754",
-    "lastRemoteCommitMessage": "chore(pwa): update app icons and cache versioning",
-    "lastRemoteCommitDate": "2026-12-26T22:56:33Z",
+    "lastCheckedAt": "2026-12-27 17:45:55",
+    "lastRemoteCommitSha": "6581e6295b9806c42369f02ce1a4e2b6d363950d",
+    "lastRemoteCommitMessage": "refactor(modules): update subsystem navigation to use mobile subnav components",
+    "lastRemoteCommitDate": "2026-12-27T10:42:04Z",
     "lastRemoteAuthor": "sriwanich",
     "lastRemoteReleaseTag": null,
-    "lastSyncedCommitSha": "9670ad3a37f177c94c29521742217c8f8f180754",
+    "lastSyncedCommitSha": "6581e6295b9806c42369f02ce1a4e2b6d363950d",
     "lastSyncedReleaseTag": null,
-    "lastSyncedAt": "2026-12-27 05:57:28",
+    "lastSyncedAt": "2026-12-27 17:42:48",
     "lastRepoVisibility": "private",
     "lastError": null,
     "lastNotifiedCommitSha": null,
@@ -23013,7 +23012,7 @@
       "ciphertext": "eae459f3216fb90a8850995b0930bc421fe99038a76059e513b6985d0de3f2cf8b08196c9fc429fe952824791b36f5511c5a3a7ebc34e553d588f5d49a97911a290e40396401037d49047ac57fe642a0230668b3599030591fc061cbee",
       "updatedAt": "2026-12-25T09:50:41.632Z"
     },
-    "updatedAt": "2026-12-26T23:22:33.358Z"
+    "updatedAt": "2026-12-27T10:45:55.068Z"
   },
   "backup_schedules": [],
   "backup_settings": {
@@ -27127,61 +27126,61 @@
         "role": "admin",
         "logged_in": true,
         "login_at": 1798319711322,
-        "last_active_at": 1798327357585,
-        "visibility_state": "visible",
-        "ip": "2001:44c8:4062:6bf:f097:63a9:2f3c:91a7",
+        "last_active_at": 1798340362857,
+        "visibility_state": "hidden",
+        "ip": "2001:44c8:4062:6bf:f93f:194b:766a:f71a",
         "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
-        "current_page": "/m_edms",
-        "current_page_label": "ระบบย่อย: ระบบสารบรรณ",
-        "current_page_icon": "bi-journal-text",
-        "current_action": "ใช้งานระบบย่อยสารบรรณอิเล็กทรอนิกส์",
-        "page_entered_at": 1798327357585,
+        "current_page": "/m_qr",
+        "current_page_label": "/m_qr",
+        "current_page_icon": "bi-compass-fill",
+        "current_action": "กำลังใช้งานระบบ",
+        "page_entered_at": 1798336804579,
         "recent_pages": [
           {
-            "path": "/m_edms",
-            "label": "ระบบย่อย: ระบบสารบรรณ",
-            "action": "ใช้งานระบบย่อยสารบรรณอิเล็กทรอนิกส์",
-            "icon": "bi-journal-text",
-            "at": 1798327357585
-          },
-          {
-            "path": "/m_core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798327351820
-          },
-          {
-            "path": "/",
-            "label": "หน้าแรก / ตารางงาน",
-            "action": "ดูตารางวาระงานประจำวัน",
-            "icon": "bi-house-door-fill",
-            "at": 1798327350791
-          },
-          {
-            "path": "/m_core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798326039656
-          },
-          {
-            "path": "/m_surveys",
-            "label": "/m_surveys",
+            "path": "/m_qr",
+            "label": "/m_qr",
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
-            "at": 1798326015894
+            "at": 1798336804579
           },
           {
             "path": "/m_core",
             "label": "ศูนย์กลางระบบ EDMS (Core)",
             "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
             "icon": "bi-grid-1x2-fill",
-            "at": 1798326002907
+            "at": 1798336740160
+          },
+          {
+            "path": "/ws/design",
+            "label": "/ws/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798335716819
+          },
+          {
+            "path": "/design-app/embed",
+            "label": "/design-app/embed",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798335710869
+          },
+          {
+            "path": "/m_design",
+            "label": "/m_design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798335710241
+          },
+          {
+            "path": "/design",
+            "label": "/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798335710056
           }
         ]
       },
-      "expiresAt": 1798413757667
+      "expiresAt": 1798427745029
     },
     "0889259b1f1126a6dcd90a31dd436109393865c8b4858eaaa7134dbcf0563fc5": {
       "data": {
@@ -27202,16 +27201,44 @@
         "role": "user",
         "logged_in": true,
         "login_at": 1798329139742,
-        "last_active_at": 1798330456413,
-        "visibility_state": "visible",
+        "last_active_at": 1798330631424,
+        "visibility_state": "hidden",
         "ip": "2001:44c8:4062:6bf:f097:63a9:2f3c:91a7",
         "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
-        "current_page": "/design-app/embed",
-        "current_page_label": "/design-app/embed",
-        "current_page_icon": "bi-compass-fill",
-        "current_action": "กำลังใช้งานระบบ",
-        "page_entered_at": 1798330450152,
+        "current_page": "/m_edms",
+        "current_page_label": "ระบบย่อย: ระบบสารบรรณ",
+        "current_page_icon": "bi-journal-text",
+        "current_action": "ใช้งานระบบย่อยสารบรรณอิเล็กทรอนิกส์",
+        "page_entered_at": 1798330629216,
         "recent_pages": [
+          {
+            "path": "/m_edms",
+            "label": "ระบบย่อย: ระบบสารบรรณ",
+            "action": "ใช้งานระบบย่อยสารบรรณอิเล็กทรอนิกส์",
+            "icon": "bi-journal-text",
+            "at": 1798330629216
+          },
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798330549603
+          },
+          {
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798330548037
+          },
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798330465901
+          },
           {
             "path": "/design-app/embed",
             "label": "/design-app/embed",
@@ -27225,94 +27252,10 @@
             "action": "กำลังใช้งานระบบ",
             "icon": "bi-compass-fill",
             "at": 1798330449730
-          },
-          {
-            "path": "/m_core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798330212128
-          },
-          {
-            "path": "/",
-            "label": "หน้าแรก / ตารางงาน",
-            "action": "ดูตารางวาระงานประจำวัน",
-            "icon": "bi-house-door-fill",
-            "at": 1798330210283
-          },
-          {
-            "path": "/m_core",
-            "label": "ศูนย์กลางระบบ EDMS (Core)",
-            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
-            "icon": "bi-grid-1x2-fill",
-            "at": 1798329414991
-          },
-          {
-            "path": "/",
-            "label": "หน้าแรก / ตารางงาน",
-            "action": "ดูตารางวาระงานประจำวัน",
-            "icon": "bi-house-door-fill",
-            "at": 1798329413809
           }
         ]
       },
-      "expiresAt": 1798416850156
-    },
-    "9fd189c2b268b76c2785516da38c6a49a9a497a2f51c195150bb09cdf8a6129a": {
-      "data": {
-        "user_id": 8,
-        "username": "chill",
-        "role": "user",
-        "logged_in": true,
-        "login_at": 1798266115662,
-        "last_active_at": 1798266222779,
-        "visibility_state": "hidden",
-        "ip": "223.24.229.7",
-        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_2_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1",
-        "current_page": "/m_manage",
-        "current_page_label": "จัดการวาระงาน",
-        "current_page_icon": "bi-calendar-plus-fill",
-        "current_action": "ตรวจสอบและบริหารจัดการนัดหมาย",
-        "page_entered_at": 1798266210252,
-        "recent_pages": [
-          {
-            "path": "/m_manage",
-            "label": "จัดการวาระงาน",
-            "action": "ตรวจสอบและบริหารจัดการนัดหมาย",
-            "icon": "bi-calendar-plus-fill",
-            "at": 1798266210252
-          },
-          {
-            "path": "/addEvent",
-            "label": "/addEvent",
-            "action": "กำลังใช้งานระบบ",
-            "icon": "bi-compass-fill",
-            "at": 1798266129327
-          },
-          {
-            "path": "/m_manage",
-            "label": "จัดการวาระงาน",
-            "action": "ตรวจสอบและบริหารจัดการนัดหมาย",
-            "icon": "bi-calendar-plus-fill",
-            "at": 1798266126454
-          },
-          {
-            "path": "/mobile",
-            "label": "หน้าแรก / ตารางงาน",
-            "action": "ดูตารางวาระงานประจำวัน",
-            "icon": "bi-house-door-fill",
-            "at": 1798266123535
-          },
-          {
-            "path": "/m_dashboard",
-            "label": "แดชบอร์ดระบบ",
-            "action": "ดูภาพรวมและสถิติวาระงาน",
-            "icon": "bi-speedometer2",
-            "at": 1798266116502
-          }
-        ]
-      },
-      "expiresAt": 1798352610277
+      "expiresAt": 1798417031255
     },
     "92130cc0159c21d327991e965c813282146126562e85d5c3c38cf1480c12b35b": {
       "data": {
@@ -27402,6 +27345,294 @@
         "redirect_after_login": "/audit"
       },
       "expiresAt": 1798416839323
+    },
+    "a25f610b879eca85d63d60e69ee8ac1171c87c5bef8a0f46eece53cde670f309": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798320349965,
+        "last_active_at": 1798325682031,
+        "visibility_state": "visible",
+        "ip": "2001:44c8:4062:6bf:f097:63a9:2f3c:91a7",
+        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+        "current_page": "/m_core",
+        "current_page_label": "ศูนย์กลางระบบ EDMS (Core)",
+        "current_page_icon": "bi-grid-1x2-fill",
+        "current_action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+        "page_entered_at": 1798325682031,
+        "recent_pages": [
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798325682031
+          },
+          {
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798325680826
+          },
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798325319547
+          },
+          {
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798325318321
+          },
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798324596632
+          },
+          {
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798324595435
+          }
+        ]
+      },
+      "expiresAt": 1798412082889
+    },
+    "0f04687420a4fea6e650f5ee615685f432135a5c2b6abaf2e7cb7fd7165388a2": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798359907197,
+        "last_active_at": 1798360227559,
+        "visibility_state": "visible",
+        "ip": "2001:44c8:4062:6bf:f93f:194b:766a:f71a",
+        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+        "current_page": "/m_core",
+        "current_page_label": "ศูนย์กลางระบบ EDMS (Core)",
+        "current_page_icon": "bi-grid-1x2-fill",
+        "current_action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+        "page_entered_at": 1798360227559,
+        "recent_pages": [
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798360227559
+          },
+          {
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798360226311
+          },
+          {
+            "path": "/m_properties",
+            "label": "/m_properties",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798359969009
+          },
+          {
+            "path": "/m_api_management",
+            "label": "จัดการวาระงาน",
+            "action": "ตรวจสอบและบริหารจัดการนัดหมาย",
+            "icon": "bi-calendar-plus-fill",
+            "at": 1798359965735
+          },
+          {
+            "path": "/m_properties",
+            "label": "/m_properties",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798359946093
+          },
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798359907371
+          }
+        ],
+        "lang": "th"
+      },
+      "expiresAt": 1798446629706
+    },
+    "3354d928103f9171309932e208c920969bfd9d7e42225849de998b97c386240b": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798367068935,
+        "last_active_at": 1798368440686,
+        "visibility_state": "hidden",
+        "ip": "134.236.41.26",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+        "current_page": "/surveys",
+        "current_page_label": "/surveys",
+        "current_page_icon": "bi-compass-fill",
+        "current_action": "กำลังใช้งานระบบ",
+        "page_entered_at": 1798368432188,
+        "recent_pages": [
+          {
+            "path": "/surveys",
+            "label": "/surveys",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798368432188
+          },
+          {
+            "path": "/core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798368195707
+          },
+          {
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798368194619
+          },
+          {
+            "path": "/core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798367610753
+          },
+          {
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798367609537
+          },
+          {
+            "path": "/edms",
+            "label": "ระบบย่อย: ระบบสารบรรณ",
+            "action": "ใช้งานระบบย่อยสารบรรณอิเล็กทรอนิกส์",
+            "icon": "bi-journal-text",
+            "at": 1798367074468
+          }
+        ]
+      },
+      "expiresAt": 1798454840682
+    },
+    "621dcefa0716d8f649c1fc0915728942b6428e993312fb64b98ae19b2c49638f": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798364023358,
+        "last_active_at": 1798368187059,
+        "visibility_state": "visible",
+        "ip": "134.236.41.26",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+        "current_page": "/core",
+        "current_page_label": "ศูนย์กลางระบบ EDMS (Core)",
+        "current_page_icon": "bi-grid-1x2-fill",
+        "current_action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+        "page_entered_at": 1798367864960,
+        "recent_pages": [
+          {
+            "path": "/core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798367864960
+          },
+          {
+            "path": "/",
+            "label": "หน้าแรก / ตารางงาน",
+            "action": "ดูตารางวาระงานประจำวัน",
+            "icon": "bi-house-door-fill",
+            "at": 1798367862605
+          },
+          {
+            "path": "/edms",
+            "label": "ระบบย่อย: ระบบสารบรรณ",
+            "action": "ใช้งานระบบย่อยสารบรรณอิเล็กทรอนิกส์",
+            "icon": "bi-journal-text",
+            "at": 1798366216525
+          },
+          {
+            "path": "/core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798366215514
+          },
+          {
+            "path": "/design-app/embed",
+            "label": "/design-app/embed",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798366211004
+          },
+          {
+            "path": "/design",
+            "label": "/design",
+            "action": "กำลังใช้งานระบบ",
+            "icon": "bi-compass-fill",
+            "at": 1798366210846
+          }
+        ]
+      },
+      "expiresAt": 1798454587192
+    },
+    "1160345f5294824e27538eaf12d86c0d4589c0c42736fd2f5cb005c01a1bf333": {
+      "data": {
+        "user_id": 5,
+        "username": "sriwanich",
+        "role": "admin",
+        "logged_in": true,
+        "login_at": 1798368213890,
+        "last_active_at": 1798368271073,
+        "visibility_state": "visible",
+        "ip": "134.236.41.26",
+        "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1",
+        "current_page": "/online-users",
+        "current_page_label": "ผู้ใช้ออนไลน์",
+        "current_page_icon": "bi-broadcast",
+        "current_action": "ติดตามผู้ใช้งานออนไลน์แบบเรียลไทม์",
+        "page_entered_at": 1798368271073,
+        "recent_pages": [
+          {
+            "path": "/online-users",
+            "label": "ผู้ใช้ออนไลน์",
+            "action": "ติดตามผู้ใช้งานออนไลน์แบบเรียลไทม์",
+            "icon": "bi-broadcast",
+            "at": 1798368271073
+          },
+          {
+            "path": "/m_core",
+            "label": "ศูนย์กลางระบบ EDMS (Core)",
+            "action": "ดูภาพรวมและเข้าสู่ระบบย่อยของแพลตฟอร์ม EDMS",
+            "icon": "bi-grid-1x2-fill",
+            "at": 1798368214044
+          }
+        ]
+      },
+      "expiresAt": 1798454671112
     }
   },
   "cache_consent_records": [

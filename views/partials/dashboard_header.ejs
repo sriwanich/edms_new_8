@@ -62,7 +62,7 @@
     'old_events', 'duty_status', 'chairman', 'dress', 'ceremonial_teams', 'categories', 'trash', 'schedule_settings'
   ];
   const _coreAdminMenuPages = [
-    'persons', 'positions', 'setting', 'permissions', 'online_users', 'departments',
+    'persons', 'positions', 'signatures', 'setting', 'permissions', 'online_users', 'departments',
     'system_settings', 'integrations', 'api_management', 'audit', 'duplicate_files',
     'backup_center', 'hot_updates', 'modules', 'add_changelog', 'changelog', 'manual'
   ];
@@ -906,8 +906,10 @@
       <%
         const _canSysSettingsNav = _canPage('page_system_settings') && (_can('manage_system_settings') || _can('manage_legal_documents') || _can('manage_fail2ban') || _can('manage_system_totp') || _can('view_server_status') || _can('clear_system_cache'));
         const _hasPeopleUsersCat = _canPage('page_persons') || _canPage('page_positions') || _canPage('page_signatures') || _canPage('page_departments') || _canPage('page_users') || _canPage('page_permissions') || _can('view_online_users');
-        const _hasSystemCat = _isAdmin || _canSysSettingsNav || _can('manage_integrations') || _can('manage_api_keys') || _can('view_audit_log') || _can('inspect_duplicate_files') || _can('backup_system') || _can('manage_changelog') || _canPage('page_changelogs') || _canPage('page_manual');
-        const _visibleCoreCatCount = (_hasPeopleUsersCat ? 1 : 0) + (_hasSystemCat ? 1 : 0);
+        const _hasSystemSecCat = _isAdmin || _canSysSettingsNav || _can('manage_integrations') || _can('manage_api_keys') || _can('view_audit_log') || _can('manage_smart_updates');
+        const _hasMaintDocsCat = _can('inspect_duplicate_files') || _can('backup_system') || _can('manage_changelog') || _canPage('page_changelogs') || _canPage('page_manual');
+        const _visibleCoreCatCount = (_hasPeopleUsersCat ? 1 : 0) + (_hasSystemSecCat ? 1 : 0) + (_hasMaintDocsCat ? 1 : 0);
+        const _coreColClass = _visibleCoreCatCount >= 3 ? ' is-three-col' : (_visibleCoreCatCount <= 1 ? ' is-single-col' : '');
       %>
       <% if (_visibleCoreCatCount > 0) { %>
       <div class="dropdown" style="display: inline-block;">
@@ -915,11 +917,11 @@
           <span class="toolbar-pill-icon"><i class="bi bi-sliders"></i></span>
           <span>จัดการระบบ</span>
         </button>
-        <div class="dropdown-menu dropdown-menu-themed main-menu-dropdown<%= _visibleCoreCatCount <= 1 ? ' is-single-col' : '' %>">
+        <div class="dropdown-menu dropdown-menu-themed main-menu-dropdown<%= _coreColClass %>">
           <div class="main-menu-grid">
             <% if (_hasPeopleUsersCat) { %>
             <div class="main-menu-cat">
-              <div class="main-menu-cat-head"><i class="bi bi-people"></i> <span>องค์กร บุคลากร &amp; ผู้ใช้งาน (Core)</span></div>
+              <div class="main-menu-cat-head"><i class="bi bi-people"></i> <span>องค์กร บุคลากร &amp; ผู้ใช้งาน</span></div>
               <% if (_canPage('page_persons')) { %>
               <a class="main-menu-item <%= _activeNav === 'persons' ? 'active' : '' %>" href="/persons">
                 <span class="main-menu-ic"><i class="bi bi-person-badge"></i></span>
@@ -986,9 +988,9 @@
             </div>
             <% } %>
 
-            <% if (_hasSystemCat) { %>
+            <% if (_hasSystemSecCat) { %>
             <div class="main-menu-cat">
-              <div class="main-menu-cat-head"><i class="bi bi-cpu"></i> <span>ระบบกลาง ความปลอดภัย &amp; พัฒนา</span></div>
+              <div class="main-menu-cat-head"><i class="bi bi-cpu"></i> <span>ระบบกลาง &amp; ความปลอดภัย</span></div>
               <% if (_isAdmin) { %>
               <a class="main-menu-item <%= _activeNav === 'modules' ? 'active' : '' %>" href="<%= _modulesHref %>">
                 <span class="main-menu-ic"><i class="bi bi-puzzle"></i></span>
@@ -1017,7 +1019,7 @@
               </a>
               <% } %>
               <% if (_can('manage_api_keys')) { %>
-              <a class="main-menu-item <%= _activeNav === 'api_management' ? 'active' : '' %>" href="/api-management">
+              <a class="main-menu-item <%= _activeNav === 'api_management' ? 'active' : '' %>" href="<%= _isMob ? '/m_api_management' : '/api-management' %>">
                 <span class="main-menu-ic"><i class="bi bi-code-slash"></i></span>
                 <span class="main-menu-text">
                   <span class="main-menu-label">API Management</span>
@@ -1034,6 +1036,21 @@
                 </span>
               </a>
               <% } %>
+              <% if (_isAdmin && _can('manage_smart_updates')) { %>
+              <a class="main-menu-item <%= _activeNav === 'hot_updates' ? 'active' : '' %>" href="<%= _isMob ? '/m_smart_updates' : '/smart-updates' %>">
+                <span class="main-menu-ic"><i class="bi bi-rocket-takeoff"></i></span>
+                <span class="main-menu-text">
+                  <span class="main-menu-label">Smart Update Engine</span>
+                  <span class="main-menu-desc">อัปเดตและบริหารเวอร์ชันระบบ</span>
+                </span>
+              </a>
+              <% } %>
+            </div>
+            <% } %>
+
+            <% if (_hasMaintDocsCat) { %>
+            <div class="main-menu-cat">
+              <div class="main-menu-cat-head"><i class="bi bi-tools"></i> <span>บำรุงรักษา &amp; เอกสารระบบ</span></div>
               <% if (_can('inspect_duplicate_files')) { %>
               <a class="main-menu-item <%= _activeNav === 'duplicate_files' ? 'active' : '' %>" href="/duplicate-files">
                 <span class="main-menu-ic"><i class="bi bi-files"></i></span>
@@ -1049,15 +1066,6 @@
                 <span class="main-menu-text">
                   <span class="main-menu-label">สำรองข้อมูล &amp; กู้คืนข้อมูล</span>
                   <span class="main-menu-desc">สำรองฐานข้อมูลและกู้คืนระบบ</span>
-                </span>
-              </a>
-              <% } %>
-              <% if (_isAdmin && _can('manage_smart_updates')) { %>
-              <a class="main-menu-item <%= _activeNav === 'hot_updates' ? 'active' : '' %>" href="/smart-updates">
-                <span class="main-menu-ic"><i class="bi bi-rocket-takeoff"></i></span>
-                <span class="main-menu-text">
-                  <span class="main-menu-label">Smart Update Engine</span>
-                  <span class="main-menu-desc">อัปเดตและบริหารเวอร์ชันระบบ</span>
                 </span>
               </a>
               <% } %>
